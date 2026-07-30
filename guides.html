@@ -30,6 +30,9 @@
   </script>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="favicon.png">
+  <!-- Speed & Performance Resource Hints -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 </head>
 <body>
   <!-- Ambient Overlays -->
@@ -48,11 +51,11 @@
       <!-- Desktop Navigation -->
       <nav class="nav-links">
         <a href="./" class="nav-link">Home</a>
-        <a href="games" class="nav-link">Games</a>
-        <a href="guides" class="nav-link active">Guides</a>
-        <a href="news" class="nav-link">News</a>
-        <a href="articles/best-pc-gaming-gear-2026" class="nav-link">Hardware</a>
-        <a href="articles/gaming-industry-trends-2026" class="nav-link">Industry</a>
+        <a href="games.html" class="nav-link">Games</a>
+        <a href="guides.html" class="nav-link active">Guides</a>
+        <a href="news.html" class="nav-link">News</a>
+        <a href="articles/best-pc-gaming-gear-2026.html" class="nav-link">Hardware</a>
+        <a href="articles/gaming-industry-trends-2026.html" class="nav-link">Industry</a>
       </nav>
 
       <!-- Action Utilities -->
@@ -104,8 +107,93 @@
   <section class="container" id="guides-section" style="margin-top: 20px; margin-bottom: 60px;">
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;">
       
+      <!-- New Guide 1: RTX 5080/5090 -->
+      <a href="articles/rtx-5080-5090-best-settings.html" class="guide-card">
+        <div style="height: 180px; background-image: url('assets/pc_gaming_gear.png'); background-size: cover; background-position: center; position: relative;">
+          <div style="position: absolute; top: 12px; left: 12px; background: #06D7F6; color: #000; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">GPU FPS Boost</div>
+        </div>
+        <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="font-size: 16px; color: #fff; font-weight: 600; margin-bottom: 8px; line-height: 1.4;">NVIDIA RTX 5080 & 5090 Best Control Panel & DLSS 4 Settings</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Tuning 3D settings, Reflex latency mode, and undervolting for maximum 4K framerates.</p>
+          </div>
+          <span style="font-size: 12px; color: var(--accent-cyan); font-weight: 600; display: flex; align-items: center; gap: 4px;">Read Guide &rarr;</span>
+        </div>
+      </a>
+
+      <!-- New Guide 2: Windows 11 FPS -->
+      <a href="articles/windows-11-fps-optimization-guide.html" class="guide-card">
+        <div style="height: 180px; background-image: url('assets/mouse_sensor_tech.png'); background-size: cover; background-position: center; position: relative;">
+          <div style="position: absolute; top: 12px; left: 12px; background: #10b981; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">System Tuning</div>
+        </div>
+        <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="font-size: 16px; color: #fff; font-weight: 600; margin-bottom: 8px; line-height: 1.4;">Windows 11 Ultra Low Latency & FPS Optimization Guide</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Debloat background tasks, configure HAGS, disable Core Isolation, and fix micro-stuttering.</p>
+          </div>
+          <span style="font-size: 12px; color: var(--accent-cyan); font-weight: 600; display: flex; align-items: center; gap: 4px;">Read Guide &rarr;</span>
+        </div>
+      </a>
+
+      <!-- New Guide 3: Where Winds Meet FPS -->
+      <a href="articles/where-winds-meet-fps-guide.html" class="guide-card">
+        <div style="height: 180px; background-image: url('assets/where_winds_meet_bg.png'); background-size: cover; background-position: center; position: relative;">
+          <div style="position: absolute; top: 12px; left: 12px; background: #c084fc; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Game Benchmark</div>
+        </div>
+        <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="font-size: 16px; color: #fff; font-weight: 600; margin-bottom: 8px; line-height: 1.4;">Where Winds Meet Graphics Settings & FPS Guide</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Optimize Volumetric Fog, Ray Tracing, and DLSS to achieve 144+ FPS in Wuxia combat.</p>
+          </div>
+          <span style="font-size: 12px; color: var(--accent-cyan); font-weight: 600; display: flex; align-items: center; gap: 4px;">Read Guide &rarr;</span>
+        </div>
+      </a>
+
+      <!-- New Guide 4: Once Human Base Building -->
+      <a href="articles/once-human-base-building-guide.html" class="guide-card">
+        <div style="height: 180px; background-image: url('assets/once_human_bg.png'); background-size: cover; background-position: center; position: relative;">
+          <div style="position: absolute; top: 12px; left: 12px; background: #34d399; color: #000; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Base Defense</div>
+        </div>
+        <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="font-size: 16px; color: #fff; font-weight: 600; margin-bottom: 8px; line-height: 1.4;">Once Human Base Building & Territory Defense Guide</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Designing automated turret choke-points, storage vaults, and acid refinery loops.</p>
+          </div>
+          <span style="font-size: 12px; color: var(--accent-cyan); font-weight: 600; display: flex; align-items: center; gap: 4px;">Read Guide &rarr;</span>
+        </div>
+      </a>
+
+      <!-- New Guide 5: Endfield Squad Tier List -->
+      <a href="articles/endfield-squad-tier-list.html" class="guide-card">
+        <div style="height: 180px; background-image: url('assets/endfield_bg.png'); background-size: cover; background-position: center; position: relative;">
+          <div style="position: absolute; top: 12px; left: 12px; background: #fbbf24; color: #000; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Operator Tier List</div>
+        </div>
+        <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="font-size: 16px; color: #fff; font-weight: 600; margin-bottom: 8px; line-height: 1.4;">Arknights Endfield Best Operators & Squad Tier List</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Ranking top 6-star operators and building optimal elemental chain teams for bosses.</p>
+          </div>
+          <span style="font-size: 12px; color: var(--accent-cyan); font-weight: 600; display: flex; align-items: center; gap: 4px;">Read Guide &rarr;</span>
+        </div>
+      </a>
+
+      <!-- New Guide 6: AI in Gaming 2026 -->
+      <a href="articles/ai-in-gaming-2026.html" class="guide-card">
+        <div style="height: 180px; background-image: url('assets/gaming_industry.png'); background-size: cover; background-position: center; position: relative;">
+          <div style="position: absolute; top: 12px; left: 12px; background: #06D7F6; color: #000; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">AI Tech</div>
+        </div>
+        <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="font-size: 16px; color: #fff; font-weight: 600; margin-bottom: 8px; line-height: 1.4;">AI NPCs & Neural Rendering: Generative AI in 2026 PC Games</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Real-time LLM dialogue trees, dynamic NPC behavior models, and neural radiance caching.</p>
+          </div>
+          <span style="font-size: 12px; color: var(--accent-cyan); font-weight: 600; display: flex; align-items: center; gap: 4px;">Read Guide &rarr;</span>
+        </div>
+      </a>
+
+      
       <!-- Pillar Guide: Best PC RPGs 2026 -->
-      <a href="articles/best-pc-rpgs-2026" class="guide-card">
+      <a href="articles/best-pc-rpgs-2026.html" class="guide-card">
         <div style="height: 180px; background-image: url('assets/hero_bg.png'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: var(--accent-purple); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Featured Pillar</div>
         </div>
@@ -119,7 +207,7 @@
       </a>
 
       <!-- Guide 1: NTE -->
-      <a href="articles/nte-guide-debutant" class="guide-card">
+      <a href="articles/nte-guide-debutant.html" class="guide-card">
         <div style="height: 180px; background-image: url('assets/nte_bg.png'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: var(--accent-cyan); color: #000; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Pillar Guide</div>
         </div>
@@ -133,7 +221,7 @@
       </a>
 
       <!-- Guide 2: Once Human -->
-      <a href="articles/once-human-stardust" class="guide-card">
+      <a href="articles/once-human-stardust.html" class="guide-card">
         <div style="height: 180px; background-image: url('assets/once_human_bg.png'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: var(--accent-purple); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Optimization</div>
         </div>
@@ -147,7 +235,7 @@
       </a>
 
       <!-- Guide 3: Endfield -->
-      <a href="articles/endfield-logistique" class="guide-card">
+      <a href="articles/endfield-logistique.html" class="guide-card">
         <div style="height: 180px; background-image: url('assets/endfield_bg.png'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: var(--accent-emerald); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Factory Build</div>
         </div>
@@ -161,7 +249,7 @@
       </a>
 
       <!-- Hardware Pillar -->
-      <a href="articles/best-pc-gaming-gear-2026" class="guide-card" data-category="hardware">
+      <a href="articles/best-pc-gaming-gear-2026.html" class="guide-card" data-category="hardware">
         <div style="height: 180px; background-image: url('assets/pc_gaming_gear.png'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: #f59e0b; color: #000; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Hardware Pillar</div>
         </div>
@@ -175,7 +263,7 @@
       </a>
 
       <!-- Hardware Satellite 1 -->
-      <a href="articles/best-gaming-mice-2026" class="guide-card" data-category="hardware">
+      <a href="articles/best-gaming-mice-2026.html" class="guide-card" data-category="hardware">
         <div style="height: 180px; background-image: url('assets/gaming_mice.png'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: var(--accent-cyan); color: #000; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Peripherals</div>
         </div>
@@ -189,7 +277,7 @@
       </a>
 
       <!-- Hardware Satellite 2 -->
-      <a href="articles/mechanical-keyboard-guide-2026" class="guide-card" data-category="hardware">
+      <a href="articles/mechanical-keyboard-guide-2026.html" class="guide-card" data-category="hardware">
         <div style="height: 180px; background-image: url('assets/mechanical_keyboard.png'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: var(--accent-purple); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Keyboard Tech</div>
         </div>
@@ -203,7 +291,7 @@
       </a>
 
       <!-- Industry Pillar -->
-      <a href="articles/gaming-industry-trends-2026" class="guide-card" data-category="industry">
+      <a href="articles/gaming-industry-trends-2026.html" class="guide-card" data-category="industry">
         <div style="height: 180px; background-image: url('assets/gaming_industry.png'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: #6366f1; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Industry Report</div>
         </div>
@@ -217,7 +305,7 @@
       </a>
 
       <!-- Industry Satellite -->
-      <a href="articles/unreal-engine-5-future" class="guide-card" data-category="industry">
+      <a href="articles/unreal-engine-5-future.html" class="guide-card" data-category="industry">
         <div style="height: 180px; background-image: url('assets/unreal_engine.png'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: var(--accent-purple); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Engine Tech</div>
         </div>
@@ -267,6 +355,6 @@
     <span id="toast-text"></span>
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js" defer></script>
 </body>
 </html>

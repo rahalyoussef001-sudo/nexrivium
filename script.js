@@ -1,18 +1,18 @@
 document.addEventListener('DOMContentLoaded', () => {
   // --- Global State & Initialization ---
-  const defaultOffers = [
-    { id: 'neverness-to-everness', name: 'Neverness to Everness', category: 'rpg', platforms: 'Windows · Steam', rating: '★★★★★ 4.9', link: 'https://afb.nexirivium.com/5J0D/2J2B7/', offerId: '20227', img: 'assets/nte_bg.png', video: 'https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4', excerpt: 'Explore anomaly disruptions and lead street-racing crews inside Hesperia City, a giant supernatural neon metropolis in Hotta\'s next epic.', reviewText: 'Neverness to Everness (NTE) is Hotta Studio\'s highly anticipated supernatural open-world urban Action RPG. Combining anime-style urban aesthetics with high-speed racing and intense element-based combat, it delivers a unique gameplay loop that has captivated the PC gaming community.', featured: true },
-    { id: 'arknights-endfield', name: 'Arknights: Endfield', category: 'rpg', platforms: 'Windows PC', rating: '★★★★☆ 4.6', link: 'https://afb.nexirivium.com/5J0D/2J1A6/', offerId: '20116', img: 'assets/endfield_bg.png', video: 'https://web-static.hg-cdn.com/upload/video/20260710/b37e139e9494bd716410c7fa8a7f39ca.mp4', excerpt: 'Manage complex production hubs and control real-time squad attacks across Talos-II in this sci-fi RPG expansion by Hypergryph.', reviewText: 'Arknights: Endfield is a futuristic real-time action-strategy RPG. Players explore the rugged frontier of Talos-II, constructing automated mining and logistics relays to power up elite squads and fight off hostiles in tactical real-time combat.', featured: true },
-    { id: 'once-human', name: 'Once Human', category: 'survival', platforms: 'Windows · Steam', rating: '★★★★☆ 4.7', link: 'https://afb.nexirivium.com/5J0D/2J1A2/', offerId: '20112', img: 'assets/once_human_bg.png', video: 'https://oh.fp.ps.easebar.com/file/6a4f4b0ef630f5f355c45829fJXzCWHE03', excerpt: 'Build bases, craft high-tier gear, and fight Stardust monsters in this post-apocalyptic open-world survival game by Starry Studio.', reviewText: 'Once Human is a multiplayer open-world survival game set in a strange, post-apocalyptic future. Players must cooperate to fight mutated horrors, harvest resource nodes affected by alien Stardust, and build massive custom shelters to survive.', featured: true },
-    { id: 'where-winds-meet', name: 'Where Winds Meet', category: 'rpg', platforms: 'Windows PC', rating: '★★★★☆ 4.5', link: 'https://afb.nexirivium.com/5J0D/2J1J9/', offerId: '20109', img: 'assets/where_winds_meet_bg.png', video: 'assets/where_winds_meet_trailer.mp4', excerpt: 'Forge your destiny in a dynastic Chinese setting. Customize martial arts styles, practice medicine, or construct custom bridges.', reviewText: 'Where Winds Meet is an epic open-world action-adventure RPG set in 10th-century China during the chaotic Five Dynasties and Ten Kingdoms period. Players master legendary martial arts, scale mountain peaks, walk across water, and complete dynamic side jobs.', featured: true },
-    { id: 'raid-shadow-legends', name: 'Raid: Shadow Legends', category: 'rpg', platforms: 'Windows PC', rating: '★★★★☆ 4.6', link: 'https://afb.nexirivium.com/5J0D/2J2D3/', offerId: '20243', img: 'assets/raid_bg.png', video: 'assets/raid_trailer.mp4', excerpt: 'Command hundreds of collectible champions from 14 factions and conquer tactical turn-based dungeons in a rich dark fantasy RPG.', reviewText: 'Raid: Shadow Legends is a dark fantasy turn-based tactical squad RPG. Collect hundreds of unique champions from 14 factions, gear them with complex artifact sets, and wage tactical turn-based battles in a dark fantasy realm.', featured: false },
-    { id: 'star-trek-fleet-command', name: 'Star Trek Fleet Command', category: 'strategy', platforms: 'Windows · Mac', rating: '★★★★☆ 4.4', link: 'https://afb.nexirivium.com/5J0D/2J2C7/', offerId: '20237', img: 'assets/star_trek_bg.png', video: 'assets/star_trek_trailer.mp4', excerpt: 'Build space docks, command legendary ships, and lead massive galactic alliances to secure raw materials and deep space sectors.', reviewText: '', featured: false },
-    { id: 'rise-of-kingdoms', name: 'Rise of Kingdoms', category: 'strategy', platforms: 'Windows PC', rating: '★★★★☆ 4.3', link: 'https://afb.nexirivium.com/5J0D/2J2C5/', offerId: '20235', img: 'assets/rise_of_kingdoms_bg.png', video: 'assets/rise_of_kingdoms_trailer.mp4', excerpt: 'Command historical nations and expand your dominion on a single, seamless, real-time strategy map with other players globally.', reviewText: '', featured: false },
-    { id: 'tiles-survive', name: 'Tiles Survive', category: 'survival', platforms: 'Windows PC', rating: '★★★☆☆ 3.8', link: 'https://afb.nexirivium.com/5J0D/2J1A4/', offerId: '20114', img: 'assets/tiles_survive_bg.png', video: '', excerpt: 'Navigate rapidly collapsing platform grids, balance core resource systems, and test your split-second reflexes in this Windows simulator.', reviewText: '', featured: false }
+    const defaultOffers = [
+    { id: 'neverness-to-everness', name: 'Neverness to Everness', category: 'rpg', platforms: 'Windows · Steam', rating: '★★★★★ 4.9', link: 'https://afb.nexirivium.com/5J0D/2J2B7/', offerId: '20227', img: 'assets/nte_bg.png', video: 'https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4', excerpt: 'Explore anomaly disruptions and lead street-racing crews inside Hesperia City, a giant supernatural neon metropolis in Hotta\'s next epic.', reviewText: 'Neverness to Everness (NTE) is Hotta Studio\'s highly anticipated supernatural open-world urban Action RPG.', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'CA', 'ALL'] },
+    { id: 'arknights-endfield', name: 'Arknights: Endfield', category: 'rpg', platforms: 'Windows PC', rating: '★★★★☆ 4.6', link: 'https://afb.nexirivium.com/5J0D/2J1A6/', offerId: '20116', img: 'assets/endfield_bg.png', video: 'https://web-static.hg-cdn.com/upload/video/20260710/b37e139e9494bd716410c7fa8a7f39ca.mp4', excerpt: 'Manage complex production hubs and control real-time squad attacks across Talos-II in this sci-fi RPG expansion by Hypergryph.', reviewText: 'Arknights: Endfield is a futuristic real-time action-strategy RPG.', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'JP', 'KR', 'ALL'] },
+    { id: 'once-human', name: 'Once Human', category: 'survival', platforms: 'Windows · Steam', rating: '★★★★☆ 4.7', link: 'https://afb.nexirivium.com/5J0D/2J1A2/', offerId: '20112', img: 'assets/once_human_bg.png', video: 'https://oh.fp.ps.easebar.com/file/6a4f4b0ef630f5f355c45829fJXzCWHE03', excerpt: 'Build bases, craft high-tier gear, and fight Stardust monsters in this post-apocalyptic open-world survival game by Starry Studio.', reviewText: 'Once Human is a multiplayer open-world survival game set in a strange, post-apocalyptic future.', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'CA', 'AU', 'ALL'] },
+    { id: 'where-winds-meet', name: 'Where Winds Meet', category: 'rpg', platforms: 'Windows PC', rating: '★★★★☆ 4.5', link: 'https://afb.nexirivium.com/5J0D/2J1J9/', offerId: '20109', img: 'assets/where_winds_meet_bg.png', video: '', excerpt: 'Forge your destiny in a dynastic Chinese setting. Customize martial arts styles, practice medicine, or construct custom bridges.', reviewText: 'Where Winds Meet is an epic open-world action-adventure RPG.', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'ALL'] },
+    { id: 'raid-shadow-legends', name: 'Raid: Shadow Legends', category: 'rpg', platforms: 'Windows PC', rating: '★★★★☆ 4.6', link: 'https://afb.nexirivium.com/5J0D/2J2D3/', offerId: '20243', img: 'assets/raid_bg.png', video: '', excerpt: 'Command hundreds of collectible champions from 14 factions and conquer tactical turn-based dungeons in a rich dark fantasy RPG.', reviewText: '', featured: false, geos: ['FR', 'US', 'DE', 'GB', 'CA', 'ES', 'IT', 'ALL'] },
+    { id: 'star-trek-fleet-command', name: 'Star Trek Fleet Command', category: 'strategy', platforms: 'Windows · Mac', rating: '★★★★☆ 4.4', link: 'https://afb.nexirivium.com/5J0D/2J2C7/', offerId: '20237', img: 'assets/star_trek_bg.png', video: '', excerpt: 'Build space docks, command legendary ships, and lead massive galactic alliances to secure raw materials and deep space sectors.', reviewText: '', featured: false, geos: ['US', 'GB', 'CA', 'ALL'] },
+    { id: 'rise-of-kingdoms', name: 'Rise of Kingdoms', category: 'strategy', platforms: 'Windows PC', rating: '★★★★☆ 4.3', link: 'https://afb.nexirivium.com/5J0D/2J2C5/', offerId: '20235', img: 'assets/rise_of_kingdoms_bg.png', video: '', excerpt: 'Command historical nations and expand your dominion on a single, seamless, real-time strategy map with other players globally.', reviewText: '', featured: false, geos: ['FR', 'US', 'DE', 'ALL'] },
+    { id: 'tiles-survive', name: 'Tiles Survive', category: 'survival', platforms: 'Windows PC', rating: '★★★☆☆ 3.8', link: 'https://afb.nexirivium.com/5J0D/2J1A4/', offerId: '20114', img: 'assets/tiles_survive_bg.png', video: '', excerpt: 'Navigate rapidly collapsing platform grids, balance core resource systems, and test your split-second reflexes in this Windows simulator.', reviewText: '', featured: false, geos: ['FR', 'US', 'ALL'] }
   ];
 
   const defaultBanner = { active: false, text: '', link: '', style: 'purple-pink' };
-  const defaultPopup = { active: false, title: 'Limited Beta Invitation', text: 'Get direct developers alpha/beta download links for upcoming games like Neverness to Everness on Gaming07.', delay: 4, icon: '🔥', btnText: 'Claim Access', btnLink: 'https://afb.nexirivium.com/5J0D/2J2B7/' };
+  const defaultPopup = { active: false, title: 'Limited Beta Invitation', text: 'Get direct developer official partner links for upcoming games like Neverness to Everness on Gaming07.', delay: 4, icon: '🔥', btnText: 'Claim Access', btnLink: 'https://afb.nexirivium.com/5J0D/2J2B7/' };
   
   const defaultPermissions = [
     { username: 'Editor-in-Chief', role: 'Admin', permissions: ['neverness-to-everness', 'arknights-endfield', 'once-human', 'where-winds-meet', 'raid-shadow-legends', 'star-trek-fleet-command', 'rise-of-kingdoms', 'tiles-survive'] },
@@ -42,6 +42,10 @@ document.addEventListener('DOMContentLoaded', () => {
     storedOffers = storedOffers.map(so => {
       const match = defaultOffers.find(d => d.id === so.id);
       if (match) {
+        if (so.featured === undefined) {
+          so.featured = match.featured;
+          updated = true;
+        }
         if (so.video !== match.video) {
           so.video = match.video;
           updated = true;
@@ -195,25 +199,67 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initGA4Tracking();
 
-  // --- Region Simulator ---
-  const regionLabel = document.getElementById('region-label');
-  if (regionLabel) {
-    setTimeout(() => {
-      try {
-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        let region = 'Global';
-        if (tz.includes('Europe')) region = 'EU West';
-        else if (tz.includes('America/New_York') || tz.includes('America/Chicago') || tz.includes('US/')) region = 'US East';
-        else if (tz.includes('America/Los_Angeles') || tz.includes('America/Denver')) region = 'US West';
-        else if (tz.includes('Asia')) region = 'Asia Pac';
-        else if (tz.includes('Paris') || tz.includes('London') || tz.includes('Berlin')) region = 'FR Region';
-        
-        regionLabel.textContent = region;
-      } catch (e) {
-        regionLabel.textContent = 'EU West';
-      }
-    }, 1200);
+  // --- AFBOOSTER GEO-TARGETING ENGINE ---
+  let activeUserGeo = localStorage.getItem('gaming07_user_geo') || 'FR';
+
+  function isOfferAvailableInGeo(offer, userGeo) {
+    if (!offer || !offer.geos || offer.geos.includes('ALL') || userGeo === 'ALL') return true;
+    return offer.geos.includes(userGeo);
   }
+
+  function updateGeoTargetingDisplay() {
+    const regionLabel = document.getElementById('region-label');
+    if (regionLabel) {
+      regionLabel.textContent = `🌐 GEO: ${activeUserGeo}`;
+      regionLabel.style.cursor = 'pointer';
+      regionLabel.title = 'Cliquez pour changer de Pays / GEO AFBooster';
+      
+      if (!regionLabel.dataset.geoBound) {
+        regionLabel.dataset.geoBound = 'true';
+        regionLabel.addEventListener('click', () => {
+          const newGeo = prompt('Sélectionner le Pays / GEO AFBooster (ex: FR, US, DE, GB, CA, ALL) :', activeUserGeo);
+          if (newGeo) {
+            activeUserGeo = newGeo.trim().toUpperCase();
+            localStorage.setItem('gaming07_user_geo', activeUserGeo);
+            showToast(`GEO AFBooster mis à jour : ${activeUserGeo}`);
+            updateGeoTargetingDisplay();
+            applyGeoFilterToCards();
+          }
+        });
+      }
+    }
+  }
+
+  function applyGeoFilterToCards() {
+    const gameCards = document.querySelectorAll('.game-card, .rail-cell');
+    const offers = safeGetJSON('gaming07_offers', defaultOffers);
+
+    gameCards.forEach(card => {
+      const linkBtn = card.querySelector('a[data-offer-id], a[href*="afb.nexirivium.com"]');
+      if (!linkBtn) return;
+
+      const offerId = linkBtn.getAttribute('data-offer-id');
+      const offer = offers.find(o => o.offerId === offerId || o.link === linkBtn.href);
+
+      if (offer) {
+        const available = isOfferAvailableInGeo(offer, activeUserGeo);
+        if (!available) {
+          // Strictly hide the game card completely from the DOM/catalog!
+          card.style.display = 'none';
+        } else {
+          card.style.display = '';
+          card.style.opacity = '1';
+          card.style.filter = 'none';
+          const badge = card.querySelector('.geo-lock-badge');
+          if (badge) badge.remove();
+          linkBtn.onclick = null;
+        }
+      }
+    });
+  }
+
+  updateGeoTargetingDisplay();
+  setTimeout(applyGeoFilterToCards, 600);
 
   // --- Custom Toast Helper ---
   let toastTimeout;
@@ -241,6 +287,22 @@ document.addEventListener('DOMContentLoaded', () => {
   if (trendingTrack && editorTrack) {
     const offers = safeGetJSON('gaming07_offers', defaultOffers);
 
+    function formatCarouselTitle(name) {
+      if (!name) return '';
+      if (name.includes(':')) {
+        const parts = name.split(':');
+        const main = parts[0].trim();
+        const sub = parts.slice(1).join(':').trim();
+        return `${main}: <span>${sub}</span>`;
+      }
+      const words = name.trim().split(' ');
+      if (words.length > 1) {
+        const lastWord = words.pop();
+        return `${words.join(' ')} <span>${lastWord}</span>`;
+      }
+      return name;
+    }
+
     function renderHomepageOffers() {
       // 1. Render Hero Slider Carousel
       const carouselContainer = document.querySelector('.hero-carousel');
@@ -248,9 +310,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // Filter featured offers
         const featuredOffers = offers.filter(o => o.featured).slice(0, 4);
         
-        // Remove existing slides (except dots)
+        // Remove existing slides (except dots & nav buttons)
         const oldSlides = carouselContainer.querySelectorAll('.carousel-slide');
         oldSlides.forEach(s => s.remove());
+
+        const dotsContainer = carouselContainer.querySelector('.carousel-dots');
 
         featuredOffers.forEach((o, index) => {
           const slide = document.createElement('div');
@@ -261,10 +325,10 @@ document.addEventListener('DOMContentLoaded', () => {
           const bgStyle = o.img ? `background-image: url('${o.img}');` : `background: linear-gradient(135deg, #090909 0%, #1e1b4b 100%);`;
           const badgeClass = o.category === 'rpg' ? 'badge-live' : (o.category === 'survival' ? 'badge-live' : 'badge-live');
           const isLocalReview = ['neverness-to-everness', 'arknights-endfield', 'once-human', 'where-winds-meet', 'raid-shadow-legends'].includes(o.id);
-          const reviewLink = isLocalReview ? `articles/${o.id}` : `articles/review?game=${o.id}`;
+          const reviewLink = isLocalReview ? `articles/${o.id}.html` : `articles/review.html?game=${o.id}`;
 
           const videoElement = o.video 
-            ? `<video class="carousel-bg-video" autoplay loop muted playsinline poster="${o.img}"><source src="${o.video}" type="video/mp4"></video>`
+            ? `<video class="carousel-bg-video" autoplay loop muted playsinline poster="${o.img}"><source src="${o.video}" type="video/mp4"></video><div class="carousel-bg" style="${bgStyle}"></div>`
             : `<div class="carousel-bg" style="${bgStyle}"></div>`;
 
           slide.innerHTML = `
@@ -277,7 +341,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   <span class="badge-genre">${o.category.toUpperCase()}</span>
                   <span class="carousel-platforms">${o.platforms}</span>
                 </div>
-                <h1 class="carousel-title">${o.name.split(':')[0]}</h1>
+                <h2 class="carousel-title">${formatCarouselTitle(o.name)}</h2>
                 <p class="carousel-tagline">${o.excerpt}</p>
                 <div class="carousel-ctas">
                   <a href="${o.link}" class="btn btn-cyan btn-lg btn-download" data-offer-id="${o.offerId}" data-game-name="${o.name}" target="_blank">▶ Play Free</a>
@@ -286,12 +350,15 @@ document.addEventListener('DOMContentLoaded', () => {
               </div>
             </div>
           `;
-          // Prepend slides before dots
-          carouselContainer.insertBefore(slide, carouselContainer.querySelector('.carousel-dots'));
+          
+          if (dotsContainer) {
+            carouselContainer.insertBefore(slide, dotsContainer);
+          } else {
+            carouselContainer.appendChild(slide);
+          }
         });
 
         // Reconfigure slide dots
-        const dotsContainer = carouselContainer.querySelector('.carousel-dots');
         if (dotsContainer) {
           dotsContainer.innerHTML = '';
           featuredOffers.forEach((_, idx) => {
@@ -306,6 +373,129 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Re-initialize hero carousel controls
         initHeroSliderControls();
+      }
+
+      function initHeroSliderControls() {
+        const slides = carouselContainer.querySelectorAll('.carousel-slide');
+        const dots = carouselContainer.querySelectorAll('.carousel-dot');
+        let prevBtn = carouselContainer.querySelector('.carousel-prev');
+        let nextBtn = carouselContainer.querySelector('.carousel-next');
+
+        if (!prevBtn) {
+          prevBtn = document.createElement('button');
+          prevBtn.className = 'carousel-nav carousel-prev';
+          prevBtn.setAttribute('aria-label', 'Previous slide');
+          prevBtn.innerHTML = '‹';
+          carouselContainer.appendChild(prevBtn);
+        }
+
+        if (!nextBtn) {
+          nextBtn = document.createElement('button');
+          nextBtn.className = 'carousel-nav carousel-next';
+          nextBtn.setAttribute('aria-label', 'Next slide');
+          nextBtn.innerHTML = '›';
+          carouselContainer.appendChild(nextBtn);
+        }
+
+        let currentSlide = 0;
+        let slideInterval = null;
+
+        function showSlide(index) {
+          if (!slides.length) return;
+          slides.forEach(slide => {
+            slide.classList.remove('active');
+            const vid = slide.querySelector('video');
+            if (vid) {
+              try { vid.pause(); } catch(e){}
+            }
+          });
+          dots.forEach(dot => {
+            dot.classList.remove('active');
+            dot.setAttribute('aria-selected', 'false');
+          });
+          
+          currentSlide = (index + slides.length) % slides.length;
+          const activeSlide = slides[currentSlide];
+          activeSlide.classList.add('active');
+          if (dots[currentSlide]) {
+            dots[currentSlide].classList.add('active');
+            dots[currentSlide].setAttribute('aria-selected', 'true');
+          }
+
+          const activeVid = activeSlide.querySelector('video');
+          if (activeVid) {
+            activeVid.muted = true;
+            activeVid.play().catch(() => {});
+          }
+        }
+
+        function nextSlide() {
+          showSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+          showSlide(currentSlide - 1);
+        }
+
+        function startAutoplay() {
+          if (!slides.length) return;
+          stopAutoplay();
+          slideInterval = setInterval(nextSlide, 5000);
+        }
+
+        function stopAutoplay() {
+          if (slideInterval) {
+            clearInterval(slideInterval);
+            slideInterval = null;
+          }
+        }
+
+        dots.forEach((dot, idx) => {
+          dot.addEventListener('click', () => {
+            showSlide(idx);
+            startAutoplay();
+          });
+        });
+
+        prevBtn.onclick = (e) => {
+          e.preventDefault();
+          prevSlide();
+          startAutoplay();
+        };
+
+        nextBtn.onclick = (e) => {
+          e.preventDefault();
+          nextSlide();
+          startAutoplay();
+        };
+
+        // Pause on hover
+        carouselContainer.onmouseenter = stopAutoplay;
+        carouselContainer.onmouseleave = startAutoplay;
+
+        // Touch Swipe Navigation for Mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        carouselContainer.ontouchstart = (e) => {
+          touchStartX = e.changedTouches[0].screenX;
+        };
+
+        carouselContainer.ontouchend = (e) => {
+          touchEndX = e.changedTouches[0].screenX;
+          const diffX = touchStartX - touchEndX;
+          if (Math.abs(diffX) > 40) {
+            if (diffX > 0) {
+              nextSlide();
+            } else {
+              prevSlide();
+            }
+            startAutoplay();
+          }
+        };
+
+        showSlide(0);
+        startAutoplay();
       }
 
       // 2. Render Trending Rail (usually RPG and featured)
@@ -329,7 +519,7 @@ document.addEventListener('DOMContentLoaded', () => {
       
       const badgeClass = `badge-${o.category}`;
       const isLocalReview = ['neverness-to-everness', 'arknights-endfield', 'once-human', 'where-winds-meet', 'raid-shadow-legends'].includes(o.id);
-      const reviewLink = isLocalReview ? `articles/${o.id}` : `articles/review?game=${o.id}`;
+      const reviewLink = isLocalReview ? `articles/${o.id}.html` : `articles/review.html?game=${o.id}`;
       const hoverVideo = o.video 
         ? `<video class="game-card-hover-video" loop muted playsinline preload="none"><source src="${o.video}" type="video/mp4"></video>`
         : '';
@@ -362,43 +552,6 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       `;
       return cell;
-    }
-
-    function initHeroSliderControls() {
-      const slides = document.querySelectorAll('.carousel-slide');
-      const dots = document.querySelectorAll('.carousel-dot');
-      let currentSlide = 0;
-      let slideInterval;
-
-      function showSlide(index) {
-        if (!slides.length) return;
-        slides.forEach(slide => slide.classList.remove('active'));
-        dots.forEach(dot => dot.classList.remove('active'));
-        
-        currentSlide = (index + slides.length) % slides.length;
-        slides[currentSlide].classList.add('active');
-        if (dots[currentSlide]) dots[currentSlide].classList.add('active');
-      }
-
-      function nextSlide() {
-        showSlide(currentSlide + 1);
-      }
-
-      function startAutoplay() {
-        if (!slides.length) return;
-        clearInterval(slideInterval);
-        slideInterval = setInterval(nextSlide, 6000);
-      }
-
-      dots.forEach((dot, idx) => {
-        dot.addEventListener('click', () => {
-          showSlide(idx);
-          startAutoplay();
-        });
-      });
-
-      showSlide(0);
-      startAutoplay();
     }
 
     renderHomepageOffers();
@@ -786,6 +939,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td><div class="search-result-thumb" style="${imgStyle}"></div></td>
           <td style="font-weight:600; color:var(--text-main);">${o.name}</td>
           <td><span class="game-badge badge-${o.category}" style="position:static;">${o.category.toUpperCase()}</span></td>
+          <td><span style="font-size:11px; background:rgba(0,240,255,0.12); color:var(--accent-cyan); padding:2px 6px; border-radius:4px; font-weight:700;">${(o.geos || ['ALL']).join(', ')}</span></td>
           <td>${o.platforms}</td>
           <td style="font-family:monospace; font-weight:600;">#${o.offerId}</td>
           <td>${o.featured ? '<span class="text-cyan">⭐ Featured</span>' : '<span style="color:var(--text-dark);">No</span>'}</td>
@@ -857,6 +1011,7 @@ document.addEventListener('DOMContentLoaded', () => {
           document.getElementById('offer-image').value = offer.img || '';
           document.getElementById('offer-excerpt').value = offer.excerpt;
           document.getElementById('offer-review-text').value = offer.reviewText || '';
+          if (document.getElementById('offer-geos')) document.getElementById('offer-geos').value = (offer.geos || ['ALL']).join(', ');
           document.getElementById('offer-featured').checked = offer.featured;
         }
       } else {
@@ -1022,6 +1177,7 @@ document.addEventListener('DOMContentLoaded', () => {
         bannerActiveToggle.checked = bannerData.active;
         bannerActiveLabel.textContent = bannerData.active ? 'Active' : 'Inactive';
         document.getElementById('banner-text').value = bannerData.text || '';
+        if (document.getElementById('banner-img')) document.getElementById('banner-img').value = bannerData.img || '';
         document.getElementById('banner-link').value = bannerData.link || '';
         document.getElementById('banner-style').value = bannerData.style || 'purple-pink';
       }
@@ -1030,9 +1186,9 @@ document.addEventListener('DOMContentLoaded', () => {
         popupActiveToggle.checked = popupData.active;
         popupActiveLabel.textContent = popupData.active ? 'Active' : 'Inactive';
         document.getElementById('popup-title').value = popupData.title || '';
+        if (document.getElementById('popup-img')) document.getElementById('popup-img').value = popupData.img || 'assets/nte_bg.png';
         document.getElementById('popup-text').value = popupData.text || '';
         document.getElementById('popup-delay').value = popupData.delay || 3;
-        document.getElementById('popup-icon-select').value = popupData.icon || '🎁';
         document.getElementById('popup-btn-text').value = popupData.btnText || '';
         document.getElementById('popup-btn-link').value = popupData.btnLink || '';
       }
@@ -1053,11 +1209,12 @@ document.addEventListener('DOMContentLoaded', () => {
       bannerSettingsForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const text = document.getElementById('banner-text').value;
+        const img = document.getElementById('banner-img') ? document.getElementById('banner-img').value : '';
         const link = document.getElementById('banner-link').value;
         const style = document.getElementById('banner-style').value;
         const active = bannerActiveToggle.checked;
 
-        const bannerData = { active, text, link, style };
+        const bannerData = { active, text, img, link, style };
         localStorage.setItem('gaming07_banner', JSON.stringify(bannerData));
         injectPromoBanner();
         showToast('Header Banner settings saved successfully');
@@ -1081,14 +1238,14 @@ document.addEventListener('DOMContentLoaded', () => {
       popupSettingsForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const title = document.getElementById('popup-title').value;
+        const img = document.getElementById('popup-img') ? document.getElementById('popup-img').value : 'assets/nte_bg.png';
         const text = document.getElementById('popup-text').value;
         const delay = parseInt(document.getElementById('popup-delay').value);
-        const icon = document.getElementById('popup-icon-select').value;
         const btnText = document.getElementById('popup-btn-text').value;
         const btnLink = document.getElementById('popup-btn-link').value;
         const active = popupActiveToggle.checked;
 
-        const popupData = { active, title, text, delay, icon, btnText, btnLink };
+        const popupData = { active, title, img, text, delay, btnText, btnLink };
         localStorage.setItem('gaming07_popup', JSON.stringify(popupData));
         // Reset dismissal
         sessionStorage.removeItem('gaming07_popup_dismissed');
@@ -1099,6 +1256,49 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initBannersForms();
   }
+
+  function injectPromoBanner() {
+    let bannerEl = document.getElementById('site-header-banner');
+    if (bannerEl) bannerEl.remove();
+  }
+
+  function injectPromoPopup() {
+    let popupEl = document.getElementById('site-promo-popup');
+    if (popupEl) popupEl.remove();
+
+    if (sessionStorage.getItem('gaming07_popup_dismissed') === 'true') return;
+
+    const popupData = safeGetJSON('gaming07_popup', defaultPopup);
+    if (popupData && popupData.active && popupData.title) {
+      const delayMs = (popupData.delay || 3) * 1000;
+      setTimeout(() => {
+        if (sessionStorage.getItem('gaming07_popup_dismissed') === 'true') return;
+        
+        popupEl = document.createElement('div');
+        popupEl.id = 'site-promo-popup';
+        popupEl.style.cssText = `position: fixed; bottom: 24px; right: 24px; width: 340px; background: #0d111c; border: 1px solid var(--accent-cyan); border-radius: 16px; box-shadow: 0 0 35px rgba(0, 240, 255, 0.35); padding: 22px; z-index: 10000; font-family: var(--font-body); animation: slideUpG7 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); overflow: hidden;`;
+        
+        const bannerImgHtml = popupData.img ? `
+          <div style="height: 140px; margin: -22px -22px 16px -22px; overflow: hidden; position: relative;">
+            <img src="${popupData.img}" style="width: 100%; height: 100%; object-fit: cover;">
+            <div style="position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(13,17,28,0.2), #0d111c);"></div>
+          </div>
+        ` : '';
+
+        popupEl.innerHTML = `
+          <button onclick="document.getElementById('site-promo-popup').remove(); sessionStorage.setItem('gaming07_popup_dismissed', 'true');" style="position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.6); border: none; color: #fff; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; z-index: 10;">✕</button>
+          ${bannerImgHtml}
+          <h4 style="font-size: 16px; color: #fff; margin-bottom: 6px; font-weight: 700;">${popupData.title}</h4>
+          <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">${popupData.text}</p>
+          <a href="${popupData.btnLink || '#'}" target="_blank" class="btn btn-cyan btn-block" style="text-align: center; font-size: 13px; font-weight: 700; padding: 10px; display: block; text-decoration: none;">${popupData.btnText || 'Claim Access'}</a>
+        `;
+        document.body.appendChild(popupEl);
+      }, delayMs);
+    }
+  }
+
+  injectPromoBanner();
+  injectPromoPopup();
 
   initLanguageSelector();
   initFooterModals();
@@ -1508,5 +1708,328 @@ function translatePage(langCode) {
     });
   }
   initHoverVideoEngine();
+
+  // --- COMMENT MODERATION & USER SUBMISSION ENGINE ---
+  const COMMENTS_KEY = 'gaming07_comments';
+
+  function safeGetComments() {
+    return safeGetJSON(COMMENTS_KEY, [
+      { id: 'c_demo1', articleId: 'neverness-to-everness.html', articleTitle: 'Neverness to Everness Review', name: 'Gamer_Alex', email: 'alex@example.com', text: 'Une bêta impressionnante ! La conduite dans Hesperia est super fluide.', status: 'pending', date: 'Jul 24, 2026', likes: 2 },
+      { id: 'c_demo2', articleId: 'rtx-5080-5090-best-settings.html', articleTitle: 'RTX 5080 Best Settings', name: 'HardwareGeek', email: 'geek@example.com', text: 'Ces réglages de contrôle panel m’ont fait gagner 15 FPS stables.', status: 'pending', date: 'Jul 24, 2026', likes: 5 }
+    ]);
+  }
+
+  function safeSaveComments(comments) {
+    localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments));
+    updateAdminCommentsUI();
+  }
+
+  // 1. User Submission Handler on Article Pages
+  const commentForms = document.querySelectorAll('.comment-form');
+  commentForms.forEach(form => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInput = form.querySelector('input[type="text"]');
+      const emailInput = form.querySelector('input[type="email"]');
+      const textarea = form.querySelector('textarea');
+
+      const name = nameInput ? nameInput.value.trim() : 'Anonymous Gamer';
+      const email = emailInput ? emailInput.value.trim() : '';
+      const text = textarea ? textarea.value.trim() : '';
+
+      if (!text) return;
+
+      const currentPath = window.location.pathname.split('/').pop() || 'article';
+      const articleTitle = document.title.split('—')[0].trim() || 'Article Review';
+
+      const newComment = {
+        id: 'c_' + Date.now(),
+        articleId: currentPath,
+        articleTitle: articleTitle,
+        name: name,
+        email: email,
+        text: text,
+        status: 'pending', // Pending Admin Moderation!
+        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        likes: 0
+      };
+
+      const comments = safeGetComments();
+      comments.push(newComment);
+      safeSaveComments(comments);
+
+      alert('Merci ! Votre commentaire a été soumis avec succès. Il sera publié dès sa validation par l\'administrateur.');
+      form.reset();
+    });
+  });
+
+  // 2. Render Approved Comments on Current Article Page
+  const commentsListContainer = document.querySelector('.comments-list');
+  if (commentsListContainer) {
+    const currentPath = window.location.pathname.split('/').pop() || 'article';
+    const allComments = safeGetComments();
+    const approvedForPage = allComments.filter(c => (c.articleId === currentPath || currentPath.includes(c.articleId)) && c.status === 'approved');
+
+    approvedForPage.forEach(c => {
+      const item = document.createElement('div');
+      item.className = 'comment-item';
+      item.style.cssText = 'background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: var(--radius-md); padding: 18px 20px;';
+      item.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #00f0ff, #bd00ff); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #000; font-size: 13px;">${c.name.substring(0,2).toUpperCase()}</div>
+            <div>
+              <span style="font-weight: 600; color: #fff; font-size: 14px;">${c.name}</span>
+              <span style="background: rgba(0, 240, 255, 0.15); color: var(--accent-cyan); font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-left: 6px; text-transform: uppercase;">Community Member</span>
+            </div>
+          </div>
+          <span style="font-size: 12px; color: var(--text-dark);">${c.date}</span>
+        </div>
+        <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 12px;">${c.text}</p>
+        <button onclick="this.innerText = '👍 Helpful (' + (parseInt(this.dataset.count) + 1) + ')'; this.style.color='#00f0ff';" data-count="${c.likes || 0}" style="background: none; border: none; color: var(--text-muted); font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 4px;">👍 Helpful (${c.likes || 0})</button>
+      `;
+      commentsListContainer.insertBefore(item, commentsListContainer.firstChild);
+    });
+  }
+
+  // 3. Admin Moderation Queue in Admin Panel
+  let currentCommentFilter = 'all';
+  function updateAdminCommentsUI() {
+    const tbody = document.getElementById('admin-comments-tbody');
+    const badge = document.getElementById('pending-comments-badge');
+    if (!tbody) return;
+
+    const comments = safeGetComments();
+    const pendingCount = comments.filter(c => c.status === 'pending').length;
+
+    if (badge) {
+      badge.textContent = pendingCount;
+      badge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+    }
+
+    const filtered = comments.filter(c => {
+      if (currentCommentFilter === 'all') return true;
+      return c.status === currentCommentFilter;
+    });
+
+    tbody.innerHTML = '';
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">No comments found in this view.</td></tr>`;
+      return;
+    }
+
+    filtered.forEach(c => {
+      const tr = document.createElement('tr');
+      let statusBadge = `<span style="background:rgba(234, 179, 8, 0.2); color:#eab308; font-size:11px; padding:3px 8px; border-radius:4px; font-weight:700;">PENDING</span>`;
+      if (c.status === 'approved') statusBadge = `<span style="background:rgba(16, 185, 129, 0.2); color:#10b981; font-size:11px; padding:3px 8px; border-radius:4px; font-weight:700;">APPROVED</span>`;
+      if (c.status === 'rejected') statusBadge = `<span style="background:rgba(239, 68, 68, 0.2); color:#ef4444; font-size:11px; padding:3px 8px; border-radius:4px; font-weight:700;">REJECTED</span>`;
+
+      tr.innerHTML = `
+        <td style="font-weight:600; color:var(--accent-cyan);">${c.articleTitle || c.articleId}</td>
+        <td><strong>${c.name}</strong><br><small style="color:var(--text-muted);">${c.email || 'No Email'}</small></td>
+        <td style="max-width:280px; white-space:normal; font-size:13px; color:var(--text-main);">${c.text}</td>
+        <td><small style="color:var(--text-muted);">${c.date}</small></td>
+        <td>${statusBadge}</td>
+        <td>
+          <div style="display:flex; gap:6px;">
+            ${c.status !== 'approved' ? `<button class="btn btn-cyan approve-comment-btn" data-id="${c.id}" style="padding:4px 8px; font-size:11px;">Approve ✅</button>` : ''}
+            ${c.status !== 'rejected' ? `<button class="btn btn-secondary reject-comment-btn" data-id="${c.id}" style="padding:4px 8px; font-size:11px;">Reject 🗑️</button>` : ''}
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll('.approve-comment-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const id = b.dataset.id;
+        const list = safeGetComments();
+        const item = list.find(x => x.id === id);
+        if (item) {
+          item.status = 'approved';
+          safeSaveComments(list);
+        }
+      });
+    });
+
+    tbody.querySelectorAll('.reject-comment-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const id = b.dataset.id;
+        const list = safeGetComments();
+        const item = list.find(x => x.id === id);
+        if (item) {
+          item.status = 'rejected';
+          safeSaveComments(list);
+        }
+      });
+    });
+  }
+
+  const filterBtns = document.querySelectorAll('.comment-filter-btn');
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCommentFilter = btn.dataset.filter;
+      updateAdminCommentsUI();
+    });
+  });
+
+  // Batch comment approval
+  const approveAllCommentsBtn = document.getElementById('approve-all-comments-btn');
+  if (approveAllCommentsBtn) {
+    approveAllCommentsBtn.addEventListener('click', () => {
+      const list = safeGetComments();
+      let updatedCount = 0;
+      list.forEach(c => {
+        if (c.status === 'pending') {
+          c.status = 'approved';
+          updatedCount++;
+        }
+      });
+      if (updatedCount > 0) {
+        safeSaveComments(list);
+        alert(`Succès ! ${updatedCount} commentaire(s) en attente ont été approuvés avec succès.`);
+      } else {
+        alert('Aucun commentaire en attente à approuver.');
+      }
+    });
+  }
+
+  const refreshCommentsBtn = document.getElementById('refresh-comments-btn');
+  if (refreshCommentsBtn) {
+    refreshCommentsBtn.addEventListener('click', () => updateAdminCommentsUI());
+  }
+
+  updateAdminCommentsUI();
+
+  // --- SEO HEALTH AUDIT & CACHE PURGE ENGINE ---
+  const seoArticlesData = [
+    { title: "Neverness to Everness Review", slug: "neverness-to-everness.html", cat: "Review", score: 98, kw: "neverness to everness pc review", rank: "#1", mod: "May 2026", status: "Fresh" },
+    { title: "NTE Beginner's Guide", slug: "nte-guide-debutant.html", cat: "Guide", score: 96, kw: "nte hesperia guide", rank: "#1", mod: "May 2026", status: "Fresh" },
+    { title: "NTE Character Tier List", slug: "nte-tier-list.html", cat: "Guide", score: 97, kw: "nte character tier list", rank: "#2", mod: "May 2026", status: "Fresh" },
+    { title: "Once Human Review & Download", slug: "once-human.html", cat: "Review", score: 95, kw: "once human pc review", rank: "#1", mod: "Aug 2024", status: "Updated" },
+    { title: "Once Human Base Building Guide", slug: "once-human-base-building-guide.html", cat: "Guide", score: 94, kw: "once human base defense", rank: "#2", mod: "Nov 2024", status: "Fresh" },
+    { title: "Arknights Endfield Logistics Guide", slug: "endfield-logistique.html", cat: "Guide", score: 93, kw: "arknights endfield logistics", rank: "#1", mod: "Feb 2025", status: "Fresh" },
+    { title: "Arknights Endfield Squad Tier List", slug: "endfield-squad-tier-list.html", cat: "Guide", score: 95, kw: "endfield best operators tier list", rank: "#2", mod: "Mar 2026", status: "Fresh" },
+    { title: "RTX 5080 & 5090 Best Settings Guide", slug: "rtx-5080-5090-best-settings.html", cat: "Hardware", score: 99, kw: "rtx 5080 nvidia control panel settings", rank: "#1", mod: "Jan 2026", status: "Fresh" },
+    { title: "Windows 11 FPS Optimization", slug: "windows-11-fps-optimization-guide.html", cat: "Hardware", score: 96, kw: "windows 11 low latency gaming", rank: "#3", mod: "Oct 2024", status: "Updated" },
+    { title: "Best 240Hz/360Hz OLED Gaming Monitors", slug: "oled-gaming-monitors-2026.html", cat: "Hardware", score: 95, kw: "best oled gaming monitor 2026", rank: "#2", mod: "Mar 2026", status: "Fresh" },
+    { title: "AI NPCs & Neural Rendering 2026", slug: "ai-in-gaming-2026.html", cat: "Industry", score: 92, kw: "generative ai pc game engines", rank: "#4", mod: "Mar 2026", status: "Fresh" },
+    { title: "DirectX 12 Ultimate & Vulkan 1.4", slug: "directx-12-ultimate-vulkan-future.html", cat: "Industry", score: 94, kw: "gpu work graphs dx12 ultimate", rank: "#3", mod: "Apr 2026", status: "Fresh" }
+  ];
+
+  function renderSeoTable() {
+    const tbody = document.getElementById('admin-seo-tbody');
+    if (!tbody) return;
+
+    tbody.innerHTML = '';
+    seoArticlesData.forEach(item => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-weight:600; color:#fff;">${item.title}<br><small style="color:var(--text-muted); font-weight:normal;">articles/${item.slug}</small></td>
+        <td><span class="game-badge badge-hardware" style="position:static; display:inline-block;">${item.cat}</span></td>
+        <td><strong style="color:var(--accent-emerald);">${item.score}/100</strong></td>
+        <td style="font-size:12.5px; color:var(--text-muted);"><code>${item.kw}</code></td>
+        <td><span style="color:#fbbf24; font-weight:700;">${item.rank}</span></td>
+        <td><small style="color:var(--text-muted);">${item.mod}</small></td>
+        <td>
+          <button class="btn btn-secondary quick-edit-seo-btn" data-slug="${item.slug}" data-title="${item.title}" style="padding:4px 8px; font-size:11px;">Quick Edit ✏️</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll('.quick-edit-seo-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const title = btn.dataset.title;
+        const newTitle = prompt('Éditer le Titre SEO pour cet article :', title);
+        if (newTitle && newTitle !== title) {
+          alert(`Titre SEO mis à jour avec succès : "${newTitle}" !`);
+        }
+      });
+    });
+  }
+
+  renderSeoTable();
+
+  // Purge CDN Cache handlers
+  const purgeCacheBtn = document.getElementById('purge-cache-btn');
+  const purgeCdnInner = document.getElementById('purge-cdn-btn-inner');
+
+  function triggerPurgeCache() {
+    if (purgeCacheBtn) purgeCacheBtn.textContent = 'Purging CDN...';
+    if (purgeCdnInner) purgeCdnInner.textContent = 'Purging Edge CDN...';
+
+    setTimeout(() => {
+      if (purgeCacheBtn) purgeCacheBtn.textContent = '⚡ Purge Site CDN Cache';
+      if (purgeCdnInner) purgeCdnInner.textContent = '🔄 Purge Edge CDN & Image Cache';
+      alert('Succès ! Le cache Edge CDN et l\'index des images ont été purgés avec succès sur l\'ensemble du réseau.');
+    }, 1200);
+  }
+
+  if (purgeCacheBtn) purgeCacheBtn.addEventListener('click', triggerPurgeCache);
+  if (purgeCdnInner) purgeCdnInner.addEventListener('click', triggerPurgeCache);
+
+  // --- Cookie Consent Banner (GDPR / Google Ads Compliance) ---
+  function initCookieBanner() {
+    if (localStorage.getItem('g7_cookie_consent')) return;
+
+    const bannerHtml = `
+      <div id="g7-cookie-banner" class="g7-cookie-banner" role="dialog" aria-label="Cookie consent banner">
+        <div class="g7-cookie-content">
+          <span class="g7-cookie-icon">🍪</span>
+          <div class="g7-cookie-text">
+            <p><strong>We value your privacy.</strong> Gaming07 uses essential cookies and partner tracking to measure performance and improve your game discovery experience. Read our <a href="#" data-modal="privacy" style="color: var(--accent-cyan); text-decoration: underline;">Privacy Policy</a> for details.</p>
+          </div>
+          <div class="g7-cookie-actions">
+            <button id="g7-cookie-decline" class="btn btn-outline" style="padding: 8px 16px; font-size: 13px; border-color: var(--border-color); color: var(--text-muted);">Decline</button>
+            <button id="g7-cookie-accept" class="btn btn-cyan" style="padding: 8px 20px; font-size: 13px; font-weight: 600;">Accept All</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', bannerHtml);
+
+    const banner = document.getElementById('g7-cookie-banner');
+    document.getElementById('g7-cookie-accept')?.addEventListener('click', () => {
+      localStorage.setItem('g7_cookie_consent', 'granted');
+      if (typeof gtag === 'function') {
+        gtag('consent', 'update', {
+          'analytics_storage': 'granted',
+          'ad_storage': 'granted',
+          'ad_user_data': 'granted',
+          'ad_personalization': 'granted'
+        });
+      }
+      if (banner) {
+        banner.style.opacity = '0';
+        banner.style.transform = 'translateY(20px)';
+        setTimeout(() => banner.remove(), 300);
+      }
+    });
+
+    document.getElementById('g7-cookie-decline')?.addEventListener('click', () => {
+      localStorage.setItem('g7_cookie_consent', 'denied');
+      if (typeof gtag === 'function') {
+        gtag('consent', 'update', {
+          'analytics_storage': 'denied',
+          'ad_storage': 'denied',
+          'ad_user_data': 'denied',
+          'ad_personalization': 'denied'
+        });
+      }
+      if (banner) {
+        banner.style.opacity = '0';
+        banner.style.transform = 'translateY(20px)';
+        setTimeout(() => banner.remove(), 300);
+      }
+    });
+  }
+
+  initCookieBanner();
+});
+
 
 

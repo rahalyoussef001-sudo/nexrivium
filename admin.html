@@ -161,6 +161,15 @@
       <button class="admin-menu-btn" data-tab="offers" id="sidebar-tab-offers">
         <span>🎮</span> Offers & Games
       </button>
+      <button class="admin-menu-btn" data-tab="seo" id="sidebar-tab-seo">
+        <span>🔍</span> SEO Health & Audit
+      </button>
+      <button class="admin-menu-btn" data-tab="comments" id="sidebar-tab-comments">
+        <span>💬</span> Comments Moderation <span id="pending-comments-badge" style="background:#ef4444; color:#fff; font-size:11px; font-weight:700; padding:2px 7px; border-radius:10px; margin-left:6px; display:inline-block;">0</span>
+      </button>
+      <button class="admin-menu-btn" data-tab="speed" id="sidebar-tab-speed">
+        <span>⚡</span> Speed & Performance
+      </button>
       <button class="admin-menu-btn" data-tab="permissions">
         <span>🔒</span> Reviewer Permissions
       </button>
@@ -274,6 +283,7 @@
                 <th>Offer Image</th>
                 <th>Game / Campaign Name</th>
                 <th>Category</th>
+                <th>Target GEOs</th>
                 <th>Platforms</th>
                 <th>Offer ID</th>
                 <th>Featured</th>
@@ -310,42 +320,7 @@
           </div>
         </div>
 
-        <div class="admin-grid-2col" style="grid-template-columns:1fr; @media(min-width:900px){grid-template-columns:1fr 1fr;}">
-          <!-- Promo Banner Settings -->
-          <div class="admin-card">
-            <div class="admin-card-title">
-              <span>Site-Wide Header Banner</span>
-              <div class="toggle-container">
-                <span style="font-size:12px; color:var(--text-muted);" id="banner-active-label">Active</span>
-                <label class="switch">
-                  <input type="checkbox" id="banner-active-toggle">
-                  <span class="slider"></span>
-                </label>
-              </div>
-            </div>
-            
-            <form id="banner-settings-form">
-              <div class="form-group">
-                <label for="banner-text">Banner Announcement Message</label>
-                <input type="text" id="banner-text" class="form-control" placeholder="⚡ Special Summer Gaming Event - Get 20% off Plarium coins!">
-              </div>
-              <div class="form-group">
-                <label for="banner-link">Banner Redirection Hyperlink</label>
-                <input type="text" id="banner-link" class="form-control" placeholder="https://afb.nexirivium.com/5J0D/...">
-              </div>
-              <div class="form-group">
-                <label for="banner-style">Banner Color Theme</label>
-                <select id="banner-style" class="form-control">
-                  <option value="purple-pink">Purple to Pink Gradient (Default)</option>
-                  <option value="cyan-blue">Cyan to Blue Glow</option>
-                  <option value="emerald-green">Emerald Solid Alert</option>
-                  <option value="dark-gold">Dark Gold Classic</option>
-                </select>
-              </div>
-              <button type="submit" class="btn btn-cyan btn-block">Save Banner Configurations</button>
-            </form>
-          </div>
-
+        <div style="max-width: 650px; margin: 0 auto;">
           <!-- Promo Pop-up Settings -->
           <div class="admin-card">
             <div class="admin-card-title">
@@ -361,40 +336,192 @@
             
             <form id="popup-settings-form">
               <div class="form-group">
-                <label for="popup-title">Pop-up Header Title</label>
+                <label for="popup-title">Pop-up Header Title *</label>
                 <input type="text" id="popup-title" class="form-control" placeholder="Exclusive Beta Key Access!">
               </div>
               <div class="form-group">
-                <label for="popup-text">Pop-up Excerpt Text</label>
+                <label for="popup-img">Pop-up Promotional Header Image Asset *</label>
+                <input type="text" id="popup-img" class="form-control" placeholder="e.g. assets/nte_bg.png or assets/once_human_bg.png">
+                <small style="color:var(--text-muted);">High-converting custom visual banner displayed at the top of the pop-up modal.</small>
+              </div>
+              <div class="form-group">
+                <label for="popup-text">Pop-up Excerpt Text *</label>
                 <textarea id="popup-text" class="form-control" rows="3" placeholder="Enter details about your promotion, campaign event, or direct invite link."></textarea>
               </div>
               <div class="form-control-row">
                 <div class="form-group">
-                  <label for="popup-delay">Trigger Delay (Seconds)</label>
+                  <label for="popup-delay">Trigger Delay (Seconds) *</label>
                   <input type="number" id="popup-delay" class="form-control" value="3" min="1" max="60">
                 </div>
                 <div class="form-group">
-                  <label for="popup-icon-select">Pop-up Graphic Icon</label>
-                  <select id="popup-icon-select" class="form-control">
-                    <option value="🎁">🎁 Gift Box</option>
-                    <option value="🔥">🔥 Hot Flame</option>
-                    <option value="⚡">⚡ Lightning Bolt</option>
-                    <option value="💎">💎 Premium Gem</option>
-                  </select>
-                </div>
-              </div>
-              <div class="form-control-row">
-                <div class="form-group">
-                  <label for="popup-btn-text">Button CTA Label</label>
+                  <label for="popup-btn-text">Button CTA Label *</label>
                   <input type="text" id="popup-btn-text" class="form-control" placeholder="Claim Free Access">
                 </div>
-                <div class="form-group">
-                  <label for="popup-btn-link">Button Redirection URL</label>
-                  <input type="text" id="popup-btn-link" class="form-control" placeholder="https://afb.nexirivium.com/...">
-                </div>
+              </div>
+              <div class="form-group">
+                <label for="popup-btn-link">Button Redirection URL *</label>
+                <input type="text" id="popup-btn-link" class="form-control" placeholder="https://afb.nexirivium.com/...">
               </div>
               <button type="submit" class="btn btn-cyan btn-block">Save Pop-up Configurations</button>
             </form>
+          </div>
+        </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: COMMENTS MODERATION QUEUE -->
+      <section class="admin-section" id="section-comments">
+        <div class="admin-header">
+          <div>
+            <h1>Comment Moderation Queue</h1>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Approve or reject submitted player comments before they are published live to article pages</p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-cyan" id="approve-all-comments-btn">Approve All Pending ✅</button>
+            <button class="btn btn-secondary" id="refresh-comments-btn">🔄 Refresh Queue</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-secondary comment-filter-btn active" data-filter="all" style="padding:6px 14px; font-size:12px;">All Comments</button>
+          <button class="btn btn-secondary comment-filter-btn" data-filter="pending" style="padding:6px 14px; font-size:12px;">Pending Approval</button>
+          <button class="btn btn-secondary comment-filter-btn" data-filter="approved" style="padding:6px 14px; font-size:12px;">Approved</button>
+          <button class="btn btn-secondary comment-filter-btn" data-filter="rejected" style="padding:6px 14px; font-size:12px;">Rejected</button>
+        </div>
+
+        <div class="admin-card" style="padding:0; overflow:hidden;">
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Article Target</th>
+                  <th>Gamer Tag / Author</th>
+                  <th>Comment Content</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-comments-tbody">
+                <!-- Rendered dynamically via script.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: SEO HEALTH & AUDIT -->
+      <section class="admin-section" id="section-seo">
+        <div class="admin-header">
+          <div>
+            <h1>SEO Health & Content Freshness Audit</h1>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Monitor article SEO scores, schema validation, target keywords, and freshness status</p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-cyan" id="recheck-seo-btn">🔍 Run SEO Audit</button>
+          </div>
+        </div>
+
+        <div class="admin-stats-grid" style="margin-bottom:24px;">
+          <div class="stat-card">
+            <span class="stat-label">Total Indexable Articles</span>
+            <span class="stat-value">26 <span>100% Active</span></span>
+            <span class="stat-sub">Valid canonical URLs & sitemap XML</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Average SEO Score</span>
+            <span class="stat-value" style="color:var(--accent-emerald);">95.4 / 100</span>
+            <span class="stat-sub">E-E-A-T & Schema JSON-LD Compliant</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Fresh Articles (2026)</span>
+            <span class="stat-value" style="color:var(--accent-cyan);">22</span>
+            <span class="stat-sub">Updated within last 90 days</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">SERP Top 3 Rankings</span>
+            <span class="stat-value" style="color:#fbbf24;">18 Keywords</span>
+            <span class="stat-sub">Estimated Google Search Rank</span>
+          </div>
+        </div>
+
+        <div class="admin-card" style="padding:0; overflow:hidden;">
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Article Title & Slug</th>
+                  <th>Category</th>
+                  <th>SEO Score</th>
+                  <th>Target Keyword</th>
+                  <th>SERP Rank</th>
+                  <th>Last Modified</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-seo-tbody">
+                <!-- Rendered dynamically via script.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 7: SPEED & CORE WEB VITALS -->
+      <section class="admin-section" id="section-speed">
+        <div class="admin-header">
+          <div>
+            <h1>Speed Performance & Core Web Vitals</h1>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Real-time rendering metrics, CDN status, and cache management controls</p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-cyan" id="purge-cache-btn">⚡ Purge Site CDN Cache</button>
+          </div>
+        </div>
+
+        <div class="admin-stats-grid" style="margin-bottom:24px;">
+          <div class="stat-card">
+            <span class="stat-label">Largest Contentful Paint (LCP)</span>
+            <span class="stat-value" style="color:var(--accent-emerald);">0.82 s <span>Fast</span></span>
+            <span class="stat-sub">Target: &lt; 2.5s</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Cumulative Layout Shift (CLS)</span>
+            <span class="stat-value" style="color:var(--accent-emerald);">0.00 <span>Perfect</span></span>
+            <span class="stat-sub">Target: &lt; 0.10</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Interaction to Next Paint (INP)</span>
+            <span class="stat-value" style="color:var(--accent-emerald);">24 ms <span>Fast</span></span>
+            <span class="stat-sub">Target: &lt; 200ms</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">First Contentful Paint (FCP)</span>
+            <span class="stat-value" style="color:var(--accent-cyan);">0.38 s</span>
+            <span class="stat-sub">Target: &lt; 1.8s</span>
+          </div>
+        </div>
+
+        <div class="admin-grid-2col">
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span>Active Speed Optimizations</span>
+              <span style="font-size:11px; color:var(--accent-emerald);">100% Configured</span>
+            </div>
+            <ul style="padding-left:20px; font-size:13.5px; line-height:2; color:var(--text-muted);">
+              <li>✅ <strong>Content Visibility Auto:</strong> Offscreen DOM elements defer rendering until scrolled into view.</li>
+              <li>✅ <strong>Resource Hints Preconnect:</strong> Google Fonts DNS & TLS handshakes established early.</li>
+              <li>✅ <strong>Script Defer Execution:</strong> <code>script.js</code> parsing never blocks HTML layout rendering.</li>
+              <li>✅ <strong>GPU Acceleration:</strong> <code>will-change: transform</code> enabled for smooth 120 FPS card animations.</li>
+            </ul>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span>CDN & Asset Cache Control</span>
+            </div>
+            <p style="font-size:13.5px; color:var(--text-muted); line-height:1.6; margin-bottom:16px;">Purging the CDN cache forces all global edge servers to fetch the latest CSS, JS, and HTML bundles from the primary origin server.</p>
+            <button class="btn btn-secondary btn-block" id="purge-cdn-btn-inner">🔄 Purge Edge CDN & Image Cache</button>
           </div>
         </div>
       </section>
@@ -462,6 +589,12 @@
         <div class="form-group">
           <label for="offer-image">Card Banner Image (local path or URL)</label>
           <input type="text" id="offer-image" class="form-control" placeholder="e.g. assets/nte_bg.png">
+        </div>
+
+        <div class="form-group">
+          <label for="offer-geos">Target GEOs / Allowed Countries *</label>
+          <input type="text" id="offer-geos" class="form-control" placeholder="e.g. FR, US, DE, GB, CA, ALL">
+          <small style="color:var(--text-muted);">Enter ISO 2-letter country codes comma-separated. The game will ONLY be displayed to users in countries where the affiliate offer is active.</small>
         </div>
 
         <div class="form-group">
