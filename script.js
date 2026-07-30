@@ -1670,22 +1670,26 @@ function translatePage(langCode) {
       const targetBanner = banner.classList.contains('game-card-banner') ? banner : banner.querySelector('.game-card-banner');
       if (!targetBanner) return;
 
-      let video = targetBanner.querySelector('.game-card-hover-video');
       const videoSrc = targetBanner.dataset.video || (banner.dataset && banner.dataset.video);
+      if (!videoSrc) return;
 
-      if (!video && videoSrc) {
+      let video = targetBanner.querySelector('.game-card-hover-video');
+
+      if (!video) {
         video = document.createElement('video');
         video.className = 'game-card-hover-video';
         video.loop = true;
         video.muted = true;
         video.playsInline = true;
-        video.innerHTML = `<source src="${videoSrc}" type="video/mp4">`;
+        video.src = videoSrc;
         targetBanner.appendChild(video);
+        video.load();
       }
 
       if (video) {
-        if (video.paused) {
-          video.play().catch(() => {});
+        const playPromise = video.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {});
         }
       }
     });
@@ -1700,7 +1704,7 @@ function translatePage(langCode) {
       const related = e.relatedTarget;
       if (!related || !banner.contains(related)) {
         const video = targetBanner.querySelector('.game-card-hover-video');
-        if (video && !video.paused) {
+        if (video) {
           video.pause();
           try { video.currentTime = 0; } catch (err) {}
         }
