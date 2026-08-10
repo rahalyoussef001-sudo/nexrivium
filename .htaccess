@@ -8,14 +8,17 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteCond %{THE_REQUEST} /index\.html [NC]
 RewriteRule ^(.*)index\.html$ /$1 [R=301,L]
 
-# 3. Redirect explicit .html URLs to extensionless URLs
+# 3. Redirect explicit .html URLs to extensionless URLs (initial client request only)
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
 RewriteCond %{THE_REQUEST} \s/+(.+)\.html[\s?] [NC]
-RewriteRule ^(.*)\.html$ /$1 [R=301,L]
+RewriteRule ^(.+)\.html$ /$1 [R=301,L]
 
 # 4. Internally rewrite extensionless requests to the .html file
 RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}\.html -f
 RewriteRule ^(.*)$ $1.html [L]
+
 
 # 5. Correct MIME Type for XML Sitemaps
 <FilesMatch "\.xml$">
