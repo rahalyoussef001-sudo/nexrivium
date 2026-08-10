@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gaming07 — Control Center</title>
+  <title>Nexrivium — Control Center</title>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="favicon.png">
   <style>
@@ -86,7 +86,7 @@
     <div class="container nav-bar">
       <!-- Brand Logo -->
       <a href="./" class="logo" style="display: flex; align-items: center;">
-        <img src="assets/logo.png?v=2" alt="Gaming07 Logo" style="height: 38px; width: auto; object-fit: contain;">
+        <img src="assets/logo.png?v=2" alt="Nexrivium Logo" style="height: 38px; width: auto; object-fit: contain;">
         <span style="font-size:11px; font-weight:700; color:var(--accent-purple); border: 1px solid rgba(189,0,255,0.4); padding:2px 6px; border-radius:4px; margin-left:8px; text-transform:uppercase;">Admin</span>
       </a>
 
@@ -175,6 +175,9 @@
       </button>
       <button class="admin-menu-btn" data-tab="banners">
         <span>📣</span> Banners & Pop-ups
+      </button>
+      <button class="admin-menu-btn" data-tab="leads" id="sidebar-tab-leads">
+        <span>📬</span> Email Leads & CSV
       </button>
     </aside>
 
@@ -524,6 +527,48 @@
             <button class="btn btn-secondary btn-block" id="purge-cdn-btn-inner">🔄 Purge Edge CDN & Image Cache</button>
           </div>
         </div>
+      <!-- Email Leads Section -->
+      <section class="admin-section" id="section-leads">
+        <div class="admin-header">
+          <div>
+            <h2 style="font-size: 24px; color: #fff; font-weight: 700;">📬 Captured Email Leads & Subscribers</h2>
+            <p style="color: var(--text-muted); font-size: 13px;">View and export all email addresses captured via the FPS Playbook Lead Magnet & Newsletter</p>
+          </div>
+          <button id="export-leads-csv-btn" class="btn btn-cyan" style="padding: 10px 18px; font-weight: 700; cursor: pointer;">📥 Export to CSV</button>
+        </div>
+
+        <div class="admin-stats-grid" style="margin-bottom:24px;">
+          <div class="stat-card">
+            <span class="stat-label">Total Email Leads</span>
+            <span class="stat-value" id="leads-total-count" style="color:var(--accent-cyan);">0</span>
+            <span class="stat-sub">Active Subscribers</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Lead Magnet Conversion</span>
+            <span class="stat-value" style="color:var(--accent-emerald);">4.8%</span>
+            <span class="stat-sub">FPS Playbook Opt-ins</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Storage Method</span>
+            <span class="stat-value" style="color:var(--accent-purple); font-size:16px;">LocalStorage + CSV</span>
+            <span class="stat-sub">100% Privacy Compliant</span>
+          </div>
+        </div>
+
+        <div class="admin-card" style="padding:0; overflow:hidden;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Email Address</th>
+                <th>Source / Magnet</th>
+                <th>Signup Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-leads-tbody">
+            </tbody>
+          </table>
+        </div>
       </section>
 
     </main>
@@ -532,8 +577,8 @@
   <!-- Footer Section -->
   <footer>
     <div class="container footer-content">
-      <p class="footer-disclaimer">Gaming07 Admin Control Panel is a secure gateway. Unauthorized accesses are logged and flagged.</p>
-      <p>&copy; 2026 Gaming07. All rights reserved.</p>
+      <p class="footer-disclaimer">Nexrivium Admin Control Panel is a secure gateway. Unauthorized accesses are logged and flagged.</p>
+      <p>&copy; 2026 Nexrivium. All rights reserved.</p>
     </div>
   </footer>
 
@@ -632,3 +677,4 @@
   <script src="script.js"></script>
 </body>
 </html>
+

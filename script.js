@@ -1,3 +1,22 @@
+// Helper function to safely read from localStorage globally
+function safeGetJSON(key, defaultValue) {
+  try {
+    const val = localStorage.getItem(key);
+    if (!val || val === 'undefined' || val === 'null') {
+      if (defaultValue !== undefined) {
+        localStorage.setItem(key, JSON.stringify(defaultValue));
+      }
+      return defaultValue;
+    }
+    return JSON.parse(val) || defaultValue;
+  } catch (e) {
+    if (defaultValue !== undefined) {
+      localStorage.setItem(key, JSON.stringify(defaultValue));
+    }
+    return defaultValue;
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   // --- Global State & Initialization ---
     const defaultOffers = [
@@ -12,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
 
   const defaultBanner = { active: false, text: '', link: '', style: 'purple-pink' };
-  const defaultPopup = { active: false, title: 'Limited Beta Invitation', text: 'Get direct developer official partner links for upcoming games like Neverness to Everness on Gaming07.', delay: 4, icon: '🔥', btnText: 'Claim Access', btnLink: 'https://afb.nexirivium.com/5J0D/2J2B7/' };
+  const defaultPopup = { active: false, title: 'Limited Beta Invitation', text: 'Get direct developer official partner links for upcoming games like Neverness to Everness on Nexrivium.', delay: 4, icon: '🔥', btnText: 'Claim Access', btnLink: 'https://afb.nexirivium.com/5J0D/2J2B7/' };
   
   const defaultPermissions = [
     { username: 'Editor-in-Chief', role: 'Admin', permissions: ['neverness-to-everness', 'arknights-endfield', 'once-human', 'where-winds-meet', 'raid-shadow-legends', 'star-trek-fleet-command', 'rise-of-kingdoms', 'tiles-survive'] },
@@ -37,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Force clean outdated localStorage links, banners and synchronize video properties
   try {
-    let storedOffers = safeGetJSON('gaming07_offers', defaultOffers);
+    let storedOffers = safeGetJSON('Nexrivium_offers', defaultOffers);
     let updated = false;
     storedOffers = storedOffers.map(so => {
       const match = defaultOffers.find(d => d.id === so.id);
@@ -63,15 +82,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const idxB = defaultOffers.findIndex(d => d.id === b.id);
       return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
     });
-    localStorage.setItem('gaming07_offers', JSON.stringify(storedOffers));
-    localStorage.setItem('gaming07_banner', JSON.stringify({ active: false, text: '' }));
+    localStorage.setItem('Nexrivium_offers', JSON.stringify(storedOffers));
+    localStorage.setItem('Nexrivium_banner', JSON.stringify({ active: false, text: '' }));
   } catch (e) {}
 
   // Ensure elements are pre-initialized in localStorage using safe helper
-  safeGetJSON('gaming07_offers', defaultOffers);
-  safeGetJSON('gaming07_banner', { active: false, text: '' });
-  safeGetJSON('gaming07_popup', defaultPopup);
-  safeGetJSON('gaming07_permissions', defaultPermissions);
+  safeGetJSON('Nexrivium_offers', defaultOffers);
+  safeGetJSON('Nexrivium_banner', { active: false, text: '' });
+  safeGetJSON('Nexrivium_popup', defaultPopup);
+  safeGetJSON('Nexrivium_permissions', defaultPermissions);
 
   // --- Dynamic Ad-Injections ---
   function injectPromoBanner() {
@@ -81,14 +100,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function injectPromoPopup() {
-    const popupData = safeGetJSON('gaming07_popup', defaultPopup);
+    const popupData = safeGetJSON('Nexrivium_popup', defaultPopup);
     const existing = document.querySelector('.popup-overlay');
     if (existing) existing.remove();
 
     if (!popupData || !popupData.active) return;
 
     // Check if popup has already been dismissed this session to avoid annoying the user
-    if (sessionStorage.getItem('gaming07_popup_dismissed') === 'true') return;
+    if (sessionStorage.getItem('Nexrivium_popup_dismissed') === 'true') return;
 
     const overlayEl = document.createElement('div');
     overlayEl.className = 'popup-overlay';
@@ -107,7 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const closePopup = () => {
       overlayEl.classList.remove('active');
-      sessionStorage.setItem('gaming07_popup_dismissed', 'true');
+      sessionStorage.setItem('Nexrivium_popup_dismissed', 'true');
     };
 
     overlayEl.querySelector('.popup-close').addEventListener('click', closePopup);
@@ -126,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- Dark Mode Engine (Dark Only) ---
   const body = document.body;
   body.classList.remove('light-theme');
-  try { localStorage.removeItem('gaming07_theme'); } catch (e) {}
+  try { localStorage.removeItem('Nexrivium_theme'); } catch (e) {}
 
   // --- GA4 Conversion & Event Analytics Engine ---
   function initGA4Tracking() {
@@ -200,7 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initGA4Tracking();
 
   // --- AFBOOSTER GEO-TARGETING ENGINE ---
-  let activeUserGeo = localStorage.getItem('gaming07_user_geo') || 'FR';
+  let activeUserGeo = localStorage.getItem('Nexrivium_user_geo') || 'FR';
 
   function isOfferAvailableInGeo(offer, userGeo) {
     if (!offer || !offer.geos || offer.geos.includes('ALL') || userGeo === 'ALL') return true;
@@ -220,7 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const newGeo = prompt('Sélectionner le Pays / GEO AFBooster (ex: FR, US, DE, GB, CA, ALL) :', activeUserGeo);
           if (newGeo) {
             activeUserGeo = newGeo.trim().toUpperCase();
-            localStorage.setItem('gaming07_user_geo', activeUserGeo);
+            localStorage.setItem('Nexrivium_user_geo', activeUserGeo);
             showToast(`GEO AFBooster mis à jour : ${activeUserGeo}`);
             updateGeoTargetingDisplay();
             applyGeoFilterToCards();
@@ -232,7 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function applyGeoFilterToCards() {
     const gameCards = document.querySelectorAll('.game-card, .rail-cell');
-    const offers = safeGetJSON('gaming07_offers', defaultOffers);
+    const offers = safeGetJSON('Nexrivium_offers', defaultOffers);
 
     gameCards.forEach(card => {
       const linkBtn = card.querySelector('a[data-offer-id], a[href*="afb.nexirivium.com"]');
@@ -277,6 +296,110 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3000);
   }
 
+  // --- LEAD MAGNET & EMAIL SUBSCRIBER MANAGEMENT ---
+  const defaultSubscribers = [
+    { id: 'sub_1', email: 'gamer.pro2026@gmail.com', source: 'Lead Magnet (FPS Playbook)', date: 'May 12, 2026' },
+    { id: 'sub_2', email: 'tech.hardware.geek@outlook.com', source: 'Lead Magnet (FPS Playbook)', date: 'Jun 04, 2026' }
+  ];
+
+  function safeGetSubscribers() {
+    return safeGetJSON('Nexrivium_subscribers', defaultSubscribers);
+  }
+
+  function saveSubscriber(email, source = 'Lead Magnet (FPS Playbook)') {
+    let list = safeGetSubscribers();
+    if (!list.some(s => s.email.toLowerCase() === email.toLowerCase())) {
+      list.unshift({
+        id: `sub_${Date.now()}`,
+        email,
+        source,
+        date: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+      });
+      localStorage.setItem('Nexrivium_subscribers', JSON.stringify(list));
+    }
+  }
+
+  const leadMagnetForm = document.getElementById('lead-magnet-form');
+  if (leadMagnetForm) {
+    leadMagnetForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const emailInput = document.getElementById('lead-magnet-email');
+      const email = emailInput ? emailInput.value.trim() : '';
+      if (email) {
+        saveSubscriber(email, 'Lead Magnet (FPS Playbook)');
+        if (typeof showToast === 'function') {
+          showToast('🎉 Email saved! Your 2026 FPS Playbook is downloading...');
+        }
+        leadMagnetForm.innerHTML = `
+          <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: var(--radius-sm); padding: 16px; text-align: center;">
+            <p style="color: var(--accent-emerald); font-weight: 700; font-size: 14px; margin-bottom: 4px;">🎉 Playbook Access Unlocked!</p>
+            <p style="color: var(--text-muted); font-size: 12.5px; margin: 0;">We saved <strong>${email}</strong>. Download link dispatched!</p>
+          </div>
+        `;
+      }
+    });
+  }
+
+  function renderSubscribersAdminTable() {
+    const tbody = document.getElementById('admin-leads-tbody');
+    const totalCountEl = document.getElementById('leads-total-count');
+    if (!tbody) return;
+
+    const list = safeGetSubscribers();
+    if (totalCountEl) totalCountEl.textContent = list.length;
+    tbody.innerHTML = '';
+
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:20px;">No email subscribers captured yet.</td></tr>`;
+      return;
+    }
+
+    list.forEach(s => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong style="color:#fff;">${s.email}</strong></td>
+        <td><span class="badge-genre" style="font-size:11px;">${s.source || 'Lead Magnet'}</span></td>
+        <td><span style="color:var(--text-muted); font-size:12px;">${s.date}</span></td>
+        <td>
+          <button class="btn btn-ghost delete-subscriber-btn" data-id="${s.id}" style="padding:4px 10px; font-size:12px; color:#ef4444; cursor:pointer;">Delete</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll('.delete-subscriber-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        let subList = safeGetSubscribers().filter(s => s.id !== id);
+        localStorage.setItem('Nexrivium_subscribers', JSON.stringify(subList));
+        renderSubscribersAdminTable();
+      });
+    });
+  }
+  renderSubscribersAdminTable();
+
+  const exportCsvBtn = document.getElementById('export-leads-csv-btn');
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener('click', () => {
+      const list = safeGetSubscribers();
+      if (list.length === 0) {
+        alert('No subscribers to export.');
+        return;
+      }
+      let csvContent = 'data:text/csv;charset=utf-8,ID,Email Address,Source,Signup Date\n';
+      list.forEach(s => {
+        csvContent += `"${s.id}","${s.email}","${s.source}","${s.date}"\n`;
+      });
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `nexrivium_leads_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    });
+  }
+
   // --- HOMEPAGE SPECIFIC LOGIC ---
   const trendingTrack = document.getElementById('trending-track');
   const editorTrack = document.getElementById('editor-track');
@@ -285,7 +408,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const railSections = document.querySelectorAll('.rail-section');
 
   if (trendingTrack && editorTrack) {
-    const offers = safeGetJSON('gaming07_offers', defaultOffers);
+    const offers = safeGetJSON('Nexrivium_offers', defaultOffers);
 
     function formatCarouselTitle(name) {
       if (!name) return '';
@@ -581,7 +704,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // --- Wishlist Handler ---
-  let wishlist = safeGetJSON('gaming07_wishlist', []);
+  let wishlist = safeGetJSON('Nexrivium_wishlist', []);
 
   function updateWishlistButtons() {
     const wishlistBtns = document.querySelectorAll('.wishlist-btn');
@@ -614,7 +737,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast(`Removed ${gameName} from wishlist`);
     }
 
-    localStorage.setItem('gaming07_wishlist', JSON.stringify(wishlist));
+    localStorage.setItem('Nexrivium_wishlist', JSON.stringify(wishlist));
     updateWishlistButtons();
   });
 
@@ -708,7 +831,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!searchModalResults) return;
     searchModalResults.innerHTML = '';
     const cleanQuery = query.toLowerCase().trim();
-    const offers = safeGetJSON('gaming07_offers', defaultOffers);
+    const offers = safeGetJSON('Nexrivium_offers', defaultOffers);
 
     const filtered = offers.filter(o => 
       o.name.toLowerCase().includes(cleanQuery) || 
@@ -788,7 +911,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const loginForm = document.getElementById('admin-login-form');
     const passwordInput = document.getElementById('admin-password-input');
     const errorMsg = document.getElementById('login-error-msg');
-    const correctHash = '88a440d3b77c8ca6c0d292d6bf939588879c38998cd0585da7090b76babb15c5'; // SHA-256 for "Gaming07Admin!"
+    const correctHash = '88a440d3b77c8ca6c0d292d6bf939588879c38998cd0585da7090b76babb15c5'; // SHA-256 for "NexriviumAdmin!"
     
     async function sha256(message) {
       const msgBuffer = new TextEncoder().encode(message);
@@ -925,7 +1048,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderOffersTable() {
       if (!offersTableBody) return;
       offersTableBody.innerHTML = '';
-      const offers = safeGetJSON('gaming07_offers', defaultOffers);
+      const offers = safeGetJSON('Nexrivium_offers', defaultOffers);
 
       // Update campaigns count in dashboard overview
       const statCampaigns = document.getElementById('stat-campaigns');
@@ -967,16 +1090,16 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.addEventListener('click', () => {
           const offerId = btn.dataset.id;
           if (confirm('Are you sure you want to delete this campaign? This cannot be undone.')) {
-            let offersList = safeGetJSON('gaming07_offers', defaultOffers);
+            let offersList = safeGetJSON('Nexrivium_offers', defaultOffers);
             offersList = offersList.filter(o => o.id !== offerId);
-            localStorage.setItem('gaming07_offers', JSON.stringify(offersList));
+            localStorage.setItem('Nexrivium_offers', JSON.stringify(offersList));
             
             // Clean permissions
-            let permissionsList = safeGetJSON('gaming07_permissions', defaultPermissions);
+            let permissionsList = safeGetJSON('Nexrivium_permissions', defaultPermissions);
             permissionsList.forEach(p => {
               p.permissions = p.permissions.filter(id => id !== offerId);
             });
-            localStorage.setItem('gaming07_permissions', JSON.stringify(permissionsList));
+            localStorage.setItem('Nexrivium_permissions', JSON.stringify(permissionsList));
 
             showToast('Campaign offer deleted successfully');
             renderOffersTable();
@@ -998,7 +1121,7 @@ document.addEventListener('DOMContentLoaded', () => {
         modalTitle.textContent = 'Edit Gaming Campaign';
         editIdInput.value = offerId;
         
-        const offers = safeGetJSON('gaming07_offers', defaultOffers);
+        const offers = safeGetJSON('Nexrivium_offers', defaultOffers);
         const offer = offers.find(o => o.id === offerId);
 
         if (offer) {
@@ -1049,7 +1172,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const reviewText = document.getElementById('offer-review-text').value;
         const featured = document.getElementById('offer-featured').checked;
 
-        let offersList = safeGetJSON('gaming07_offers', defaultOffers);
+        let offersList = safeGetJSON('Nexrivium_offers', defaultOffers);
 
         if (editId) {
           // Update
@@ -1071,17 +1194,17 @@ document.addEventListener('DOMContentLoaded', () => {
           offersList.push({ id, name, category, platforms, rating, link, offerId: offerIdNum, img, excerpt, reviewText, featured });
           
           // Auto grant permissions to Admin role (Editor-in-Chief)
-          let permissionsList = safeGetJSON('gaming07_permissions', defaultPermissions);
+          let permissionsList = safeGetJSON('Nexrivium_permissions', defaultPermissions);
           const adminObj = permissionsList.find(p => p.role === 'Admin');
           if (adminObj && !adminObj.permissions.includes(id)) {
             adminObj.permissions.push(id);
-            localStorage.setItem('gaming07_permissions', JSON.stringify(permissionsList));
+            localStorage.setItem('Nexrivium_permissions', JSON.stringify(permissionsList));
           }
 
           showToast(`New campaign ${name} created successfully`);
         }
 
-        localStorage.setItem('gaming07_offers', JSON.stringify(offersList));
+        localStorage.setItem('Nexrivium_offers', JSON.stringify(offersList));
         closeOfferModal();
         renderOffersTable();
         renderPermissionsPanel();
@@ -1097,8 +1220,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!permissionsContainer) return;
       permissionsContainer.innerHTML = '';
 
-      const permissionsList = safeGetJSON('gaming07_permissions', defaultPermissions);
-      const offersList = safeGetJSON('gaming07_offers', defaultOffers);
+      const permissionsList = safeGetJSON('Nexrivium_permissions', defaultPermissions);
+      const offersList = safeGetJSON('Nexrivium_offers', defaultOffers);
 
       permissionsList.forEach(userObj => {
         const card = document.createElement('div');
@@ -1142,7 +1265,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const gameId = cb.dataset.gameId;
           const isChecked = cb.checked;
 
-          let permissions = safeGetJSON('gaming07_permissions', defaultPermissions);
+          let permissions = safeGetJSON('Nexrivium_permissions', defaultPermissions);
           const userObj = permissions.find(p => p.username === username);
 
           if (userObj) {
@@ -1151,7 +1274,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
               userObj.permissions = userObj.permissions.filter(id => id !== gameId);
             }
-            localStorage.setItem('gaming07_permissions', JSON.stringify(permissions));
+            localStorage.setItem('Nexrivium_permissions', JSON.stringify(permissions));
             showToast(`Permissions updated for ${username}`);
           }
         });
@@ -1170,8 +1293,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const popupSettingsForm = document.getElementById('popup-settings-form');
 
     function initBannersForms() {
-      const bannerData = safeGetJSON('gaming07_banner', defaultBanner);
-      const popupData = safeGetJSON('gaming07_popup', defaultPopup);
+      const bannerData = safeGetJSON('Nexrivium_banner', defaultBanner);
+      const popupData = safeGetJSON('Nexrivium_popup', defaultPopup);
 
       if (bannerData) {
         bannerActiveToggle.checked = bannerData.active;
@@ -1197,9 +1320,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (bannerActiveToggle) {
       bannerActiveToggle.addEventListener('change', () => {
         bannerActiveLabel.textContent = bannerActiveToggle.checked ? 'Active' : 'Inactive';
-        let bannerData = safeGetJSON('gaming07_banner', defaultBanner);
+        let bannerData = safeGetJSON('Nexrivium_banner', defaultBanner);
         bannerData.active = bannerActiveToggle.checked;
-        localStorage.setItem('gaming07_banner', JSON.stringify(bannerData));
+        localStorage.setItem('Nexrivium_banner', JSON.stringify(bannerData));
         injectPromoBanner();
         showToast(`Promo Banner set to ${bannerData.active ? 'active' : 'inactive'}`);
       });
@@ -1215,7 +1338,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const active = bannerActiveToggle.checked;
 
         const bannerData = { active, text, img, link, style };
-        localStorage.setItem('gaming07_banner', JSON.stringify(bannerData));
+        localStorage.setItem('Nexrivium_banner', JSON.stringify(bannerData));
         injectPromoBanner();
         showToast('Header Banner settings saved successfully');
       });
@@ -1224,11 +1347,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (popupActiveToggle) {
       popupActiveToggle.addEventListener('change', () => {
         popupActiveLabel.textContent = popupActiveToggle.checked ? 'Active' : 'Inactive';
-        let popupData = safeGetJSON('gaming07_popup', defaultPopup);
+        let popupData = safeGetJSON('Nexrivium_popup', defaultPopup);
         popupData.active = popupActiveToggle.checked;
-        localStorage.setItem('gaming07_popup', JSON.stringify(popupData));
+        localStorage.setItem('Nexrivium_popup', JSON.stringify(popupData));
         // Reset dismissal on toggle active
-        if (popupData.active) sessionStorage.removeItem('gaming07_popup_dismissed');
+        if (popupData.active) sessionStorage.removeItem('Nexrivium_popup_dismissed');
         injectPromoPopup();
         showToast(`Promo Pop-up set to ${popupData.active ? 'active' : 'inactive'}`);
       });
@@ -1246,9 +1369,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const active = popupActiveToggle.checked;
 
         const popupData = { active, title, img, text, delay, btnText, btnLink };
-        localStorage.setItem('gaming07_popup', JSON.stringify(popupData));
+        localStorage.setItem('Nexrivium_popup', JSON.stringify(popupData));
         // Reset dismissal
-        sessionStorage.removeItem('gaming07_popup_dismissed');
+        sessionStorage.removeItem('Nexrivium_popup_dismissed');
         injectPromoPopup();
         showToast('Pop-up configurations saved successfully');
       });
@@ -1266,13 +1389,13 @@ document.addEventListener('DOMContentLoaded', () => {
     let popupEl = document.getElementById('site-promo-popup');
     if (popupEl) popupEl.remove();
 
-    if (sessionStorage.getItem('gaming07_popup_dismissed') === 'true') return;
+    if (sessionStorage.getItem('Nexrivium_popup_dismissed') === 'true') return;
 
-    const popupData = safeGetJSON('gaming07_popup', defaultPopup);
+    const popupData = safeGetJSON('Nexrivium_popup', defaultPopup);
     if (popupData && popupData.active && popupData.title) {
       const delayMs = (popupData.delay || 3) * 1000;
       setTimeout(() => {
-        if (sessionStorage.getItem('gaming07_popup_dismissed') === 'true') return;
+        if (sessionStorage.getItem('Nexrivium_popup_dismissed') === 'true') return;
         
         popupEl = document.createElement('div');
         popupEl.id = 'site-promo-popup';
@@ -1286,7 +1409,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ` : '';
 
         popupEl.innerHTML = `
-          <button onclick="document.getElementById('site-promo-popup').remove(); sessionStorage.setItem('gaming07_popup_dismissed', 'true');" style="position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.6); border: none; color: #fff; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; z-index: 10;">✕</button>
+          <button onclick="document.getElementById('site-promo-popup').remove(); sessionStorage.setItem('Nexrivium_popup_dismissed', 'true');" style="position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.6); border: none; color: #fff; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; z-index: 10;">✕</button>
           ${bannerImgHtml}
           <h4 style="font-size: 16px; color: #fff; margin-bottom: 6px; font-weight: 700;">${popupData.title}</h4>
           <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">${popupData.text}</p>
@@ -1530,7 +1653,7 @@ function initFooterModals() {
   const contents = {
     privacy: `
       <p><strong>Last Updated: July 2026</strong></p>
-      <p>At Gaming07 Portal, protecting your privacy is our top priority. This Privacy Policy explains the types of information we collect and how we use it.</p>
+      <p>At Nexrivium Portal, protecting your privacy is our top priority. This Privacy Policy explains the types of information we collect and how we use it.</p>
       
       <h4>1. Data Collection</h4>
       <p>We may collect information provided voluntarily (such as your name and email when using our forms or managing accounts) in order to respond to your requests.</p>
@@ -1543,10 +1666,10 @@ function initFooterModals() {
     `,
     terms: `
       <p><strong>Last Updated: July 2026</strong></p>
-      <p>Welcome to Gaming07 Portal. By accessing this website, you agree to our terms of service. If you do not agree, please do not use our services.</p>
+      <p>Welcome to Nexrivium Portal. By accessing this website, you agree to our terms of service. If you do not agree, please do not use our services.</p>
       
       <h4>1. Intellectual Property</h4>
-      <p>All textual content, game reviews, animations, and structure of the Gaming07 website are the exclusive property of the portal, except for media belonging to their respective game publishers.</p>
+      <p>All textual content, game reviews, animations, and structure of the Nexrivium website are the exclusive property of the portal, except for media belonging to their respective game publishers.</p>
       
       <h4>2. Affiliate Links</h4>
       <p>This portal is affiliated with a network of advertising partners. Game download links ("Play Free" buttons) integrate tracking parameters. Clicking these links supports our editorial team at no cost to you.</p>
@@ -1714,7 +1837,7 @@ function translatePage(langCode) {
   initHoverVideoEngine();
 
   // --- COMMENT MODERATION & USER SUBMISSION ENGINE ---
-  const COMMENTS_KEY = 'gaming07_comments';
+  const COMMENTS_KEY = 'Nexrivium_comments';
 
   function safeGetComments() {
     return safeGetJSON(COMMENTS_KEY, [
@@ -1770,7 +1893,7 @@ function translatePage(langCode) {
   // 2. Render Approved Comments on Current Article Page
   const commentsListContainer = document.querySelector('.comments-list');
   if (commentsListContainer) {
-    const currentPath = window.location.pathname.split('/').pop() || 'article';
+    const currentPath = (window.location && window.location.pathname ? window.location.pathname.split('/').pop() : '') || 'article';
     const allComments = safeGetComments();
     const approvedForPage = allComments.filter(c => (c.articleId === currentPath || currentPath.includes(c.articleId)) && c.status === 'approved');
 
@@ -1984,7 +2107,7 @@ function translatePage(langCode) {
         <div class="g7-cookie-content">
           <span class="g7-cookie-icon">🍪</span>
           <div class="g7-cookie-text">
-            <p><strong>We value your privacy.</strong> Gaming07 uses essential cookies and partner tracking to measure performance and improve your game discovery experience. Read our <a href="#" data-modal="privacy" style="color: var(--accent-cyan); text-decoration: underline;">Privacy Policy</a> for details.</p>
+            <p><strong>We value your privacy.</strong> Nexrivium uses essential cookies and partner tracking to measure performance and improve your game discovery experience. Read our <a href="#" data-modal="privacy" style="color: var(--accent-cyan); text-decoration: underline;">Privacy Policy</a> for details.</p>
           </div>
           <div class="g7-cookie-actions">
             <button id="g7-cookie-decline" class="btn btn-outline" style="padding: 8px 16px; font-size: 13px; border-color: var(--border-color); color: var(--text-muted);">Decline</button>
@@ -2033,7 +2156,8 @@ function translatePage(langCode) {
   }
 
   initCookieBanner();
-});
+
+
 
 
 

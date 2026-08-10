@@ -1,9 +1,13 @@
-# Block AI Training Bots
+# Allow AI Search Bots (ChatGPT Web Search & OAI-SearchBot)
 User-agent: GPTBot
-Disallow: /
+Allow: /
+Disallow: /admin.html
+Disallow: /admin
 
-User-agent: Google-Extended
-Disallow: /
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin.html
+Disallow: /admin
 
 User-agent: Bytespider
 Disallow: /
@@ -18,4 +22,5 @@ Disallow: /admin.html
 Disallow: /admin
 
 # Sitemap
-Sitemap: https://gaming07.com/sitemap.xml
+Sitemap: https://nexrivium.com/sitemap.xml
+
