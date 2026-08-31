@@ -15,7 +15,7 @@
 		{
 			"binding": "DB",
 			"database_name": "nexrivium-db",
-			"database_id": "<VOTRE_DATABASE_ID>",
+			"database_id": "1968eb01-5d9f-4929-99b0-9517cef60e52",
 			"migrations_dir": "migrations"
 		}
 	],
@@ -28,7 +28,7 @@
 	"kv_namespaces": [
 		{
 			"binding": "SESSION",
-			"id": "<VOTRE_KV_NAMESPACE_ID>"
+			"id": "4ea5c7fbb7cd4f6988847bda25c0cd28"
 		}
 	],
 	"vars": {
