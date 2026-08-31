@@ -4,6 +4,8 @@
 	"compatibility_flags": ["global_fetch_strictly_public"],
 	"name": "nexrivium",
 	"main": "@astrojs/cloudflare/entrypoints/server",
+	"workers_dev": true,
+	"preview_urls": true,
 	"assets": {
 		"directory": "./dist",
 		"binding": "ASSETS"
@@ -11,6 +13,12 @@
 	"observability": {
 		"enabled": true
 	},
+	"routes": [
+		{
+			"pattern": "nexrivium.com",
+			"custom_domain": true
+		}
+	],
 	"d1_databases": [
 		{
 			"binding": "DB",
