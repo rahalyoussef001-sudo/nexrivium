@@ -20,14 +20,24 @@ function safeGetJSON(key, defaultValue) {
 document.addEventListener('DOMContentLoaded', () => {
   // --- Global State & Initialization ---
     const defaultOffers = [
-    { id: 'neverness-to-everness', name: 'Neverness to Everness', category: 'rpg', platforms: 'Windows · Steam', rating: '★★★★★ 4.9', link: 'https://afb.nexirivium.com/5J0D/2J2B7/', offerId: '20227', img: 'assets/nte_bg.png', video: 'https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4', excerpt: 'Explore anomaly disruptions and lead street-racing crews inside Hesperia City, a giant supernatural neon metropolis in Hotta\'s next epic.', reviewText: 'Neverness to Everness (NTE) is Hotta Studio\'s highly anticipated supernatural open-world urban Action RPG.', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'CA', 'ALL'] },
-    { id: 'arknights-endfield', name: 'Arknights: Endfield', category: 'rpg', platforms: 'Windows PC', rating: '★★★★☆ 4.6', link: 'https://afb.nexirivium.com/5J0D/2J1A6/', offerId: '20116', img: 'assets/endfield_bg.png', video: 'https://web-static.hg-cdn.com/upload/video/20260710/b37e139e9494bd716410c7fa8a7f39ca.mp4', excerpt: 'Manage complex production hubs and control real-time squad attacks across Talos-II in this sci-fi RPG expansion by Hypergryph.', reviewText: 'Arknights: Endfield is a futuristic real-time action-strategy RPG.', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'JP', 'KR', 'ALL'] },
-    { id: 'once-human', name: 'Once Human', category: 'survival', platforms: 'Windows · Steam', rating: '★★★★☆ 4.7', link: 'https://afb.nexirivium.com/5J0D/2J1A2/', offerId: '20112', img: 'assets/once_human_bg.png', video: 'https://oh.fp.ps.easebar.com/file/6a4f4b0ef630f5f355c45829fJXzCWHE03', excerpt: 'Build bases, craft high-tier gear, and fight Stardust monsters in this post-apocalyptic open-world survival game by Starry Studio.', reviewText: 'Once Human is a multiplayer open-world survival game set in a strange, post-apocalyptic future.', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'CA', 'AU', 'ALL'] },
-    { id: 'where-winds-meet', name: 'Where Winds Meet', category: 'rpg', platforms: 'Windows PC', rating: '★★★★☆ 4.5', link: 'https://afb.nexirivium.com/5J0D/2J1J9/', offerId: '20109', img: 'assets/where_winds_meet_bg.png', video: '', excerpt: 'Forge your destiny in a dynastic Chinese setting. Customize martial arts styles, practice medicine, or construct custom bridges.', reviewText: 'Where Winds Meet is an epic open-world action-adventure RPG.', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'ALL'] },
-    { id: 'raid-shadow-legends', name: 'Raid: Shadow Legends', category: 'rpg', platforms: 'Windows PC', rating: '★★★★☆ 4.6', link: 'https://afb.nexirivium.com/5J0D/2J2D3/', offerId: '20243', img: 'assets/raid_bg.png', video: '', excerpt: 'Command hundreds of collectible champions from 14 factions and conquer tactical turn-based dungeons in a rich dark fantasy RPG.', reviewText: '', featured: false, geos: ['FR', 'US', 'DE', 'GB', 'CA', 'ES', 'IT', 'ALL'] },
-    { id: 'star-trek-fleet-command', name: 'Star Trek Fleet Command', category: 'strategy', platforms: 'Windows · Mac', rating: '★★★★☆ 4.4', link: 'https://afb.nexirivium.com/5J0D/2J2C7/', offerId: '20237', img: 'assets/star_trek_bg.png', video: '', excerpt: 'Build space docks, command legendary ships, and lead massive galactic alliances to secure raw materials and deep space sectors.', reviewText: '', featured: false, geos: ['US', 'GB', 'CA', 'ALL'] },
-    { id: 'rise-of-kingdoms', name: 'Rise of Kingdoms', category: 'strategy', platforms: 'Windows PC', rating: '★★★★☆ 4.3', link: 'https://afb.nexirivium.com/5J0D/2J2C5/', offerId: '20235', img: 'assets/rise_of_kingdoms_bg.png', video: '', excerpt: 'Command historical nations and expand your dominion on a single, seamless, real-time strategy map with other players globally.', reviewText: '', featured: false, geos: ['FR', 'US', 'DE', 'ALL'] },
-    { id: 'tiles-survive', name: 'Tiles Survive', category: 'survival', platforms: 'Windows PC', rating: '★★★☆☆ 3.8', link: 'https://afb.nexirivium.com/5J0D/2J1A4/', offerId: '20114', img: 'assets/tiles_survive_bg.png', video: '', excerpt: 'Navigate rapidly collapsing platform grids, balance core resource systems, and test your split-second reflexes in this Windows simulator.', reviewText: '', featured: false, geos: ['FR', 'US', 'ALL'] }
+    { id: 'neverness-to-everness', name: 'Neverness to Everness', category: 'rpg', platforms: 'Windows · Steam', rating: '★★★★★ 4.9', link: 'https://afb.nexirivium.com/5J0D/2J2B7/', offerId: '20227', img: 'assets/nte_bg.png', video: 'https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4', excerpt: 'Explore anomaly disruptions and lead street-racing crews inside Hesperia City, a giant supernatural neon metropolis in Hotta\'s next epic.', reviewText: 'Neverness to Everness (NTE) is Hotta Studio\'s highly anticipated supernatural open-world urban Action RPG.', reviewLink: 'articles/neverness-to-everness.html', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'CA', 'ALL'] },
+    { id: 'arknights-endfield', name: 'Arknights: Endfield', category: 'rpg', platforms: 'Windows PC', rating: '★★★★☆ 4.6', link: 'https://afb.nexirivium.com/5J0D/2J1A6/', offerId: '20116', img: 'assets/endfield_bg.png', video: 'https://web-static.hg-cdn.com/upload/video/20260710/b37e139e9494bd716410c7fa8a7f39ca.mp4', excerpt: 'Manage complex production hubs and control real-time squad attacks across Talos-II in this sci-fi RPG expansion by Hypergryph.', reviewText: 'Arknights: Endfield is a futuristic real-time action-strategy RPG.', reviewLink: 'articles/arknights-endfield.html', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'JP', 'KR', 'ALL'] },
+    { id: 'once-human', name: 'Once Human', category: 'survival', platforms: 'Windows · Steam', rating: '★★★★☆ 4.7', link: 'https://afb.nexirivium.com/5J0D/2J1A2/', offerId: '20112', img: 'assets/once_human_bg.png', video: 'https://oh.fp.ps.easebar.com/file/6a4f4b0ef630f5f355c45829fJXzCWHE03', excerpt: 'Build bases, craft high-tier gear, and fight Stardust monsters in this post-apocalyptic open-world survival game by Starry Studio.', reviewText: 'Once Human is a multiplayer open-world survival game set in a strange, post-apocalyptic future.', reviewLink: 'articles/once-human.html', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'CA', 'AU', 'ALL'] },
+    { id: 'where-winds-meet', name: 'Where Winds Meet', category: 'rpg', platforms: 'Windows PC', rating: '★★★★☆ 4.5', link: 'https://afb.nexirivium.com/5J0D/2J1J9/', offerId: '20109', img: 'assets/where_winds_meet_bg.png', video: '', excerpt: 'Forge your destiny in a dynastic Chinese setting. Customize martial arts styles, practice medicine, or construct custom bridges.', reviewText: 'Where Winds Meet is an epic open-world action-adventure RPG.', reviewLink: 'articles/where-winds-meet.html', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'ALL'] },
+    { id: 'war-thunder', name: 'War Thunder', category: 'strategy', platforms: 'Windows · Mac', rating: '★★★★★ 4.9', link: 'https://afb.nexirivium.com/5J0D/2J2E9/', offerId: '20259', img: 'assets/war_thunder_bg.png', video: '', excerpt: 'Command combined-arms military aircraft, tanks, and naval warships in intense realistic historical battlefields.', reviewText: 'War Thunder is the premier combat vehicle simulator on PC.', reviewLink: 'articles/war-thunder.html', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'CA', 'ALL'] },
+    { id: 'world-of-tanks-heat', name: 'World of Tanks HEAT', category: 'strategy', platforms: 'Windows PC', rating: '★★★★★ 4.8', link: 'https://afb.nexirivium.com/5J0D/2J2F0/', offerId: '20260', img: 'assets/world_of_tanks_heat_bg.png', video: '', excerpt: 'Engage in high-octane armored tank combat across explosive tactical arenas in World of Tanks HEAT.', reviewText: 'World of Tanks HEAT delivers tactical 15v15 armored warfare.', reviewLink: 'articles/world-of-tanks-heat.html', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'CA', 'ALL'] },
+    { id: 'world-of-sea-battle', name: 'World of Sea Battle', category: 'strategy', platforms: 'Windows PC', rating: '★★★★☆ 4.7', link: 'https://afb.nexirivium.com/5J0D/2J2D2/', offerId: '20242', img: 'assets/world_of_sea_battle_bg.png', video: '', excerpt: 'Captain historic armed warships, engage in massive naval cannon battles, and rule the open ocean trade routes.', reviewText: 'World of Sea Battle is an open-ocean Age of Sail naval combat MMORPG.', reviewLink: 'articles/world-of-sea-battle.html', featured: false, geos: ['FR', 'US', 'DE', 'GB', 'ALL'] },
+    { id: 'raid-shadow-legends', name: 'Raid: Shadow Legends', category: 'rpg', platforms: 'Windows PC', rating: '★★★★☆ 4.6', link: 'https://afb.nexirivium.com/5J0D/2J2D3/', offerId: '20243', img: 'assets/raid_bg.png', video: '', excerpt: 'Command hundreds of collectible champions from 14 factions and conquer tactical turn-based dungeons in a rich dark fantasy RPG.', reviewText: 'Raid Shadow Legends features tactical turn-based champion combat.', reviewLink: 'articles/raid-shadow-legends.html', featured: false, geos: ['FR', 'US', 'DE', 'GB', 'CA', 'ES', 'IT', 'ALL'] },
+    { id: 'star-trek-fleet-command', name: 'Star Trek Fleet Command', category: 'strategy', platforms: 'Windows · Mac', rating: '★★★★☆ 4.4', link: 'https://afb.nexirivium.com/5J0D/2J2C7/', offerId: '20237', img: 'assets/star_trek_bg.png', video: '', excerpt: 'Build space docks, command legendary ships, and lead massive galactic alliances to secure raw materials and deep space sectors.', reviewText: 'Star Trek Fleet Command is a space strategy MMO.', reviewLink: 'articles/star-trek-fleet-command.html', featured: false, geos: ['US', 'GB', 'CA', 'ALL'] },
+    { id: 'rise-of-kingdoms', name: 'Rise of Kingdoms', category: 'strategy', platforms: 'Windows PC', rating: '★★★★☆ 4.3', link: 'https://afb.nexirivium.com/5J0D/2J2C5/', offerId: '20235', img: 'assets/rise_of_kingdoms_bg.png', video: '', excerpt: 'Command historical nations and expand your dominion on a single, seamless, real-time strategy map with other players globally.', reviewText: 'Rise of Kingdoms delivers a massive real-time strategy experience on PC.', reviewLink: 'articles/rise-of-kingdoms.html', featured: false, geos: ['FR', 'US', 'DE', 'ALL'] },
+    { id: 'tiles-survive', name: 'Tiles Survive', category: 'survival', platforms: 'Windows PC', rating: '★★★☆☆ 3.8', link: 'https://afb.nexirivium.com/5J0D/2J1A4/', offerId: '20114', img: 'assets/tiles_survive_bg.png', video: '', excerpt: 'Navigate rapidly collapsing platform grids, balance core resource systems, and test your split-second reflexes in this Windows simulator.', reviewText: 'Tiles Survive is a grid-based post-apocalyptic survival strategy simulator.', reviewLink: 'articles/tiles-survive.html', featured: false, geos: ['FR', 'US', 'ALL'] },
+    { id: 'enlisted', name: 'Enlisted', category: 'strategy', platforms: 'Windows PC', rating: '★★★★★ 4.8', link: 'https://afb.nexirivium.com/5J0D/2J2G8/', offerId: '20258', img: 'assets/enlisted_bg.png', video: '', excerpt: 'Command squad soldiers across massive WWII battlefields in tactical combined-arms warfare.', reviewText: 'Enlisted is a free-to-play tactical combined-arms squad shooter.', reviewLink: 'articles/enlisted.html', featured: false, geos: ['FR', 'US', 'DE', 'GB', 'CA', 'ALL'] },
+    { id: 'foundation-galactic-frontier', name: 'Foundation: Galactic Frontier', category: 'strategy', platforms: 'Windows PC', rating: '★★★★☆ 4.7', link: 'https://afb.nexirivium.com/5J0D/2J2E7/', offerId: '20257', img: 'assets/foundation_bg.png', video: '', excerpt: 'Explore deep space frontiers, construct galactic outposts, and command armada fleets in high-stakes space strategy.', reviewText: 'Foundation Galactic Frontier is a deep space exploration strategy MMO.', reviewLink: 'articles/foundation-galactic-frontier.html', featured: false, geos: ['FR', 'US', 'DE', 'GB', 'JP', 'ALL'] },
+    { id: 'infinity-kingdom', name: 'Infinity Kingdom', category: 'strategy', platforms: 'Windows PC', rating: '★★★★☆ 4.6', link: 'https://afb.nexirivium.com/5J0D/2J1A1/', offerId: '20111', img: 'assets/infinity_kingdom_bg.png', video: '', excerpt: 'Build your citadel, recruit famous historical Immortals, and lead elemental dragons into epic territorial SLG wars.', reviewText: 'Infinity Kingdom is a fantasy SLG strategy game with dragons.', reviewLink: 'articles/infinity-kingdom.html', featured: false, geos: ['FR', 'US', 'DE', 'AT', 'ALL'] },
+    { id: 'project-entropy', name: 'Project Entropy', category: 'strategy', platforms: 'Windows PC', rating: '★★★★★ 4.8', link: 'https://afb.nexirivium.com/5J0D/2J1A0/', offerId: '20110', img: 'assets/project_entropy_bg.png', video: '', excerpt: 'Command interstellar mecha fleets, colonize alien planets, and battle across galatic warzones in sci-fi RTS.', reviewText: 'Project Entropy is an interstellar mecha RTS and space warfare RPG.', reviewLink: 'articles/project-entropy.html', featured: false, geos: ['FR', 'US', 'DE', 'GB', 'ALL'] },
+    { id: 'ragnarok-online', name: 'Ragnarok Online: World Journey', category: 'rpg', platforms: 'Windows PC', rating: '★★★★★ 4.7', link: 'https://afb.nexirivium.com/5J0D/2J2E6/', offerId: '20256', img: 'assets/ragnarok_bg.png', video: '', excerpt: 'Embark on an epic fantasy MMORPG journey across Midgard with classic class awakenings, guild dungeons, and boss hunts.', reviewText: 'Ragnarok Online World Journey revives the classic fantasy MMORPG experience.', reviewLink: 'articles/ragnarok-online.html', featured: false, geos: ['FR', 'US', 'DE', 'SE', 'ALL'] },
+    { id: 'nikke-goddess-of-victory', name: 'Nikke: Goddess of Victory', category: 'rpg', platforms: 'Windows PC', rating: '★★★★☆ 4.6', link: 'https://afb.nexirivium.com/5J0D/2J2C6/', offerId: '20236', img: 'assets/nikke_bg.png', video: '', excerpt: 'Recruit and command humanoid Nikke weapons in tactical third-person sci-fi squad shooter battles against Rapture invaders.', reviewText: 'Nikke: Goddess of Victory is a tactical sci-fi squad shooter RPG.', reviewLink: 'articles/nikke-goddess-of-victory.html', featured: false, geos: ['US', 'AU', 'NZ', 'ALL'] },
+    { id: 'nte-steam', name: 'Neverness to Everness (Steam Edition)', category: 'rpg', platforms: 'Windows · Steam', rating: '★★★★★ 4.9', link: 'https://afb.nexirivium.com/5J0D/2J2D6/', offerId: '20246', img: 'assets/nte_bg.png', video: 'https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4', excerpt: 'Supernatural open-world urban Action RPG on Steam. Navigate anomalies and street drift across a neon metropolis.', reviewText: 'Neverness to Everness Steam Edition.', reviewLink: 'articles/neverness-to-everness.html', featured: false, geos: ['US', 'DE', 'JP', 'KR', 'GB', 'CA', 'ALL'] }
   ];
 
   const defaultBanner = { active: false, text: '', link: '', style: 'purple-pink' };
@@ -76,6 +86,14 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       return so;
     });
+
+    defaultOffers.forEach(defItem => {
+      if (!storedOffers.some(so => so.id === defItem.id)) {
+        storedOffers.push(defItem);
+        updated = true;
+      }
+    });
+
     // Synchronize array ordering to match defaultOffers
     storedOffers.sort((a, b) => {
       const idxA = defaultOffers.findIndex(d => d.id === a.id);
@@ -451,7 +469,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const reviewLink = isLocalReview ? `articles/${o.id}.html` : `articles/review.html?game=${o.id}`;
 
           const videoElement = o.video 
-            ? `<video class="carousel-bg-video" autoplay loop muted playsinline poster="${o.img}"><source src="${o.video}" type="video/mp4"></video><div class="carousel-bg" style="${bgStyle}"></div>`
+            ? `<video class="carousel-bg-video" autoplay loop muted playsinline poster="${o.img}"><source src="${o.video}" type="video/mp4"></video>`
             : `<div class="carousel-bg" style="${bgStyle}"></div>`;
 
           slide.innerHTML = `
@@ -550,6 +568,17 @@ document.addEventListener('DOMContentLoaded', () => {
             activeVid.muted = true;
             activeVid.play().catch(() => {});
           }
+
+          // Trigger GSAP spring entrance animation on active slide content
+          if (typeof gsap !== 'undefined' && activeSlide) {
+            const contentElems = activeSlide.querySelectorAll('.carousel-badges, .carousel-title, .carousel-tagline, .carousel-ctas');
+            if (contentElems.length) {
+              gsap.fromTo(contentElems, 
+                { y: 25, opacity: 0 },
+                { y: 0, opacity: 1, duration: 0.7, stagger: 0.08, ease: 'power3.out' }
+              );
+            }
+          }
         }
 
         function nextSlide() {
@@ -619,21 +648,59 @@ document.addEventListener('DOMContentLoaded', () => {
 
         showSlide(0);
         startAutoplay();
+
+        // Initialize GSAP ScrollTrigger Parallax on Hero background & content
+        if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+          try {
+            gsap.registerPlugin(ScrollTrigger);
+            const heroSec = carouselContainer.closest('.hero-carousel') || carouselContainer;
+            if (heroSec) {
+              gsap.to(heroSec.querySelectorAll('.carousel-bg-video, .carousel-bg'), {
+                scale: 1.05,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: heroSec,
+                  start: 'top top',
+                  end: 'bottom top',
+                  scrub: true
+                }
+              });
+
+              gsap.to(heroSec.querySelectorAll('.carousel-content'), {
+                y: -30,
+                opacity: 0.35,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: heroSec,
+                  start: 'top top',
+                  end: 'bottom top',
+                  scrub: true
+                }
+              });
+            }
+          } catch(e) {
+            console.warn('GSAP ScrollTrigger initialization:', e);
+          }
+        }
       }
 
       // 2. Render Trending Rail (usually RPG and featured)
-      trendingTrack.innerHTML = '';
-      const trendingList = offers.filter(o => o.category === 'rpg' || o.featured);
-      trendingList.forEach(o => {
-        trendingTrack.appendChild(createGameCardCell(o));
-      });
+      if (trendingTrack) {
+        trendingTrack.innerHTML = '';
+        const trendingList = offers.filter(o => o.category === 'rpg' || o.featured);
+        trendingList.forEach(o => {
+          trendingTrack.appendChild(createGameCardCell(o));
+        });
+      }
 
       // 3. Render Editor/Strategy Rail
-      editorTrack.innerHTML = '';
-      const editorList = offers.filter(o => o.category === 'strategy' || o.category === 'survival');
-      editorList.forEach(o => {
-        editorTrack.appendChild(createGameCardCell(o));
-      });
+      if (editorTrack) {
+        editorTrack.innerHTML = '';
+        const editorList = offers.filter(o => o.category === 'strategy' || o.category === 'survival');
+        editorList.forEach(o => {
+          editorTrack.appendChild(createGameCardCell(o));
+        });
+      }
     }
 
     function createGameCardCell(o) {
@@ -641,13 +708,12 @@ document.addEventListener('DOMContentLoaded', () => {
       cell.className = 'rail-cell';
       
       const badgeClass = `badge-${o.category}`;
-      const isLocalReview = ['neverness-to-everness', 'arknights-endfield', 'once-human', 'where-winds-meet', 'raid-shadow-legends'].includes(o.id);
-      const reviewLink = isLocalReview ? `articles/${o.id}.html` : `articles/review.html?game=${o.id}`;
+      const reviewLink = (o.id === 'nte-steam') ? 'articles/neverness-to-everness.html' : `articles/${o.id}.html`;
       const hoverVideo = o.video 
         ? `<video class="game-card-hover-video" loop muted playsinline preload="none"><source src="${o.video}" type="video/mp4"></video>`
         : '';
       const imageTag = o.img ? `<img src="${o.img}" alt="${o.name}" class="game-card-img" loading="lazy">` : `<div style="background: linear-gradient(135deg, #1e1b4b 0%, #022c22 100%); width:100%; height:100%;" class="game-card-img"></div>`;
-      const reviewBtn = o.reviewText ? `<a href="${reviewLink}" class="btn btn-secondary">Review</a>` : `<button class="btn btn-secondary" disabled>No Review</button>`;
+      const reviewBtn = `<a href="${reviewLink}" class="btn btn-secondary">Review</a>`;
 
       cell.innerHTML = `
         <div class="game-card" data-category="${o.category}" data-video="${o.video || ''}">
@@ -678,6 +744,51 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     renderHomepageOffers();
+
+    // Mouse Hover Video Preview Controller for Game Cards
+    document.addEventListener('mouseover', (e) => {
+      const card = e.target.closest('.game-card');
+      if (!card) return;
+
+      const banner = card.querySelector('.game-card-banner');
+      if (!banner) return;
+
+      let vid = banner.querySelector('video');
+      const videoUrl = banner.getAttribute('data-video') || card.getAttribute('data-video');
+
+      if (!vid && videoUrl) {
+        vid = document.createElement('video');
+        vid.className = 'game-card-hover-video';
+        vid.autoplay = true;
+        vid.loop = true;
+        vid.muted = true;
+        vid.playsInline = true;
+        vid.src = videoUrl;
+        banner.appendChild(vid);
+      }
+
+      if (vid) {
+        vid.style.opacity = '1';
+        vid.play().catch(() => {});
+      }
+    });
+
+    document.addEventListener('mouseout', (e) => {
+      const card = e.target.closest('.game-card');
+      if (!card) return;
+
+      const related = e.relatedTarget;
+      if (related && card.contains(related)) return;
+
+      const banner = card.querySelector('.game-card-banner');
+      if (banner) {
+        const vid = banner.querySelector('video');
+        if (vid) {
+          vid.style.opacity = '0';
+          try { vid.pause(); } catch(err) {}
+        }
+      }
+    });
 
     // Re-initialize wishlist bindings
     setTimeout(() => {
@@ -2156,6 +2267,70 @@ function translatePage(langCode) {
   }
 
   initCookieBanner();
+
+  // Global Horizontal Game Rails Scroll Controller
+  window.scrollRail = function(targetId, direction) {
+    const track = document.getElementById(targetId);
+    if (!track) return;
+    const distance = direction === 'left' ? -360 : 360;
+    try {
+      track.scrollBy({ left: distance, behavior: 'smooth' });
+    } catch (err) {
+      track.scrollLeft += distance;
+    }
+  };
+
+  document.addEventListener('click', function(e) {
+    const arrow = e.target.closest('.rail-arrow');
+    if (!arrow) return;
+    const direction = arrow.getAttribute('data-direction');
+    const targetId = arrow.getAttribute('data-target');
+    if (targetId && direction) {
+      window.scrollRail(targetId, direction);
+    }
+  });
+
+  // Games Directory Search & Category Filter
+  const directorySearchInput = document.getElementById('search-games');
+  const directoryFilterBtns = document.querySelectorAll('.filter-btn');
+
+  function filterGameCards() {
+    const query = directorySearchInput ? directorySearchInput.value.toLowerCase().trim() : '';
+    const activeBtn = document.querySelector('.filter-btn.active');
+    const filter = activeBtn ? activeBtn.getAttribute('data-filter') : 'all';
+
+    const cells = document.querySelectorAll('.rail-cell');
+    cells.forEach(cell => {
+      const card = cell.querySelector('.game-card');
+      if (!card) return;
+      const category = card.getAttribute('data-category') || '';
+      const text = card.textContent.toLowerCase();
+
+      const matchesCategory = (filter === 'all' || category === filter);
+      const matchesSearch = (!query || text.includes(query));
+
+      if (matchesCategory && matchesSearch) {
+        cell.style.display = '';
+      } else {
+        cell.style.display = 'none';
+      }
+    });
+  }
+
+  if (directorySearchInput) {
+    directorySearchInput.addEventListener('input', filterGameCards);
+  }
+
+  directoryFilterBtns.forEach(btn => {
+    btn.addEventListener('click', function() {
+      directoryFilterBtns.forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      filterGameCards();
+    });
+  });
+
+
+
 
 
 

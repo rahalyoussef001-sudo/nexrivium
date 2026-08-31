@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -100,7 +100,7 @@
   </header>
 
   <!-- Page Header -->
-  <section class="container" style="margin-top: 40px; margin-bottom: 20px;">
+  <section class="container" style="margin-top: 40px; margin-bottom: 20px; text-align: center;">
     <h1 style="font-family: var(--font-display); font-size: 32px; font-weight: 700; color: var(--text-main);">Strategy Guides & Tips</h1>
     <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">Freshly published walkthoughs, optimization guides, and databases for 2026's top releases</p>
   </section>
@@ -109,6 +109,76 @@
   <section class="container" id="guides-section" style="margin-top: 20px; margin-bottom: 60px;">
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;">
       
+      <!-- New Guide: Nikke PC Client -->
+      <a href="articles/nikke-goddess-of-victory.html" class="guide-card">
+        <div style="height: 180px; background-image: url('assets/nikke_bg.png'); background-size: cover; background-position: center; position: relative;">
+          <div style="position: absolute; top: 12px; left: 12px; background: #06D7F6; color: #000; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">PC Client & 120 FPS</div>
+        </div>
+        <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="font-size: 16px; color: #fff; font-weight: 600; margin-bottom: 8px; line-height: 1.4;">Nikke: Goddess of Victory PC Client 120 FPS & Squad Setup Guide</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Configure unlocked 120 FPS, 1:1 raw mouse aiming, and Burst I/II/III squad rotations for Rapture bosses.</p>
+          </div>
+          <span style="font-size: 12px; color: var(--accent-cyan); font-weight: 600; display: flex; align-items: center; gap: 4px;">Read Guide &rarr;</span>
+        </div>
+      </a>
+
+      <!-- New Guide: 8000Hz Mouse Benchmark -->
+      <a href="articles/8000hz-mouse-input-lag-benchmark.html" class="guide-card">
+        <div style="height: 180px; background-image: url('assets/mouse_sensor_tech.png'); background-size: cover; background-position: center; position: relative;">
+          <div style="position: absolute; top: 12px; left: 12px; background: #10b981; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Hardware Latency</div>
+        </div>
+        <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="font-size: 16px; color: #fff; font-weight: 600; margin-bottom: 8px; line-height: 1.4;">8,000Hz Polling Rate vs 1,000Hz Mice Input Lag Benchmark</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Oscilloscope click latency testing, sensor micro-stutter analysis, and 240Hz/360Hz motion clarity.</p>
+          </div>
+          <span style="font-size: 12px; color: var(--accent-cyan); font-weight: 600; display: flex; align-items: center; gap: 4px;">Read Guide &rarr;</span>
+        </div>
+      </a>
+
+      <!-- New Guide: UE5.5 Shader Fixes -->
+      <a href="articles/ue5-5-shader-stutter-fixes.html" class="guide-card">
+        <div style="height: 180px; background-image: url('assets/nte_bg.png'); background-size: cover; background-position: center; position: relative;">
+          <div style="position: absolute; top: 12px; left: 12px; background: #c084fc; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Engine Fix</div>
+        </div>
+        <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="font-size: 16px; color: #fff; font-weight: 600; margin-bottom: 8px; line-height: 1.4;">Unreal Engine 5.5 Shader Stuttering & Micro-Stutter Fixes</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">DirectX 12 PSO pre-caching, Engine.ini async flags, and GPU driver Shader Cache overrides.</p>
+          </div>
+          <span style="font-size: 12px; color: var(--accent-cyan); font-weight: 600; display: flex; align-items: center; gap: 4px;">Read Guide &rarr;</span>
+        </div>
+      </a>
+
+      <!-- New Guide: HAGS vs ReBAR 1% Lows -->
+      <a href="articles/hags-rebar-ryzen-x3d-1percent-lows.html" class="guide-card">
+        <div style="height: 180px; background-image: url('assets/pc_gaming_gear.png'); background-size: cover; background-position: center; position: relative;">
+          <div style="position: absolute; top: 12px; left: 12px; background: #fbbf24; color: #000; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">1% Low Optimization</div>
+        </div>
+        <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="font-size: 16px; color: #fff; font-weight: 600; margin-bottom: 8px; line-height: 1.4;">HAGS vs ReBAR: Optimizing 1% Low FPS on Ryzen X3D & Intel</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Eliminate CPU frame pacing spikes and boost 1% lows by up to 55% in modern PC titles.</p>
+          </div>
+          <span style="font-size: 12px; color: var(--accent-cyan); font-weight: 600; display: flex; align-items: center; gap: 4px;">Read Guide &rarr;</span>
+        </div>
+      </a>
+
+      <!-- New Guide: NTE vs Once Human Showdown -->
+      <a href="articles/nte-vs-once-human-comparison.html" class="guide-card">
+        <div style="height: 180px; background-image: url('assets/once_human_bg.png'); background-size: cover; background-position: center; position: relative;">
+          <div style="position: absolute; top: 12px; left: 12px; background: #34d399; color: #000; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Showdown</div>
+        </div>
+        <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="font-size: 16px; color: #fff; font-weight: 600; margin-bottom: 8px; line-height: 1.4;">Neverness to Everness (NTE) vs Once Human: 2026 Comparison</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Comparing urban street racing ARPG mechanics against cosmic survival base-building loops.</p>
+          </div>
+          <span style="font-size: 12px; color: var(--accent-cyan); font-weight: 600; display: flex; align-items: center; gap: 4px;">Read Guide &rarr;</span>
+        </div>
+      </a>
+
       <!-- New Guide 1: RTX 5080/5090 -->
       <a href="articles/rtx-5080-5090-best-settings.html" class="guide-card">
         <div style="height: 180px; background-image: url('assets/pc_gaming_gear.png'); background-size: cover; background-position: center; position: relative;">

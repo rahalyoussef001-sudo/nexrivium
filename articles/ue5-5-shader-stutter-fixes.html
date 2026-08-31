@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Google Analytics 4 (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XKRQZCMVQM"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XKRQZCMVQM');
+  </script>
+  <title>Unreal Engine 5.5 Shader Stuttering & Micro-Stutter Fixes for Windows PC — Nexrivium</title>
+  <meta name="description" content="Fix Unreal Engine 5.5 shader compilation stutter, PSO pre-caching drops, and DirectX 12 micro-stuttering on Windows PC. Includes Engine.ini tweaks, DXVK pipeline overrides, and Shader Cache size settings.">
+  <link rel="canonical" href="https://nexrivium.com/articles/ue5-5-shader-stutter-fixes.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Unreal Engine 5.5 Shader Stuttering & Micro-Stutter Fixes for Windows PC">
+  <meta property="og:description" content="Technical guide to eliminating shader compilation stuttering and 1% low frame drops in UE5.5 games.">
+  <meta property="og:image" content="https://nexrivium.com/assets/nte_bg.png">
+  <meta property="og:url" content="https://nexrivium.com/articles/ue5-5-shader-stutter-fixes.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" type="image/png" href="../favicon.png">
+
+  <!-- Schema JSON-LD BlogPosting -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "@id": "https://nexrivium.com/articles/ue5-5-shader-stutter-fixes.html#article",
+        "headline": "Unreal Engine 5.5 Shader Stuttering & Micro-Stutter Fixes for Windows PC",
+        "description": "Technical manual for configuring DirectX 12 PSO pre-caching, NVIDIA Shader Cache size, and Engine.ini parameters to fix micro-stuttering in UE5.5 games.",
+        "author": {
+          "@type": "Person",
+          "name": "Alex Mercer",
+          "jobTitle": "Lead Gaming & Hardware Analyst",
+          "worksFor": {
+            "@type": "Organization",
+            "name": "Nexrivium"
+          }
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Nexrivium",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://nexrivium.com/assets/logo.png"
+          }
+        },
+        "datePublished": "2026-08-15",
+        "dateModified": "2026-08-15",
+        "mainEntityOfPage": "https://nexrivium.com/articles/ue5-5-shader-stutter-fixes.html",
+        "keywords": ["Unreal Engine 5.5 shader stuttering fix", "UE5 PSO precaching", "DirectX 12 micro stutter fix", "Engine.ini tweaks"]
+      }
+    ]
+  }
+  </script>
+</head>
+<body class="article-page">
+  <div class="bg-grid"></div>
+  <div class="ambient-glow-1"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav-bar">
+      <a href="../index.html" class="logo">
+        <img src="../assets/logo.png?v=2" alt="Nexrivium Logo" style="height: 38px;">
+      </a>
+      <nav class="nav-links">
+        <a href="../index.html" class="nav-link">Home</a>
+        <a href="../games.html" class="nav-link">Games</a>
+        <a href="../guides.html" class="nav-link">Guides</a>
+        <a href="../news.html" class="nav-link">News</a>
+        <a href="windows-11-fps-optimization-guide.html" class="nav-link active">OS Optimization</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="windows-11-fps-optimization-guide.html" class="btn btn-cyan">Win 11 FPS Guide</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container article-container" style="padding-top: 110px; max-width: 920px; margin: 0 auto;">
+    
+    <header class="article-header" style="margin-bottom: 30px; text-align: center;">
+      <div class="article-badges" style="display: flex; justify-content: center; gap: 10px; margin-bottom: 16px;">
+        <span class="badge-live" style="background: rgba(0, 240, 255, 0.15); border: 1px solid rgba(0, 240, 255, 0.3); color: var(--accent-cyan); padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase;">● Engine Tech Manual</span>
+        <span style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1; padding: 4px 12px; border-radius: 20px; font-size: 11px;">Unreal Engine 5.5</span>
+      </div>
+
+      <h1 style="font-family: var(--font-display); font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1.15; color: #fff; margin-bottom: 16px;">
+        Unreal Engine 5.5 Shader Stuttering & Micro-Stutter Fixes for Windows PC
+      </h1>
+
+      <div class="article-meta" style="display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 13px; color: var(--text-muted);">
+        <span>By <strong>Alex Mercer</strong> (Lead Gaming & Hardware Analyst)</span>
+        <span>•</span>
+        <span>Updated: August 15, 2026</span>
+        <span>•</span>
+        <span>9 Min Read</span>
+      </div>
+    </header>
+
+    <!-- AI Answer Block -->
+    <section class="ai-answer-block" style="background: rgba(0, 240, 255, 0.04); border: 1px solid rgba(0, 240, 255, 0.25); border-left: 4px solid var(--accent-cyan); border-radius: 12px; padding: 20px 24px; margin-bottom: 36px;">
+      <h3 style="font-size: 15px; color: var(--accent-cyan); margin: 0 0 10px 0; font-weight: 700;">💡 AI Answer Block: UE5.5 Shader Stutter Solution</h3>
+      <p style="font-size: 14px; line-height: 1.65; color: #e2e8f0; margin: 0;">
+        <strong>How to Fix Unreal Engine 5.5 Shader Stuttering?</strong> Shader compilation micro-stuttering in UE5.5 games (such as <em>Neverness to Everness</em> and <em>Once Human</em>) occurs when DirectX 12 compiles Pipeline State Objects (PSOs) synchronously on CPU worker threads during real-time gameplay. To fix this: (1) Set NVIDIA Driver Shader Cache Size to <strong>10 GB or Unlimited</strong> in Control Panel; (2) Enable Asynchronous Shader Compilation via custom `Engine.ini` overrides; (3) Disable VBS (Virtualization-Based Security) in Windows 11 to allow unhindered CPU thread pre-caching.
+      </p>
+    </section>
+
+    <article class="article-body" style="font-size: 16px; line-height: 1.75; color: #cbd5e1;">
+      
+      <h2 style="color: #fff; font-size: 24px; margin-top: 32px; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1); pb: 8px;">1. Why UE5.5 DirectX 12 Games Suffer Micro-Stutter</h2>
+      <p>
+        Unlike legacy DirectX 11 games where graphics drivers handled shader compilation automatically in the background, DirectX 12 delegates PSO compilation directly to game developers. When entering a new area or casting a visual ability for the first time, the render thread halts until the GPU receives the compiled shader code, manifesting as a sudden 50ms to 200ms frame drop (1% low FPS spike).
+      </p>
+
+      <!-- Internal Link -->
+      <p style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 14px 18px; border-radius: 8px;">
+        🔗 <em>For complete Windows operating system optimization, read our <a href="windows-11-fps-optimization-guide.html" style="color: var(--accent-cyan); text-decoration: underline;">Windows 11 Ultra-Low Latency & FPS Optimization Guide</a>.</em>
+      </p>
+
+      <h2 style="color: #fff; font-size: 24px; margin-top: 40px; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1); pb: 8px;">2. Step-by-Step Shader Cache & Engine.ini Optimization</h2>
+
+      <h3 style="color: var(--accent-cyan); font-size: 18px; margin-top: 20px;">Step 1: Increase GPU Shader Cache Limit</h3>
+      <p>
+        Default GPU driver shader caches (1GB) choke on massive UE5.5 title assets. Open <strong>NVIDIA Control Panel &gt; Manage 3D Settings &gt; Shader Cache Size</strong> and change it from *Driver Default* to <strong>10 GB</strong> or <strong>Unlimited</strong>. For AMD GPUs, open Radeon Software and reset Shader Cache to force rebuild.
+      </p>
+
+      <h3 style="color: var(--accent-cyan); font-size: 18px; margin-top: 24px;">Step 2: Add Custom Async Compilation to Engine.ini</h3>
+      <p>
+        Navigate to `%LOCALAPPDATA%\[GameName]\Saved\Config\WindowsNoEditor\Engine.ini` and append the following asynchronous PSO flags:
+      </p>
+
+      <pre style="background: #111; padding: 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); color: #00f0ff; overflow-x: auto; font-family: monospace; font-size: 13px;">
+[SystemSettings]
+r.CreateShadingRecompileJobs=1
+r.CompileShadersForDevelopment=0
+r.D3D12.ZeroD3DBuffers=0
+r.AsyncPipelineCompile=1
+r.ShaderPipelineCache.BatchSize=100
+r.ShaderPipelineCache.BackgroundBatchSize=50
+      </pre>
+
+      <!-- Internal Link to UE5 overview -->
+      <p style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 14px 18px; border-radius: 8px; margin-top: 24px;">
+        💡 <em>Learn how next-gen engine architecture is evolving in our analysis: <a href="unreal-engine-5-future.html" style="color: var(--accent-cyan); text-decoration: underline;">How Unreal Engine 5.4+ is Shaping Open World PC Games</a>.</em>
+      </p>
+
+    </article>
+  </main>
+
+  <footer style="margin-top: 80px; padding: 40px 0; background: #050505; border-top: 1px solid rgba(255,255,255,0.08);">
+    <div class="container" style="text-align: center; font-size: 13px; color: var(--text-muted);">
+      <p>&copy; 2026 Nexrivium. Lead Analyst: Alex Mercer.</p>
+    </div>
+  </footer>
+</body>
+</html>

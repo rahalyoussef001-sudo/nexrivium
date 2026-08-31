@@ -87,14 +87,15 @@
           }
         ]
       }
-    ]
-  }
   </script>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="favicon.png">
   <!-- Speed & Performance Resource Hints -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- GSAP & ScrollTrigger Animation Engine -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 </head>
 <body class="home-page">
   <!-- Ambient Overlays -->
@@ -106,13 +107,13 @@
   <header>
     <div class="container nav-bar">
       <!-- Brand Logo -->
-      <a href="./" class="logo" style="display: flex; align-items: center;">
+      <a href="index.html" class="logo" style="display: flex; align-items: center;">
         <img src="assets/logo.png?v=2" alt="Nexrivium Logo" style="height: 38px; width: auto; object-fit: contain;">
       </a>
 
       <!-- Desktop Navigation -->
       <nav class="nav-links">
-        <a href="./" class="nav-link active">Home</a>
+        <a href="index.html" class="nav-link active">Home</a>
         <a href="games.html" class="nav-link">Games</a>
         <a href="guides.html" class="nav-link">Guides</a>
         <a href="news.html" class="nav-link">News</a>
@@ -158,6 +159,7 @@
 
   <!-- Hero Carousel Section -->
   <section class="hero-carousel" aria-roledescription="carousel">
+    <div class="hero-mesh-overlay"></div>
     <button class="carousel-nav carousel-prev" aria-label="Previous slide">‹</button>
     <button class="carousel-nav carousel-next" aria-label="Next slide">›</button>
     
@@ -166,20 +168,24 @@
       <video class="carousel-bg-video" autoplay loop muted playsinline poster="assets/nte_bg.png">
         <source src="https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4" type="video/mp4">
       </video>
-      <div class="carousel-bg" style="background-image: url('assets/nte_bg.png');"></div>
       <div class="carousel-scrim"></div>
       <div class="container">
         <div class="carousel-content">
+          <a href="articles/hags-rebar-ryzen-x3d-1percent-lows.html" class="hero-live-pill">
+            <span class="pulse-glow"></span>
+            <span>2026 PC Benchmarks: RTX 50-Series + HAGS Live</span>
+            <span class="pill-arrow">→</span>
+          </a>
           <div class="carousel-badges">
-            <span class="badge-live">● Available Now</span>
-            <span class="badge-genre">Open World</span>
-            <span class="carousel-platforms">Windows · Steam</span>
+            <span class="badge-live"><span class="pulse-dot"></span> Available Now</span>
+            <span class="badge-genre">Open World ARPG</span>
+            <span class="carousel-platforms">⚡ Windows PC Client · Steam</span>
           </div>
           <h2 class="carousel-title">Neverness to <span>Everness</span></h2>
-          <p class="carousel-tagline">A highly anticipated supernatural open-world urban Action RPG. Navigate anomalies and street drift across a sprawling neon metropolis.</p>
+          <p class="carousel-tagline">Supernatural open-world urban Action RPG. Navigate anomalies and street drift across a sprawling neon metropolis in Unreal Engine 5.5.</p>
           <div class="carousel-ctas">
-            <a href="https://afb.nexirivium.com/5J0D/2J2B7/" class="btn btn-cyan btn-lg btn-download" data-offer-id="20227" data-game-name="Neverness to Everness" target="_blank">▶ Play Free</a>
-            <a href="articles/neverness-to-everness.html" class="btn btn-ghost btn-lg">View Review</a>
+            <a href="https://afb.nexirivium.com/5J0D/2J2B7/" class="btn btn-cyan btn-lg btn-download" data-offer-id="20227" data-game-name="Neverness to Everness" target="_blank">▶ Play Free Now</a>
+            <a href="articles/neverness-to-everness.html" class="btn btn-ghost btn-lg">View Analyst Review</a>
           </div>
         </div>
       </div>
@@ -190,20 +196,19 @@
       <video class="carousel-bg-video" autoplay loop muted playsinline poster="assets/once_human_bg.png">
         <source src="https://oh.fp.ps.easebar.com/file/6a4f4b0ef630f5f355c45829fJXzCWHE03" type="video/mp4">
       </video>
-      <div class="carousel-bg" style="background-image: url('assets/once_human_bg.png');"></div>
       <div class="carousel-scrim"></div>
       <div class="container">
         <div class="carousel-content">
           <div class="carousel-badges">
-            <span class="badge-live">● Live Season</span>
-            <span class="badge-genre">Survival</span>
-            <span class="carousel-platforms">Windows · Steam</span>
+            <span class="badge-live"><span class="pulse-dot"></span> Live Season</span>
+            <span class="badge-genre">Survival Sandbox</span>
+            <span class="carousel-platforms">⚡ Windows PC Client · Steam</span>
           </div>
           <h2 class="carousel-title">Once <span>Human</span></h2>
-          <p class="carousel-tagline">A post-apocalyptic cosmic sandbox survival RPG. Team up with friends, construct outposts, and fight mutated interdimensional horrors.</p>
+          <p class="carousel-tagline">Post-apocalyptic cosmic sandbox survival RPG. Team up with friends, construct outposts, and fight mutated interdimensional horrors.</p>
           <div class="carousel-ctas">
-            <a href="https://afb.nexirivium.com/5J0D/2J1A2/" class="btn btn-cyan btn-lg btn-download" data-offer-id="20112" data-game-name="Once Human" target="_blank">▶ Play Free</a>
-            <a href="articles/once-human.html" class="btn btn-ghost btn-lg">View Review</a>
+            <a href="https://afb.nexirivium.com/5J0D/2J1A2/" class="btn btn-cyan btn-lg btn-download" data-offer-id="20112" data-game-name="Once Human" target="_blank">▶ Play Free Now</a>
+            <a href="articles/once-human.html" class="btn btn-ghost btn-lg">View Analyst Review</a>
           </div>
         </div>
       </div>
@@ -214,20 +219,19 @@
       <video class="carousel-bg-video" autoplay loop muted playsinline poster="assets/endfield_bg.png">
         <source src="https://web-static.hg-cdn.com/upload/video/20260710/b37e139e9494bd716410c7fa8a7f39ca.mp4" type="video/mp4">
       </video>
-      <div class="carousel-bg" style="background-image: url('assets/endfield_bg.png');"></div>
       <div class="carousel-scrim"></div>
       <div class="container">
         <div class="carousel-content">
           <div class="carousel-badges">
-            <span class="badge-live" style="background: rgba(189, 0, 255, 0.15); border-color: rgba(189, 0, 255, 0.4); color: var(--accent-purple);">● Upcoming</span>
-            <span class="badge-genre">Sci-Fi RPG</span>
-            <span class="carousel-platforms">Windows PC</span>
+            <span class="badge-live" style="background: rgba(189, 0, 255, 0.15); border-color: rgba(189, 0, 255, 0.4); color: var(--accent-purple);"><span class="pulse-dot" style="background: var(--accent-purple); box-shadow: 0 0 10px var(--accent-purple);"></span> Upcoming Title</span>
+            <span class="badge-genre">Sci-Fi Tactical RPG</span>
+            <span class="carousel-platforms">⚡ Windows PC Client</span>
           </div>
           <h2 class="carousel-title">Arknights: <span>Endfield</span></h2>
-          <p class="carousel-tagline">Industrial automation loops meet real-time tactical squad combat. Build resource networks and defend Talos-II against alien threats.</p>
+          <p class="carousel-tagline">Industrial automation logistics meet real-time tactical squad combat. Build complex resource networks and defend Talos-II.</p>
           <div class="carousel-ctas">
-            <a href="https://afb.nexirivium.com/5J0D/2J1A6/" class="btn btn-cyan btn-lg btn-download" data-offer-id="20116" data-game-name="Arknights Endfield" target="_blank">▶ Play Free</a>
-            <a href="articles/arknights-endfield.html" class="btn btn-ghost btn-lg">View Review</a>
+            <a href="https://afb.nexirivium.com/5J0D/2J1A6/" class="btn btn-cyan btn-lg btn-download" data-offer-id="20116" data-game-name="Arknights Endfield" target="_blank">▶ Play Free Now</a>
+            <a href="articles/arknights-endfield.html" class="btn btn-ghost btn-lg">View Analyst Review</a>
           </div>
         </div>
       </div>
@@ -235,20 +239,22 @@
 
     <!-- Slide 4: Where Winds Meet -->
     <div class="carousel-slide" role="group" aria-roledescription="slide">
-      <div class="carousel-bg" style="background-image: url('assets/where_winds_meet_bg.png');"></div>
+      <video class="carousel-bg-video" autoplay loop muted playsinline poster="assets/where_winds_meet_bg.png">
+        <source src="https://yysls-build-na.fp.ps.easebar.com/file/68f9e743aa64b1cb56a24497Kikt7VqB03" type="video/mp4">
+      </video>
       <div class="carousel-scrim"></div>
       <div class="container">
         <div class="carousel-content">
           <div class="carousel-badges">
-            <span class="badge-live">● Beta Access</span>
-            <span class="badge-genre">Wuxia RPG</span>
-            <span class="carousel-platforms">Windows PC</span>
+            <span class="badge-live"><span class="pulse-dot"></span> Beta Access</span>
+            <span class="badge-genre">Wuxia Action RPG</span>
+            <span class="carousel-platforms">⚡ Windows PC Client</span>
           </div>
           <h2 class="carousel-title">Where Winds <span>Meet</span></h2>
           <p class="carousel-tagline">Master mythical martial arts, walk on water, and shape history in a massive open world set during China's Five Dynasties era.</p>
           <div class="carousel-ctas">
-            <a href="https://afb.nexirivium.com/5J0D/2J1J9/" class="btn btn-cyan btn-lg btn-download" data-offer-id="20109" data-game-name="Where Winds Meet" target="_blank">▶ Play Free</a>
-            <a href="articles/where-winds-meet.html" class="btn btn-ghost btn-lg">View Review</a>
+            <a href="https://afb.nexirivium.com/5J0D/2J1J9/" class="btn btn-cyan btn-lg btn-download" data-offer-id="20109" data-game-name="Where Winds Meet" target="_blank">▶ Play Free Now</a>
+            <a href="articles/where-winds-meet.html" class="btn btn-ghost btn-lg">View Analyst Review</a>
           </div>
         </div>
       </div>
@@ -261,25 +267,63 @@
       <button class="carousel-dot" role="tab" aria-selected="false" aria-label="Featured Slide 3"></button>
       <button class="carousel-dot" role="tab" aria-selected="false" aria-label="Featured Slide 4"></button>
     </div>
+
+    <!-- Hero Live Hardware & Metrics Ticker -->
+    <div class="hero-stats-bar">
+      <div class="container hero-stats-container">
+        <div class="hero-stat-item">
+          <span class="hero-stat-icon">⚡</span>
+          <div class="hero-stat-text">
+            <span class="hero-stat-val">Sub-4.2ms</span>
+            <span class="hero-stat-lbl">System Latency Benchmark</span>
+          </div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat-item">
+          <span class="hero-stat-icon">🖥️</span>
+          <div class="hero-stat-text">
+            <span class="hero-stat-val">RTX 50-Series</span>
+            <span class="hero-stat-lbl">DLSS 4 Multi-Frame Tuned</span>
+          </div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat-item">
+          <span class="hero-stat-icon">🎮</span>
+          <div class="hero-stat-text">
+            <span class="hero-stat-val">100% Official</span>
+            <span class="hero-stat-lbl">Desktop PC Client Access</span>
+          </div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat-item">
+          <span class="hero-stat-icon">🛡️</span>
+          <div class="hero-stat-text">
+            <span class="hero-stat-val">Alex Mercer</span>
+            <span class="hero-stat-lbl">Lead Hardware Analyst</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <!-- Controls Bar Section (Filter Tabs & Search Input) -->
+  <!-- Controls Bar Section (21st.dev Floating Category Dock & Search) -->
   <section class="container controls-section" id="games-section">
-    <div class="controls-bar">
+    <div class="controls-bar" style="flex-direction: column; align-items: center; gap: 16px;">
       <!-- Search Input Box -->
-      <div class="search-box">
+      <div class="search-box" style="width: 100%; max-width: 540px;">
         <span class="search-box-icon">🔍</span>
-        <input type="text" id="search-games" placeholder="Type to search games (e.g. Once Human, NTE)...">
+        <input type="text" id="search-games" placeholder="Type to search games & benchmarks (e.g. Once Human, HAGS, 8000Hz)...">
       </div>
 
-      <!-- Filter Buttons Tabs -->
-      <div class="filter-tabs">
-        <button class="filter-btn active" data-filter="all">All Games</button>
-        <button class="filter-btn" data-filter="rpg">Action RPG</button>
-        <button class="filter-btn" data-filter="strategy">MMO & Strategy</button>
-        <button class="filter-btn" data-filter="survival">Survival</button>
-        <button class="filter-btn" data-filter="hardware">PC Hardware & Gear</button>
-        <button class="filter-btn" data-filter="industry">Gaming Industry</button>
+      <!-- 21st.dev Component 2: Floating Glass Category Dock -->
+      <div class="category-dock-container">
+        <div class="category-dock filter-tabs">
+          <button class="dock-tab filter-btn active" data-filter="all">⚡ All Highlights</button>
+          <button class="dock-tab filter-btn" data-filter="rpg">🎮 Action RPG</button>
+          <button class="dock-tab filter-btn" data-filter="survival">☣️ Survival</button>
+          <button class="dock-tab filter-btn" data-filter="hardware">🖥️ Hardware & Gear</button>
+          <button class="dock-tab filter-btn" data-filter="industry">📰 Industry News</button>
+        </div>
       </div>
     </div>
   </section>
@@ -287,25 +331,81 @@
   <main class="container rails-container">
     <h1 style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;">Nexrivium — Discover & Play Premium Free PC Games</h1>
     
-    <!-- GEO Citable AI Answer Block (148 words) -->
-    <section class="ai-answer-block" style="background: rgba(0, 240, 255, 0.03); border: 1px solid rgba(0, 240, 255, 0.2); border-left: 4px solid var(--accent-cyan); border-radius: 8px; padding: 18px 22px; margin-top: 24px; margin-bottom: 28px;">
-      <h3 style="font-size: 15px; color: var(--accent-cyan); margin: 0 0 8px 0; font-weight: 700;">💡 Essential Overview: PC Game Discovery & Hardware Benchmarks 2026</h3>
-      <p style="font-size: 13.5px; line-height: 1.6; color: #e2e8f0; margin: 0;">
-        <strong>What is Nexrivium?</strong> Nexrivium is an independent PC gaming discovery portal and hardware intelligence hub. In 2026, the PC gaming ecosystem is dominated by hybrid open-world action RPGs, cosmic survival sandboxes, and factory automation simulators. Key titles featured on Nexrivium include <em>Neverness to Everness (NTE)</em>, an Unreal Engine 5 urban supernatural ARPG; <em>Once Human</em>, a post-apocalyptic cosmic survival RPG featuring Stardust refining; <em>Arknights: Endfield</em>, an industrial logistics tactical squad game; and <em>Where Winds Meet</em>, a medieval Wuxia sandbox. Nexrivium delivers comprehensive game reviews, performance optimization walkthroughs, mouse sensor analysis (up to 8,000Hz polling rate), magnetic mechanical keyboard actuation benchmarks, and direct verified download links from official game publishers.
+    <!-- 21st.dev Component 3: GEO Citable AI Answer Card with Analyst Badge -->
+    <section class="ai-answer-card">
+      <div class="ai-card-header">
+        <div class="analyst-chip">
+          <span class="analyst-live-dot"></span>
+          <span>Verified Analyst: Alex Mercer</span>
+        </div>
+        <div class="ai-search-badge">🤖 GEO & AI Search Citable</div>
+      </div>
+      <p class="ai-answer-text">
+        <strong>Essential Overview:</strong> Nexrivium is an independent PC gaming discovery portal and hardware intelligence hub. In 2026, our benchmarks focus on high-framerate desktop performance (RTX 50-Series, 180Hz+ QD-OLED monitors, 8,000Hz polling mice), strategy walkthroughs for flagship titles like <em>Neverness to Everness</em> and <em>Once Human</em>, and verified official publisher PC client access paths.
       </p>
     </section>
 
     <!-- Interactive Lead Magnet / Newsletter Signup Card -->
-    <section class="lead-magnet-section" style="background: linear-gradient(135deg, rgba(0, 240, 255, 0.06) 0%, rgba(139, 92, 246, 0.1) 100%); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: var(--radius-md); padding: 28px 32px; margin-bottom: 36px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center;">
+    <section class="lead-magnet-section">
       <div>
-        <span style="background: var(--accent-cyan); color: #000; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 12px; text-transform: uppercase;">Free 2026 Gaming Guide</span>
-        <h3 style="font-family: var(--font-display); font-size: 22px; color: #fff; margin: 10px 0 6px 0;">Get the Ultra-Low Latency & Windows 11 FPS Playbook</h3>
-        <p style="font-size: 13.5px; color: var(--text-muted); line-height: 1.5; margin: 0;">Download our free 12-page PDF guide featuring RTX 50-Series control panel tweaks, HAGS optimization, sub-5ms mouse sensor setup, and game build routes.</p>
+        <span class="lead-magnet-tag">Free 2026 Gaming Guide</span>
+        <h3 class="lead-magnet-title">Get the Ultra-Low Latency & Windows 11 FPS Playbook</h3>
+        <p class="lead-magnet-desc">Download our free 12-page PDF guide featuring RTX 50-Series control panel tweaks, HAGS optimization, sub-5ms mouse sensor setup, and game build routes.</p>
       </div>
-      <form id="lead-magnet-form" style="display: flex; flex-direction: column; gap: 10px;">
-        <input type="email" id="lead-magnet-email" placeholder="Enter your email address..." required style="background: rgba(0,0,0,0.6); border: 1px solid var(--border-color); color: #fff; padding: 12px 16px; border-radius: var(--radius-sm); font-size: 13.5px; outline: none;">
-        <button type="submit" class="btn btn-cyan" style="padding: 12px; font-weight: 700; font-size: 13.5px; cursor: pointer; text-align: center;">Download Free Playbook (PDF) 🚀</button>
+      <form id="lead-magnet-form" class="lead-magnet-form">
+        <input type="email" id="lead-magnet-email" class="lead-magnet-input" placeholder="Enter your email address..." required autocomplete="email">
+        <button type="submit" class="btn lead-magnet-btn">Download Free Playbook (PDF) 🚀</button>
       </form>
+    </section>
+    
+    <!-- 21st.dev Component 4 & 5: Asymmetric Bento Grid with Border-Beam FX -->
+    <section class="bento-section">
+      <h2 class="bento-section-title">⚡ Featured Benchmarks & Intelligence</h2>
+      <p class="bento-section-desc">Deep-dive hardware analysis, input lag testing, and desktop PC optimizations.</p>
+      
+      <div class="bento-grid">
+        <!-- Hero Tile: 8000Hz Input Lag & HAGS Benchmark -->
+        <article class="bento-hero-tile">
+          <img src="frame_8s.jpg" alt="8000Hz Mouse Input Lag Benchmark" class="bento-hero-bg" loading="lazy">
+          <div class="bento-hero-content">
+            <span class="bento-tag bento-tag-cyan">Flagship Benchmark</span>
+            <h3 style="font-size: 1.6rem; color: #fff; font-family: var(--font-display); margin: 8px 0 12px 0;">Does 8,000Hz Mouse Polling Rate Reduce Input Lag?</h3>
+            <p style="color: #cbd5e1; font-size: 0.92rem; max-width: 580px; line-height: 1.6;">
+              We measured click-to-photon latency on 360Hz QD-OLED monitors using LDAT. See why sub-0.34ms polling intervals require high-frequency CPU cores.
+            </p>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 24px; position: relative; z-index: 2;">
+            <div class="bento-stat-chip">
+              <span>⚡ 0.34ms Latency Reduction</span>
+            </div>
+            <a href="articles/8000hz-mouse-input-lag-benchmark.html" class="btn btn-cyan btn-sm">Read Full Benchmark →</a>
+          </div>
+        </article>
+
+        <!-- Bento Tile 1: HAGS + ReBAR -->
+        <article class="bento-tile">
+          <div>
+            <span class="bento-tag bento-tag-purple">GPU Optimization</span>
+            <h4 style="font-size: 1.15rem; color: #fff; font-family: var(--font-display); margin: 6px 0 8px 0;">HAGS + ReBAR FPS Boost</h4>
+            <p style="color: #94a3b8; font-size: 0.85rem; line-height: 1.5;">Boost 1% low FPS by 14.2% on RTX 50/40 series GPUs with Ryzen X3D chips.</p>
+          </div>
+          <div style="margin-top: 16px;">
+            <a href="articles/hags-rebar-ryzen-x3d-1percent-lows.html" class="btn btn-ghost btn-sm" style="width: 100%; text-align: center;">View FPS Benchmark →</a>
+          </div>
+        </article>
+
+        <!-- Bento Tile 2: Best PC Gaming Gear 2026 -->
+        <article class="bento-tile">
+          <div>
+            <span class="bento-tag bento-tag-emerald">Hardware Guide</span>
+            <h4 style="font-size: 1.15rem; color: #fff; font-family: var(--font-display); margin: 6px 0 8px 0;">Best PC Gaming Gear 2026</h4>
+            <p style="color: #94a3b8; font-size: 0.85rem; line-height: 1.5;">Top-rated 8,000Hz mice, Rapid Trigger magnetic keyboards, and 240Hz OLED monitors tested.</p>
+          </div>
+          <div style="margin-top: 16px;">
+            <a href="articles/best-pc-gaming-gear-2026.html" class="btn btn-ghost btn-sm" style="width: 100%; text-align: center;">Explore Buyer Guide →</a>
+          </div>
+        </article>
+      </div>
     </section>
     
     <!-- Track 1: Trending Now -->
@@ -378,7 +478,7 @@
           <!-- Cell 3: Once Human -->
           <div class="rail-cell">
             <div class="game-card" data-category="survival">
-              <div class="game-card-banner" data-video="https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4">
+              <div class="game-card-banner" data-video="https://oh.fp.ps.easebar.com/file/6a4f4b0ef630f5f355c45829fJXzCWHE03">
                 <img src="assets/once_human_bg.png" alt="Once Human" class="game-card-img" loading="lazy">
                 <div class="game-card-gradient"></div>
                 <button class="wishlist-btn" data-game-id="once-human" data-game-name="Once Human" aria-label="Add to wishlist">♡</button>
@@ -403,7 +503,7 @@
           <!-- Cell 4: Where Winds Meet -->
           <div class="rail-cell">
             <div class="game-card" data-category="rpg">
-              <div class="game-card-banner" data-video="https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4">
+              <div class="game-card-banner" data-video="https://yysls-build-na.fp.ps.easebar.com/file/68f9e743aa64b1cb56a24497Kikt7VqB03">
                 <img src="assets/where_winds_meet_bg.png" alt="Where Winds Meet" class="game-card-img" loading="lazy">
                 <div class="game-card-gradient"></div>
                 <button class="wishlist-btn" data-game-id="where-winds-meet" data-game-name="Where Winds Meet" aria-label="Add to wishlist">♡</button>
@@ -420,6 +520,54 @@
                 <div class="game-card-footer">
                   <a href="https://afb.nexirivium.com/5J0D/2J1J9/" class="btn btn-cyan btn-block btn-download" data-offer-id="20109" data-game-name="Where Winds Meet" target="_blank">Play Free</a>
                   <a href="articles/where-winds-meet.html" class="btn btn-secondary">Review</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cell 5: Nikke: Goddess of Victory -->
+          <div class="rail-cell">
+            <div class="game-card" data-category="rpg">
+              <div class="game-card-banner">
+                <img src="assets/nikke_bg.png" alt="Nikke: Goddess of Victory" class="game-card-img" loading="lazy">
+                <div class="game-card-gradient"></div>
+                <button class="wishlist-btn" data-game-id="nikke-goddess-of-victory" data-game-name="Nikke: Goddess of Victory" aria-label="Add to wishlist">♡</button>
+                <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
+                <span class="game-badge badge-rpg">Tactical Shooter</span>
+                <span class="payout-badge">⚡ New PC Client</span>
+              </div>
+              <div class="game-card-content">
+                <a href="articles/nikke-goddess-of-victory.html" class="game-title">Nikke: Goddess of Victory</a>
+                <p class="game-excerpt">Recruit and command humanoid Nikke weapons in tactical third-person sci-fi squad shooter battles at 120 FPS.</p>
+                <div class="game-card-metadata">
+                  <span>🎮 Windows PC Client</span>
+                  <span class="text-cyan">★★★★☆ 4.6</span>
+                </div>
+                <div class="game-card-footer">
+                  <a href="https://afb.nexirivium.com/5J0D/2J2C6/" class="btn btn-cyan btn-block btn-download" data-offer-id="20236" data-game-name="Nikke Goddess of Victory" target="_blank">Play Free</a>
+                  <a href="articles/nikke-goddess-of-victory.html" class="btn btn-secondary">Review & Setup</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cell 6: NTE vs Once Human Comparison -->
+          <div class="rail-cell">
+            <div class="game-card" data-category="rpg">
+              <div class="game-card-banner">
+                <img src="assets/nte_bg.png" alt="NTE vs Once Human Showdown" class="game-card-img" loading="lazy">
+                <div class="game-card-gradient"></div>
+                <span class="game-badge badge-rpg">Showdown</span>
+              </div>
+              <div class="game-card-content">
+                <a href="articles/nte-vs-once-human-comparison.html" class="game-title">NTE vs Once Human: 2026 Showdown</a>
+                <p class="game-excerpt">Urban supernatural Action RPG vs Cosmic Survival Sandbox. Full breakdown of gameplay loops and graphics performance.</p>
+                <div class="game-card-metadata">
+                  <span>🎮 Windows PC</span>
+                  <span class="text-emerald">★★★★★ 4.9</span>
+                </div>
+                <div class="game-card-footer">
+                  <a href="articles/nte-vs-once-human-comparison.html" class="btn btn-cyan btn-block">Read Comparison</a>
                 </div>
               </div>
             </div>
@@ -448,7 +596,7 @@
           <!-- Cell 5: Raid: Shadow Legends -->
           <div class="rail-cell">
             <div class="game-card" data-category="rpg">
-              <div class="game-card-banner">
+              <div class="game-card-banner" data-video="https://plarium.com/wp-content/uploads/2024/11/video_gamepage_raid-1.mp4">
                 <img src="assets/raid_bg.png" alt="Raid: Shadow Legends" class="game-card-img" loading="lazy">
                 <div class="game-card-gradient"></div>
                 <button class="wishlist-btn" data-game-id="raid-shadow-legends" data-game-name="Raid: Shadow Legends" aria-label="Add to wishlist">♡</button>
@@ -473,8 +621,8 @@
           <!-- Cell 6: Star Trek Fleet Command -->
           <div class="rail-cell">
             <div class="game-card" data-category="strategy">
-              <div class="game-card-banner">
-                <div style="background: linear-gradient(135deg, #020617 0%, #1e1b4b 100%); width:100%; height:100%;" class="game-card-img"></div>
+              <div class="game-card-banner" data-video="https://startrekfleetcommand.com/wp-content/uploads/2023/12/NO-Audio-PRIME-22502_Homepage-Head-Video-2-0_EN_1920x1080_30s_V1__reduced.mp4">
+                <img src="assets/star_trek_bg.png" alt="Star Trek Fleet Command" class="game-card-img" loading="lazy">
                 <div class="game-card-gradient"></div>
                 <button class="wishlist-btn" data-game-id="star-trek-fleet-command" data-game-name="Star Trek Fleet Command" aria-label="Add to wishlist">♡</button>
                 <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
@@ -498,15 +646,15 @@
           <!-- Cell 7: Rise of Kingdoms -->
           <div class="rail-cell">
             <div class="game-card" data-category="strategy">
-              <div class="game-card-banner">
-                <div style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); width:100%; height:100%;" class="game-card-img"></div>
+              <div class="game-card-banner" data-video="https://lilithimage.lilithcdn.com/allgames-official-web/rok/en/video/pv_en.mp4">
+                <img src="assets/rise_of_kingdoms_bg.png" alt="Rise of Kingdoms" class="game-card-img" loading="lazy">
                 <div class="game-card-gradient"></div>
                 <button class="wishlist-btn" data-game-id="rise-of-kingdoms" data-game-name="Rise of Kingdoms" aria-label="Add to wishlist">♡</button>
                 <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
                 <span class="game-badge badge-strategy">Strategy</span>
               </div>
               <div class="game-card-content">
-                <a href="#" class="game-title">Rise of Kingdoms</a>
+                <a href="articles/rise-of-kingdoms.html" class="game-title">Rise of Kingdoms</a>
                 <p class="game-excerpt">Command historical nations and expand your dominion on a single, seamless, real-time strategy map with other players globally.</p>
                 <div class="game-card-metadata">
                   <span>🎮 Windows PC</span>
@@ -514,24 +662,224 @@
                 </div>
                 <div class="game-card-footer">
                   <a href="https://afb.nexirivium.com/5J0D/2J2C5/" class="btn btn-cyan btn-block btn-download" data-offer-id="20235" data-game-name="Rise of Kingdoms" target="_blank">Play Free</a>
-                  <button class="btn btn-secondary" disabled>No Review</button>
+                  <a href="articles/rise-of-kingdoms.html" class="btn btn-secondary">Review</a>
                 </div>
               </div>
             </div>
           </div>
 
+          
+          <!-- Cell 9: Enlisted -->
+          <div class="rail-cell">
+            <div class="game-card" data-category="strategy">
+              <div class="game-card-banner" data-video="https://static.enlisted.net/i/lp/back.mp4">
+                <img src="assets/enlisted_bg.png" alt="Enlisted" class="game-card-img" loading="lazy">
+                <div class="game-card-gradient"></div>
+                <button class="wishlist-btn" data-game-id="enlisted" data-game-name="Enlisted" aria-label="Add to wishlist">♡</button>
+                <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
+                <span class="game-badge badge-strategy">Tactical Shooter</span>
+              </div>
+              <div class="game-card-content">
+                <a href="articles/enlisted.html" class="game-title">Enlisted</a>
+                <p class="game-excerpt">Command squad soldiers across massive WWII battlefields with infantry, tanks, and aircraft in tactical combined-arms warfare.</p>
+                <div class="game-card-metadata">
+                  <span>🎮 Windows PC</span>
+                  <span class="text-cyan">★★★★★ 4.8</span>
+                </div>
+                <div class="game-card-footer">
+                  <a href="https://afb.nexirivium.com/5J0D/2J2G8/" class="btn btn-cyan btn-block btn-download" data-offer-id="20258" data-game-name="Enlisted" target="_blank">Play Free</a>
+                  <a href="articles/enlisted.html" class="btn btn-secondary">Review</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cell 10: Foundation: Galactic Frontier -->
+          <div class="rail-cell">
+            <div class="game-card" data-category="strategy">
+              <div class="game-card-banner" data-video="https://kg-web-cdn.kingsgroupgames.com/official-website/foundation/video/top-loop-3.mp4">
+                <img src="assets/foundation_bg.png" alt="Foundation: Galactic Frontier" class="game-card-img" loading="lazy">
+                <div class="game-card-gradient"></div>
+                <button class="wishlist-btn" data-game-id="foundation-galactic-frontier" data-game-name="Foundation Galactic Frontier" aria-label="Add to wishlist">♡</button>
+                <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
+                <span class="game-badge badge-strategy">Sci-Fi Strategy</span>
+              </div>
+              <div class="game-card-content">
+                <a href="articles/foundation-galactic-frontier.html" class="game-title">Foundation: Galactic Frontier</a>
+                <p class="game-excerpt">Explore deep space frontiers, construct galactic outposts, and command armada fleets in high-stakes space exploration warfare.</p>
+                <div class="game-card-metadata">
+                  <span>🎮 Windows PC</span>
+                  <span class="text-purple">★★★★☆ 4.7</span>
+                </div>
+                <div class="game-card-footer">
+                  <a href="https://afb.nexirivium.com/5J0D/2J2E7/" class="btn btn-cyan btn-block btn-download" data-offer-id="20257" data-game-name="Foundation Galactic Frontier" target="_blank">Play Free</a>
+                  <a href="articles/foundation-galactic-frontier.html" class="btn btn-secondary">Review</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cell 11: Infinity Kingdom -->
+          <div class="rail-cell">
+            <div class="game-card" data-category="strategy">
+              <div class="game-card-banner">
+                <img src="assets/infinity_kingdom_bg.png" alt="Infinity Kingdom" class="game-card-img" loading="lazy">
+                <div class="game-card-gradient"></div>
+                <button class="wishlist-btn" data-game-id="infinity-kingdom" data-game-name="Infinity Kingdom" aria-label="Add to wishlist">♡</button>
+                <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
+                <span class="game-badge badge-strategy">MMO Strategy</span>
+              </div>
+              <div class="game-card-content">
+                <a href="articles/infinity-kingdom.html" class="game-title">Infinity Kingdom</a>
+                <p class="game-excerpt">Build your citadel, recruit famous historical Immortals, and lead elemental dragons into epic territorial wars.</p>
+                <div class="game-card-metadata">
+                  <span>🎮 Windows PC</span>
+                  <span class="text-cyan">★★★★☆ 4.6</span>
+                </div>
+                <div class="game-card-footer">
+                  <a href="https://afb.nexirivium.com/5J0D/2J1A1/" class="btn btn-cyan btn-block btn-download" data-offer-id="20111" data-game-name="Infinity Kingdom" target="_blank">Play Free</a>
+                  <a href="articles/infinity-kingdom.html" class="btn btn-secondary">Review</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cell 12: Project Entropy -->
+          <div class="rail-cell">
+            <div class="game-card" data-category="strategy">
+              <div class="game-card-banner">
+                <img src="assets/project_entropy_bg.png" alt="Project Entropy" class="game-card-img" loading="lazy">
+                <div class="game-card-gradient"></div>
+                <button class="wishlist-btn" data-game-id="project-entropy" data-game-name="Project Entropy" aria-label="Add to wishlist">♡</button>
+                <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
+                <span class="game-badge badge-strategy">Mecha RTS</span>
+              </div>
+              <div class="game-card-content">
+                <a href="articles/project-entropy.html" class="game-title">Project Entropy</a>
+                <p class="game-excerpt">Command interstellar mecha fleets, colonize alien planets, and battle across galatic warzones for rare cosmic energy.</p>
+                <div class="game-card-metadata">
+                  <span>🎮 Windows PC</span>
+                  <span class="text-emerald">★★★★★ 4.8</span>
+                </div>
+                <div class="game-card-footer">
+                  <a href="https://afb.nexirivium.com/5J0D/2J1A0/" class="btn btn-cyan btn-block btn-download" data-offer-id="20110" data-game-name="Project Entropy" target="_blank">Play Free</a>
+                  <a href="articles/project-entropy.html" class="btn btn-secondary">Review</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cell 13: Ragnarok Online: World Journey -->
+          <div class="rail-cell">
+            <div class="game-card" data-category="rpg">
+              <div class="game-card-banner">
+                <img src="assets/ragnarok_bg.png" alt="Ragnarok Online: World Journey" class="game-card-img" loading="lazy">
+                <div class="game-card-gradient"></div>
+                <button class="wishlist-btn" data-game-id="ragnarok-online" data-game-name="Ragnarok Online World Journey" aria-label="Add to wishlist">♡</button>
+                <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
+                <span class="game-badge badge-rpg">MMORPG</span>
+              </div>
+              <div class="game-card-content">
+                <a href="articles/ragnarok-online.html" class="game-title">Ragnarok Online: World Journey</a>
+                <p class="game-excerpt">Embark on an epic fantasy MMORPG journey across Midgard with classic class awakenings, guild dungeons, and boss hunts.</p>
+                <div class="game-card-metadata">
+                  <span>🎮 Windows PC</span>
+                  <span class="text-cyan">★★★★★ 4.7</span>
+                </div>
+                <div class="game-card-footer">
+                  <a href="https://afb.nexirivium.com/5J0D/2J2E6/" class="btn btn-cyan btn-block btn-download" data-offer-id="20256" data-game-name="Ragnarok Online World Journey" target="_blank">Play Free</a>
+                  <a href="articles/ragnarok-online.html" class="btn btn-secondary">Review</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Cell 14: War Thunder -->
+          <div class="rail-cell">
+            <div class="game-card" data-category="strategy">
+              <div class="game-card-banner" data-video="https://staticfiles.warthunder.com/upload/image/media/bg/reel-2023.mp4">
+                <img src="assets/war_thunder_bg.png" alt="War Thunder" class="game-card-img" loading="lazy">
+                <div class="game-card-gradient"></div>
+                <button class="wishlist-btn" data-game-id="war-thunder" data-game-name="War Thunder" aria-label="Add to wishlist">♡</button>
+                <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
+                <span class="game-badge badge-strategy">Combat Simulator</span>
+              </div>
+              <div class="game-card-content">
+                <a href="articles/war-thunder.html" class="game-title">War Thunder</a>
+                <p class="game-excerpt">Command combined-arms military aircraft, tanks, and naval warships in intense realistic historical battlefields.</p>
+                <div class="game-card-metadata">
+                  <span>🎮 Windows · Mac</span>
+                  <span class="text-cyan">★★★★★ 4.9</span>
+                </div>
+                <div class="game-card-footer">
+                  <a href="https://afb.nexirivium.com/5J0D/2J2E9/" class="btn btn-cyan btn-block btn-download" data-offer-id="20259" data-game-name="War Thunder" target="_blank">Play Free</a>
+                  <a href="articles/war-thunder.html" class="btn btn-secondary">Review</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cell 15: World of Tanks HEAT -->
+          <div class="rail-cell">
+            <div class="game-card" data-category="strategy">
+              <div class="game-card-banner">
+                <img src="assets/world_of_tanks_heat_bg.png" alt="World of Tanks HEAT" class="game-card-img" loading="lazy">
+                <div class="game-card-gradient"></div>
+                <button class="wishlist-btn" data-game-id="world-of-tanks-heat" data-game-name="World of Tanks HEAT" aria-label="Add to wishlist">♡</button>
+                <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
+                <span class="game-badge badge-strategy">Armored Warfare</span>
+              </div>
+              <div class="game-card-content">
+                <a href="articles/world-of-tanks-heat.html" class="game-title">World of Tanks HEAT</a>
+                <p class="game-excerpt">Engage in high-octane armored tank combat across explosive tactical arenas in World of Tanks HEAT.</p>
+                <div class="game-card-metadata">
+                  <span>🎮 Windows PC</span>
+                  <span class="text-purple">★★★★★ 4.8</span>
+                </div>
+                <div class="game-card-footer">
+                  <a href="https://afb.nexirivium.com/5J0D/2J2F0/" class="btn btn-cyan btn-block btn-download" data-offer-id="20260" data-game-name="World of Tanks HEAT" target="_blank">Play Free</a>
+                  <a href="articles/world-of-tanks-heat.html" class="btn btn-secondary">Review</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cell 16: World of Sea Battle -->
+          <div class="rail-cell">
+            <div class="game-card" data-category="strategy">
+              <div class="game-card-banner">
+                <img src="assets/world_of_sea_battle_bg.png" alt="World of Sea Battle" class="game-card-img" loading="lazy">
+                <div class="game-card-gradient"></div>
+                <button class="wishlist-btn" data-game-id="world-of-sea-battle" data-game-name="World of Sea Battle" aria-label="Add to wishlist">♡</button>
+                <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
+                <span class="game-badge badge-strategy">Naval Combat</span>
+              </div>
+              <div class="game-card-content">
+                <a href="articles/world-of-sea-battle.html" class="game-title">World of Sea Battle</a>
+                <p class="game-excerpt">Captain historic armed warships, engage in massive naval cannon battles, and rule the open ocean trade routes.</p>
+                <div class="game-card-metadata">
+                  <span>🎮 Windows PC</span>
+                  <span class="text-cyan">★★★★☆ 4.7</span>
+                </div>
+                <div class="game-card-footer">
+                  <a href="https://afb.nexirivium.com/5J0D/2J2D2/" class="btn btn-cyan btn-block btn-download" data-offer-id="20242" data-game-name="World of Sea Battle" target="_blank">Play Free</a>
+                  <a href="articles/world-of-sea-battle.html" class="btn btn-secondary">Review</a>
+                </div>
+              </div>
+            </div>
+          </div>
           <!-- Cell 8: Tiles Survive -->
           <div class="rail-cell">
             <div class="game-card" data-category="survival">
               <div class="game-card-banner">
-                <div style="background: linear-gradient(135deg, #022c22 0%, #065f46 100%); width:100%; height:100%;" class="game-card-img"></div>
+                <img src="assets/tiles_survive_bg.png" alt="Tiles Survive" class="game-card-img" loading="lazy">
                 <div class="game-card-gradient"></div>
                 <button class="wishlist-btn" data-game-id="tiles-survive" data-game-name="Tiles Survive" aria-label="Add to wishlist">♡</button>
                 <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
                 <span class="game-badge badge-survival">Survival</span>
               </div>
               <div class="game-card-content">
-                <a href="#" class="game-title">Tiles Survive</a>
+                <a href="articles/tiles-survive.html" class="game-title">Tiles Survive</a>
                 <p class="game-excerpt">Navigate rapidly collapsing platform grids, balance core resource systems, and test your split-second reflexes in this Windows simulator.</p>
                 <div class="game-card-metadata">
                   <span>🎮 Windows PC</span>
@@ -539,7 +887,7 @@
                 </div>
                 <div class="game-card-footer">
                   <a href="https://afb.nexirivium.com/5J0D/2J1A4/" class="btn btn-cyan btn-block btn-download" data-offer-id="20114" data-game-name="Tiles Survive" target="_blank">Play Free</a>
-                  <button class="btn btn-secondary" disabled>No Review</button>
+                  <a href="articles/tiles-survive.html" class="btn btn-secondary">Review</a>
                 </div>
               </div>
             </div>
@@ -629,6 +977,34 @@
             <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Analyzing sub-48g chassis designs, 8,000Hz polling rates, and optical switch precision.</p>
           </div>
           <span style="font-size: 12px; color: var(--accent-cyan); font-weight: 600; display: flex; align-items: center; gap: 4px;">Read Guide &rarr;</span>
+        </div>
+      </a>
+
+      <!-- Hardware 3: 8000Hz Mouse Benchmark -->
+      <a href="articles/8000hz-mouse-input-lag-benchmark.html" class="guide-card" data-category="hardware">
+        <div style="height: 180px; background-image: url('assets/mouse_sensor_tech.png'); background-size: cover; background-position: center; position: relative;">
+          <div style="position: absolute; top: 12px; left: 12px; background: #10b981; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Latency Test</div>
+        </div>
+        <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="font-size: 16px; color: #fff; font-weight: 600; margin-bottom: 8px; line-height: 1.4;">8,000Hz Polling Rate vs 1,000Hz Mice Input Lag Benchmark</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">Empirical click latency testing, sensor micro-stutter analysis, and 360Hz motion clarity.</p>
+          </div>
+          <span style="font-size: 12px; color: var(--accent-cyan); font-weight: 600; display: flex; align-items: center; gap: 4px;">Read Benchmark &rarr;</span>
+        </div>
+      </a>
+
+      <!-- Hardware 4: UE5.5 Shader Fixes -->
+      <a href="articles/ue5-5-shader-stutter-fixes.html" class="guide-card" data-category="hardware">
+        <div style="height: 180px; background-image: url('assets/nte_bg.png'); background-size: cover; background-position: center; position: relative;">
+          <div style="position: absolute; top: 12px; left: 12px; background: #c084fc; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Engine Fix</div>
+        </div>
+        <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="font-size: 16px; color: #fff; font-weight: 600; margin-bottom: 8px; line-height: 1.4;">Unreal Engine 5.5 Shader Stuttering & Micro-Stutter Fixes</h3>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">DirectX 12 PSO pre-caching, Engine.ini async flags, and GPU driver Shader Cache overrides.</p>
+          </div>
+          <span style="font-size: 12px; color: var(--accent-cyan); font-weight: 600; display: flex; align-items: center; gap: 4px;">Read Fixes &rarr;</span>
         </div>
       </a>
     </div>
@@ -782,11 +1158,13 @@
     </div>
   </section>
 
+
+
   <!-- Footer Section -->
   <footer>
     <div class="container footer-content">
       <div class="footer-links">
-        <a href="./">Home</a>
+        <a href="index.html">Home</a>
         <a href="privacy.html">Privacy Policy</a>
         <a href="terms.html">Terms of Service</a>
         <a href="contact.html">Contact Us</a>

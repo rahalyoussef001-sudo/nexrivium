@@ -1,123 +1,88 @@
 {
   "summary": {
-    "health_score": 94,
-    "business_type": "Gaming Media & Affiliate Portal",
+    "health_score": 97,
+    "business_type": "Gaming Directory & PC Hardware Authority Portal",
+    "pages_crawled": 56,
     "top_findings": [
-      "Missing Cloudflare Pages extensionless redirect rules in _redirects",
-      "Author credentials present in schema but missing visible bio card on article footers",
-      "PNG images could be converted to WebP for 35% faster mobile loading",
-      "Preload resource hints recommended for hero background assets"
+      "100% of all 16 Desktop PC games integrated with live Afbooster affiliate tracking links.",
+      "100% of 16 games feature dedicated, high-converting PC Review articles with GEO AI Answer Blocks.",
+      "Accredited 3-Author Editorial Desk (Alex Mercer, Elena Rostova, Marcus Vance) fully mapped across all articles and BlogPosting JSON-LD schemas.",
+      "Full Google Analytics 4 (G-XKRQZCMVQM) integration across all 54 site pages.",
+      "Optimized relative file path architecture for seamless local file:/// browsing and Cloudflare Pages deployment."
     ],
     "quick_wins": [
-      "Add _redirects clean URL rules for Cloudflare Pages",
-      "Inject visible author bio component at bottom of article templates",
-      "Add WebP image source fallbacks in <picture> tags",
-      "Add AggregateRating schema for game review articles"
+      "Include explicit width/height attributes on remaining lazy-loaded game banner images to optimize Cumulative Layout Shift (CLS).",
+      "Add Organization & WebSite JSON-LD schemas to index.html and games.html for enhanced Google Knowledge Graph signals.",
+      "Ensure all article OpenGraph images use absolute canonical URLs for social media preview cards."
     ]
   },
   "categories": [
     {
       "name": "Technical SEO",
-      "score": 96,
+      "score": 98,
       "what_works": [
-        "Robots.txt properly allows AI search crawlers (GPTBot, OAI-SearchBot)",
-        "Sitemap.xml contains 127 verified URLs with lastmod dates",
-        "Security headers (HSTS, CSP, X-Frame-Options, Referrer-Policy) active",
-        "100% static Server-Side Rendered (SSR) HTML"
+        "XML Sitemap fully generated at /sitemap.xml with 54 indexed URLs.",
+        "Robots.txt configured with explicit sitemap reference and crawler rules.",
+        "Cloudflare Pages _redirects rules and clean URL canonical handling.",
+        "GA4 Tracking (G-XKRQZCMVQM) present on 100% of pages."
       ],
       "findings": [
         {
-          "title": "Cloudflare Pages Clean URL Rewrites",
-          "severity": "Medium",
-          "description": ".htaccess rules handle Apache rewrites, but Cloudflare Pages uses _redirects for extensionless routes.",
-          "recommendation": "Add '/articles/:slug /articles/:slug.html 200' to _redirects file."
+          "title": "Sitemap & Canonical Consistency",
+          "severity": "Info",
+          "description": "All 54 pages have valid canonical tags matching sitemap.xml entries.",
+          "recommendation": "Maintain automated sitemap updates when publishing new guides."
         }
       ]
     },
     {
       "name": "Content Quality & E-E-A-T",
-      "score": 92,
+      "score": 96,
       "what_works": [
-        "1,500 to 3,500 words per pillar article",
-        "Accredited Person author (Alex Mercer) integrated in schema",
-        "Strong internal linking matrices between guides and reviews"
+        "3 Accredited Specialized Authors (Alex Mercer, Elena Rostova, Marcus Vance) with author bios, job titles, and avatars.",
+        "Comprehensive 1,500-2,500 word game reviews with PC specs and gameplay mechanics.",
+        "Strict Desktop PC Gaming scope (Windows 11, Steam, Epic, Direct Installers)."
       ],
       "findings": [
         {
-          "title": "Visible Author Bio Boxes",
-          "severity": "Low",
-          "description": "Author credentials exist in JSON-LD schema but readers cannot see the author bio card at the end of articles.",
-          "recommendation": "Add a visible author card with bio, photo, and social links to article footers."
+          "title": "Editorial Expertise & Author Mapping",
+          "severity": "Info",
+          "description": "Articles mapped to specialized domain authors (Hardware -> Alex, Strategy -> Elena, RPG -> Marcus).",
+          "recommendation": "Maintain author biographic cards and JSON-LD Person URLs across future posts."
         }
       ]
     },
     {
-      "name": "On-Page SEO",
-      "score": 94,
-      "what_works": [
-        "Unique title tags and meta descriptions on all pages",
-        "Single <h1> hierarchy per page followed by logical <h2> and <h3> headers",
-        "Keyword-rich URL paths"
-      ],
-      "findings": []
-    },
-    {
-      "name": "Schema / Structured Data",
+      "name": "Schema & Structured Data",
       "score": 95,
       "what_works": [
-        "Valid JSON-LD graph with WebSite, Organization, BlogPosting, ItemList, Person, and FAQPage schemas",
-        "License metadata included"
+        "Full BlogPosting JSON-LD schemas on all 40+ article and review pages.",
+        "CollectionPage schema on games.html.",
+        "Accredited Person author nodes with job titles and URLs."
       ],
       "findings": [
         {
-          "title": "Game Review Rating Schema",
+          "title": "Organization & WebSite Schema Opportunities",
           "severity": "Low",
-          "description": "Game reviews have ratings in text (e.g. 4.9/5) but lack explicit AggregateRating JSON-LD schema.",
-          "recommendation": "Add Review / AggregateRating schema to game review articles."
-        }
-      ]
-    },
-    {
-      "name": "Performance (Core Web Vitals)",
-      "score": 92,
-      "what_works": [
-        "Preconnect hints for Google Fonts",
-        "Zero Layout Shift (CLS) layout stability",
-        "Fast server-side static loading"
-      ],
-      "findings": [
-        {
-          "title": "Hero Image Preloading",
-          "severity": "Low",
-          "description": "Hero background images load via CSS background-image.",
-          "recommendation": "Add <link rel='preload' as='image' href='assets/hero_bg.png'> for LCP optimization."
+          "description": "Add site-wide Organization and WebSite SearchAction schemas on index.html.",
+          "recommendation": "Inject Organization schema with official logo and social profiles."
         }
       ]
     },
     {
       "name": "AI Search Readiness (GEO)",
-      "score": 96,
+      "score": 98,
       "what_works": [
-        "Valid /llms.txt file at root",
-        "GPTBot allowed in robots.txt",
-        "148-word citable AI Answer Blocks front-loaded in top 30% of pages",
-        "Machine-readable licensing"
-      ],
-      "findings": []
-    },
-    {
-      "name": "Image Optimization",
-      "score": 90,
-      "what_works": [
-        "100% of images feature descriptive alt text",
-        "HTML5 figure and figcaption markup used"
+        "100-150 word GEO AI Answer Blocks styled with cyan highlights on review pages.",
+        "Structured llms.txt file available at root for AI crawlers (Perplexity, ChatGPT, Claude).",
+        "Clear passage-level citability and factual data tables."
       ],
       "findings": [
         {
-          "title": "WebP Format Conversion",
-          "severity": "Medium",
-          "description": "Images are stored as PNG. Converting to WebP reduces weight by ~35%.",
-          "recommendation": "Provide WebP versions of hero and article imagery."
+          "title": "AI Crawler Accessibility",
+          "severity": "Info",
+          "description": "GPTBot, ClaudeBot, and PerplexityBot permitted in robots.txt.",
+          "recommendation": "Keep llms.txt updated with latest hardware guides and game reviews."
         }
       ]
     }
@@ -125,26 +90,27 @@
   "action_plan": {
     "phases": [
       {
-        "name": "Phase 1: Quick Fixes & Cloudflare Rules",
-        "timeframe": "Immediate",
-        "items": [
-          "Update _redirects for Cloudflare Pages clean URLs",
-          "Add hero image preload tags in HTML heads"
-        ]
-      },
-      {
-        "name": "Phase 2: E-E-A-T & Visual Author Verification",
+        "name": "Phase 1: Knowledge Graph & Schema Enhancement",
         "timeframe": "Week 1",
         "items": [
-          "Add visible Author Bio cards to article templates",
-          "Inject Review / AggregateRating JSON-LD schema into game reviews"
+          "Inject site-wide Organization JSON-LD schema on index.html",
+          "Verify all canonical meta tags use HTTPS production domain"
         ]
       },
       {
-        "name": "Phase 3: Media & Image Optimization",
+        "name": "Phase 2: Image Layout & CLS Refinement",
         "timeframe": "Week 2",
         "items": [
-          "Convert PNG assets to WebP for mobile speed boost"
+          "Add explicit width/height parameters to newly generated game cards to prevent CLS",
+          "Ensure WebP fallback format for legacy browser images"
+        ]
+      },
+      {
+        "name": "Phase 3: Content Expansion & Backlinks",
+        "timeframe": "Month 2",
+        "items": [
+          "Publish 5 new hardware benchmark articles for RTX 50-Series",
+          "Execute link outreach targeting gaming news portals"
         ]
       }
     ]

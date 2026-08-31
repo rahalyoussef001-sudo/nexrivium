@@ -2,8 +2,14 @@
 .DS_Store
 Thumbs.db
 node_modules/
-package.json
-package-lock.json
+dist/
+.astro/
+.output/
+.wrangler/
+site/node_modules/
+site/dist/
+site/.astro/
+site/.wrangler/
 gaming07_release.zip
 
 # Assistant Custom Skills, Rules & Workspace Scratch
@@ -28,6 +34,8 @@ deploy.js
 # Private Credentials & API Configs
 service_account.json
 google-api.json
+.env*
+.dev.vars
 
 # Heavy Media Files (Streamed via CDN/R2 in Production)
 *.mp4

@@ -1,0 +1,55 @@
+{
+  "brand": "Nexrivium",
+  "domain": "nexrivium.com",
+  "niche": "Guides, news, reviews and hardware benchmarks for live-service desktop PC games",
+  "language": "en",
+  "categories": ["Guides", "News", "Reviews", "Hardware"],
+  "theme": { "preset": "command-hud" },
+  "authors": [
+    {
+      "name": "Alex Mercer",
+      "slug": "alex-mercer",
+      "category": "Guides",
+      "role": "Lead Gameplay Strategist & Theorycrafter",
+      "bio": "Specialized in live-service RPGs, character progression, squad synergy, and high-tier endgame build crafting.",
+      "avatar": "assets/authors/alex-mercer.webp"
+    },
+    {
+      "name": "Marcus Vance",
+      "slug": "marcus-vance",
+      "category": "Hardware",
+      "role": "Senior PC Hardware & Latency Analyst",
+      "bio": "Focuses on RTX 50-series frame-generation, sub-4ms input latency, 8000Hz polling benchmarks, and OLED motion clarity.",
+      "avatar": "assets/authors/marcus-vance.webp"
+    },
+    {
+      "name": "Elena Rostova",
+      "slug": "elena-rostova",
+      "category": "Reviews",
+      "role": "Senior Live-Service Game Critic",
+      "bio": "Evaluates live-service economies, monetization fairness, long-term server retention, and core combat feel.",
+      "avatar": "assets/authors/elena-rostova.webp"
+    },
+    {
+      "name": "David Chen",
+      "slug": "david-chen",
+      "category": "News",
+      "role": "Live-Ops & Industry News Reporter",
+      "bio": "Tracks patch notes, roadmap pivots, developer Q&As, and competitive gaming ecosystem shifts.",
+      "avatar": "assets/authors/david-chen.webp"
+    }
+  ],
+  "seeds": [
+    "Neverness to Everness",
+    "Once Human",
+    "Arknights: Endfield",
+    "Where Winds Meet",
+    "War Thunder",
+    "Star Trek Fleet Command",
+    "Rise of Kingdoms",
+    "Raid: Shadow Legends"
+  ],
+  "modules": ["gaming"],
+  "content": { "articlesPerCategory": 4 },
+  "monetization": { "ads": true, "affiliate": true, "cpi": true }
+}

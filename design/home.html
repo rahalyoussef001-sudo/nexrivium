@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexrivium — Discover & Play Premium Desktop PC Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- SOURCE DE VÉRITÉ : styles-v2.css (Thème Command HUD pour Nexrivium) -->
+<link rel="stylesheet" href="styles-v2.css">
+<style>
+  /* Styles spécifiques au Hero Vidéo Carousel et Ticker Metrics */
+  .hero-carousel-container {
+    position: relative;
+    width: 100%;
+    min-height: 520px;
+    overflow: hidden;
+    background: #040508;
+    border-bottom: 1px solid var(--line, #1c2333);
+  }
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+    display: flex;
+    align-items: center;
+  }
+  .hero-slide.active {
+    opacity: 1;
+    visibility: visible;
+    z-index: 2;
+  }
+  .hero-video-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.45;
+    z-index: 1;
+  }
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 75% 35%, transparent 20%, rgba(7, 8, 11, 0.85) 75%),
+                linear-gradient(to top, rgba(7, 8, 11, 0.95) 0%, transparent 50%),
+                linear-gradient(to right, rgba(7, 8, 11, 0.9) 0%, transparent 60%);
+    z-index: 2;
+  }
+  .hero-slide-content {
+    position: relative;
+    z-index: 3;
+    max-width: 680px;
+    padding: var(--s7) 0;
+  }
+  .hero-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: rgba(3, 169, 244, 0.12);
+    border: 1px solid rgba(3, 169, 244, 0.35);
+    border-radius: 9999px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--accent);
+    text-decoration: none;
+    margin-bottom: var(--s4);
+    transition: all 0.2s ease;
+  }
+  .hero-live-pill:hover {
+    background: rgba(3, 169, 244, 0.22);
+    border-color: var(--accent);
+  }
+  .pulse-glow {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulseGlow 2s infinite;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.6; }
+  }
+  .hero-slide-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: var(--s3);
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    margin-bottom: var(--s3);
+    text-transform: uppercase;
+  }
+  .hero-title span {
+    color: var(--accent);
+  }
+  .hero-tagline {
+    font-size: var(--fs-base);
+    line-height: 1.5;
+    color: var(--text-secondary);
+    margin-bottom: var(--s6);
+    max-width: 580px;
+  }
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s4);
+  }
+  .carousel-arrows {
+    position: absolute;
+    bottom: var(--s5);
+    right: var(--s6);
+    z-index: 4;
+    display: flex;
+    gap: 8px;
+  }
+  .carousel-btn {
+    width: 42px;
+    height: 42px;
+    background: rgba(14, 17, 24, 0.85);
+    border: 1px solid var(--line);
+    color: var(--text-primary);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 1.25rem;
+    transition: all 0.2s ease;
+  }
+  .carousel-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(3, 169, 244, 0.1);
+  }
+  .carousel-dots-nav {
+    position: absolute;
+    bottom: var(--s5);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    display: flex;
+    gap: 8px;
+  }
+  .carousel-dot-btn {
+    width: 24px;
+    height: 3px;
+    background: var(--line-strong, #2b354c);
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .carousel-dot-btn.active {
+    background: var(--accent);
+    width: 40px;
+  }
+
+  /* Bannière & Ticker de Métriques Immédiatement sous le Hero */
+  .hero-metrics-ticker {
+    background: var(--surface-1, #0a0d13);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 0;
+  }
+  .ticker-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--s4);
+    align-items: center;
+  }
+  .ticker-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .ticker-icon {
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+  .ticker-val {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+  .ticker-lbl {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  @media (max-width: 900px) {
+    .ticker-grid { grid-template-columns: repeat(2, 1fr); row-gap: var(--s4); }
+  }
+  @media (max-width: 580px) {
+    .ticker-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="container">
+    <a href="home.html" class="brand">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="#07080b" aria-hidden="true"><path d="M2 20 L8.5 7 L12.5 13.5 L15.5 8.5 L22 20 Z"/></svg></span>
+      <span class="logo-text"><b>NEX</b><span>RIVIUM</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="home.html" class="active" aria-current="page">Home</a>
+      <a href="listing.html">Guides</a>
+      <a href="listing.html">Hardware</a>
+      <a href="listing.html">Reviews</a>
+      <a href="listing.html">News</a>
+    </nav>
+    <div class="header-actions">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>SEARCH ⌘K</span>
+      </div>
+      <a href="#newsletter" class="btn btn-primary btn-sm">Subscribe</a>
+    </div>
+  </div>
+</header>
+
+<!-- [1] HERO SPOTLIGHT CINÉMATIQUE AVEC PREVIEW VIDÉO (CAROUSEL) -->
+<section class="hero-carousel-container" aria-label="Featured PC Games Spotlight">
+  <!-- Slide 1: Neverness to Everness -->
+  <div class="hero-slide active" data-slide="0">
+    <video class="hero-video-bg" autoplay loop muted playsinline poster="../assets/nte_bg.png">
+      <source src="https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4" type="video/mp4">
+    </video>
+    <div class="hero-scrim"></div>
+    <div class="container">
+      <div class="hero-slide-content">
+        <a href="article.html" class="hero-live-pill">
+          <span class="pulse-glow"></span>
+          <span>2026 PC Benchmarks: RTX 50-Series + DLSS 4 Live</span>
+          <span>→</span>
+        </a>
+        <div class="hero-slide-badges">
+          <span class="badge success"><span class="pulse-dot"></span> Available Now</span>
+          <span class="badge cat">Open World ARPG</span>
+          <span class="meta" style="color:var(--text-secondary)">⚡ Windows PC Client · Steam</span>
+        </div>
+        <h1 class="hero-title">Neverness to <span>Everness</span></h1>
+        <p class="hero-tagline">Supernatural open-world urban Action RPG. Navigate anomalies and street drift across a sprawling neon metropolis in Unreal Engine 5.5.</p>
+        <div class="hero-ctas">
+          <a href="https://afb.nexirivium.com/5J0D/2J2B7/" class="btn btn-primary btn-lg" target="_blank">▶ Play Free Now</a>
+          <a href="article.html" class="btn btn-secondary btn-lg">View Analyst Review</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 2: Once Human -->
+  <div class="hero-slide" data-slide="1">
+    <video class="hero-video-bg" autoplay loop muted playsinline poster="../assets/once_human_bg.png">
+      <source src="https://oh.fp.ps.easebar.com/file/6a4f4b0ef630f5f355c45829fJXzCWHE03" type="video/mp4">
+    </video>
+    <div class="hero-scrim"></div>
+    <div class="container">
+      <div class="hero-slide-content">
+        <a href="article.html" class="hero-live-pill">
+          <span class="pulse-glow"></span>
+          <span>Endgame Stardust Calibration Walkthrough</span>
+          <span>→</span>
+        </a>
+        <div class="hero-slide-badges">
+          <span class="badge info"><span class="pulse-dot"></span> Live Season</span>
+          <span class="badge cat">Survival Sandbox</span>
+          <span class="meta" style="color:var(--text-secondary)">⚡ Windows PC Client · Steam</span>
+        </div>
+        <h2 class="hero-title">Once <span>Human</span></h2>
+        <p class="hero-tagline">Post-apocalyptic cosmic sandbox survival RPG. Construct high-tech outposts and defeat interdimensional horrors on dedicated PC servers.</p>
+        <div class="hero-ctas">
+          <a href="https://afb.nexirivium.com/5J0D/2J1A2/" class="btn btn-primary btn-lg" target="_blank">▶ Play Free Now</a>
+          <a href="article.html" class="btn btn-secondary btn-lg">View Build Guide</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 3: Where Winds Meet -->
+  <div class="hero-slide" data-slide="2">
+    <video class="hero-video-bg" autoplay loop muted playsinline poster="../assets/where_winds_meet_bg.png">
+      <source src="https://yysls-build-na.fp.ps.easebar.com/file/68f9e743aa64b1cb56a24497Kikt7VqB03" type="video/mp4">
+    </video>
+    <div class="hero-scrim"></div>
+    <div class="container">
+      <div class="hero-slide-content">
+        <a href="article.html" class="hero-live-pill">
+          <span class="pulse-glow"></span>
+          <span>Imperial Palace Expansion & Martial Arts Guide</span>
+          <span>→</span>
+        </a>
+        <div class="hero-slide-badges">
+          <span class="badge warning"><span class="pulse-dot"></span> Beta Access</span>
+          <span class="badge cat">Wuxia Action RPG</span>
+          <span class="meta" style="color:var(--text-secondary)">⚡ Windows PC Client</span>
+        </div>
+        <h2 class="hero-title">Where Winds <span>Meet</span></h2>
+        <p class="hero-tagline">Master mythical martial arts, walk on water, and shape history in a breathtaking open world set during China's Five Dynasties era.</p>
+        <div class="hero-ctas">
+          <a href="https://afb.nexirivium.com/5J0D/2J1J9/" class="btn btn-primary btn-lg" target="_blank">▶ Play Free Now</a>
+          <a href="article.html" class="btn btn-secondary btn-lg">View Combat Review</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Dots & Arrows -->
+  <div class="carousel-dots-nav">
+    <button class="carousel-dot-btn active" onclick="switchSlide(0)" aria-label="Slide 1"></button>
+    <button class="carousel-dot-btn" onclick="switchSlide(1)" aria-label="Slide 2"></button>
+    <button class="carousel-dot-btn" onclick="switchSlide(2)" aria-label="Slide 3"></button>
+  </div>
+  <div class="carousel-arrows">
+    <button class="carousel-btn" onclick="prevSlide()" aria-label="Previous">‹</button>
+    <button class="carousel-btn" onclick="nextSlide()" aria-label="Next">›</button>
+  </div>
+</section>
+
+<!-- [2] BANNIÈRE TICKER METRICS & ENCART (DIRECTEMENT EN-DESSOUS DU SPOTLIGHT HERO) -->
+<section class="hero-metrics-ticker">
+  <div class="container">
+    <div class="ticker-grid">
+      <div class="ticker-item">
+        <span class="ticker-icon">⚡</span>
+        <div>
+          <span class="ticker-val">Sub-4.2ms Latency</span>
+          <span class="ticker-lbl">8000Hz Input Benchmark</span>
+        </div>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-icon">🖥️</span>
+        <div>
+          <span class="ticker-val">RTX 50-Series</span>
+          <span class="ticker-lbl">DLSS 4 & HAGS Tuned</span>
+        </div>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-icon">🎮</span>
+        <div>
+          <span class="ticker-val">100% Official</span>
+          <span class="ticker-lbl">Desktop PC Client Links</span>
+        </div>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-icon">🛡️</span>
+        <div>
+          <span class="ticker-val">4 Verified Authors</span>
+          <span class="ticker-lbl">Specialized Silos E-E-A-T</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BANDE PUB LEADERBOARD SOUS LE TICKER -->
+<div class="ad-band">
+  <div class="container">
+    <div class="ad-slot ad-leaderboard">
+      <div class="ad-inner">Leaderboard 728×90 · High Impact Placement</div>
+    </div>
+  </div>
+</div>
+
+<!-- [3] CONTROLS & GEO AI ANSWER CARD -->
+<div class="article-wrap">
+  <div class="container" style="margin-top:var(--s6)">
+    <!-- GEO Citable AI Answer Card -->
+    <div class="callout callout-info" style="margin-bottom:var(--s6)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span class="badge success">🤖 GEO & AI Search Citable</span>
+        <span class="meta">Lead Analyst: Alex Mercer</span>
+      </div>
+      <p style="margin:0;color:var(--text-secondary)">
+        <strong>Nexrivium Essential Summary:</strong> Nexrivium is an independent PC gaming discovery and hardware intelligence portal. In 2026, our benchmarks focus on desktop gaming performance (RTX 50-Series GPUs, 180Hz+ OLED monitors, 8000Hz polling mice), strategy guides for live-service RPGs (<em>Neverness to Everness</em>, <em>Once Human</em>, <em>Where Winds Meet</em>), and official publisher download paths.
+      </p>
+    </div>
+  </div>
+
+  <!-- [4] JEUX COUVERTS -->
+  <div class="container" style="margin-top:var(--s6)">
+    <div class="section-head">
+      <h2>Games covered</h2>
+      <a href="listing.html" class="see-all">All games →</a>
+    </div>
+    <div class="grid cols-4">
+      <a href="listing.html" class="game-card">
+        <div class="bg ph-img ph-1"></div>
+        <div>
+          <span class="g-name">NTE: Neverness to Everness</span>
+          <span class="g-count">8 guides & builds</span>
+        </div>
+      </a>
+      <a href="listing.html" class="game-card">
+        <div class="bg ph-img ph-2"></div>
+        <div>
+          <span class="g-name">Once Human</span>
+          <span class="g-count">6 guides & reviews</span>
+        </div>
+      </a>
+      <a href="listing.html" class="game-card">
+        <div class="bg ph-img ph-3"></div>
+        <div>
+          <span class="g-name">Arknights: Endfield</span>
+          <span class="g-count">5 squad guides</span>
+        </div>
+      </a>
+      <a href="listing.html" class="game-card">
+        <div class="bg ph-img ph-4"></div>
+        <div>
+          <span class="g-name">Where Winds Meet</span>
+          <span class="g-count">4 guides & news</span>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- [5] CORPS : LATEST GUIDES + LATEST NEWS + SIDEBAR -->
+  <div class="container" style="margin-top:var(--s7)">
+    <div class="listing-layout">
+      <main>
+        <!-- LATEST GUIDES (Alex Mercer) -->
+        <div class="section-head">
+          <h2>Latest Strategy Guides</h2>
+          <a href="listing.html" class="see-all">View all guides →</a>
+        </div>
+        <div class="grid cols-2">
+          <article class="card">
+            <div class="thumb">
+              <div class="ph-img ph-1">Guide</div>
+              <span class="badge cat">Guide</span>
+            </div>
+            <div class="body">
+              <span class="idx">// 001 · Alex Mercer</span>
+              <h3>Where Winds Meet Beginner's Guide: Weapons & Jianghu</h3>
+              <p class="excerpt">Pick your starter weapon, cultivate Inner Power, and master combat without fixed classes.</p>
+              <div class="meta"><span>9 MIN</span><span class="sep">·</span><span>TIER S</span></div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="thumb">
+              <div class="ph-img ph-2">Tier List</div>
+              <span class="badge info cat">Tier List</span>
+            </div>
+            <div class="body">
+              <span class="idx">// 002 · Alex Mercer</span>
+              <h3>Neverness to Everness Esper Squad Tier List</h3>
+              <p class="excerpt">Complete ranking of all urban Espers, anomaly burst synergies, and vehicle stats.</p>
+              <div class="meta"><span>11 MIN</span><span class="sep">·</span><span>UPDATED</span></div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="thumb">
+              <div class="ph-img ph-3">Hardware</div>
+              <span class="badge warning cat">Hardware</span>
+            </div>
+            <div class="body">
+              <span class="idx">// 003 · Marcus Vance</span>
+              <h3>RTX 5080 & 5090 Best Settings Guide for UE 5.5</h3>
+              <p class="excerpt">Eliminate frame pacing stutter, tune DLSS 4 frame generation, and maximize 1% lows.</p>
+              <div class="meta"><span>12 MIN</span><span class="sep">·</span><span>BENCHMARK</span></div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="thumb">
+              <div class="ph-img ph-4">Build</div>
+              <span class="badge cat">Build</span>
+            </div>
+            <div class="body">
+              <span class="idx">// 004 · Alex Mercer</span>
+              <h3>Once Human Stardust & Weapon Calibration Guide</h3>
+              <p class="excerpt">Optimized weapon calibration farming loops, cradle setups, and endgame raid survivability.</p>
+              <div class="meta"><span>8 MIN</span><span class="sep">·</span><span>BUILD</span></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- PUB IN-FEED -->
+        <div class="ad-slot ad-inline" style="margin-top:24px">
+          <div class="ad-inner">In-Feed Native Advertisement Block · 728×90</div>
+        </div>
+
+        <!-- LATEST NEWS (David Chen) -->
+        <div class="section-head" style="margin-top:var(--s7)">
+          <h2>Latest PC Gaming News</h2>
+          <a href="listing.html" class="see-all">All news →</a>
+        </div>
+        <div class="grid cols-2">
+          <article class="card">
+            <div class="thumb">
+              <div class="ph-img ph-1">News</div>
+              <span class="badge success cat">News</span>
+            </div>
+            <div class="body">
+              <span class="idx">// 001 · David Chen</span>
+              <h3>Where Winds Meet Imperial Palace Expansion Announced</h3>
+              <p class="excerpt">Everstone Studio unveils massive expansion with life-sim systems and new martial schools.</p>
+              <div class="meta"><span>AUG 24</span><span class="sep">·</span><span>4 MIN</span></div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="thumb">
+              <div class="ph-img ph-3">Update</div>
+              <span class="badge cat">Update</span>
+            </div>
+            <div class="body">
+              <span class="idx">// 002 · David Chen</span>
+              <h3>War Thunder 'Heavy Cavalry' Update Adds Modern MBTs</h3>
+              <p class="excerpt">Update 2.57 brings reworked maps, new naval fleets, and modernized main battle tanks.</p>
+              <div class="meta"><span>AUG 24</span><span class="sep">·</span><span>5 MIN</span></div>
+            </div>
+          </article>
+        </div>
+      </main>
+
+      <!-- SIDEBAR -->
+      <aside class="listing-side">
+        <div class="ad-slot ad-rectangle">
+          <div class="ad-inner">Rectangle 300×250<br>Sidebar High Priority</div>
+        </div>
+        <div>
+          <div class="section-head" style="margin-bottom:14px">
+            <h2 style="font-size:var(--fs-lg)">Trending Benchmarks</h2>
+          </div>
+          <div class="trending">
+            <div class="tr-item">
+              <span class="rank">1</span>
+              <div>
+                <h4>8,000Hz Mouse Input Lag & Latency Benchmark</h4>
+                <div class="t-meta">MARCUS VANCE · 18.2K VIEWS</div>
+              </div>
+            </div>
+            <div class="tr-item">
+              <span class="rank">2</span>
+              <div>
+                <h4>HAGS + ReBAR on Ryzen 9800X3D Performance Test</h4>
+                <div class="t-meta">MARCUS VANCE · 14.7K VIEWS</div>
+              </div>
+            </div>
+            <div class="tr-item">
+              <span class="rank">3</span>
+              <div>
+                <h4>NTE vs Once Human: Which Survival RPG is Better?</h4>
+                <div class="t-meta">ELENA ROSTOVA · 11.9K VIEWS</div>
+              </div>
+            </div>
+            <div class="tr-item">
+              <span class="rank">4</span>
+              <div>
+                <h4>Best QD-OLED 240Hz+ Gaming Monitors 2026</h4>
+                <div class="t-meta">MARCUS VANCE · 9.8K VIEWS</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NEWSLETTER CARD -->
+        <div class="card" id="newsletter" style="margin-top:var(--s6);padding:var(--s5);background:var(--surface-1)">
+          <h3 style="font-size:var(--fs-base);margin-bottom:6px">Join the Intel Briefing</h3>
+          <p style="font-size:var(--fs-xs);color:var(--text-secondary);margin-bottom:14px">Get weekly PC benchmarks, tier lists, and verified game download links. Zero spam.</p>
+          <div style="display:flex;gap:6px">
+            <input type="email" placeholder="Your email..." style="flex:1;background:var(--surface-2);border:1px solid var(--line);padding:8px 12px;color:#fff;font-size:var(--fs-xs)">
+            <button class="btn btn-primary btn-sm">Join</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <span class="brand" style="margin-bottom:12px;display:inline-flex">
+          <span class="logo"><svg viewBox="0 0 24 24" fill="#07080b" aria-hidden="true"><path d="M2 20 L8.5 7 L12.5 13.5 L15.5 8.5 L22 20 Z"/></svg></span>
+          <span class="logo-text"><b>NEX</b><span>RIVIUM</span></span>
+        </span>
+        <p class="f-desc">Independent PC gaming discovery portal and hardware intelligence hub. Benchmarks tested on bare metal desktop hardware.</p>
+      </div>
+      <div>
+        <h4>Editorial Silos</h4>
+        <div class="f-links">
+          <a href="listing.html">Strategy Guides (Alex Mercer)</a>
+          <a href="listing.html">Hardware & Latency (Marcus Vance)</a>
+          <a href="listing.html">Game Reviews (Elena Rostova)</a>
+          <a href="listing.html">Industry News (David Chen)</a>
+        </div>
+      </div>
+      <div>
+        <h4>Verified Games</h4>
+        <div class="f-links">
+          <a href="listing.html">Neverness to Everness</a>
+          <a href="listing.html">Once Human</a>
+          <a href="listing.html">Arknights: Endfield</a>
+          <a href="listing.html">Where Winds Meet</a>
+        </div>
+      </div>
+      <div>
+        <h4>Compliance & Trust</h4>
+        <div class="f-links">
+          <a href="legal-notice.html">Legal Notice</a>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="cookies.html">Cookie Settings</a>
+          <a href="styleguide.html">Design System v2</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Nexrivium. All rights reserved.</span>
+      <span>Published by Lead Analysts · Desktop PC Gaming Scope Only</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Simple Hero Carousel Script
+  let currentSlide = 0;
+  const slides = document.querySelectorAll('.hero-slide');
+  const dots = document.querySelectorAll('.carousel-dot-btn');
+
+  function switchSlide(index) {
+    slides[currentSlide].classList.remove('active');
+    dots[currentSlide].classList.remove('active');
+    currentSlide = index;
+    slides[currentSlide].classList.add('active');
+    dots[currentSlide].classList.add('active');
+  }
+
+  function nextSlide() {
+    switchSlide((currentSlide + 1) % slides.length);
+  }
+
+  function prevSlide() {
+    switchSlide((currentSlide - 1 + slides.length) % slides.length);
+  }
+
+  // Auto rotate every 8 seconds
+  setInterval(nextSlide, 8000);
+</script>
+</body>
+</html>

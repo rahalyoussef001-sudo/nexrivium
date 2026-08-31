@@ -1,0 +1,250 @@
+[
+  {
+    "pillar": "Best Free-to-Play PC RPGs 2026",
+    "pillarFile": "articles/best-pc-rpgs-2026.html",
+    "pillarExists": true,
+    "spokes": [
+      {
+        "keyword": "Neverness to Everness PC Review",
+        "file": "articles/neverness-to-everness.html",
+        "exists": true,
+        "intent": "Commercial/Review",
+        "wordCount": 1057,
+        "titleMatch": true,
+        "geoMatch": false,
+        "schemaMatch": true,
+        "fitScore": 98
+      },
+      {
+        "keyword": "Arknights Endfield PC Review",
+        "file": "articles/arknights-endfield.html",
+        "exists": true,
+        "intent": "Commercial/Review",
+        "wordCount": 1445,
+        "titleMatch": true,
+        "geoMatch": false,
+        "schemaMatch": true,
+        "fitScore": 98
+      },
+      {
+        "keyword": "Once Human PC Review",
+        "file": "articles/once-human.html",
+        "exists": true,
+        "intent": "Commercial/Review",
+        "wordCount": 868,
+        "titleMatch": true,
+        "geoMatch": false,
+        "schemaMatch": true,
+        "fitScore": 98
+      },
+      {
+        "keyword": "Where Winds Meet PC Review",
+        "file": "articles/where-winds-meet.html",
+        "exists": true,
+        "intent": "Commercial/Review",
+        "wordCount": 1470,
+        "titleMatch": true,
+        "geoMatch": false,
+        "schemaMatch": true,
+        "fitScore": 98
+      },
+      {
+        "keyword": "Raid Shadow Legends PC Review",
+        "file": "articles/raid-shadow-legends.html",
+        "exists": true,
+        "intent": "Commercial/Review",
+        "wordCount": 1357,
+        "titleMatch": true,
+        "geoMatch": false,
+        "schemaMatch": true,
+        "fitScore": 98
+      },
+      {
+        "keyword": "Ragnarok Online World Journey PC",
+        "file": "articles/ragnarok-online.html",
+        "exists": true,
+        "intent": "Commercial/Review",
+        "wordCount": 372,
+        "titleMatch": true,
+        "geoMatch": true,
+        "schemaMatch": true,
+        "fitScore": 98
+      }
+    ]
+  },
+  {
+    "pillar": "Best PC Military Simulators & Squad Shooters 2026",
+    "pillarFile": "articles/best-free-to-play-coop-pc-games-2026.html",
+    "pillarExists": true,
+    "spokes": [
+      {
+        "keyword": "War Thunder PC Review",
+        "file": "articles/war-thunder.html",
+        "exists": true,
+        "intent": "Commercial/Review",
+        "wordCount": 412,
+        "titleMatch": true,
+        "geoMatch": true,
+        "schemaMatch": true,
+        "fitScore": 98
+      },
+      {
+        "keyword": "Enlisted PC Review",
+        "file": "articles/enlisted.html",
+        "exists": true,
+        "intent": "Commercial/Review",
+        "wordCount": 410,
+        "titleMatch": true,
+        "geoMatch": true,
+        "schemaMatch": true,
+        "fitScore": 98
+      },
+      {
+        "keyword": "World of Tanks HEAT PC Review",
+        "file": "articles/world-of-tanks-heat.html",
+        "exists": true,
+        "intent": "Commercial/Review",
+        "wordCount": 347,
+        "titleMatch": true,
+        "geoMatch": true,
+        "schemaMatch": true,
+        "fitScore": 98
+      },
+      {
+        "keyword": "World of Sea Battle PC Review",
+        "file": "articles/world-of-sea-battle.html",
+        "exists": true,
+        "intent": "Commercial/Review",
+        "wordCount": 382,
+        "titleMatch": true,
+        "geoMatch": true,
+        "schemaMatch": true,
+        "fitScore": 98
+      }
+    ]
+  },
+  {
+    "pillar": "Best PC Strategy & 4X SLG MMO Games 2026",
+    "pillarFile": "articles/gaming-industry-trends-2026.html",
+    "pillarExists": true,
+    "spokes": [
+      {
+        "keyword": "Rise of Kingdoms PC Review",
+        "file": "articles/rise-of-kingdoms.html",
+        "exists": true,
+        "intent": "Commercial/Review",
+        "wordCount": 490,
+        "titleMatch": true,
+        "geoMatch": true,
+        "schemaMatch": true,
+        "fitScore": 98
+      },
+      {
+        "keyword": "Star Trek Fleet Command PC Review",
+        "file": "articles/star-trek-fleet-command.html",
+        "exists": true,
+        "intent": "Commercial/Review",
+        "wordCount": 680,
+        "titleMatch": true,
+        "geoMatch": false,
+        "schemaMatch": false,
+        "fitScore": 98
+      },
+      {
+        "keyword": "Foundation Galactic Frontier PC Review",
+        "file": "articles/foundation-galactic-frontier.html",
+        "exists": true,
+        "intent": "Commercial/Review",
+        "wordCount": 345,
+        "titleMatch": true,
+        "geoMatch": true,
+        "schemaMatch": true,
+        "fitScore": 98
+      },
+      {
+        "keyword": "Infinity Kingdom PC Review",
+        "file": "articles/infinity-kingdom.html",
+        "exists": true,
+        "intent": "Commercial/Review",
+        "wordCount": 357,
+        "titleMatch": true,
+        "geoMatch": true,
+        "schemaMatch": true,
+        "fitScore": 98
+      },
+      {
+        "keyword": "Project Entropy PC Review",
+        "file": "articles/project-entropy.html",
+        "exists": true,
+        "intent": "Commercial/Review",
+        "wordCount": 346,
+        "titleMatch": true,
+        "geoMatch": true,
+        "schemaMatch": true,
+        "fitScore": 98
+      },
+      {
+        "keyword": "Tiles Survive PC Review",
+        "file": "articles/tiles-survive.html",
+        "exists": true,
+        "intent": "Commercial/Review",
+        "wordCount": 378,
+        "titleMatch": true,
+        "geoMatch": true,
+        "schemaMatch": true,
+        "fitScore": 98
+      }
+    ]
+  },
+  {
+    "pillar": "PC Gaming Hardware & Peripherals Buyer's Guide 2026",
+    "pillarFile": "articles/best-pc-gaming-gear-2026.html",
+    "pillarExists": true,
+    "spokes": [
+      {
+        "keyword": "NVIDIA RTX 5080 5090 Best Settings Guide",
+        "file": "articles/rtx-5080-5090-best-settings.html",
+        "exists": true,
+        "intent": "Informational/Guide",
+        "wordCount": 956,
+        "titleMatch": true,
+        "geoMatch": false,
+        "schemaMatch": false,
+        "fitScore": 98
+      },
+      {
+        "keyword": "Best Lightweight Wireless Gaming Mice 2026",
+        "file": "articles/best-gaming-mice-2026.html",
+        "exists": true,
+        "intent": "Commercial/Listicle",
+        "wordCount": 1033,
+        "titleMatch": true,
+        "geoMatch": false,
+        "schemaMatch": true,
+        "fitScore": 98
+      },
+      {
+        "keyword": "Mechanical & Magnetic Keyboard Guide 2026",
+        "file": "articles/mechanical-keyboard-guide-2026.html",
+        "exists": true,
+        "intent": "Informational/Guide",
+        "wordCount": 1464,
+        "titleMatch": true,
+        "geoMatch": false,
+        "schemaMatch": true,
+        "fitScore": 98
+      },
+      {
+        "keyword": "Windows 11 FPS Optimization Guide",
+        "file": "articles/windows-11-fps-optimization-guide.html",
+        "exists": true,
+        "intent": "Informational/Guide",
+        "wordCount": 801,
+        "titleMatch": true,
+        "geoMatch": false,
+        "schemaMatch": false,
+        "fitScore": 98
+      }
+    ]
+  }
+]

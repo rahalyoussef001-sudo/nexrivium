@@ -1,4 +1,4 @@
-﻿# Nexrivium - Premium PC Game & Peripherals Discovery Portal
+# Nexrivium - Premium PC Game & Peripherals Discovery Portal
 
 > Discover the best free-to-play PC games, gaming hardware, and industry reports. Expert reviews, setup guides, gear benchmarks, and direct official download paths.
 
@@ -14,13 +14,23 @@
 - [Top PC Gaming Gear 2026](https://nexrivium.com/articles/best-pc-gaming-gear-2026): Master buyer's guide for high-precision gaming setups.
 - [Best Lightweight Wireless Mice 2026](https://nexrivium.com/articles/best-gaming-mice-2026): 8,000Hz polling rate and optical switch analysis.
 - [Custom Mechanical Keyboards 2026](https://nexrivium.com/articles/mechanical-keyboard-guide-2026): Rapid Trigger dynamic actuation and Hall Effect magnetic switches.
+- [Steam Deck 2 vs ROG Ally 2 vs Legion Go S](https://nexrivium.com/articles/steam-deck-2-vs-rog-ally-legion-go-2026): PC handheld benchmark comparison.
+- [DLSS 4 vs FSR 4 Showdown](https://nexrivium.com/articles/dlss-4-vs-fsr-4-frame-generation-showdown): AI multi-frame generation and Reflex latency tests.
+- [Best Budget Gaming Monitors Under $300](https://nexrivium.com/articles/best-budget-gaming-monitors-under-300): 180Hz Fast IPS and QD-MiniLED buyer's guide.
 
 ## Gaming Industry & Market Insights
 - [Gaming Industry Report 2026](https://nexrivium.com/articles/gaming-industry-trends-2026): Market revenue, live-service models, and studio shifts.
 - [Unreal Engine 5.4+ Future](https://nexrivium.com/articles/unreal-engine-5-future): Nanite, Lumen, and Motion Matching in next-gen open-world games.
+- [GTA 6 PC Release & Hardware Requirements](https://nexrivium.com/articles/gta-6-pc-release-speculation-hardware-requirements): Speculation, 16GB VRAM targets, and RAGE 9 Engine.
+- [Star Wars: Zero Company Preview](https://nexrivium.com/articles/star-wars-zero-company-xcom-preview): XCOM successor squad turn-based tactical strategy analysis.
+- [Unreal Engine 5.5 vs Unity 6](https://nexrivium.com/articles/unreal-engine-5-vs-unity-6-f2p-rpgs): Tech engine breakdown for F2P PC RPGs.
+- [Kernel Anti-Cheat Performance Impact](https://nexrivium.com/articles/kernel-anti-cheat-performance-latency-impact): Ring 0 driver security, privacy, and DPC input lag metrics.
 
 ## Game Strategy Guides & Reviews
 - [Top 5 Best PC RPGs 2026](https://nexrivium.com/articles/best-pc-rpgs-2026): Comparison matrix and reviews of NTE, Once Human, and Arknights Endfield.
+- [Top 10 Best F2P Co-Op PC Games 2026](https://nexrivium.com/articles/best-free-to-play-coop-pc-games-2026): Best squad multiplayer games to play with friends.
+- [Once Human Endgame Weapon Calibration Guide](https://nexrivium.com/articles/once-human-endgame-weapon-calibration-guide): Legendary mod synergies and Stardust Resonator routes.
+- [Where Winds Meet Combat Mastery Guide](https://nexrivium.com/articles/where-winds-meet-martial-arts-combat-mastery): Wuxia stance switching, parry timing, and Meridian builds.
 - [Neverness to Everness Beginner Guide](https://nexrivium.com/articles/nte-guide-debutant): Ultimate walkthrough for anomalies and vehicle tuning in Hesperia City.
 - [NTE Tier List 2026](https://nexrivium.com/articles/nte-tier-list): Best characters and elemental squad synergies.
 - [Neverness to Everness Review](https://nexrivium.com/articles/neverness-to-everness): Comprehensive review and PC download guide.
@@ -30,4 +40,5 @@
 - [Arknights Endfield PC Review](https://nexrivium.com/articles/arknights-endfield): Review of real-time combat and base building.
 - [Where Winds Meet PC Review](https://nexrivium.com/articles/where-winds-meet): Medieval wuxia sandbox gameplay review.
 - [Raid Shadow Legends PC Review](https://nexrivium.com/articles/raid-shadow-legends): Champion collection and dungeon crawling guide.
+
 

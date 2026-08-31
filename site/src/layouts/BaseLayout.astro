@@ -1,0 +1,144 @@
+---
+import '../styles/styles-v2.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ConsentBanner from '../components/ConsentBanner.astro';
+import { env } from 'cloudflare:workers';
+
+const GTM_ID = (env as any).GTM_ID as string | undefined;
+const gtmEnabled = !!GTM_ID && GTM_ID !== 'GTM-XXXXXXX';
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: string;
+  canonical?: string;
+  image?: string;
+  type?: string;
+  noindex?: boolean;
+  bodyStyle?: string;
+  articlePublished?: string;
+  articleModified?: string;
+  author?: string;
+}
+const {
+  title,
+  description = 'Nexrivium — Discover & Play Premium Desktop PC Games. Hardware benchmarks, tier lists, and verified client access.',
+  active = '',
+  canonical,
+  image,
+  type = 'website',
+  noindex = false,
+  bodyStyle,
+  articlePublished,
+  articleModified,
+  author,
+} = Astro.props;
+
+const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site || 'https://nexrivium.com').href;
+const ogImage = image ? new URL(image, Astro.site || 'https://nexrivium.com').href : 'https://nexrivium.com/assets/logo.png';
+const siteHref = Astro.site?.href ?? 'https://nexrivium.com/';
+
+// JSON-LD site (Organization + WebSite + SearchAction) — SEO/GEO
+const siteJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${siteHref}#org`,
+      name: 'Nexrivium',
+      url: siteHref,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteHref}assets/logo.png`,
+        width: 512,
+        height: 512,
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteHref}#website`,
+      url: siteHref,
+      name: 'Nexrivium',
+      description: 'Discover & Play Premium Desktop PC Games. Hardware benchmarks, tier lists, and verified client access.',
+      publisher: { '@id': `${siteHref}#org` },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${siteHref}search?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
+  ],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta property="og:site_name" content="Nexrivium" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+
+    <!-- Google Search Console & Theme -->
+    <meta name="google-site-verification" content="googled8b5437fe023dca5" />
+    <meta name="theme-color" content="#03A9F4" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Google Tag Manager (si configuré) -->
+    {gtmEnabled && (
+      <script is:inline define:vars={{ GTM_ID }}>
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer',GTM_ID);
+      </script>
+    )}
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json" set:html={JSON.stringify(siteJsonLd)} />
+    <slot name="jsonld" />
+  </head>
+  <body style={bodyStyle}>
+    <!-- GTM noscript -->
+    {gtmEnabled && (
+      <noscript>
+        <iframe
+          src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+          height="0"
+          width="0"
+          style="display:none;visibility:hidden"
+        ></iframe>
+      </noscript>
+    )}
+
+    <Header active={active} />
+    <slot />
+    <Footer />
+    <ConsentBanner />
+  </body>
+</html>
