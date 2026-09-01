@@ -211,50 +211,6 @@ const { featuredSlides = defaultSlides } = Astro.props;
     background: var(--accent);
     width: 40px;
   }
-
-  /* Bannière & Ticker de Métriques Immédiatement sous le Hero */
-  .hero-metrics-ticker {
-    background: var(--surface-1, #0a0d13);
-    border-bottom: 1px solid var(--line);
-    padding: 14px 0;
-  }
-  .ticker-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--s4);
-    align-items: center;
-  }
-  .ticker-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .ticker-icon {
-    font-size: 1.4rem;
-    line-height: 1;
-  }
-  .ticker-val {
-    display: block;
-    font-family: var(--font-display);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    color: var(--text-primary);
-    line-height: 1.2;
-  }
-  .ticker-lbl {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--text-muted);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  @media (max-width: 900px) {
-    .ticker-grid { grid-template-columns: repeat(2, 1fr); row-gap: var(--s4); }
-  }
-  @media (max-width: 580px) {
-    .ticker-grid { grid-template-columns: 1fr; }
-  }
 </style>
 
 <!-- HERO SPOTLIGHT VIDEO CAROUSEL -->
@@ -297,42 +253,6 @@ const { featuredSlides = defaultSlides } = Astro.props;
   <div class="carousel-arrows">
     <button class="carousel-btn prev-slide-btn" aria-label="Previous">‹</button>
     <button class="carousel-btn next-slide-btn" aria-label="Next">›</button>
-  </div>
-</section>
-
-<!-- BANNIÈRE TICKER METRICS (PLACÉE DIRECTEMENT EN-DESSOUS DU HERO SPOTLIGHT) -->
-<section class="hero-metrics-ticker">
-  <div class="container">
-    <div class="ticker-grid">
-      <div class="ticker-item">
-        <span class="ticker-icon">⚡</span>
-        <div>
-          <span class="ticker-val">Sub-4.2ms Latency</span>
-          <span class="ticker-lbl">8000Hz Input Benchmark</span>
-        </div>
-      </div>
-      <div class="ticker-item">
-        <span class="ticker-icon">🖥️</span>
-        <div>
-          <span class="ticker-val">RTX 50-Series</span>
-          <span class="ticker-lbl">DLSS 4 & HAGS Tuned</span>
-        </div>
-      </div>
-      <div class="ticker-item">
-        <span class="ticker-icon">🎮</span>
-        <div>
-          <span class="ticker-val">100% Official</span>
-          <span class="ticker-lbl">Desktop PC Client Links</span>
-        </div>
-      </div>
-      <div class="ticker-item">
-        <span class="ticker-icon">🛡️</span>
-        <div>
-          <span class="ticker-val">4 Verified Authors</span>
-          <span class="ticker-lbl">Specialized Silos E-E-A-T</span>
-        </div>
-      </div>
-    </div>
   </div>
 </section>
 
