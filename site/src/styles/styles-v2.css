@@ -261,16 +261,59 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; letter-spac
 .ph-3 { background: linear-gradient(135deg, #14232b, #0e1116), radial-gradient(circle at 60% 40%, rgba(56,189,248,.26), transparent 55%); }
 .ph-4 { background: linear-gradient(135deg, #2b2314, #0e1116), radial-gradient(circle at 40% 30%, rgba(255,176,32,.26), transparent 55%); }
 
-/* -------------------- AD SLOT (RSoC / AdSense) -------------------- */
+/* -------------------- AD SLOT (RSoC / AdSense / Affiliates) -------------------- */
 .ad-slot {
-  position: relative; border: 1px dashed var(--border-strong);
-  background: repeating-linear-gradient(-45deg, var(--surface-1), var(--surface-1) 11px, var(--bg-elev) 11px, var(--bg-elev) 22px);
-  display: grid; place-items: center; text-align: center; color: var(--text-faint); padding: 22px;
+  position: relative;
+  border: 1px dashed rgba(6, 215, 246, 0.22);
+  border-radius: var(--radius-sm, 6px);
+  background: linear-gradient(135deg, rgba(12, 16, 24, 0.7), rgba(18, 24, 38, 0.85));
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--text-faint, #9ca3af);
+  padding: 20px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.ad-slot::before { content: "// ADVERTISEMENT"; position: absolute; top: 8px; left: 12px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .14em; color: var(--text-dim); }
-.ad-slot .ad-inner { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .04em; }
-.ad-leaderboard { width: 728px; max-width: 100%; height: 90px; min-height: 90px; margin: 0 auto; padding: 8px; }
-.ad-rectangle { min-height: 260px; } .ad-inline { min-height: 130px; }
+.ad-slot:hover {
+  border-color: rgba(6, 215, 246, 0.45);
+}
+.ad-slot::before {
+  content: "// SPONSORED";
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--text-dim, #6b7280);
+}
+.ad-slot .ad-inner {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--text-soft, #94a3b8);
+}
+.ad-leaderboard {
+  width: 728px;
+  max-width: 100%;
+  min-height: 90px;
+  margin: 0 auto;
+  padding: 10px;
+}
+.ad-rectangle {
+  min-height: 250px;
+  width: 100%;
+}
+.ad-inline {
+  min-height: 100px;
+  width: 100%;
+  margin: 20px 0;
+}
+.in-article-ad-slot {
+  margin: 36px 0;
+  clear: both;
+}
 
 /* -------------------- BREADCRUMB -------------------- */
 .breadcrumb { display: flex; align-items: center; gap: 9px; font-family: var(--font-mono); font-size: 12.5px; color: var(--text-faint); flex-wrap: wrap; }
