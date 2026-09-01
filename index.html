@@ -90,11 +90,13 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="style.css">
-  <link rel="icon" type="image/png" href="favicon.png">
   <!-- Speed & Performance Resource Hints -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="preload" as="image" href="assets/nte_bg.webp" type="image/webp" fetchpriority="high">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="favicon.png">
 </head>
 <body class="home-page">
   <!-- Ambient Overlays -->
@@ -163,10 +165,10 @@
     
     <!-- Slide 1: Neverness to Everness -->
     <div class="carousel-slide active" role="group" aria-roledescription="slide">
-      <video class="carousel-bg-video" autoplay loop muted playsinline poster="assets/nte_bg.png">
+      <video class="carousel-bg-video" autoplay loop muted playsinline poster="assets/nte_bg.webp">
         <source src="https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4" type="video/mp4">
       </video>
-      <div class="carousel-bg" style="background-image: url('assets/nte_bg.png');"></div>
+      <div class="carousel-bg" style="background-image: url('assets/nte_bg.webp');"></div>
       <div class="carousel-scrim"></div>
       <div class="container">
         <div class="carousel-content">
@@ -187,10 +189,10 @@
 
     <!-- Slide 2: Once Human -->
     <div class="carousel-slide" role="group" aria-roledescription="slide">
-      <video class="carousel-bg-video" autoplay loop muted playsinline poster="assets/once_human_bg.png">
+      <video class="carousel-bg-video" autoplay loop muted playsinline poster="assets/once_human_bg.webp">
         <source src="https://oh.fp.ps.easebar.com/file/6a4f4b0ef630f5f355c45829fJXzCWHE03" type="video/mp4">
       </video>
-      <div class="carousel-bg" style="background-image: url('assets/once_human_bg.png');"></div>
+      <div class="carousel-bg" style="background-image: url('assets/once_human_bg.webp');"></div>
       <div class="carousel-scrim"></div>
       <div class="container">
         <div class="carousel-content">
@@ -211,10 +213,10 @@
 
     <!-- Slide 3: Arknights: Endfield -->
     <div class="carousel-slide" role="group" aria-roledescription="slide">
-      <video class="carousel-bg-video" autoplay loop muted playsinline poster="assets/endfield_bg.png">
+      <video class="carousel-bg-video" autoplay loop muted playsinline poster="assets/endfield_bg.webp">
         <source src="https://web-static.hg-cdn.com/upload/video/20260710/b37e139e9494bd716410c7fa8a7f39ca.mp4" type="video/mp4">
       </video>
-      <div class="carousel-bg" style="background-image: url('assets/endfield_bg.png');"></div>
+      <div class="carousel-bg" style="background-image: url('assets/endfield_bg.webp');"></div>
       <div class="carousel-scrim"></div>
       <div class="container">
         <div class="carousel-content">
@@ -235,7 +237,7 @@
 
     <!-- Slide 4: Where Winds Meet -->
     <div class="carousel-slide" role="group" aria-roledescription="slide">
-      <div class="carousel-bg" style="background-image: url('assets/where_winds_meet_bg.png');"></div>
+      <div class="carousel-bg" style="background-image: url('assets/where_winds_meet_bg.webp');"></div>
       <div class="carousel-scrim"></div>
       <div class="container">
         <div class="carousel-content">
@@ -328,7 +330,7 @@
           <div class="rail-cell">
             <div class="game-card featured-card" data-category="rpg">
               <div class="game-card-banner" data-video="https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4">
-                <img src="assets/nte_bg.png" alt="Neverness to Everness" class="game-card-img" loading="lazy">
+                <img src="assets/nte_bg.webp" alt="Neverness to Everness" class="game-card-img" loading="lazy">
                 <div class="game-card-gradient"></div>
                 <button class="wishlist-btn" data-game-id="neverness-to-everness" data-game-name="Neverness to Everness" aria-label="Add to wishlist">♡</button>
                 <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
@@ -354,7 +356,7 @@
           <div class="rail-cell">
             <div class="game-card" data-category="rpg">
               <div class="game-card-banner" data-video="https://web-static.hg-cdn.com/upload/video/20260710/b37e139e9494bd716410c7fa8a7f39ca.mp4">
-                <img src="assets/endfield_bg.png" alt="Arknights: Endfield" class="game-card-img" loading="lazy">
+                <img src="assets/endfield_bg.webp" alt="Arknights: Endfield" class="game-card-img" loading="lazy">
                 <div class="game-card-gradient"></div>
                 <button class="wishlist-btn" data-game-id="arknights-endfield" data-game-name="Arknights: Endfield" aria-label="Add to wishlist">♡</button>
                 <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
@@ -379,7 +381,7 @@
           <div class="rail-cell">
             <div class="game-card" data-category="survival">
               <div class="game-card-banner" data-video="https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4">
-                <img src="assets/once_human_bg.png" alt="Once Human" class="game-card-img" loading="lazy">
+                <img src="assets/once_human_bg.webp" alt="Once Human" class="game-card-img" loading="lazy">
                 <div class="game-card-gradient"></div>
                 <button class="wishlist-btn" data-game-id="once-human" data-game-name="Once Human" aria-label="Add to wishlist">♡</button>
                 <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
@@ -404,7 +406,7 @@
           <div class="rail-cell">
             <div class="game-card" data-category="rpg">
               <div class="game-card-banner" data-video="https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4">
-                <img src="assets/where_winds_meet_bg.png" alt="Where Winds Meet" class="game-card-img" loading="lazy">
+                <img src="assets/where_winds_meet_bg.webp" alt="Where Winds Meet" class="game-card-img" loading="lazy">
                 <div class="game-card-gradient"></div>
                 <button class="wishlist-btn" data-game-id="where-winds-meet" data-game-name="Where Winds Meet" aria-label="Add to wishlist">♡</button>
                 <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
@@ -449,7 +451,7 @@
           <div class="rail-cell">
             <div class="game-card" data-category="rpg">
               <div class="game-card-banner">
-                <img src="assets/raid_bg.png" alt="Raid: Shadow Legends" class="game-card-img" loading="lazy">
+                <img src="assets/raid_bg.webp" alt="Raid: Shadow Legends" class="game-card-img" loading="lazy">
                 <div class="game-card-gradient"></div>
                 <button class="wishlist-btn" data-game-id="raid-shadow-legends" data-game-name="Raid: Shadow Legends" aria-label="Add to wishlist">♡</button>
                 <div class="play-hover-overlay" aria-hidden="true"><span class="play-hover-icon">▶</span></div>
@@ -606,7 +608,7 @@
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;">
       <!-- Hardware 1 -->
       <a href="articles/best-pc-gaming-gear-2026.html" class="guide-card" data-category="hardware">
-        <div style="height: 180px; background-image: url('assets/pc_gaming_gear.png'); background-size: cover; background-position: center; position: relative;">
+        <div style="height: 180px; background-image: url('assets/pc_gaming_gear.webp'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: #f59e0b; color: #000; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Hardware Pillar</div>
         </div>
         <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
@@ -620,7 +622,7 @@
 
       <!-- Hardware 2 -->
       <a href="articles/best-gaming-mice-2026.html" class="guide-card" data-category="hardware">
-        <div style="height: 180px; background-image: url('assets/gaming_mice.png'); background-size: cover; background-position: center; position: relative;">
+        <div style="height: 180px; background-image: url('assets/gaming_mice.webp'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: var(--accent-cyan); color: #000; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Peripherals</div>
         </div>
         <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
@@ -644,7 +646,7 @@
 
       <!-- Industry 1 -->
       <a href="articles/gaming-industry-trends-2026.html" class="guide-card" data-category="industry">
-        <div style="height: 180px; background-image: url('assets/gaming_industry.png'); background-size: cover; background-position: center; position: relative;">
+        <div style="height: 180px; background-image: url('assets/gaming_industry.webp'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: #6366f1; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Industry Report</div>
         </div>
         <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
@@ -658,7 +660,7 @@
 
       <!-- Industry 2 -->
       <a href="articles/unreal-engine-5-future.html" class="guide-card" data-category="industry">
-        <div style="height: 180px; background-image: url('assets/unreal_engine.png'); background-size: cover; background-position: center; position: relative;">
+        <div style="height: 180px; background-image: url('assets/unreal_engine.webp'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: var(--accent-purple); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Engine Tech</div>
         </div>
         <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
@@ -672,7 +674,7 @@
 
       <!-- Industry 3 -->
       <a href="articles/ai-in-gaming-2026.html" class="guide-card" data-category="industry">
-        <div style="height: 180px; background-image: url('assets/gaming_industry.png'); background-size: cover; background-position: center; position: relative;">
+        <div style="height: 180px; background-image: url('assets/gaming_industry.webp'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: var(--accent-cyan); color: #000; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">AI Tech</div>
         </div>
         <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
@@ -686,7 +688,7 @@
 
       <!-- Industry 4 -->
       <a href="articles/pc-handheld-gaming-evolution.html" class="guide-card" data-category="industry">
-        <div style="height: 180px; background-image: url('assets/gaming_industry.png'); background-size: cover; background-position: center; position: relative;">
+        <div style="height: 180px; background-image: url('assets/gaming_industry.webp'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: var(--accent-emerald); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Handheld Tech</div>
         </div>
         <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
@@ -700,7 +702,7 @@
 
       <!-- Industry 5 -->
       <a href="articles/anti-cheat-kernel-drivers-2026.html" class="guide-card" data-category="industry">
-        <div style="height: 180px; background-image: url('assets/gaming_industry.png'); background-size: cover; background-position: center; position: relative;">
+        <div style="height: 180px; background-image: url('assets/gaming_industry.webp'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: #ef4444; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Security</div>
         </div>
         <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
@@ -714,7 +716,7 @@
 
       <!-- Industry 6 -->
       <a href="articles/directx-12-ultimate-vulkan-future.html" class="guide-card" data-category="industry">
-        <div style="height: 180px; background-image: url('assets/unreal_engine.png'); background-size: cover; background-position: center; position: relative;">
+        <div style="height: 180px; background-image: url('assets/unreal_engine.webp'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: var(--accent-purple); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">API Tech</div>
         </div>
         <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
@@ -739,7 +741,7 @@
       
       <!-- Card 1: RTX 5080/5090 -->
       <a href="articles/rtx-5080-5090-best-settings.html" class="guide-card" data-category="hardware">
-        <div style="height: 180px; background-image: url('assets/pc_gaming_gear.png'); background-size: cover; background-position: center; position: relative;">
+        <div style="height: 180px; background-image: url('assets/pc_gaming_gear.webp'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: var(--accent-cyan); color: #000; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">GPU Settings</div>
         </div>
         <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
@@ -753,7 +755,7 @@
 
       <!-- Card 2: Windows 11 FPS -->
       <a href="articles/windows-11-fps-optimization-guide.html" class="guide-card" data-category="hardware">
-        <div style="height: 180px; background-image: url('assets/mouse_sensor_tech.png'); background-size: cover; background-position: center; position: relative;">
+        <div style="height: 180px; background-image: url('assets/mouse_sensor_tech.webp'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: var(--accent-emerald); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">System FPS</div>
         </div>
         <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
@@ -767,7 +769,7 @@
 
       <!-- Card 3: Where Winds Meet FPS -->
       <a href="articles/where-winds-meet-fps-guide.html" class="guide-card" data-category="hardware">
-        <div style="height: 180px; background-image: url('assets/where_winds_meet_bg.png'); background-size: cover; background-position: center; position: relative;">
+        <div style="height: 180px; background-image: url('assets/where_winds_meet_bg.webp'); background-size: cover; background-position: center; position: relative;">
           <div style="position: absolute; top: 12px; left: 12px; background: var(--accent-purple); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 4px; text-transform: uppercase;">Game Benchmark</div>
         </div>
         <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
