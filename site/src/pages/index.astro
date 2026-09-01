@@ -17,19 +17,12 @@ const trend = await trending(DB, 4);
 Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
 ---
 <BaseLayout title="Nexrivium — Discover & Play Premium Desktop PC Games" active="">
-  <!-- [1] HERO SPOTLIGHT CINÉMATIQUE AVEC PREVIEW VIDÉO + TICKER METRICS EN DESSOUS -->
+  <!-- [1] HERO SPOTLIGHT CINÉMATIQUE AVEC PREVIEW VIDÉO -->
   <HeroSpotlight />
 
-  <!-- [2] BANDE PUB LEADERBOARD PLACÉE DIRECTEMENT SOUS LE TICKER DU SPOTLIGHT -->
-  <div class="ad-band">
-    <div class="container">
-      <AdLeaderboard />
-    </div>
-  </div>
-
   <div class="article-wrap">
-    <!-- [3] JEUX COUVERTS -->
-    <div class="container" id="games-covered" style="margin-top:var(--s6)">
+    <!-- [2] JEUX COUVERTS -->
+    <div class="container" id="games-covered" style="margin-top:var(--s5)">
       <div class="section-head">
         <h2>Games covered</h2>
         <a href="/guides" class="see-all">All games →</a>

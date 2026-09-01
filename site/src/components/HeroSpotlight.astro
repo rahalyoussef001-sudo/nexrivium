@@ -60,7 +60,9 @@ const { featuredSlides = defaultSlides } = Astro.props;
   .hero-carousel-container {
     position: relative;
     width: 100%;
-    min-height: 520px;
+    min-height: 620px;
+    height: 70vh;
+    max-height: 780px;
     overflow: hidden;
     background: #040508;
     border-bottom: 1px solid var(--line, #1c2333);
@@ -85,7 +87,7 @@ const { featuredSlides = defaultSlides } = Astro.props;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0.45;
+    opacity: 0.55;
     z-index: 1;
   }
   .hero-scrim {
