@@ -51,6 +51,6 @@ featured: false
         </tbody>
       </table>
 
-      <!-- Internal Link -->
+      
       
         🔗 *For graphics card undervolting and frame generation setup, read our guide: <a href="rtx-5080-5090-best-settings.html" style="color: var(--accent-cyan); text-decoration: underline;">NVIDIA RTX 5080 & 5090 Best Settings Guide</a>.*

@@ -55,6 +55,6 @@ cons:
         </tbody>
       </table>
 
-      <!-- Internal Link references -->
+      
       
         💡 *Read our full standalone reviews: <a href="neverness-to-everness.html" style="color: var(--accent-cyan); text-decoration: underline;">Neverness to Everness (NTE) Full PC Review</a> and <a href="once-human.html" style="color: var(--accent-emerald); text-decoration: underline;">Once Human PC Review</a>.*

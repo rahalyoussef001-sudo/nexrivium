@@ -56,7 +56,7 @@ cons:
 
     
 
-    <!-- GEO Citable AI Answer Block -->
+    
     
       ### 💡 Key Takeaway: War Thunder PC Review Summary
 
@@ -104,13 +104,6 @@ cons:
     
 
     
-    <!-- Accredited Author Card -->
+    
     
       👨‍💻
-
-      
-        #### Alex Mercer
-
-        Lead Gaming & Hardware Analyst at Nexrivium
-
-        Alex covers Desktop PC graphics optimization, GPU benchmarks, mouse sensor latency, and tactical military simulators.

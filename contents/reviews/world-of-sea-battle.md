@@ -56,7 +56,7 @@ cons:
 
     
 
-    <!-- GEO Citable AI Answer Block -->
+    
     
       ### 💡 Key Takeaway: World of Sea Battle PC Review Summary
 
@@ -100,13 +100,6 @@ cons:
     
 
     
-    <!-- Accredited Author Card -->
+    
     
       👨‍💼
-
-      
-        #### Marcus Vance
-
-        Action RPG & Lore Desk Editor at Nexrivium
-
-        Marcus analyzes open-world combat engines, gacha progression systems, boss raid tactics, and martial arts ARPGs.

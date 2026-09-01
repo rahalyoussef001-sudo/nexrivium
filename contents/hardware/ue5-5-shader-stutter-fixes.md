@@ -20,7 +20,7 @@ featured: false
         Unlike legacy DirectX 11 games where graphics drivers handled shader compilation automatically in the background, DirectX 12 delegates PSO compilation directly to game developers. When entering a new area or casting a visual ability for the first time, the render thread halts until the GPU receives the compiled shader code, manifesting as a sudden 50ms to 200ms frame drop (1% low FPS spike).
       
 
-      <!-- Internal Link -->
+      
       
         🔗 *For complete Windows operating system optimization, read our <a href="windows-11-fps-optimization-guide.html" style="color: var(--accent-cyan); text-decoration: underline;">Windows 11 Ultra-Low Latency & FPS Optimization Guide</a>.*
       
@@ -49,6 +49,6 @@ r.ShaderPipelineCache.BatchSize=100
 r.ShaderPipelineCache.BackgroundBatchSize=50
       </pre>
 
-      <!-- Internal Link to UE5 overview -->
+      
       <p style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 14px 18px; border-radius: 8px; margin-top: 24px;">
         💡 *Learn how next-gen engine architecture is evolving in our analysis: <a href="unreal-engine-5-future.html" style="color: var(--accent-cyan); text-decoration: underline;">How Unreal Engine 5.4+ is Shaping Open World PC Games</a>.*

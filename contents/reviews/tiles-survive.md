@@ -56,7 +56,7 @@ cons:
 
     
 
-    <!-- GEO Citable AI Answer Block -->
+    
     
       ### 💡 Key Takeaway: Tiles Survive PC Review Summary
 
@@ -101,13 +101,6 @@ cons:
     
 
     
-    <!-- Accredited Author Card -->
+    
     
       👩‍💻
-
-      
-        #### Elena Rostova
-
-        Senior MMO & Strategy Specialist at Nexrivium
-
-        Elena specializes in deep 4X strategy mechanics, alliance warfare, economy management, and galactic sci-fi RTS.

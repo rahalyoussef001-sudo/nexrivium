@@ -32,7 +32,7 @@ cons:
       
 
       
-      <!-- Internal Link Soft CTA -->
+      
       
         💡 *Looking for optimal monitor settings? Read our complete breakdown of <a href="oled-gaming-monitors-2026.html" style="color: var(--accent-cyan); text-decoration: underline;">240Hz & 360Hz QD-OLED Gaming Monitors</a> for blur-free motion clarity.*
       
@@ -91,7 +91,7 @@ cons:
 
       
 
-      <!-- Hard CTA Box -->
+      
       
         ### Ready to Play Nikke at Unlocked 120 FPS?
 
@@ -100,7 +100,7 @@ cons:
         <a href="https://afb.nexirivium.com/5J0D/2J2C6/" class="btn btn-cyan btn-lg btn-download" data-offer-id="20236" data-game-name="Nikke Goddess of Victory" target="_blank" style="padding: 14px 32px; font-weight: 700;">▶ Download Nikke PC Client (Official Link)</a>
       
 
-      <!-- FAQ Section -->
+      
       
         ## Frequently Asked Questions
 
