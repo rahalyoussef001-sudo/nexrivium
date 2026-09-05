@@ -14,7 +14,10 @@ const DB = (env as any).DB as D1Database;
 const a: any = await getArticle(DB, category, slug!);
 if (!a) return Astro.rewrite('/404');
 
-const { html, toc } = withHeadingIds(a.body_html || '');
+const rawHtml = a.body_html || '';
+const hasPartnerLinks = rawHtml.includes('afb.nexirivium.com') || rawHtml.includes('rel="sponsored"') || isReview || !!a.game_id;
+const hasInlineDisclosure = /disclosure|partenaire|affiliate/i.test(rawHtml.substring(0, 800));
+const { html, toc } = withHeadingIds(rawHtml);
 const pros = parseJsonArray(a.pros);
 const cons = parseJsonArray(a.cons);
 const related = await relatedArticles(DB, a.id, a.game_id, 3);
@@ -65,7 +68,7 @@ Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-r
   bodyStyle="padding-bottom:140px"
   articlePublished={a.published_at}
   articleModified={a.updated_at || a.published_at}
-  author={a.authorName || '{{author}}'}
+  author={a.authorName || 'Alex Mercer'}
 >
   <div slot="head" set:html={`<script type="application/ld+json">${JSON.stringify(jsonld)}</script>`} />
 
@@ -82,7 +85,7 @@ Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-r
           <h1>{a.title}</h1>
           {a.dek && <p class="dek">{a.dek}</p>}
           <div class="article-byline">
-            <span class="who"><span class="mini-av" aria-hidden="true">{(a.authorName||"{{author}}").charAt(0)}</span> By <strong style="color:var(--text)">{a.authorName || '{{author}}'}</strong></span>
+            <span class="who"><span class="mini-av" aria-hidden="true">{(a.authorName || 'Alex Mercer').charAt(0)}</span> By <strong style="color:var(--text)">{a.authorName || 'Alex Mercer'}</strong></span>
             <span class="sep" aria-hidden="true">·</span><span>{fmtDate(a.published_at)}</span>
             {a.reading_time && <><span class="sep" aria-hidden="true">·</span><span>{readTime(a.reading_time)}</span></>}
           </div>
@@ -97,6 +100,13 @@ Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-r
     <div class="container">
       <div class="article-body">
         <main class="article-main flow">
+          {hasPartnerLinks && !hasInlineDisclosure && (
+            <div class="disclosure" style="margin-bottom: var(--s4); border-radius: 4px;">
+              <span class="d-tag">SPONSORED / AFFILIATE</span>
+              <span>Nexrivium maintains strict editorial independence. This content may contain partner download links. If you install a game, we may receive compensation at no cost to you. <a href="/legal-notice#affiliate" style="color:var(--volt);text-decoration:underline;">Affiliate Disclosure</a></span>
+            </div>
+          )}
+
           {isReview && a.verdict && (
             <div class="verdict">
               <div class="v-head"><span class="rating"><span class="score">{a.rating}</span><span class="over">/ 10</span></span><h4>Verdict</h4></div>
