@@ -14,6 +14,7 @@ const DB = (env as any).DB as D1Database;
 const a: any = await getArticle(DB, category, slug!);
 if (!a) return Astro.rewrite('/404');
 
+const isReview = a.catSlug === 'reviews';
 const rawHtml = a.body_html || '';
 const hasPartnerLinks = rawHtml.includes('afb.nexirivium.com') || rawHtml.includes('rel="sponsored"') || isReview || !!a.game_id;
 const hasInlineDisclosure = /disclosure|partenaire|affiliate/i.test(rawHtml.substring(0, 800));
@@ -21,7 +22,6 @@ const { html, toc } = withHeadingIds(rawHtml);
 const pros = parseJsonArray(a.pros);
 const cons = parseJsonArray(a.cons);
 const related = await relatedArticles(DB, a.id, a.game_id, 3);
-const isReview = a.catSlug === 'reviews';
 const siteHref = Astro.site?.href ?? 'https://nexrivium.com/';
 const pageUrl = new URL(Astro.url.pathname, Astro.site || 'https://nexrivium.com').href;
 const imgAbs = a.cover ? new URL(a.cover, Astro.site || 'https://nexrivium.com').href : `${siteHref}assets/logo.png`;
