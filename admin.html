@@ -6,97 +6,40 @@
   <title>Nexrivium — Control Center</title>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="favicon.png">
-  <style>
-    .admin-login-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: radial-gradient(circle at center, #11152c 0%, #060813 100%) !important;
-      z-index: 99999 !important;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      transition: opacity 0.4s ease, transform 0.4s ease;
-    }
-    .admin-login-overlay.fade-out {
-      opacity: 0;
-      transform: scale(1.05);
-      pointer-events: none;
-    }
-    .login-card {
-      background: rgba(13, 17, 28, 0.9) !important;
-      border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08)) !important;
-      backdrop-filter: blur(20px) !important;
-      padding: 40px !important;
-      border-radius: 20px !important;
-      width: 100% !important;
-      max-width: 440px !important;
-      box-shadow: 0 0 50px rgba(189, 0, 255, 0.15), 0 0 100px rgba(0, 240, 255, 0.1) !important;
-      animation: loginCardIntro 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-      text-align: center;
-    }
-    @keyframes loginCardIntro {
-      0% { opacity: 0; transform: scale(0.9) translateY(20px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .login-logo {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .login-card h2 {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text-main, #ffffff) !important;
-      margin-bottom: 8px;
-      letter-spacing: 0.5px;
-    }
-    .login-card p {
-      font-size: 13.5px;
-      color: var(--text-muted, #94a3b8) !important;
-      line-height: 1.5;
-      margin-bottom: 24px;
-    }
-    .login-error-msg {
-      color: var(--accent-red, #ef4444) !important;
-      font-size: 12.5px;
-      margin: 10px 0;
-      min-height: 18px;
-      font-weight: 500;
-      text-align: center;
-    }
-    .admin-layout.blurred {
-      filter: blur(15px) !important;
-      pointer-events: none !important;
-    }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
   <!-- Ambient Overlays -->
   <div class="bg-grid"></div>
   <div class="ambient-glow-1"></div>
 
-  <!-- Header -->
-  <header>
-    <div class="container nav-bar">
-      <!-- Brand Logo -->
-      <a href="index.html" class="logo" style="display: flex; align-items: center;">
-        <img src="assets/logo.png?v=2" alt="Nexrivium Logo" style="height: 38px; width: auto; object-fit: contain;">
-        <span style="font-size:11px; font-weight:700; color:var(--accent-purple); border: 1px solid rgba(189,0,255,0.4); padding:2px 6px; border-radius:4px; margin-left:8px; text-transform:uppercase;">Admin</span>
+  <!-- Command HUD Header Topbar -->
+  <header class="admin-topbar">
+    <div class="admin-topbar-inner">
+      <!-- Brand Logo & HUD Badge -->
+      <a href="/" class="admin-topbar-logo" title="Nexrivium Home">
+        <img src="assets/logo.png?v=2" alt="Nexrivium Logo">
+        <span class="admin-hud-badge">
+          <span class="admin-hud-dot"></span>
+          Admin Console
+        </span>
       </a>
 
-      <!-- Navigation Links -->
-      <nav class="nav-links">
-        <a href="index.html" class="nav-link">View Website</a>
-      </nav>
+      <!-- Action Utilities & Site Access -->
+      <div class="admin-topbar-actions">
+        <!-- Accès au Site Button (Command HUD Style) -->
+        <a href="/" class="admin-hud-site-btn" target="_blank" rel="noopener" title="Accéder au site public">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span>Accéder au Site</span>
+          <span class="hud-arrow-glyph">↗</span>
+        </a>
 
-      <!-- Action Utilities -->
-      <div class="nav-actions">
         <!-- Language Selector -->
         <div class="lang-selector-container">
           <button class="lang-btn" id="lang-btn" aria-label="Select Language">
@@ -114,39 +57,56 @@
             <a href="#" data-lang="ko">한국어</a>
           </div>
         </div>
-        <!-- Theme Toggle -->
 
-
-        <!-- Live Region Badge -->
-        <div class="region-indicator">
-          <span class="region-dot"></span>
-          <span id="region-label">Detecting...</span>
-        </div>
+        <!-- Lock Console Button -->
+        <button class="admin-hud-lock-btn" id="admin-lock-btn" title="Verrouiller la console">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Verrouiller</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Admin Login Overlay -->
+  <!-- Admin Login Overlay (Command HUD Security Gate) -->
   <div id="admin-login-overlay" class="admin-login-overlay">
-    <div class="login-card">
-      <div class="login-logo">
-        <div class="logo-icon">
-          <div class="logo-inner">G7</div>
-        </div>
-        <span class="logo-text">Gaming<span>07</span></span>
+    <div class="login-card hud-security-gate">
+      <!-- Security Status Badge -->
+      <div class="login-security-tag">
+        <span class="security-dot"></span>
+        RESTRICTED ACCESS · LEVEL 4 GATEWAY
       </div>
-      <h2>Administration Login</h2>
-      <p>Enter your password to unlock the portal manager dashboard.</p>
+
+      <!-- Centered Logo -->
+      <div class="login-logo">
+        <img src="assets/logo.png?v=2" alt="Nexrivium Logo">
+      </div>
+
+      <h2>Administration Gateway</h2>
+      <p>Enter cryptographic administrator credentials to decrypt console controls.</p>
       
       <form id="admin-login-form">
         <div class="form-group" style="margin-bottom: 0;">
-          <input type="password" id="admin-password-input" class="form-control" placeholder="••••••••" required style="text-align: center; font-size: 16px; letter-spacing: 2px;">
+          <div class="login-input-wrapper">
+            <span class="input-lock-glyph">🔒</span>
+            <input type="password" id="admin-password-input" class="form-control hud-login-input" placeholder="••••••••" required autocomplete="current-password" autofocus>
+          </div>
         </div>
         <div id="login-error-msg" class="login-error-msg"></div>
-        <button type="submit" class="btn btn-cyan btn-block" style="margin-top: 10px;">
-          Unlock Console &rarr;
+        <button type="submit" class="hud-login-submit-btn" id="admin-unlock-btn">
+          <span>Déverrouiller la Console</span>
+          <span class="submit-arrow">➔</span>
         </button>
       </form>
+
+      <!-- Micro Security HUD Details -->
+      <div class="login-footer-security">
+        <span>256-BIT SHA ENCRYPTED</span>
+        <span class="hud-sep">·</span>
+        <span>NODE: CLOUDFLARE EDGE</span>
+      </div>
     </div>
   </div>
 
@@ -155,36 +115,101 @@
     
     <!-- Sidebar Navigation -->
     <aside class="admin-sidebar">
+      <div class="admin-sidebar-header">
+        <span class="admin-sidebar-tag">Control Console</span>
+      </div>
       <button class="admin-menu-btn active" data-tab="overview">
-        <span>📊</span> Dashboard Overview
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+          <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+          <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+        </svg>
+        <span class="menu-label">Dashboard Overview</span>
       </button>
+
       <button class="admin-menu-btn" data-tab="offers" id="sidebar-tab-offers">
-        <span>🎮</span> Offers & Games
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="3"></rect>
+          <path d="M6 12h4m-2-2v4m7-1h.01m2 2h.01"></path>
+        </svg>
+        <span class="menu-label">Offers &amp; Games</span>
       </button>
+
       <button class="admin-menu-btn" data-tab="seo" id="sidebar-tab-seo">
-        <span>🔍</span> SEO Health & Audit
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          <path d="M11 8v6m-3-3h6"></path>
+        </svg>
+        <span class="menu-label">SEO Health &amp; Audit</span>
       </button>
+
       <button class="admin-menu-btn" data-tab="comments" id="sidebar-tab-comments">
-        <span>💬</span> Comments Moderation <span id="pending-comments-badge" style="background:#ef4444; color:#fff; font-size:11px; font-weight:700; padding:2px 7px; border-radius:10px; margin-left:6px; display:inline-block;">0</span>
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span class="menu-label">Comments Moderation</span>
+        <span id="pending-comments-badge" class="menu-badge">2</span>
       </button>
+
       <button class="admin-menu-btn" data-tab="speed" id="sidebar-tab-speed">
-        <span>⚡</span> Speed & Performance
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        <span class="menu-label">Speed &amp; Performance</span>
       </button>
+
       <button class="admin-menu-btn" data-tab="permissions">
-        <span>🔒</span> Reviewer Permissions
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span class="menu-label">Reviewer Permissions</span>
       </button>
+
       <button class="admin-menu-btn" data-tab="banners">
-        <span>📣</span> Banners & Pop-ups
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span class="menu-label">Banners &amp; Pop-ups</span>
       </button>
+
       <button class="admin-menu-btn" data-tab="leads" id="sidebar-tab-leads">
-        <span>📬</span> Email Leads & CSV
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+          <polyline points="22,6 12,13 2,6"></polyline>
+        </svg>
+        <span class="menu-label">Email Leads &amp; CSV</span>
+      </button>
+
+      <button class="admin-menu-btn" data-tab="design" id="sidebar-tab-design">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+          <path d="M2 12h20"></path>
+        </svg>
+        <span class="menu-label">Design &amp; Homepage</span>
+      </button>
+
+      <button class="admin-menu-btn" data-tab="mcp" id="sidebar-tab-mcp">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+          <rect x="9" y="9" width="6" height="6"></rect>
+          <line x1="9" y1="1" x2="9" y2="4"></line>
+          <line x1="15" y1="1" x2="15" y2="4"></line>
+          <line x1="9" y1="20" x2="9" y2="23"></line>
+          <line x1="15" y1="20" x2="15" y2="23"></line>
+        </svg>
+        <span class="menu-label">MCP &amp; Clés API</span>
+        <span id="mcp-keys-badge" class="menu-badge" style="background:#03A9F4; color:#07080b; font-weight:700;">0</span>
       </button>
     </aside>
 
     <!-- Main Content Area -->
     <main class="admin-main">
 
-      <!-- SECTION 1: DASHBOARD OVERVIEW -->
       <section class="admin-section active" id="section-overview">
         <div class="admin-header">
           <div>
@@ -198,6 +223,14 @@
               <span id="afbooster-status-text">Network API Connected</span>
             </div>
             <button class="btn btn-cyan btn-download" id="sync-network-btn">🔄 Sync Network</button>
+          </div>
+        </div>
+
+        <!-- Local Control Center Architecture Notice -->
+        <div style="background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 10px; padding: 12px 18px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text-muted, #94a3b8);">
+          <span style="font-size: 20px;">ℹ️</span>
+          <div>
+            <strong style="color: var(--accent-cyan, #00f0ff);">Local Preview Mode:</strong> This console operates in local-state preview mode. Production articles, search index, and database records are deployed and served globally on Cloudflare Workers and D1 database via the <code style="color:#00f0ff;">site/</code> Astro application.
           </div>
         </div>
 
@@ -268,7 +301,6 @@
         </div>
       </section>
 
-      <!-- SECTION 2: OFFERS & GAMES MANAGER -->
       <section class="admin-section" id="section-offers">
         <div class="admin-header">
           <div>
@@ -300,121 +332,6 @@
         </div>
       </section>
 
-      <!-- SECTION 3: REVIEWER PERMISSIONS -->
-      <section class="admin-section" id="section-permissions">
-        <div class="admin-header">
-          <div>
-            <h1>Reviewer Permissions</h1>
-            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Grant specific authors access to publish and edit articles</p>
-          </div>
-        </div>
-
-        <div class="permission-grid" id="reviewer-permissions-container">
-          <!-- Rendered dynamically via script.js -->
-        </div>
-      </section>
-
-      <!-- SECTION 4: BANNERS & POPUPS -->
-      <section class="admin-section" id="section-banners">
-        <div class="admin-header">
-          <div>
-            <h1>Banners & Pop-ups Configuration</h1>
-            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Set up promotional alerts, discount highlights, and modals site-wide</p>
-          </div>
-        </div>
-
-        <div style="max-width: 650px; margin: 0 auto;">
-          <!-- Promo Pop-up Settings -->
-          <div class="admin-card">
-            <div class="admin-card-title">
-              <span>Promotional Pop-up Modal</span>
-              <div class="toggle-container">
-                <span style="font-size:12px; color:var(--text-muted);" id="popup-active-label">Active</span>
-                <label class="switch">
-                  <input type="checkbox" id="popup-active-toggle">
-                  <span class="slider"></span>
-                </label>
-              </div>
-            </div>
-            
-            <form id="popup-settings-form">
-              <div class="form-group">
-                <label for="popup-title">Pop-up Header Title *</label>
-                <input type="text" id="popup-title" class="form-control" placeholder="Exclusive Beta Key Access!">
-              </div>
-              <div class="form-group">
-                <label for="popup-img">Pop-up Promotional Header Image Asset *</label>
-                <input type="text" id="popup-img" class="form-control" placeholder="e.g. assets/nte_bg.webp or assets/once_human_bg.webp">
-                <small style="color:var(--text-muted);">High-converting custom visual banner displayed at the top of the pop-up modal.</small>
-              </div>
-              <div class="form-group">
-                <label for="popup-text">Pop-up Excerpt Text *</label>
-                <textarea id="popup-text" class="form-control" rows="3" placeholder="Enter details about your promotion, campaign event, or direct invite link."></textarea>
-              </div>
-              <div class="form-control-row">
-                <div class="form-group">
-                  <label for="popup-delay">Trigger Delay (Seconds) *</label>
-                  <input type="number" id="popup-delay" class="form-control" value="3" min="1" max="60">
-                </div>
-                <div class="form-group">
-                  <label for="popup-btn-text">Button CTA Label *</label>
-                  <input type="text" id="popup-btn-text" class="form-control" placeholder="Claim Free Access">
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="popup-btn-link">Button Redirection URL *</label>
-                <input type="text" id="popup-btn-link" class="form-control" placeholder="https://afb.nexirivium.com/...">
-              </div>
-              <button type="submit" class="btn btn-cyan btn-block">Save Pop-up Configurations</button>
-            </form>
-          </div>
-        </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECTION 5: COMMENTS MODERATION QUEUE -->
-      <section class="admin-section" id="section-comments">
-        <div class="admin-header">
-          <div>
-            <h1>Comment Moderation Queue</h1>
-            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Approve or reject submitted player comments before they are published live to article pages</p>
-          </div>
-          <div style="display:flex; gap:10px;">
-            <button class="btn btn-cyan" id="approve-all-comments-btn">Approve All Pending ✅</button>
-            <button class="btn btn-secondary" id="refresh-comments-btn">🔄 Refresh Queue</button>
-          </div>
-        </div>
-
-        <div style="margin-bottom:20px; display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn btn-secondary comment-filter-btn active" data-filter="all" style="padding:6px 14px; font-size:12px;">All Comments</button>
-          <button class="btn btn-secondary comment-filter-btn" data-filter="pending" style="padding:6px 14px; font-size:12px;">Pending Approval</button>
-          <button class="btn btn-secondary comment-filter-btn" data-filter="approved" style="padding:6px 14px; font-size:12px;">Approved</button>
-          <button class="btn btn-secondary comment-filter-btn" data-filter="rejected" style="padding:6px 14px; font-size:12px;">Rejected</button>
-        </div>
-
-        <div class="admin-card" style="padding:0; overflow:hidden;">
-          <div style="overflow-x:auto;">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>Article Target</th>
-                  <th>Gamer Tag / Author</th>
-                  <th>Comment Content</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="admin-comments-tbody">
-                <!-- Rendered dynamically via script.js -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECTION 6: SEO HEALTH & AUDIT -->
       <section class="admin-section" id="section-seo">
         <div class="admin-header">
           <div>
@@ -471,7 +388,46 @@
         </div>
       </section>
 
-      <!-- SECTION 7: SPEED & CORE WEB VITALS -->
+      <section class="admin-section" id="section-comments">
+        <div class="admin-header">
+          <div>
+            <h1>Comment Moderation Queue</h1>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Approve or reject submitted player comments before they are published live to article pages</p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-cyan" id="approve-all-comments-btn">Approve All Pending ✅</button>
+            <button class="btn btn-secondary" id="refresh-comments-btn">🔄 Refresh Queue</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-secondary comment-filter-btn active" data-filter="all" style="padding:6px 14px; font-size:12px;">All Comments</button>
+          <button class="btn btn-secondary comment-filter-btn" data-filter="pending" style="padding:6px 14px; font-size:12px;">Pending Approval</button>
+          <button class="btn btn-secondary comment-filter-btn" data-filter="approved" style="padding:6px 14px; font-size:12px;">Approved</button>
+          <button class="btn btn-secondary comment-filter-btn" data-filter="rejected" style="padding:6px 14px; font-size:12px;">Rejected</button>
+        </div>
+
+        <div class="admin-card" style="padding:0; overflow:hidden;">
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Article Target</th>
+                  <th>Gamer Tag / Author</th>
+                  <th>Comment Content</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-comments-tbody">
+                <!-- Rendered dynamically via script.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section class="admin-section" id="section-speed">
         <div class="admin-header">
           <div>
@@ -527,7 +483,77 @@
             <button class="btn btn-secondary btn-block" id="purge-cdn-btn-inner">🔄 Purge Edge CDN & Image Cache</button>
           </div>
         </div>
-      <!-- Email Leads Section -->
+      </section>
+
+      <section class="admin-section" id="section-permissions">
+        <div class="admin-header">
+          <div>
+            <h1>Reviewer Permissions</h1>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Grant specific authors access to publish and edit articles</p>
+          </div>
+        </div>
+
+        <div class="permission-grid" id="reviewer-permissions-container">
+          <!-- Rendered dynamically via script.js -->
+        </div>
+      </section>
+
+      <section class="admin-section" id="section-banners">
+        <div class="admin-header">
+          <div>
+            <h1>Banners & Pop-ups Configuration</h1>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Set up promotional alerts, discount highlights, and modals site-wide</p>
+          </div>
+        </div>
+
+        <div style="max-width: 650px; margin: 0 auto;">
+          <!-- Promo Pop-up Settings -->
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span>Promotional Pop-up Modal</span>
+              <div class="toggle-container">
+                <span style="font-size:12px; color:var(--text-muted);" id="popup-active-label">Active</span>
+                <label class="switch">
+                  <input type="checkbox" id="popup-active-toggle">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+            
+            <form id="popup-settings-form">
+              <div class="form-group">
+                <label for="popup-title">Pop-up Header Title *</label>
+                <input type="text" id="popup-title" class="form-control" placeholder="Exclusive Beta Key Access!">
+              </div>
+              <div class="form-group">
+                <label for="popup-img">Pop-up Promotional Header Image Asset *</label>
+                <input type="text" id="popup-img" class="form-control" placeholder="e.g. assets/nte_bg.webp or assets/once_human_bg.webp">
+                <small style="color:var(--text-muted);">High-converting custom visual banner displayed at the top of the pop-up modal.</small>
+              </div>
+              <div class="form-group">
+                <label for="popup-text">Pop-up Excerpt Text *</label>
+                <textarea id="popup-text" class="form-control" rows="3" placeholder="Enter details about your promotion, campaign event, or direct invite link."></textarea>
+              </div>
+              <div class="form-control-row">
+                <div class="form-group">
+                  <label for="popup-delay">Trigger Delay (Seconds) *</label>
+                  <input type="number" id="popup-delay" class="form-control" value="3" min="1" max="60">
+                </div>
+                <div class="form-group">
+                  <label for="popup-btn-text">Button CTA Label *</label>
+                  <input type="text" id="popup-btn-text" class="form-control" placeholder="Claim Free Access">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="popup-btn-link">Button Redirection URL *</label>
+                <input type="text" id="popup-btn-link" class="form-control" placeholder="https://afb.nexirivium.com/...">
+              </div>
+              <button type="submit" class="btn btn-cyan btn-block">Save Pop-up Configurations</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
       <section class="admin-section" id="section-leads">
         <div class="admin-header">
           <div>
@@ -568,6 +594,268 @@
             <tbody id="admin-leads-tbody">
             </tbody>
           </table>
+        </div>
+      </section>
+
+
+      <!-- 9. Design & Homepage Studio -->
+      <section class="admin-section" id="section-design">
+        <div class="admin-header">
+          <div>
+            <h1>Studio Design &amp; Homepage</h1>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Personnalisation en direct de l'identité visuelle, de la palette néon, des slides d'accueil et injection CSS</p>
+          </div>
+          <div>
+            <button class="btn btn-cyan" id="save-design-settings-btn">
+              <span>Enregistrer &amp; Déployer sur Edge</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Telemetry Cards -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Couleur d'Accent Actuelle</span>
+            <div style="display:flex; align-items:center; gap:10px; margin-top:6px;">
+              <span id="stat-accent-preview" style="width:20px; height:20px; border-radius:50%; background:#03A9F4; box-shadow:0 0 10px #03A9F4; display:inline-block;"></span>
+              <span class="stat-value" id="stat-accent-hex" style="font-size:18px; color:var(--text-primary);">#03A9F4</span>
+            </div>
+            <span class="stat-sub">Variable CSS --volt &amp; --accent</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Mode d'Ambiance</span>
+            <span class="stat-value" id="stat-theme-mode" style="color:var(--accent-cyan); font-size:18px;">Cyber Noir</span>
+            <span class="stat-sub">Bordures &amp; HUD 45°</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Carrousel Hero Spotlight</span>
+            <span class="stat-value" style="color:var(--accent-emerald);">3 Slides Vidéo</span>
+            <span class="stat-sub">Streaming MP4 CDN Edge</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Ticker d'Annonce Top</span>
+            <span class="stat-value" id="stat-ticker-status" style="color:var(--accent-purple); font-size:18px;">Actif</span>
+            <span class="stat-sub">Bannière animée globale</span>
+          </div>
+        </div>
+
+        <!-- Palette & Global Theme Card -->
+        <div class="admin-card" style="margin-bottom:24px;">
+          <h3 style="font-family:var(--font-display, inherit); margin-bottom:6px;">Palette Néon &amp; Ambiance Graphique</h3>
+          <p style="color:var(--text-muted); font-size:13px; margin-bottom:18px;">Sélectionnez la couleur maîtresse du site ou entrez un code hexadécimal sur-mesure.</p>
+
+          <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
+            <button type="button" class="theme-preset-btn" data-color="#03A9F4" style="border:1px solid #03A9F4; background:#03A9F41a; color:#03A9F4; padding:8px 16px; border-radius:4px; font-weight:600; cursor:pointer;">
+              ● Volt Cyan (#03A9F4)
+            </button>
+            <button type="button" class="theme-preset-btn" data-color="#a855f7" style="border:1px solid #a855f7; background:#a855f71a; color:#a855f7; padding:8px 16px; border-radius:4px; font-weight:600; cursor:pointer;">
+              ● Néon Violet (#A855F7)
+            </button>
+            <button type="button" class="theme-preset-btn" data-color="#22c55e" style="border:1px solid #22c55e; background:#22c55e1a; color:#22c55e; padding:8px 16px; border-radius:4px; font-weight:600; cursor:pointer;">
+              ● Matrix Green (#22C55E)
+            </button>
+            <button type="button" class="theme-preset-btn" data-color="#f43f5e" style="border:1px solid #f43f5e; background:#f43f5e1a; color:#f43f5e; padding:8px 16px; border-radius:4px; font-weight:600; cursor:pointer;">
+              ● Crimson Red (#F43F5E)
+            </button>
+            <button type="button" class="theme-preset-btn" data-color="#ffb703" style="border:1px solid #ffb703; background:#ffb7031a; color:#ffb703; padding:8px 16px; border-radius:4px; font-weight:600; cursor:pointer;">
+              ● Cyber Amber (#FFB703)
+            </button>
+          </div>
+
+          <div class="form-control-row">
+            <div class="form-group">
+              <label for="custom-accent-color">Couleur d'Accent Personnalisée (Hex)</label>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <input type="color" id="accent-color-picker" value="#03A9F4" style="width:46px; height:40px; border:1px solid var(--border-color); background:transparent; cursor:pointer; padding:2px;">
+                <input type="text" id="custom-accent-color" class="form-control" value="#03A9F4" style="font-family:monospace; text-transform:uppercase;">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="design-theme-mode">Mode de Surface</label>
+              <select id="design-theme-mode" class="form-control">
+                <option value="dark-cyber">Cyber Dark (#07080b · Standard Nexrivium)</option>
+                <option value="ultra-black">Ultra Noir OLED (#000000 Pur)</option>
+                <option value="midnight-blue">Midnight Deep Navy (#050914)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Announcement Ticker Card -->
+        <div class="admin-card" style="margin-bottom:24px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <div>
+              <h3 style="font-family:var(--font-display, inherit); margin-bottom:4px;">Bannière d'Annonce Top Bar (Global HUD Ticker)</h3>
+              <p style="color:var(--text-muted); font-size:13px;">Bandeau d'information prioritaire affiché au sommet de toutes les pages.</p>
+            </div>
+            <div class="toggle-container" style="margin:0;">
+              <label class="switch">
+                <input type="checkbox" id="ticker-active-toggle">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-control-row">
+            <div class="form-group" style="flex:2;">
+              <label for="ticker-text-input">Texte de l'annonce</label>
+              <input type="text" id="ticker-text-input" class="form-control" placeholder="ex: Nouveaux guides disponibles en ligne...">
+            </div>
+            <div class="form-group" style="flex:1;">
+              <label for="ticker-link-input">Lien de redirection (optionnel)</label>
+              <input type="text" id="ticker-link-input" class="form-control" placeholder="ex: /reviews ou /guides">
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Spotlight Carousel Editor -->
+        <div class="admin-card" style="margin-bottom:24px;">
+          <h3 style="font-family:var(--font-display, inherit); margin-bottom:4px;">Carrousel Hero Spotlight (Homepage)</h3>
+          <p style="color:var(--text-muted); font-size:13px; margin-bottom:18px;">Modifiez les 3 slides cinématiques du carrousel de la page d'accueil (titres, vidéos MP4 de fond, liens CTA).</p>
+
+          <div id="hero-slides-container">
+            <!-- Dynamic Slide Accordions will be rendered here -->
+          </div>
+        </div>
+
+        <!-- Homepage Section Titles Customizer -->
+        <div class="admin-card" style="margin-bottom:24px;">
+          <h3 style="font-family:var(--font-display, inherit); margin-bottom:4px;">Titres des Sections de la Homepage</h3>
+          <p style="color:var(--text-muted); font-size:13px; margin-bottom:18px;">Renommez librement les titres des blocs de la page d'accueil.</p>
+
+          <div class="form-control-row">
+            <div class="form-group">
+              <label for="title-games-section">Section Jeux PC</label>
+              <input type="text" id="title-games-section" class="form-control" value="Games covered">
+            </div>
+            <div class="form-group">
+              <label for="title-guides-section">Section Guides Stratégiques</label>
+              <input type="text" id="title-guides-section" class="form-control" value="Latest Strategy Guides">
+            </div>
+          </div>
+
+          <div class="form-control-row">
+            <div class="form-group">
+              <label for="title-hardware-section">Section Benchmarks Hardware</label>
+              <input type="text" id="title-hardware-section" class="form-control" value="Hardware Benchmarks &amp; Latency Tests">
+            </div>
+            <div class="form-group">
+              <label for="title-news-section">Section Actualités Gaming</label>
+              <input type="text" id="title-news-section" class="form-control" value="Latest PC Gaming News">
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom CSS Live Override -->
+        <div class="admin-card">
+          <h3 style="font-family:var(--font-display, inherit); margin-bottom:4px;">Éditeur CSS Personnalisé en Direct</h3>
+          <p style="color:var(--text-muted); font-size:13px; margin-bottom:14px;">Injectez des règles CSS additionnelles appliquées instantanément à tout le site.</p>
+          <textarea id="custom-css-editor" class="form-control" rows="8" style="font-family:monospace; font-size:13px; background:#040508; color:#03A9F4;" placeholder="/* Vos règles CSS personnalisées */&#10;.site-header { backdrop-filter: blur(16px); }"></textarea>
+        </div>
+      </section>
+
+      <!-- 10. Model Context Protocol & Clés API -->
+      <section class="admin-section" id="section-mcp">
+        <div class="admin-header">
+          <div>
+            <h1>Model Context Protocol (MCP) &amp; Clés API</h1>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Contrôle d'accès des assistants IA (Claude Desktop, Cursor, Antigravity) à la base de données Nexrivium</p>
+          </div>
+          <div style="display:flex; gap:12px;">
+            <button class="btn btn-secondary" id="btn-refresh-mcp-keys">Actualiser</button>
+            <button class="btn btn-cyan" id="btn-open-create-key-modal">
+              <span>+ Générer une Clé API MCP</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MCP Telemetry Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Statut Nœud Edge MCP</span>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+              <span style="width:8px; height:8px; border-radius:50%; background:#22c55e; box-shadow:0 0 8px #22c55e; display:inline-block;"></span>
+              <span class="stat-value" style="color:var(--accent-emerald); font-size:18px;">EN LIGNE · CLOUDFLARE</span>
+            </div>
+            <span class="stat-sub">https://nexrivium.com/api/mcp</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Clés API Actives</span>
+            <span class="stat-value" id="stat-mcp-active-keys" style="color:var(--accent-cyan); font-size:20px;">0</span>
+            <span class="stat-sub">Authentification Bearer Token</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Protocole &amp; Outils</span>
+            <span class="stat-value" style="color:var(--accent-purple); font-size:20px;">14 Outils</span>
+            <span class="stat-sub">Spécification MCP 2024-11-05</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Droits d'Accès</span>
+            <span class="stat-value" style="color:var(--text-primary); font-size:16px;">Total &amp; Read-Only</span>
+            <span class="stat-sub">Contrôle granulaire D1</span>
+          </div>
+        </div>
+
+        <!-- MCP Keys Datagrid -->
+        <div class="admin-card" style="padding:0; overflow:hidden; margin-bottom:28px;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Nom / Client</th>
+                <th>Clé API</th>
+                <th>Permissions</th>
+                <th>Créée le</th>
+                <th>Dernière utilisation</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="mcp-keys-tbody">
+              <tr>
+                <td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted);">
+                  Chargement des clés API MCP...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Assistant Quickstart Guides -->
+        <div class="admin-card">
+          <h3 style="font-family:var(--font-display, inherit); margin-bottom:6px;">Guide Rapide de Connexion IA</h3>
+          <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">Copiez-collez ces blocs de configuration pour connecter instantanément vos outils d'intelligence artificielle.</p>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+            <div style="background:#040508; border:1px solid var(--border-color); padding:16px; border-radius:4px;">
+              <h4 style="color:var(--accent-cyan); margin-bottom:8px; font-size:14px;">1. Claude Desktop (via Stdio Bridge)</h4>
+              <p style="color:var(--text-muted); font-size:12px; margin-bottom:10px;">Ajoutez dans votre <code>claude_desktop_config.json</code> :</p>
+              <pre style="font-size:11px; background:#080a0f; padding:12px; border:1px solid #1c2333; border-radius:4px; overflow-x:auto; color:#a5b4fc;"><code>{
+  "mcpServers": {
+    "nexrivium": {
+      "command": "node",
+      "args": ["c:/Users/HP/.gemini/antigravity/scratch/nexrivium/mcp/nexrivium-mcp-bridge.cjs"],
+      "env": {
+        "NEXRIVIUM_API_KEY": "&lt;VOTRE_CLÉ_ICI&gt;"
+      }
+    }
+  }
+}</code></pre>
+            </div>
+
+            <div style="background:#040508; border:1px solid var(--border-color); padding:16px; border-radius:4px;">
+              <h4 style="color:var(--accent-cyan); margin-bottom:8px; font-size:14px;">2. Cursor AI / HTTP SSE</h4>
+              <p style="color:var(--text-muted); font-size:12px; margin-bottom:10px;">Dans Cursor Settings &gt; MCP :</p>
+              <pre style="font-size:11px; background:#080a0f; padding:12px; border:1px solid #1c2333; border-radius:4px; overflow-x:auto; color:#a5b4fc;"><code>Type: SSE
+URL: https://nexrivium.com/api/mcp/sse?token=&lt;VOTRE_CLÉ_ICI&gt;</code></pre>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -665,6 +953,55 @@
           <button type="submit" class="btn btn-cyan" id="offer-form-submit">Save Campaign</button>
         </div>
       </form>
+    </div>
+  </div>
+
+
+  <!-- MCP Key Generation Modal -->
+  <div class="admin-modal" id="mcp-key-modal" role="dialog" aria-modal="true">
+    <div class="admin-modal-content">
+      <div class="admin-modal-header">
+        <h3 id="mcp-modal-title">Générer une Clé API MCP</h3>
+        <button class="admin-modal-close" id="mcp-modal-close">✕</button>
+      </div>
+
+      <div id="mcp-modal-form-view">
+        <form id="mcp-key-form">
+          <div class="form-group">
+            <label for="mcp-key-name-input">Nom / Client IA *</label>
+            <input type="text" id="mcp-key-name-input" class="form-control" required placeholder="ex: Claude Desktop MacBook Pro">
+            <small style="color:var(--text-muted); font-size:12px;">Identifie l'application ou l'utilisateur de cette clé.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="mcp-key-perm-input">Niveau de Permissions *</label>
+            <select id="mcp-key-perm-input" class="form-control" required>
+              <option value="all">Accès Total (Lecture, Écriture, Outils Paramètres &amp; SQL)</option>
+              <option value="read_only">Lecture Seule (Recherche &amp; Lecture des Articles uniquement)</option>
+            </select>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:24px; border-top:1px solid var(--border-color); padding-top:16px;">
+            <button type="button" class="btn btn-secondary" id="mcp-modal-cancel">Annuler</button>
+            <button type="submit" class="btn btn-cyan" id="mcp-modal-submit">Générer la Clé</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="mcp-modal-result-view" style="display:none;">
+        <div style="background:#03A9F414; border:1px solid #03A9F440; padding:16px; border-radius:4px; margin-bottom:18px;">
+          <div style="color:var(--accent-cyan); font-weight:700; margin-bottom:6px; font-size:14px;">Clé API Générée avec Succès !</div>
+          <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">Copiez cette clé maintenant. Pour des raisons de sécurité, elle ne sera plus affichée en clair.</p>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <input type="text" id="newly-created-key-input" readonly class="form-control" style="font-family:monospace; font-weight:700; color:#03A9F4; background:#07080b;">
+            <button type="button" class="btn btn-cyan" id="btn-copy-new-key">Copier</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; margin-top:20px;">
+          <button type="button" class="btn btn-secondary" id="btn-close-mcp-result">Fermer</button>
+        </div>
+      </div>
     </div>
   </div>
 
