@@ -1,0 +1,602 @@
+---
+---
+<div id="search-modal" class="search-modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search articles and guides" hidden inert>
+  <div class="search-modal-backdrop" id="search-modal-backdrop"></div>
+  
+  <div class="search-modal-container">
+    <div class="search-modal-header">
+      <div class="search-input-wrapper">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input 
+          type="search" 
+          id="search-modal-input" 
+          placeholder="Search guides, hardware benchmarks, reviews, news..." 
+          autocomplete="off" 
+          spellcheck="false"
+          aria-label="Search input"
+        />
+        <div id="search-loading" class="search-spinner" hidden></div>
+        <button type="button" id="search-modal-close" class="modal-close-btn" aria-label="Close search">
+          <kbd>ESC</kbd>
+        </button>
+      </div>
+
+      <!-- Quick category filters -->
+      <div class="search-filter-pills" id="search-filter-pills">
+        <button type="button" class="filter-pill active" data-cat="all">All</button>
+        <button type="button" class="filter-pill" data-cat="guides">Guides</button>
+        <button type="button" class="filter-pill" data-cat="hardware">Hardware</button>
+        <button type="button" class="filter-pill" data-cat="reviews">Reviews</button>
+        <button type="button" class="filter-pill" data-cat="news">News</button>
+      </div>
+    </div>
+
+    <div class="search-modal-body">
+      <!-- Default Suggestions / Recent searches -->
+      <div id="search-suggestions" class="search-suggestions">
+        <div class="suggest-label">POPULAR INTEL</div>
+        <div class="suggest-tags">
+          <button type="button" class="suggest-tag" data-query="8000Hz">⚡ 8,000Hz Mice</button>
+          <button type="button" class="suggest-tag" data-query="RTX 5090">🎮 RTX 5080 / 5090</button>
+          <button type="button" class="suggest-tag" data-query="Where Winds Meet">⚔️ Where Winds Meet</button>
+          <button type="button" class="suggest-tag" data-query="Once Human">☣️ Once Human</button>
+          <button type="button" class="suggest-tag" data-query="QD-OLED">🖥️ QD-OLED Monitors</button>
+          <button type="button" class="suggest-tag" data-query="Unreal Engine 5">🚀 Unreal Engine 5.5</button>
+        </div>
+      </div>
+
+      <!-- Results list -->
+      <div id="search-results-list" class="search-results-list" hidden></div>
+      
+      <!-- No results state -->
+      <div id="search-no-results" class="search-empty-state" hidden>
+        <span class="empty-icon">🔍</span>
+        <p>No results found for <strong id="search-query-display"></strong></p>
+        <span class="empty-hint">Try searching for GPU models, game titles, or technical guides.</span>
+      </div>
+    </div>
+
+    <div class="search-modal-footer">
+      <span class="footer-hint"><kbd>↑</kbd> <kbd>↓</kbd> to navigate</span>
+      <span class="footer-hint"><kbd>ENTER</kbd> to select</span>
+      <span class="footer-hint"><kbd>ESC</kbd> to close</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .search-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: clamp(40px, 12vh, 100px);
+    padding-left: 16px;
+    padding-right: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .search-modal-overlay[hidden] {
+    display: none !important;
+  }
+
+  .search-modal-overlay.open {
+    display: flex;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .search-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 5, 8, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .search-modal-container {
+    position: relative;
+    width: 100%;
+    max-width: 660px;
+    background: #090c12;
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(0, 240, 255, 0.15);
+    overflow: hidden;
+    transform: translateY(-12px) scale(0.98);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    max-height: 80vh;
+  }
+
+  .search-modal-overlay.open .search-modal-container {
+    transform: translateY(0) scale(1);
+  }
+
+  .search-modal-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 16px;
+    background: rgba(14, 18, 26, 0.6);
+  }
+
+  .search-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(7, 9, 14, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 10px 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-input-wrapper:focus-within {
+    border-color: var(--accent, #00f0ff);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.25);
+  }
+
+  .search-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--accent, #00f0ff);
+    flex-shrink: 0;
+  }
+
+  #search-modal-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #fff;
+    font-family: var(--font-sans, inherit);
+    font-size: 15px;
+    padding: 0;
+  }
+
+  #search-modal-input::placeholder {
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .search-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-top-color: var(--accent, #00f0ff);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .modal-close-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .modal-close-btn kbd {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.6);
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    padding: 3px 6px;
+  }
+
+  .search-filter-pills {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .filter-pill {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9999px;
+    color: rgba(255, 255, 255, 0.6);
+    font-family: var(--font-mono, monospace);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 4px 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .filter-pill:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .filter-pill.active {
+    background: rgba(0, 240, 255, 0.12);
+    border-color: var(--accent, #00f0ff);
+    color: var(--accent, #00f0ff);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+  }
+
+  .search-modal-body {
+    padding: 16px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 180px;
+  }
+
+  .suggest-label {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.4);
+    margin-bottom: 10px;
+  }
+
+  .suggest-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .suggest-tag {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    color: #d1d5db;
+    font-size: 13px;
+    padding: 7px 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .suggest-tag:hover {
+    background: rgba(0, 240, 255, 0.08);
+    border-color: var(--accent, #00f0ff);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  .search-results-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  :global(.search-result-item) {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.02);
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.12s ease;
+  }
+
+  :global(.search-result-item:hover),
+  :global(.search-result-item.selected) {
+    background: rgba(0, 240, 255, 0.08);
+    border-color: rgba(0, 240, 255, 0.35);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.1);
+  }
+
+  :global(.search-result-thumb) {
+    width: 52px;
+    height: 52px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: #151a23;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  :global(.search-result-content) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  :global(.search-result-meta) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  :global(.search-cat-badge) {
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: rgba(0, 240, 255, 0.15);
+    color: var(--accent, #00f0ff);
+  }
+
+  :global(.search-result-time) {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  :global(.search-result-title) {
+    font-family: var(--font-display, inherit);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+  }
+
+  :global(.search-result-dek) {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+
+  .search-empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .empty-icon {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .empty-hint {
+    display: block;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.4);
+    margin-top: 6px;
+  }
+
+  .search-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    padding: 10px 16px;
+    background: rgba(14, 18, 26, 0.7);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .footer-hint {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.4);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .footer-hint kbd {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.65);
+    font-family: var(--font-mono, monospace);
+  }
+</style>
+
+<script is:inline>
+  (function() {
+    let currentResults = [];
+    let selectedIndex = -1;
+    let currentCategory = 'all';
+    let searchDebounceTimer = null;
+
+    const modal = document.getElementById('search-modal');
+    const backdrop = document.getElementById('search-modal-backdrop');
+    const closeBtn = document.getElementById('search-modal-close');
+    const input = document.getElementById('search-modal-input');
+    const loading = document.getElementById('search-loading');
+    const resultsContainer = document.getElementById('search-results-list');
+    const suggestions = document.getElementById('search-suggestions');
+    const noResults = document.getElementById('search-no-results');
+    const queryDisplay = document.getElementById('search-query-display');
+    const filterPills = document.querySelectorAll('#search-filter-pills .filter-pill');
+
+    function openModal() {
+      if (!modal) return;
+      modal.removeAttribute('hidden');
+      modal.removeAttribute('inert');
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => {
+        if (input) input.focus();
+      }, 50);
+    }
+
+    function closeModal() {
+      if (!modal) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      modal.setAttribute('inert', '');
+      modal.setAttribute('hidden', '');
+      document.body.style.overflow = '';
+      selectedIndex = -1;
+    }
+
+    // Connect triggers
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('#header-search-trigger, .search-box');
+      if (target) {
+        e.preventDefault();
+        openModal();
+      }
+    });
+
+    if (backdrop) backdrop.addEventListener('click', closeModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+
+    // Keyboard shortcuts (Cmd+K, Ctrl+K, /, ESC)
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.classList.contains('open')) closeModal();
+        else openModal();
+      } else if (e.key === 'Escape' && modal && modal.classList.contains('open')) {
+        closeModal();
+      } else if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+        e.preventDefault();
+        openModal();
+      }
+    });
+
+    // Arrow navigation
+    if (input) {
+      input.addEventListener('keydown', (e) => {
+        const items = resultsContainer.querySelectorAll('.search-result-item');
+        if (items.length === 0) return;
+
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          selectedIndex = (selectedIndex + 1) % items.length;
+          updateSelection(items);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+          updateSelection(items);
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (selectedIndex >= 0 && items[selectedIndex]) {
+            items[selectedIndex].click();
+          } else if (items.length > 0) {
+            items[0].click();
+          } else if (input.value.trim()) {
+            window.location.href = '/search?q=' + encodeURIComponent(input.value.trim());
+          }
+        }
+      });
+    }
+
+    function updateSelection(items) {
+      items.forEach((it, idx) => {
+        if (idx === selectedIndex) {
+          it.classList.add('selected');
+          it.scrollIntoView({ block: 'nearest' });
+        } else {
+          it.classList.remove('selected');
+        }
+      });
+    }
+
+    // Filter pills
+    filterPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        filterPills.forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        currentCategory = pill.dataset.cat || 'all';
+        renderResults();
+      });
+    });
+
+    // Suggestion tags
+    document.querySelectorAll('.suggest-tag').forEach(tag => {
+      tag.addEventListener('click', () => {
+        const query = tag.dataset.query;
+        if (input && query) {
+          input.value = query;
+          performSearch(query);
+        }
+      });
+    });
+
+    // Live search input
+    if (input) {
+      input.addEventListener('input', () => {
+        const val = input.value.trim();
+        clearTimeout(searchDebounceTimer);
+        if (!val) {
+          currentResults = [];
+          if (resultsContainer) resultsContainer.hidden = true;
+          if (noResults) noResults.hidden = true;
+          if (suggestions) suggestions.hidden = false;
+          return;
+        }
+        searchDebounceTimer = setTimeout(() => performSearch(val), 200);
+      });
+    }
+
+    async function performSearch(query) {
+      if (loading) loading.hidden = false;
+      if (suggestions) suggestions.hidden = true;
+
+      try {
+        const res = await fetch('/api/search?q=' + encodeURIComponent(query));
+        const data = await res.json();
+        currentResults = data.results || [];
+        renderResults();
+      } catch (err) {
+        console.error('Search failed:', err);
+      } finally {
+        if (loading) loading.hidden = true;
+      }
+    }
+
+    function renderResults() {
+      if (!resultsContainer) return;
+      selectedIndex = -1;
+
+      const filtered = currentCategory === 'all'
+        ? currentResults
+        : currentResults.filter(r => r.catSlug === currentCategory);
+
+      if (filtered.length === 0) {
+        resultsContainer.hidden = true;
+        if (noResults) {
+          noResults.hidden = false;
+          if (queryDisplay) queryDisplay.textContent = input.value;
+        }
+        return;
+      }
+
+      if (noResults) noResults.hidden = true;
+      resultsContainer.hidden = false;
+
+      resultsContainer.innerHTML = filtered.map(item => `
+        <a href="${item.url}" class="search-result-item">
+          <img src="${item.cover}" alt="" class="search-result-thumb" loading="lazy" />
+          <div class="search-result-content">
+            <div class="search-result-meta">
+              <span class="search-cat-badge">${item.catName || item.catSlug}</span>
+              <span class="search-result-time">${item.reading_time} min read</span>
+            </div>
+            <div class="search-result-title">${escapeHtml(item.title)}</div>
+            ${item.dek ? `<div class="search-result-dek">${escapeHtml(item.dek)}</div>` : ''}
+          </div>
+        </a>
+      `).join('');
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+  })();
+</script>

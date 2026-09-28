@@ -1,0 +1,478 @@
+{
+  "communities": {
+    "0": [
+      "doc_8000hz_mouse_input_lag_benchmark",
+      "doc_admin",
+      "doc_ai_in_gaming_2026",
+      "doc_anti_cheat_kernel_drivers_2026",
+      "doc_arknights_endfield",
+      "doc_best_budget_gaming_monitors_under_300",
+      "doc_best_free_to_play_coop_pc_games_2026",
+      "doc_best_gaming_mice_2026",
+      "doc_best_pc_gaming_gear_2026",
+      "doc_best_pc_rpgs_2026",
+      "doc_contact",
+      "doc_directx_12_ultimate_vulkan_future",
+      "doc_dlss_4_vs_fsr_4_frame_generation_showdown",
+      "doc_endfield_logistique",
+      "doc_endfield_squad_tier_list",
+      "doc_enlisted",
+      "doc_foundation_galactic_frontier",
+      "doc_games",
+      "doc_gaming_industry_trends_2026",
+      "doc_gta_6_pc_release_speculation_hardware_requirements",
+      "doc_guides",
+      "doc_hags_rebar_ryzen_x3d_1percent_lows",
+      "doc_index",
+      "doc_infinity_kingdom",
+      "doc_kernel_anti_cheat_performance_latency_impact",
+      "doc_mechanical_keyboard_guide_2026",
+      "doc_neverness_to_everness",
+      "doc_news",
+      "doc_nikke_goddess_of_victory",
+      "doc_nte_guide_debutant",
+      "doc_nte_tier_list",
+      "doc_nte_vs_once_human_comparison",
+      "doc_oled_gaming_monitors_2026",
+      "doc_once_human",
+      "doc_once_human_base_building_guide",
+      "doc_once_human_endgame_weapon_calibration_guide",
+      "doc_once_human_stardust",
+      "doc_pc_handheld_gaming_evolution",
+      "doc_privacy",
+      "doc_project_entropy",
+      "doc_ragnarok_online",
+      "doc_raid_shadow_legends",
+      "doc_review",
+      "doc_rise_of_kingdoms",
+      "doc_rtx_5080_5090_best_settings",
+      "doc_star_trek_fleet_command",
+      "doc_star_wars_zero_company_xcom_preview",
+      "doc_steam_deck_2_vs_rog_ally_legion_go_2026",
+      "doc_terms",
+      "doc_tiles_survive",
+      "doc_ue5_5_shader_stutter_fixes",
+      "doc_unreal_engine_5_future",
+      "doc_unreal_engine_5_vs_unity_6_f2p_rpgs",
+      "doc_war_thunder",
+      "doc_where_winds_meet",
+      "doc_where_winds_meet_fps_guide",
+      "doc_where_winds_meet_martial_arts_combat_mastery",
+      "doc_windows_11_fps_optimization_guide",
+      "doc_world_of_sea_battle",
+      "doc_world_of_tanks_heat"
+    ],
+    "1": [
+      "script",
+      "script_applygeofiltertocards",
+      "script_approveallcommentsbtn",
+      "script_closeoffermodal",
+      "script_closesearchmodal",
+      "script_commentforms",
+      "script_commentslistcontainer",
+      "script_creategamecardcell",
+      "script_directoryfilterbtns",
+      "script_directorysearchinput",
+      "script_filterbtns",
+      "script_filtergamecards",
+      "script_filtergames",
+      "script_formatcarouseltitle",
+      "script_initbannersforms",
+      "script_initcookiebanner",
+      "script_initfootermodals",
+      "script_initfootermodals_closemodal",
+      "script_initfootermodals_handlecontactsubmit",
+      "script_initfootermodals_openmodal",
+      "script_initga4tracking",
+      "script_inithovervideoengine",
+      "script_initlanguageselector",
+      "script_injectpromobanner",
+      "script_injectpromopopup",
+      "script_isofferavailableingeo",
+      "script_openoffermodal",
+      "script_opensearchmodal",
+      "script_purgecachebtn",
+      "script_purgecdninner",
+      "script_refreshcommentsbtn",
+      "script_renderhomepageoffers",
+      "script_renderlogs",
+      "script_renderofferstable",
+      "script_renderpermissionspanel",
+      "script_rendersearchresults",
+      "script_renderseotable",
+      "script_rendersubscribersadmintable",
+      "script_safegetcomments",
+      "script_safegetjson",
+      "script_safegetsubscribers",
+      "script_safesavecomments",
+      "script_savesubscriber",
+      "script_seoarticlesdata",
+      "script_sha256",
+      "script_showtoast",
+      "script_translatepage",
+      "script_triggerpurgecache",
+      "script_updateadmincommentsui",
+      "script_updategeotargetingdisplay",
+      "script_updatewishlistbuttons"
+    ],
+    "2": [
+      "cloudflare_workers",
+      "site_src_components_adleaderboard",
+      "site_src_components_adrectangle",
+      "site_src_components_articlecard",
+      "site_src_components_consentbanner",
+      "site_src_components_footer",
+      "site_src_components_header",
+      "site_src_components_header_nav",
+      "site_src_components_herospotlight",
+      "site_src_layouts_baselayout",
+      "site_src_layouts_baselayout_sitejsonld",
+      "site_src_lib_queries",
+      "site_src_lib_queries_categories",
+      "site_src_lib_queries_countbycategory",
+      "site_src_lib_queries_db",
+      "site_src_lib_queries_getarticle",
+      "site_src_lib_queries_getcategory",
+      "site_src_lib_queries_latest",
+      "site_src_lib_queries_latestincategory",
+      "site_src_lib_queries_listbycategory",
+      "site_src_lib_queries_listgames",
+      "site_src_lib_queries_relatedarticles",
+      "site_src_lib_queries_searcharticles",
+      "site_src_lib_queries_trending",
+      "site_src_lib_util",
+      "site_src_lib_util_badgeclass",
+      "site_src_lib_util_fmtdate",
+      "site_src_lib_util_months",
+      "site_src_lib_util_parsejsonarray",
+      "site_src_lib_util_readtime",
+      "site_src_lib_util_slugifyheading",
+      "site_src_lib_util_withheadingids",
+      "site_src_pages_404",
+      "site_src_pages_category_index",
+      "site_src_pages_category_slug",
+      "site_src_pages_cookies",
+      "site_src_pages_index",
+      "site_src_pages_legal_notice",
+      "site_src_pages_llms_txt",
+      "site_src_pages_llms_txt_get",
+      "site_src_pages_privacy",
+      "site_src_pages_search",
+      "site_src_pages_search_q",
+      "site_src_pages_sitemap_xml",
+      "site_src_pages_sitemap_xml_get"
+    ],
+    "3": [
+      "astro",
+      "astrojs_cloudflare",
+      "drizzle_kit",
+      "drizzle_orm",
+      "gray_matter",
+      "marked",
+      "site_package",
+      "site_package_allowscripts",
+      "site_package_allowscripts_esbuild",
+      "site_package_dependencies",
+      "site_package_dependencies_astro",
+      "site_package_dependencies_astrojs_cloudflare",
+      "site_package_dependencies_drizzle_orm",
+      "site_package_dependencies_wrangler",
+      "site_package_devdependencies",
+      "site_package_devdependencies_drizzle_kit",
+      "site_package_devdependencies_gray_matter",
+      "site_package_devdependencies_marked",
+      "site_package_engines",
+      "site_package_engines_node",
+      "site_package_name",
+      "site_package_scripts",
+      "site_package_scripts_astro",
+      "site_package_scripts_build",
+      "site_package_scripts_dev",
+      "site_package_scripts_generate_types",
+      "site_package_scripts_preview",
+      "site_package_type",
+      "site_package_version",
+      "wrangler"
+    ],
+    "4": [
+      "site_scripts_import_content",
+      "site_scripts_import_content_articles",
+      "site_scripts_import_content_authormapbycat",
+      "site_scripts_import_content_authormapbyname",
+      "site_scripts_import_content_authors",
+      "site_scripts_import_content_catid",
+      "site_scripts_import_content_cats",
+      "site_scripts_import_content_contents",
+      "site_scripts_import_content_download",
+      "site_scripts_import_content_extof",
+      "site_scripts_import_content_gameid",
+      "site_scripts_import_content_games",
+      "site_scripts_import_content_lines",
+      "site_scripts_import_content_now",
+      "site_scripts_import_content_out_sql",
+      "site_scripts_import_content_pad",
+      "site_scripts_import_content_q",
+      "site_scripts_import_content_qbool",
+      "site_scripts_import_content_root",
+      "site_scripts_import_content_site_dir",
+      "site_scripts_import_content_tagid",
+      "site_scripts_import_content_tags",
+      "site_scripts_import_content_upload_dir"
+    ],
+    "5": [
+      "site_src_db_schema",
+      "site_src_db_schema_articles",
+      "site_src_db_schema_articletags",
+      "site_src_db_schema_authors",
+      "site_src_db_schema_categories",
+      "site_src_db_schema_games",
+      "site_src_db_schema_tags",
+      "site_src_lib_db",
+      "site_src_lib_db_db",
+      "site_src_lib_db_getdb"
+    ],
+    "6": [
+      "ref",
+      "ref_astro_tsconfigs_strict",
+      "ref_astro_types_d_ts",
+      "ref_dist",
+      "ref_worker_configuration_d_ts",
+      "site_tsconfig",
+      "site_tsconfig_exclude",
+      "site_tsconfig_extends",
+      "site_tsconfig_include"
+    ],
+    "7": [
+      "site_migrations_0000_dry_bill_hollister",
+      "site_migrations_0000_dry_bill_hollister_article_tags",
+      "site_migrations_0000_dry_bill_hollister_articles",
+      "site_migrations_0000_dry_bill_hollister_authors",
+      "site_migrations_0000_dry_bill_hollister_categories",
+      "site_migrations_0000_dry_bill_hollister_games",
+      "site_migrations_0000_dry_bill_hollister_tags"
+    ],
+    "8": [
+      "script_renderhomepageoffers_initheroslidercontrols",
+      "script_renderhomepageoffers_initheroslidercontrols_nextslide",
+      "script_renderhomepageoffers_initheroslidercontrols_prevslide",
+      "script_renderhomepageoffers_initheroslidercontrols_showslide",
+      "script_renderhomepageoffers_initheroslidercontrols_startautoplay",
+      "script_renderhomepageoffers_initheroslidercontrols_stopautoplay"
+    ],
+    "9": [
+      "jimp",
+      "package",
+      "package_dependencies",
+      "package_dependencies_jimp"
+    ],
+    "10": [
+      "site_src_pages_media_key",
+      "site_src_pages_media_key_get",
+      "site_src_pages_media_key_types"
+    ],
+    "11": [
+      "site_src_pages_rss_xml",
+      "site_src_pages_rss_xml_esc",
+      "site_src_pages_rss_xml_get"
+    ],
+    "12": [
+      "site_src_lib_indexnow",
+      "site_src_lib_indexnow_submittoindexnow"
+    ],
+    "13": [
+      "site_src_pages_ads_txt",
+      "site_src_pages_ads_txt_get"
+    ],
+    "14": [
+      "site_src_pages_robots_txt",
+      "site_src_pages_robots_txt_get"
+    ],
+    "15": [
+      "doc_TEMPLATE"
+    ],
+    "16": [
+      "doc_googled8b5437fe023dca5"
+    ],
+    "17": [
+      "site_astro_config"
+    ],
+    "18": [
+      "site_drizzle_config"
+    ],
+    "19": [
+      "site_seed"
+    ],
+    "20": [
+      "site_seed_example"
+    ]
+  },
+  "cohesion": {
+    "0": 0.2672316384180791,
+    "1": 0.0596078431372549,
+    "2": 0.08383838383838384,
+    "3": 0.06666666666666667,
+    "4": 0.08695652173913043,
+    "5": 0.2,
+    "6": 0.2222222222222222,
+    "7": 0.5238095238095238,
+    "8": 0.6,
+    "9": 0.5,
+    "10": 0.6666666666666666,
+    "11": 1.0,
+    "12": 1.0,
+    "13": 1.0,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 1.0,
+    "17": 1.0,
+    "18": 1.0,
+    "19": 1.0,
+    "20": 1.0
+  },
+  "gods": [
+    {
+      "id": "doc_index",
+      "label": "Nexrivium — Discover & Play Premium Free PC Games",
+      "degree": 59
+    },
+    {
+      "id": "doc_games",
+      "label": "Explore Games",
+      "degree": 58
+    },
+    {
+      "id": "doc_guides",
+      "label": "Strategy Guides & Tips",
+      "degree": 58
+    },
+    {
+      "id": "doc_news",
+      "label": "Latest News & Updates",
+      "degree": 58
+    },
+    {
+      "id": "doc_best_pc_gaming_gear_2026",
+      "label": "Top PC Gaming Hardware & Peripherals Buyer's Guide 2026",
+      "degree": 48
+    },
+    {
+      "id": "doc_gaming_industry_trends_2026",
+      "label": "Gaming Industry Report 2026: Market Trends, Studio Tech & Engine Innovations",
+      "degree": 45
+    },
+    {
+      "id": "doc_privacy",
+      "label": "Privacy Policy & Cookie Disclosure",
+      "degree": 43
+    },
+    {
+      "id": "doc_terms",
+      "label": "Terms of Service & Disclosures",
+      "degree": 43
+    },
+    {
+      "id": "doc_contact",
+      "label": "Contact Nexrivium",
+      "degree": 33
+    },
+    {
+      "id": "doc_neverness_to_everness",
+      "label": "Why PC Gamers are Raving About Neverness to Everness (NTE) — And How to Join the",
+      "degree": 21
+    }
+  ],
+  "surprises": [
+    {
+      "source": "Dashboard Overview",
+      "target": "Nexrivium — Discover & Play Premium Free PC Games",
+      "source_files": [
+        "admin.html",
+        "index.html"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories; peripheral node `Dashboard Overview` unexpectedly reaches hub `Nexrivium — Discover & Play Premium Free PC Games`"
+    },
+    {
+      "source": "8,000Hz Polling Rate vs 1,000Hz Mice: Input Lag Benchmark 2026",
+      "target": "Explore Games",
+      "source_files": [
+        "articles/8000hz-mouse-input-lag-benchmark.html",
+        "games.html"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories"
+    },
+    {
+      "source": "8,000Hz Polling Rate vs 1,000Hz Mice: Input Lag Benchmark 2026",
+      "target": "Strategy Guides & Tips",
+      "source_files": [
+        "articles/8000hz-mouse-input-lag-benchmark.html",
+        "guides.html"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories"
+    },
+    {
+      "source": "8,000Hz Polling Rate vs 1,000Hz Mice: Input Lag Benchmark 2026",
+      "target": "Nexrivium — Discover & Play Premium Free PC Games",
+      "source_files": [
+        "articles/8000hz-mouse-input-lag-benchmark.html",
+        "index.html"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories"
+    },
+    {
+      "source": "8,000Hz Polling Rate vs 1,000Hz Mice: Input Lag Benchmark 2026",
+      "target": "Latest News & Updates",
+      "source_files": [
+        "articles/8000hz-mouse-input-lag-benchmark.html",
+        "news.html"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `renderHomepageOffers()` connect `Community 1` to `Community 8`?",
+      "why": "High betweenness centrality (0.009) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `initHeroSliderControls()` connect `Community 8` to `Community 1`?",
+      "why": "High betweenness centrality (0.008) - this node is a cross-community bridge."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects `jimp`, `commentForms`, `commentsListContainer` to the rest of the system?",
+      "why": "67 weakly-connected nodes found - possible documentation gaps or missing edges."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 1` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.0596078431372549 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 2` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.08383838383838384 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 3` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 4` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.08695652173913043 - nodes in this community are weakly interconnected."
+    }
+  ]
+}

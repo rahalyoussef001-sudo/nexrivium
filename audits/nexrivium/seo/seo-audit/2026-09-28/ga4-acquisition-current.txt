@@ -1,0 +1,106 @@
+T
+Tous les utilisateurs
+Ajouter une comparaison
+Les 28 derniers jours
+31 août - 27 sept. 2026
+Acquisition de trafic: Groupe de canaux principal de la session (Groupe de canaux par défaut)
+Ce(tte) rapport utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.
+Ajouter un filtre
+Sessions par Groupe de canaux principal de la session (Groupe de canaux par défaut) au fil du temps
+Jour
+	
+06sept.
+13
+20
+27
+0
+2
+4
+6
+8
+10
+Total
+Direct
+Organic Search
+Paid Search
+Referral
+Unassigned
+Tracer les lignes
+Lignes par page :
+10	
+1-5 sur 5
+colonne de sélection
+	
+Index
+	
+Groupe de canaux principal de la session (Groupe de canaux par défaut)
+Groupe de canau…ux par défaut)
+	
+Sessions
+	
+Sessions avec engagement
+	
+Taux d'engagement
+	
+Durée d'engagement moyenne par session
+	
+Événements par session
+	
+Nombre d'événements
+Tous les événements
+Tous les événements
+	
+Événements clés
+Tous les événements
+Tous les événements
+	
+Taux d'événements clés de la session
+Tous les événements
+Tous les événements
+	
+Revenu total
+
+
+Cellule "Récapitulatif des totaux" vide pour
+	
+Cellule "Récapitulatif des totaux" vide pour la colonne "Index"
+	Total	
+25
+100 % du total
+	
+19
+100 % du total
+	
+76 %
+Égal à la moyenne
+	
+3 min 14 s
+Égal à la moyenne
+	
+8,64
+Égal à la moyenne
+	
+216
+100 % du total
+	
+3,00
+100 % du total
+	
+4 %
+Égal à la moyenne
+	
+Cellule "Récapitulatif des totaux" vide pour la colonne Revenu total
+0,00 $
+
+
+	1	Direct	21 (84 %)	16 (84,21 %)	76,19 %	3 min 43 s	9,38	197 (91,2 %)	3,00 (100 %)	4,76 %	0,00 $ (–)
+
+	2	Organic Search	2 (8 %)	2 (10,53 %)	100 %	1 min 09 s	5,00	10 (4,63 %)	0,00 (0 %)	0 %	0,00 $ (–)
+
+	3	Paid Search	1 (4 %)	1 (5,26 %)	100 %	29 s	5,00	5 (2,31 %)	0,00 (0 %)	0 %	0,00 $ (–)
+
+	4	Referral	1 (4 %)	0 (0 %)	0 %	0 s	2,00	2 (0,93 %)	0,00 (0 %)	0 %	0,00 $ (–)
+
+	5	Unassigned	1 (4 %)	0 (0 %)	0 %	0 s	2,00	2 (0,93 %)	0,00 (0 %)	0 %	0,00 $ (–)
+©2026 Google | Accueil Analytics | Conditions d'utilisation | Règles de confidentialité | 
+Envoyer des commentaires

@@ -1,0 +1,4976 @@
+{
+  "nodes": [
+    {
+      "id": "package",
+      "label": "package.json",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "package_dependencies",
+      "label": "dependencies",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "package_dependencies_jimp",
+      "label": "jimp",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L3",
+      "_origin": "ast"
+    },
+    {
+      "id": "jimp",
+      "label": "jimp",
+      "file_type": "concept",
+      "source_file": "package.json",
+      "source_location": "L3",
+      "_origin": "ast"
+    },
+    {
+      "id": "script",
+      "label": "script.js",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "script_safegetjson",
+      "label": "safeGetJSON()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L2",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_injectpromobanner",
+      "label": "injectPromoBanner()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L114",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_injectpromopopup",
+      "label": "injectPromoPopup()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L120",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_initga4tracking",
+      "label": "initGA4Tracking()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L169",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_isofferavailableingeo",
+      "label": "isOfferAvailableInGeo()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L242",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_updategeotargetingdisplay",
+      "label": "updateGeoTargetingDisplay()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L247",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_applygeofiltertocards",
+      "label": "applyGeoFilterToCards()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L270",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_showtoast",
+      "label": "showToast()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L306",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_safegetsubscribers",
+      "label": "safeGetSubscribers()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L323",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_savesubscriber",
+      "label": "saveSubscriber()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L327",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_rendersubscribersadmintable",
+      "label": "renderSubscribersAdminTable()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L361",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_formatcarouseltitle",
+      "label": "formatCarouselTitle()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L431",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_renderhomepageoffers",
+      "label": "renderHomepageOffers()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L447",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_renderhomepageoffers_initheroslidercontrols",
+      "label": "initHeroSliderControls()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L519",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_renderhomepageoffers_initheroslidercontrols_showslide",
+      "label": "showSlide()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L544",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_renderhomepageoffers_initheroslidercontrols_nextslide",
+      "label": "nextSlide()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L584",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_renderhomepageoffers_initheroslidercontrols_prevslide",
+      "label": "prevSlide()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L588",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_renderhomepageoffers_initheroslidercontrols_startautoplay",
+      "label": "startAutoplay()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L592",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_renderhomepageoffers_initheroslidercontrols_stopautoplay",
+      "label": "stopAutoplay()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L598",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_creategamecardcell",
+      "label": "createGameCardCell()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L706",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_updatewishlistbuttons",
+      "label": "updateWishlistButtons()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L820",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_filtergames",
+      "label": "filterGames()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L858",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_opensearchmodal",
+      "label": "openSearchModal()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L928",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_closesearchmodal",
+      "label": "closeSearchModal()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L936",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_rendersearchresults",
+      "label": "renderSearchResults()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L941",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_sha256",
+      "label": "sha256()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1027",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_renderlogs",
+      "label": "renderLogs()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1092",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_renderofferstable",
+      "label": "renderOffersTable()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1159",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_openoffermodal",
+      "label": "openOfferModal()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1223",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_closeoffermodal",
+      "label": "closeOfferModal()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1260",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_renderpermissionspanel",
+      "label": "renderPermissionsPanel()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1330",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_initbannersforms",
+      "label": "initBannersForms()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1406",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_initfootermodals",
+      "label": "initFooterModals()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1541",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_initfootermodals_openmodal",
+      "label": "openModal()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1731",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_initfootermodals_closemodal",
+      "label": "closeModal()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1743",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_initfootermodals_handlecontactsubmit",
+      "label": "handleContactSubmit()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1748",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_initlanguageselector",
+      "label": "initLanguageSelector()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1832",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_translatepage",
+      "label": "translatePage()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1875",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_inithovervideoengine",
+      "label": "initHoverVideoEngine()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1899",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_safegetcomments",
+      "label": "safeGetComments()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1953",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_safesavecomments",
+      "label": "safeSaveComments()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1960",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_commentforms",
+      "label": "commentForms",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L1966",
+      "_origin": "ast"
+    },
+    {
+      "id": "script_commentslistcontainer",
+      "label": "commentsListContainer",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L2005",
+      "_origin": "ast"
+    },
+    {
+      "id": "script_updateadmincommentsui",
+      "label": "updateAdminCommentsUI()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L2035",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_filterbtns",
+      "label": "filterBtns",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L2106",
+      "_origin": "ast"
+    },
+    {
+      "id": "script_approveallcommentsbtn",
+      "label": "approveAllCommentsBtn",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L2117",
+      "_origin": "ast"
+    },
+    {
+      "id": "script_refreshcommentsbtn",
+      "label": "refreshCommentsBtn",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L2137",
+      "_origin": "ast"
+    },
+    {
+      "id": "script_seoarticlesdata",
+      "label": "seoArticlesData",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L2145",
+      "_origin": "ast"
+    },
+    {
+      "id": "script_renderseotable",
+      "label": "renderSeoTable()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L2160",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_purgecachebtn",
+      "label": "purgeCacheBtn",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L2195",
+      "_origin": "ast"
+    },
+    {
+      "id": "script_purgecdninner",
+      "label": "purgeCdnInner",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L2196",
+      "_origin": "ast"
+    },
+    {
+      "id": "script_triggerpurgecache",
+      "label": "triggerPurgeCache()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L2198",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_initcookiebanner",
+      "label": "initCookieBanner()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L2213",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "script_directorysearchinput",
+      "label": "directorySearchInput",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L2294",
+      "_origin": "ast"
+    },
+    {
+      "id": "script_directoryfilterbtns",
+      "label": "directoryFilterBtns",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L2295",
+      "_origin": "ast"
+    },
+    {
+      "id": "script_filtergamecards",
+      "label": "filterGameCards()",
+      "file_type": "code",
+      "source_file": "script.js",
+      "source_location": "L2297",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_astro_config",
+      "label": "astro.config.mjs",
+      "file_type": "code",
+      "source_file": "site/astro.config.mjs",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_drizzle_config",
+      "label": "drizzle.config.ts",
+      "file_type": "code",
+      "source_file": "site/drizzle.config.ts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_migrations_0000_dry_bill_hollister",
+      "label": "0000_dry_bill_hollister.sql",
+      "file_type": "code",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": null,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_migrations_0000_dry_bill_hollister_article_tags",
+      "label": "`article_tags`",
+      "file_type": "code",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_migrations_0000_dry_bill_hollister_articles",
+      "label": "`articles`",
+      "file_type": "code",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L9",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_migrations_0000_dry_bill_hollister_authors",
+      "label": "`authors`",
+      "file_type": "code",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L45",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_migrations_0000_dry_bill_hollister_categories",
+      "label": "`categories`",
+      "file_type": "code",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L56",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_migrations_0000_dry_bill_hollister_games",
+      "label": "`games`",
+      "file_type": "code",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L64",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_migrations_0000_dry_bill_hollister_tags",
+      "label": "`tags`",
+      "file_type": "code",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L75",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package",
+      "label": "package.json",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_name",
+      "label": "name",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_type",
+      "label": "type",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L3",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_version",
+      "label": "version",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L4",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_engines",
+      "label": "engines",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L5",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_engines_node",
+      "label": "node",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L6",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_scripts",
+      "label": "scripts",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L8",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_scripts_dev",
+      "label": "dev",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L9",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_scripts_build",
+      "label": "build",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L10",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_scripts_preview",
+      "label": "preview",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L11",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_scripts_astro",
+      "label": "astro",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L12",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_scripts_generate_types",
+      "label": "generate-types",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L13",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_dependencies",
+      "label": "dependencies",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L15",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_dependencies_astrojs_cloudflare",
+      "label": "@astrojs/cloudflare",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L16",
+      "_origin": "ast"
+    },
+    {
+      "id": "astrojs_cloudflare",
+      "label": "@astrojs/cloudflare",
+      "file_type": "concept",
+      "source_file": "site/package.json",
+      "source_location": "L16",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_dependencies_astro",
+      "label": "astro",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L17",
+      "_origin": "ast"
+    },
+    {
+      "id": "astro",
+      "label": "astro",
+      "file_type": "concept",
+      "source_file": "site/package.json",
+      "source_location": "L17",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_dependencies_drizzle_orm",
+      "label": "drizzle-orm",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L18",
+      "_origin": "ast"
+    },
+    {
+      "id": "drizzle_orm",
+      "label": "drizzle-orm",
+      "file_type": "concept",
+      "source_file": "site/package.json",
+      "source_location": "L18",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_dependencies_wrangler",
+      "label": "wrangler",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L19",
+      "_origin": "ast"
+    },
+    {
+      "id": "wrangler",
+      "label": "wrangler",
+      "file_type": "concept",
+      "source_file": "site/package.json",
+      "source_location": "L19",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_allowscripts",
+      "label": "allowScripts",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L21",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_allowscripts_esbuild",
+      "label": "esbuild",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L22",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_devdependencies",
+      "label": "devDependencies",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L24",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_devdependencies_drizzle_kit",
+      "label": "drizzle-kit",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L25",
+      "_origin": "ast"
+    },
+    {
+      "id": "drizzle_kit",
+      "label": "drizzle-kit",
+      "file_type": "concept",
+      "source_file": "site/package.json",
+      "source_location": "L25",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_devdependencies_gray_matter",
+      "label": "gray-matter",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L26",
+      "_origin": "ast"
+    },
+    {
+      "id": "gray_matter",
+      "label": "gray-matter",
+      "file_type": "concept",
+      "source_file": "site/package.json",
+      "source_location": "L26",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_package_devdependencies_marked",
+      "label": "marked",
+      "file_type": "code",
+      "source_file": "site/package.json",
+      "source_location": "L27",
+      "_origin": "ast"
+    },
+    {
+      "id": "marked",
+      "label": "marked",
+      "file_type": "concept",
+      "source_file": "site/package.json",
+      "source_location": "L27",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content",
+      "label": "import-content.mjs",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_site_dir",
+      "label": "SITE_DIR",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L8",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_root",
+      "label": "ROOT",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L9",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_contents",
+      "label": "CONTENTS",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L10",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_pad",
+      "label": "pad()",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L11",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_now",
+      "label": "now",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L12",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_upload_dir",
+      "label": "UPLOAD_DIR",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L14",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_out_sql",
+      "label": "OUT_SQL",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L15",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_cats",
+      "label": "CATS",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L18",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_authors",
+      "label": "AUTHORS",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L26",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_authormapbyname",
+      "label": "authorMapByName",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L61",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_authormapbycat",
+      "label": "authorMapByCat",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L62",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_q",
+      "label": "q()",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L64",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_qbool",
+      "label": "qbool()",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L65",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_download",
+      "label": "download()",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L69",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_extof",
+      "label": "extOf()",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L81",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_games",
+      "label": "games",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L87",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_tags",
+      "label": "tags",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L88",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_articles",
+      "label": "articles",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L89",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_lines",
+      "label": "lines",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L111",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_catid",
+      "label": "catId",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L119",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_gameid",
+      "label": "gameId",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L127",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_scripts_import_content_tagid",
+      "label": "tagId",
+      "file_type": "code",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L134",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_seed_example",
+      "label": "seed.example.sql",
+      "file_type": "code",
+      "source_file": "site/seed.example.sql",
+      "source_location": null,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_seed",
+      "label": "seed.sql",
+      "file_type": "code",
+      "source_file": "site/seed.sql",
+      "source_location": null,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_components_adleaderboard",
+      "label": "AdLeaderboard.astro",
+      "file_type": "code",
+      "source_file": "site/src/components/AdLeaderboard.astro",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_components_adrectangle",
+      "label": "AdRectangle.astro",
+      "file_type": "code",
+      "source_file": "site/src/components/AdRectangle.astro",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_components_articlecard",
+      "label": "ArticleCard.astro",
+      "file_type": "code",
+      "source_file": "site/src/components/ArticleCard.astro",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_components_consentbanner",
+      "label": "ConsentBanner.astro",
+      "file_type": "code",
+      "source_file": "site/src/components/ConsentBanner.astro",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_components_footer",
+      "label": "Footer.astro",
+      "file_type": "code",
+      "source_file": "site/src/components/Footer.astro",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_components_header",
+      "label": "Header.astro",
+      "file_type": "code",
+      "source_file": "site/src/components/Header.astro",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_components_header_nav",
+      "label": "nav",
+      "file_type": "code",
+      "source_file": "site/src/components/Header.astro",
+      "source_location": "L5",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_components_herospotlight",
+      "label": "HeroSpotlight.astro",
+      "file_type": "code",
+      "source_file": "site/src/components/HeroSpotlight.astro",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_db_schema",
+      "label": "schema.ts",
+      "file_type": "code",
+      "source_file": "site/src/db/schema.ts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_db_schema_categories",
+      "label": "categories",
+      "file_type": "code",
+      "source_file": "site/src/db/schema.ts",
+      "source_location": "L3",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_db_schema_games",
+      "label": "games",
+      "file_type": "code",
+      "source_file": "site/src/db/schema.ts",
+      "source_location": "L10",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_db_schema_authors",
+      "label": "authors",
+      "file_type": "code",
+      "source_file": "site/src/db/schema.ts",
+      "source_location": "L20",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_db_schema_articles",
+      "label": "articles",
+      "file_type": "code",
+      "source_file": "site/src/db/schema.ts",
+      "source_location": "L30",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_db_schema_tags",
+      "label": "tags",
+      "file_type": "code",
+      "source_file": "site/src/db/schema.ts",
+      "source_location": "L69",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_db_schema_articletags",
+      "label": "articleTags",
+      "file_type": "code",
+      "source_file": "site/src/db/schema.ts",
+      "source_location": "L75",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_layouts_baselayout",
+      "label": "BaseLayout.astro",
+      "file_type": "code",
+      "source_file": "site/src/layouts/BaseLayout.astro",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_layouts_baselayout_sitejsonld",
+      "label": "siteJsonLd",
+      "file_type": "code",
+      "source_file": "site/src/layouts/BaseLayout.astro",
+      "source_location": "L43",
+      "_origin": "ast"
+    },
+    {
+      "id": "cloudflare_workers",
+      "label": "cloudflare:workers",
+      "file_type": "code",
+      "source_file": "cloudflare:workers",
+      "confidence": "EXTRACTED",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_db",
+      "label": "db.ts",
+      "file_type": "code",
+      "source_file": "site/src/lib/db.ts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_db_db",
+      "label": "Db",
+      "file_type": "code",
+      "source_file": "site/src/lib/db.ts",
+      "source_location": "L4",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_db_getdb",
+      "label": "getDb()",
+      "file_type": "code",
+      "source_file": "site/src/lib/db.ts",
+      "source_location": "L7",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_indexnow",
+      "label": "indexnow.ts",
+      "file_type": "code",
+      "source_file": "site/src/lib/indexnow.ts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_indexnow_submittoindexnow",
+      "label": "submitToIndexNow()",
+      "file_type": "code",
+      "source_file": "site/src/lib/indexnow.ts",
+      "source_location": "L6",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_queries",
+      "label": "queries.ts",
+      "file_type": "code",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_queries_db",
+      "label": "DB",
+      "file_type": "code",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L2",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_queries_categories",
+      "label": "CATEGORIES",
+      "file_type": "code",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L4",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_queries_getcategory",
+      "label": "getCategory()",
+      "file_type": "code",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L9",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_queries_countbycategory",
+      "label": "countByCategory()",
+      "file_type": "code",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L13",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_queries_listbycategory",
+      "label": "listByCategory()",
+      "file_type": "code",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L20",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_queries_latest",
+      "label": "latest()",
+      "file_type": "code",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L30",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_queries_latestincategory",
+      "label": "latestInCategory()",
+      "file_type": "code",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L40",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_queries_searcharticles",
+      "label": "searchArticles()",
+      "file_type": "code",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L44",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_queries_trending",
+      "label": "trending()",
+      "file_type": "code",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L56",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_queries_listgames",
+      "label": "listGames()",
+      "file_type": "code",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L66",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_queries_getarticle",
+      "label": "getArticle()",
+      "file_type": "code",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L77",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_queries_relatedarticles",
+      "label": "relatedArticles()",
+      "file_type": "code",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L90",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_util",
+      "label": "util.ts",
+      "file_type": "code",
+      "source_file": "site/src/lib/util.ts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_util_badgeclass",
+      "label": "badgeClass()",
+      "file_type": "code",
+      "source_file": "site/src/lib/util.ts",
+      "source_location": "L1",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_util_months",
+      "label": "MONTHS",
+      "file_type": "code",
+      "source_file": "site/src/lib/util.ts",
+      "source_location": "L10",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_util_fmtdate",
+      "label": "fmtDate()",
+      "file_type": "code",
+      "source_file": "site/src/lib/util.ts",
+      "source_location": "L11",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_util_slugifyheading",
+      "label": "slugifyHeading()",
+      "file_type": "code",
+      "source_file": "site/src/lib/util.ts",
+      "source_location": "L19",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_util_withheadingids",
+      "label": "withHeadingIds()",
+      "file_type": "code",
+      "source_file": "site/src/lib/util.ts",
+      "source_location": "L24",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_util_parsejsonarray",
+      "label": "parseJsonArray()",
+      "file_type": "code",
+      "source_file": "site/src/lib/util.ts",
+      "source_location": "L51",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_lib_util_readtime",
+      "label": "readTime()",
+      "file_type": "code",
+      "source_file": "site/src/lib/util.ts",
+      "source_location": "L56",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_404",
+      "label": "404.astro",
+      "file_type": "code",
+      "source_file": "site/src/pages/404.astro",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_category_slug",
+      "label": "[slug].astro",
+      "file_type": "code",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "cloudflare_workers",
+      "label": "cloudflare:workers",
+      "file_type": "code",
+      "source_file": "cloudflare:workers",
+      "confidence": "EXTRACTED",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_category_index",
+      "label": "index.astro",
+      "file_type": "code",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "cloudflare_workers",
+      "label": "cloudflare:workers",
+      "file_type": "code",
+      "source_file": "cloudflare:workers",
+      "confidence": "EXTRACTED",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_ads_txt",
+      "label": "ads.txt.ts",
+      "file_type": "code",
+      "source_file": "site/src/pages/ads.txt.ts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_ads_txt_get",
+      "label": "GET()",
+      "file_type": "code",
+      "source_file": "site/src/pages/ads.txt.ts",
+      "source_location": "L5",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_cookies",
+      "label": "cookies.astro",
+      "file_type": "code",
+      "source_file": "site/src/pages/cookies.astro",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_index",
+      "label": "index.astro",
+      "file_type": "code",
+      "source_file": "site/src/pages/index.astro",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "cloudflare_workers",
+      "label": "cloudflare:workers",
+      "file_type": "code",
+      "source_file": "cloudflare:workers",
+      "confidence": "EXTRACTED",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_legal_notice",
+      "label": "legal-notice.astro",
+      "file_type": "code",
+      "source_file": "site/src/pages/legal-notice.astro",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_llms_txt",
+      "label": "llms.txt.ts",
+      "file_type": "code",
+      "source_file": "site/src/pages/llms.txt.ts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_llms_txt_get",
+      "label": "GET()",
+      "file_type": "code",
+      "source_file": "site/src/pages/llms.txt.ts",
+      "source_location": "L6",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_media_key",
+      "label": "[...key].ts",
+      "file_type": "code",
+      "source_file": "site/src/pages/media/[...key].ts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_media_key_types",
+      "label": "TYPES",
+      "file_type": "code",
+      "source_file": "site/src/pages/media/[...key].ts",
+      "source_location": "L4",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_media_key_get",
+      "label": "GET()",
+      "file_type": "code",
+      "source_file": "site/src/pages/media/[...key].ts",
+      "source_location": "L10",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_privacy",
+      "label": "privacy.astro",
+      "file_type": "code",
+      "source_file": "site/src/pages/privacy.astro",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_robots_txt",
+      "label": "robots.txt.ts",
+      "file_type": "code",
+      "source_file": "site/src/pages/robots.txt.ts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_robots_txt_get",
+      "label": "GET()",
+      "file_type": "code",
+      "source_file": "site/src/pages/robots.txt.ts",
+      "source_location": "L3",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_rss_xml",
+      "label": "rss.xml.ts",
+      "file_type": "code",
+      "source_file": "site/src/pages/rss.xml.ts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_rss_xml_esc",
+      "label": "esc()",
+      "file_type": "code",
+      "source_file": "site/src/pages/rss.xml.ts",
+      "source_location": "L4",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_rss_xml_get",
+      "label": "GET()",
+      "file_type": "code",
+      "source_file": "site/src/pages/rss.xml.ts",
+      "source_location": "L7",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_search",
+      "label": "search.astro",
+      "file_type": "code",
+      "source_file": "site/src/pages/search.astro",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_search_q",
+      "label": "q",
+      "file_type": "code",
+      "source_file": "site/src/pages/search.astro",
+      "source_location": "L9",
+      "_origin": "ast"
+    },
+    {
+      "id": "cloudflare_workers",
+      "label": "cloudflare:workers",
+      "file_type": "code",
+      "source_file": "cloudflare:workers",
+      "confidence": "EXTRACTED",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_sitemap_xml",
+      "label": "sitemap.xml.ts",
+      "file_type": "code",
+      "source_file": "site/src/pages/sitemap.xml.ts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_src_pages_sitemap_xml_get",
+      "label": "GET()",
+      "file_type": "code",
+      "source_file": "site/src/pages/sitemap.xml.ts",
+      "source_location": "L5",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "site_tsconfig",
+      "label": "tsconfig.json",
+      "file_type": "code",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_tsconfig_extends",
+      "label": "extends",
+      "file_type": "code",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "ref_astro_tsconfigs_strict",
+      "label": "astro/tsconfigs/strict",
+      "file_type": "concept",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L2",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_tsconfig_include",
+      "label": "include",
+      "file_type": "code",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L3",
+      "_origin": "ast"
+    },
+    {
+      "id": "ref_astro_types_d_ts",
+      "label": ".astro/types.d.ts",
+      "file_type": "concept",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L3",
+      "_origin": "ast"
+    },
+    {
+      "id": "ref",
+      "label": "**/*",
+      "file_type": "concept",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L3",
+      "_origin": "ast"
+    },
+    {
+      "id": "ref_worker_configuration_d_ts",
+      "label": "./worker-configuration.d.ts",
+      "file_type": "concept",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L3",
+      "_origin": "ast"
+    },
+    {
+      "id": "site_tsconfig_exclude",
+      "label": "exclude",
+      "file_type": "code",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L8",
+      "_origin": "ast"
+    },
+    {
+      "id": "ref_dist",
+      "label": "dist",
+      "file_type": "concept",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L8",
+      "_origin": "ast"
+    }
+  ],
+  "edges": [
+    {
+      "source": "package",
+      "target": "package_dependencies",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "package_dependencies",
+      "target": "package_dependencies_jimp",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "package_dependencies_jimp",
+      "target": "jimp",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L3",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_safegetjson",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_safegetjson",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L53",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_injectpromobanner",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L114",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_injectpromopopup",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L120",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_initga4tracking",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L169",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_isofferavailableingeo",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L242",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_updategeotargetingdisplay",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L247",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_applygeofiltertocards",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L270",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_showtoast",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L306",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_safegetsubscribers",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L323",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_savesubscriber",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L327",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_rendersubscribersadmintable",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L361",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_formatcarouseltitle",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L431",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_renderhomepageoffers",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L447",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers",
+      "target": "script_renderhomepageoffers_initheroslidercontrols",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L519",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers_initheroslidercontrols",
+      "target": "script_renderhomepageoffers_initheroslidercontrols_showslide",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L544",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers_initheroslidercontrols",
+      "target": "script_renderhomepageoffers_initheroslidercontrols_nextslide",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L584",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers_initheroslidercontrols",
+      "target": "script_renderhomepageoffers_initheroslidercontrols_prevslide",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L588",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers_initheroslidercontrols",
+      "target": "script_renderhomepageoffers_initheroslidercontrols_startautoplay",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L592",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers_initheroslidercontrols",
+      "target": "script_renderhomepageoffers_initheroslidercontrols_stopautoplay",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L598",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_creategamecardcell",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L706",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_updatewishlistbuttons",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L820",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_filtergames",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L858",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_opensearchmodal",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L928",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_closesearchmodal",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L936",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_rendersearchresults",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L941",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_sha256",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1027",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_renderlogs",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1092",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_renderofferstable",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1159",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_openoffermodal",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1223",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_closeoffermodal",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1260",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_renderpermissionspanel",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1330",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_initbannersforms",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1406",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_injectpromobanner",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1494",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_injectpromopopup",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1499",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_initfootermodals",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1541",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_initfootermodals",
+      "target": "script_initfootermodals_openmodal",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1731",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_initfootermodals",
+      "target": "script_initfootermodals_closemodal",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1743",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_initfootermodals",
+      "target": "script_initfootermodals_handlecontactsubmit",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1748",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_initlanguageselector",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1832",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_translatepage",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1875",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_inithovervideoengine",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1899",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_safegetcomments",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1953",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_safesavecomments",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1960",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_commentforms",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1966",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_commentslistcontainer",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2005",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_updateadmincommentsui",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2035",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_filterbtns",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2106",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_approveallcommentsbtn",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2117",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_refreshcommentsbtn",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2137",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_seoarticlesdata",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2145",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_renderseotable",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2160",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_purgecachebtn",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2195",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_purgecdninner",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2196",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_triggerpurgecache",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2198",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_initcookiebanner",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2213",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_directorysearchinput",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2294",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_directoryfilterbtns",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2295",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_filtergamecards",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2297",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_injectpromopopup",
+      "target": "script_safegetjson",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L121",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_updategeotargetingdisplay",
+      "target": "script_showtoast",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L261",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_updategeotargetingdisplay",
+      "target": "script_applygeofiltertocards",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L263",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_applygeofiltertocards",
+      "target": "script_safegetjson",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L272",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_applygeofiltertocards",
+      "target": "script_isofferavailableingeo",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L282",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_safegetsubscribers",
+      "target": "script_safegetjson",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L324",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_savesubscriber",
+      "target": "script_safegetsubscribers",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L328",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_rendersubscribersadmintable",
+      "target": "script_safegetsubscribers",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L366",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers",
+      "target": "script_formatcarouseltitle",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L485",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers",
+      "target": "script_renderhomepageoffers_initheroslidercontrols",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L516",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers",
+      "target": "script_creategamecardcell",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L692",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers_initheroslidercontrols",
+      "target": "script_renderhomepageoffers_initheroslidercontrols_showslide",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L607",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers_initheroslidercontrols",
+      "target": "script_renderhomepageoffers_initheroslidercontrols_startautoplay",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L608",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers_initheroslidercontrols",
+      "target": "script_renderhomepageoffers_initheroslidercontrols_prevslide",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L614",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers_initheroslidercontrols",
+      "target": "script_renderhomepageoffers_initheroslidercontrols_nextslide",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L620",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers_initheroslidercontrols_nextslide",
+      "target": "script_renderhomepageoffers_initheroslidercontrols_showslide",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L585",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers_initheroslidercontrols_prevslide",
+      "target": "script_renderhomepageoffers_initheroslidercontrols_showslide",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L589",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers_initheroslidercontrols_startautoplay",
+      "target": "script_renderhomepageoffers_initheroslidercontrols_stopautoplay",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L594",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderhomepageoffers_initheroslidercontrols_startautoplay",
+      "target": "script_renderhomepageoffers_initheroslidercontrols_nextslide",
+      "relation": "indirect_call",
+      "context": "argument",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "script.js",
+      "source_location": "L595",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_opensearchmodal",
+      "target": "script_rendersearchresults",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L933",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_rendersearchresults",
+      "target": "script_safegetjson",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L945",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderofferstable",
+      "target": "script_safegetjson",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1162",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderofferstable",
+      "target": "script_openoffermodal",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1195",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderofferstable",
+      "target": "script_showtoast",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1215",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderofferstable",
+      "target": "script_renderpermissionspanel",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1217",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_openoffermodal",
+      "target": "script_safegetjson",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1235",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderpermissionspanel",
+      "target": "script_safegetjson",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1334",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_renderpermissionspanel",
+      "target": "script_showtoast",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1389",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_initbannersforms",
+      "target": "script_safegetjson",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1407",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_initfootermodals",
+      "target": "script_initfootermodals_closemodal",
+      "relation": "indirect_call",
+      "context": "argument",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "script.js",
+      "source_location": "L1722",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_initfootermodals",
+      "target": "script_initfootermodals_closemodal",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1724",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_initfootermodals",
+      "target": "script_initfootermodals_openmodal",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1823",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_initfootermodals_openmodal",
+      "target": "script_initfootermodals_handlecontactsubmit",
+      "relation": "indirect_call",
+      "context": "argument",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "script.js",
+      "source_location": "L1739",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_initfootermodals_handlecontactsubmit",
+      "target": "script_initfootermodals_closemodal",
+      "relation": "indirect_call",
+      "context": "argument",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "script.js",
+      "source_location": "L1761",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_initlanguageselector",
+      "target": "script_translatepage",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1859",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_safegetcomments",
+      "target": "script_safegetjson",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1954",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_safesavecomments",
+      "target": "script_updateadmincommentsui",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L1962",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_updateadmincommentsui",
+      "target": "script_safegetcomments",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2040",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script_updateadmincommentsui",
+      "target": "script_safesavecomments",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "script.js",
+      "source_location": "L2088",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_triggerpurgecache",
+      "relation": "indirect_call",
+      "context": "argument",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "script.js",
+      "source_location": "L2209",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "script",
+      "target": "script_filtergamecards",
+      "relation": "indirect_call",
+      "context": "argument",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "script.js",
+      "source_location": "L2321",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_astro_config",
+      "target": "ref_astro_config",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/astro.config.mjs",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_astro_config",
+      "target": "ref_astrojs_cloudflare",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/astro.config.mjs",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_drizzle_config",
+      "target": "ref_drizzle_kit",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/drizzle.config.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_migrations_0000_dry_bill_hollister",
+      "target": "site_migrations_0000_dry_bill_hollister_article_tags",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_migrations_0000_dry_bill_hollister_article_tags",
+      "target": "site_migrations_0000_dry_bill_hollister_articles",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_migrations_0000_dry_bill_hollister_article_tags",
+      "target": "site_migrations_0000_dry_bill_hollister_tags",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_migrations_0000_dry_bill_hollister",
+      "target": "site_migrations_0000_dry_bill_hollister_articles",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_migrations_0000_dry_bill_hollister_articles",
+      "target": "site_migrations_0000_dry_bill_hollister_categories",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_migrations_0000_dry_bill_hollister_articles",
+      "target": "site_migrations_0000_dry_bill_hollister_games",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_migrations_0000_dry_bill_hollister_articles",
+      "target": "site_migrations_0000_dry_bill_hollister_authors",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_migrations_0000_dry_bill_hollister",
+      "target": "site_migrations_0000_dry_bill_hollister_authors",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L45",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_migrations_0000_dry_bill_hollister",
+      "target": "site_migrations_0000_dry_bill_hollister_categories",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L56",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_migrations_0000_dry_bill_hollister",
+      "target": "site_migrations_0000_dry_bill_hollister_games",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L64",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_migrations_0000_dry_bill_hollister",
+      "target": "site_migrations_0000_dry_bill_hollister_tags",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/migrations/0000_dry_bill_hollister.sql",
+      "source_location": "L75",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package",
+      "target": "site_package_name",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package",
+      "target": "site_package_type",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package",
+      "target": "site_package_version",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package",
+      "target": "site_package_engines",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_engines",
+      "target": "site_package_engines_node",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package",
+      "target": "site_package_scripts",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_scripts",
+      "target": "site_package_scripts_dev",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_scripts",
+      "target": "site_package_scripts_build",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_scripts",
+      "target": "site_package_scripts_preview",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_scripts",
+      "target": "site_package_scripts_astro",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_scripts",
+      "target": "site_package_scripts_generate_types",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L13",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package",
+      "target": "site_package_dependencies",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L15",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_dependencies",
+      "target": "site_package_dependencies_astrojs_cloudflare",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L16",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_dependencies_astrojs_cloudflare",
+      "target": "astrojs_cloudflare",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L16",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_dependencies",
+      "target": "site_package_dependencies_astro",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L17",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_dependencies_astro",
+      "target": "astro",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L17",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_dependencies",
+      "target": "site_package_dependencies_drizzle_orm",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L18",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_dependencies_drizzle_orm",
+      "target": "drizzle_orm",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L18",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_dependencies",
+      "target": "site_package_dependencies_wrangler",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L19",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_dependencies_wrangler",
+      "target": "wrangler",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L19",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package",
+      "target": "site_package_allowscripts",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L21",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_allowscripts",
+      "target": "site_package_allowscripts_esbuild",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L22",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package",
+      "target": "site_package_devdependencies",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L24",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_devdependencies",
+      "target": "site_package_devdependencies_drizzle_kit",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L25",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_devdependencies_drizzle_kit",
+      "target": "drizzle_kit",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L25",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_devdependencies",
+      "target": "site_package_devdependencies_gray_matter",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L26",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_devdependencies_gray_matter",
+      "target": "gray_matter",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L26",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_devdependencies",
+      "target": "site_package_devdependencies_marked",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L27",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_package_devdependencies_marked",
+      "target": "marked",
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "site/package.json",
+      "source_location": "L27",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "ref_node_path",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "ref_gray_matter",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "ref_marked",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_site_dir",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_root",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_contents",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_pad",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_now",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_upload_dir",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_out_sql",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L15",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_cats",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L18",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_authors",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L26",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_authormapbyname",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L61",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_authormapbycat",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L62",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_q",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L64",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_qbool",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L65",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_download",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L69",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_extof",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L81",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_games",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L87",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_tags",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L88",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_articles",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L89",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_lines",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L111",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_catid",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L119",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_gameid",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L127",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_scripts_import_content",
+      "target": "site_scripts_import_content_tagid",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/scripts/import-content.mjs",
+      "source_location": "L134",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_components_articlecard",
+      "target": "site_src_lib_util",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/components/ArticleCard.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_components_header",
+      "target": "site_src_components_header_nav",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/components/Header.astro",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_db_schema",
+      "target": "ref_drizzle_orm_sqlite_core",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/db/schema.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_db_schema",
+      "target": "site_src_db_schema_categories",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/db/schema.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_db_schema",
+      "target": "site_src_db_schema_games",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/db/schema.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_db_schema",
+      "target": "site_src_db_schema_authors",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/db/schema.ts",
+      "source_location": "L20",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_db_schema",
+      "target": "site_src_db_schema_articles",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/db/schema.ts",
+      "source_location": "L30",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_db_schema",
+      "target": "site_src_db_schema_tags",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/db/schema.ts",
+      "source_location": "L69",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_db_schema",
+      "target": "site_src_db_schema_articletags",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/db/schema.ts",
+      "source_location": "L75",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_layouts_baselayout",
+      "target": "site_src_components_header",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/layouts/BaseLayout.astro",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_layouts_baselayout",
+      "target": "site_src_components_footer",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/layouts/BaseLayout.astro",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_layouts_baselayout",
+      "target": "site_src_components_consentbanner",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/layouts/BaseLayout.astro",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_layouts_baselayout",
+      "target": "ref_cloudflare_workers",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/layouts/BaseLayout.astro",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_layouts_baselayout",
+      "target": "site_src_layouts_baselayout_sitejsonld",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/layouts/BaseLayout.astro",
+      "source_location": "L43",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_layouts_baselayout",
+      "target": "site_src_styles_styles_v2",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/layouts/BaseLayout.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_layouts_baselayout",
+      "target": "site_src_components_header",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/layouts/BaseLayout.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_layouts_baselayout",
+      "target": "site_src_components_footer",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/layouts/BaseLayout.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_layouts_baselayout",
+      "target": "site_src_components_consentbanner",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/layouts/BaseLayout.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_layouts_baselayout",
+      "target": "cloudflare_workers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/layouts/BaseLayout.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_db",
+      "target": "ref_drizzle_orm_d1",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/db.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_db",
+      "target": "site_src_db_schema",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/db.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_db",
+      "target": "site_src_lib_db_db",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/db.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_db",
+      "target": "site_src_lib_db_getdb",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/db.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_indexnow",
+      "target": "site_src_lib_indexnow_submittoindexnow",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/indexnow.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_queries",
+      "target": "site_src_lib_queries_db",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_queries",
+      "target": "site_src_lib_queries_categories",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_queries",
+      "target": "site_src_lib_queries_getcategory",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_queries",
+      "target": "site_src_lib_queries_countbycategory",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L13",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_queries",
+      "target": "site_src_lib_queries_listbycategory",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L20",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_queries",
+      "target": "site_src_lib_queries_latest",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L30",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_queries",
+      "target": "site_src_lib_queries_latestincategory",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L40",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_queries",
+      "target": "site_src_lib_queries_searcharticles",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L44",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_queries",
+      "target": "site_src_lib_queries_trending",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L56",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_queries",
+      "target": "site_src_lib_queries_listgames",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L66",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_queries",
+      "target": "site_src_lib_queries_getarticle",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L77",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_queries",
+      "target": "site_src_lib_queries_relatedarticles",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L90",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_queries_latestincategory",
+      "target": "site_src_lib_queries_listbycategory",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/queries.ts",
+      "source_location": "L41",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_util",
+      "target": "site_src_lib_util_badgeclass",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/util.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_util",
+      "target": "site_src_lib_util_months",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/util.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_util",
+      "target": "site_src_lib_util_fmtdate",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/util.ts",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_util",
+      "target": "site_src_lib_util_slugifyheading",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/util.ts",
+      "source_location": "L19",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_util",
+      "target": "site_src_lib_util_withheadingids",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/util.ts",
+      "source_location": "L24",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_util",
+      "target": "site_src_lib_util_parsejsonarray",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/util.ts",
+      "source_location": "L51",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_util",
+      "target": "site_src_lib_util_readtime",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/util.ts",
+      "source_location": "L56",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_lib_util_withheadingids",
+      "target": "site_src_lib_util_slugifyheading",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/lib/util.ts",
+      "source_location": "L38",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_404",
+      "target": "site_src_layouts_baselayout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/404.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_components_articlecard",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_components_adleaderboard",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_components_adrectangle",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_lib_queries",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_lib_queries_categories",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_lib_queries_getarticle",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_lib_queries_relatedarticles",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_lib_util",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_lib_util_badgeclass",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_lib_util_fmtdate",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_lib_util_readtime",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_lib_util_withheadingids",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_lib_util_parsejsonarray",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "ref_cloudflare_workers",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_layouts_baselayout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_components_articlecard",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_components_adleaderboard",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_components_adrectangle",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_lib_queries",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "site_src_lib_util",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_slug",
+      "target": "cloudflare_workers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/[slug].astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_index",
+      "target": "site_src_components_articlecard",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_index",
+      "target": "site_src_components_adleaderboard",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_index",
+      "target": "site_src_components_adrectangle",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_index",
+      "target": "site_src_lib_queries",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_index",
+      "target": "site_src_lib_queries_categories",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_index",
+      "target": "site_src_lib_queries_getcategory",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_index",
+      "target": "site_src_lib_queries_listbycategory",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_index",
+      "target": "site_src_lib_queries_countbycategory",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_index",
+      "target": "site_src_lib_queries_trending",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_index",
+      "target": "ref_cloudflare_workers",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_index",
+      "target": "site_src_layouts_baselayout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_index",
+      "target": "site_src_components_articlecard",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_index",
+      "target": "site_src_components_adleaderboard",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_index",
+      "target": "site_src_components_adrectangle",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_index",
+      "target": "site_src_lib_queries",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_category_index",
+      "target": "cloudflare_workers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/[category]/index.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_ads_txt",
+      "target": "ref_astro",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/ads.txt.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "type_only": true,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_ads_txt",
+      "target": "site_src_pages_ads_txt_get",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/ads.txt.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_cookies",
+      "target": "site_src_layouts_baselayout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/cookies.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "site_src_components_articlecard",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "site_src_components_adleaderboard",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "site_src_components_adrectangle",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "site_src_components_herospotlight",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "site_src_lib_queries",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "site_src_lib_queries_latest",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "site_src_lib_queries_latestincategory",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "site_src_lib_queries_listgames",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "site_src_lib_queries_trending",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "ref_cloudflare_workers",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "site_src_layouts_baselayout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "site_src_components_articlecard",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "site_src_components_adleaderboard",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "site_src_components_adrectangle",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "site_src_components_herospotlight",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "site_src_lib_queries",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_index",
+      "target": "cloudflare_workers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/index.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_legal_notice",
+      "target": "site_src_layouts_baselayout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/legal-notice.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_llms_txt",
+      "target": "ref_astro",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/llms.txt.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "type_only": true,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_llms_txt",
+      "target": "ref_cloudflare_workers",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/llms.txt.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_llms_txt",
+      "target": "site_src_lib_queries",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/llms.txt.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_llms_txt",
+      "target": "site_src_lib_queries_categories",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/llms.txt.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_llms_txt",
+      "target": "site_src_pages_llms_txt_get",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/llms.txt.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_media_key",
+      "target": "ref_astro",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/media/[...key].ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "type_only": true,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_media_key",
+      "target": "ref_cloudflare_workers",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/media/[...key].ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_media_key",
+      "target": "site_src_pages_media_key_types",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/media/[...key].ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_media_key",
+      "target": "site_src_pages_media_key_get",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/media/[...key].ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_privacy",
+      "target": "site_src_layouts_baselayout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/privacy.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_robots_txt",
+      "target": "ref_astro",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/robots.txt.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "type_only": true,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_robots_txt",
+      "target": "site_src_pages_robots_txt_get",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/robots.txt.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_rss_xml",
+      "target": "ref_astro",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/rss.xml.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "type_only": true,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_rss_xml",
+      "target": "ref_cloudflare_workers",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/rss.xml.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_rss_xml",
+      "target": "site_src_pages_rss_xml_esc",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/rss.xml.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_rss_xml",
+      "target": "site_src_pages_rss_xml_get",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/rss.xml.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_rss_xml_get",
+      "target": "site_src_pages_rss_xml_esc",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/rss.xml.ts",
+      "source_location": "L20",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_search",
+      "target": "site_src_components_articlecard",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/search.astro",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_search",
+      "target": "site_src_components_adrectangle",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/search.astro",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_search",
+      "target": "site_src_lib_queries",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/search.astro",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_search",
+      "target": "site_src_lib_queries_searcharticles",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/search.astro",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_search",
+      "target": "site_src_lib_queries_trending",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/search.astro",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_search",
+      "target": "ref_cloudflare_workers",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/search.astro",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_search",
+      "target": "site_src_pages_search_q",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/search.astro",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_search",
+      "target": "site_src_layouts_baselayout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/search.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_search",
+      "target": "site_src_components_articlecard",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/search.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_search",
+      "target": "site_src_components_adrectangle",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/search.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_search",
+      "target": "site_src_lib_queries",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/search.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_search",
+      "target": "cloudflare_workers",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/search.astro",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_sitemap_xml",
+      "target": "ref_astro",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/sitemap.xml.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "type_only": true,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_sitemap_xml",
+      "target": "ref_cloudflare_workers",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/sitemap.xml.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_sitemap_xml",
+      "target": "site_src_lib_queries",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/sitemap.xml.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_sitemap_xml",
+      "target": "site_src_lib_queries_categories",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/sitemap.xml.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_src_pages_sitemap_xml",
+      "target": "site_src_pages_sitemap_xml_get",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/src/pages/sitemap.xml.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_tsconfig",
+      "target": "site_tsconfig_extends",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_tsconfig",
+      "target": "ref_astro_tsconfigs_strict",
+      "relation": "extends",
+      "confidence": "EXTRACTED",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L2",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_tsconfig",
+      "target": "site_tsconfig_include",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_tsconfig_include",
+      "target": "ref_astro_types_d_ts",
+      "relation": "extends",
+      "confidence": "EXTRACTED",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L3",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_tsconfig_include",
+      "target": "ref",
+      "relation": "extends",
+      "confidence": "EXTRACTED",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L3",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_tsconfig_include",
+      "target": "ref_worker_configuration_d_ts",
+      "relation": "extends",
+      "confidence": "EXTRACTED",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L3",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast"
+    },
+    {
+      "source": "site_tsconfig",
+      "target": "site_tsconfig_exclude",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "site_tsconfig_exclude",
+      "target": "ref_dist",
+      "relation": "extends",
+      "confidence": "EXTRACTED",
+      "source_file": "site/tsconfig.json",
+      "source_location": "L8",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast"
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "failed_sources": []
+}

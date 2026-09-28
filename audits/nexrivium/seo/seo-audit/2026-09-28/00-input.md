@@ -1,0 +1,7 @@
+# Audit SEO et GEO — Nexrivium — 28 septembre 2026
+Site : https://nexrivium.com — média gaming PC anglophone avec affiliation. GEO signifie ici visibilité et citabilité dans les réponses génératives, pas ciblage géographique des offres.
+Périmètre : HTML public des 55 URL du sitemap, 23 URL supplémentaires issues de llms.txt ou de sondes, robots.txt, llms.txt, code local des gabarits, échantillon éditorial approfondi. Aucune modification du site.
+Le dossier local du 26 septembre sert de contexte historique, pas de mesure actuelle. Aucun profil de marque actif trouvé au chemin standard ; contexte déduit du site. Résultats bruts horodatés dans crawl.json ; reproduction avec crawl.mjs depuis la racine du projet.
+Limites : pas de nouveaux exports Search Console/GA4, de backlinks, de logs robots ni de mesures Core Web Vitals. Le crawl HTTP ne remplace pas un rendu mobile, un test de résultats enrichis ou la validation d’indexation. Les liens externes et médias ne sont pas tous testés. Pas de mesure de citations réelles dans les assistants.
+Contexte algorithme : le tableau Google consulté indique la September 2026 spam update active depuis le 24 septembre. Ce n’est pas une core update. Ne pas attribuer une variation récente au site sans séries comparables ; attendre la fin du déploiement et une période de stabilisation avant conclusions de classement. Les erreurs factuelles et techniques confirmées peuvent être corrigées maintenant.
+Source : https://status.search.google.com/

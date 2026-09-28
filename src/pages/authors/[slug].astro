@@ -1,0 +1,29 @@
+---
+import { env } from 'cloudflare:workers';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { serializeJsonLd } from '../../lib/util';
+const author = await env.DB.prepare('SELECT id, slug, name FROM authors WHERE slug=?')
+  .bind(Astro.params.slug).first<{ id: number; slug: string; name: string }>();
+if (!author) return Astro.rewrite('/404');
+const { results: articles } = await env.DB.prepare(
+  `SELECT a.title, a.slug, c.slug AS category FROM articles a
+   JOIN categories c ON c.id=a.category_id
+   WHERE a.author_id=? AND a.draft=0 AND a.noindex=0 ORDER BY a.published_at DESC, a.id DESC`
+).bind(author.id).all<{ title: string; slug: string; category: string }>();
+const url = new URL(`/authors/${encodeURIComponent(author.slug)}`, Astro.site).href;
+const schema = { '@context': 'https://schema.org', '@type': 'ProfilePage', url,
+  mainEntity: { '@type': 'Person', '@id': `${url}#person`, name: author.name, url } };
+---
+<BaseLayout title={`${author.name} — Contributor | Nexrivium`} description={`Browse PC gaming and hardware articles credited to ${author.name} on Nexrivium, with links to our editorial standards and review methodology.`} noindex={articles.length === 0}>
+  <div slot="jsonld" set:html={`<script type="application/ld+json">${serializeJsonLd(schema)}</script>`} />
+  <div class="article-wrap"><div class="container">
+    <main class="prose" style="max-width:800px;margin:0 auto;padding:48px 0">
+      <h1>{author.name}</h1>
+      <p>This page collects PC gaming and hardware articles credited to {author.name} at Nexrivium.</p>
+      <p>For the scope and evidence of each article, check its sources and <a href="/review-methodology">our review methodology</a>. See also our <a href="/editorial-policy">editorial policy</a>.</p>
+      <h2>Published articles</h2>
+      <ul>{articles.map(article => <li><a href={`/${article.category}/${article.slug}`}>{article.title}</a></li>)}</ul>
+      <p>To request a correction, <a href="/legal-notice#contact">contact the editorial team</a> and include the article URL.</p>
+    </main>
+  </div></div>
+</BaseLayout>

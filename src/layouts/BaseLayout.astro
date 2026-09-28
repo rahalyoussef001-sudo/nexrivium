@@ -1,0 +1,475 @@
+---
+import '../styles/styles-v2.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ConsentBanner from '../components/ConsentBanner.astro';
+import SponsoredPopup from '../components/SponsoredPopup.astro';
+import { env } from 'cloudflare:workers';
+
+const db = (env as any).DB as D1Database | undefined;
+let customAccentColor = '#03A9F4';
+let customCss = '';
+let announcementBar: { active: boolean; text: string; link?: string; glow?: boolean } | null = null;
+let configuredGtmId = (env as any).GTM_ID as string | undefined;
+let configuredGa4Id: string | undefined = undefined;
+
+if (db) {
+  try {
+    const themeRow = await db.prepare('SELECT value FROM site_settings WHERE key = "theme_settings"').first<{ value: string }>();
+    if (themeRow) {
+      const parsed = JSON.parse(themeRow.value);
+      if (parsed.accent_color) customAccentColor = parsed.accent_color;
+      if (parsed.custom_css) customCss = parsed.custom_css;
+    }
+    const hpRow = await db.prepare('SELECT value FROM site_settings WHERE key = "homepage_config"').first<{ value: string }>();
+    if (hpRow) {
+      const parsedHp = JSON.parse(hpRow.value);
+      if (parsedHp.announcement_bar && parsedHp.announcement_bar.active && parsedHp.announcement_bar.text) {
+        announcementBar = parsedHp.announcement_bar;
+      }
+    }
+    const analyticsRow = await db.prepare('SELECT value FROM site_settings WHERE key = "analytics_settings"').first<{ value: string }>();
+    if (analyticsRow) {
+      const parsedAnalytics = JSON.parse(analyticsRow.value);
+      if (parsedAnalytics.gtm_id) configuredGtmId = parsedAnalytics.gtm_id;
+      if (parsedAnalytics.ga4_id) configuredGa4Id = parsedAnalytics.ga4_id;
+    }
+  } catch (e) {
+    // Fail-safe default
+  }
+}
+
+const GTM_ID = configuredGtmId && configuredGtmId !== 'GTM-XXXXXXX' ? configuredGtmId : undefined;
+const isGTM = !!GTM_ID && GTM_ID.startsWith('GTM-');
+const isDirectGA4 = !!GTM_ID && GTM_ID.startsWith('G-');
+const ga4Id = (configuredGa4Id && configuredGa4Id.startsWith('G-')) ? configuredGa4Id : (isDirectGA4 ? GTM_ID : undefined);
+const isGA4 = !!ga4Id;
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: string;
+  canonical?: string;
+  image?: string;
+  type?: string;
+  noindex?: boolean;
+  nofollow?: boolean;
+  bodyStyle?: string;
+  articlePublished?: string;
+  articleModified?: string;
+  author?: string;
+  lcpPreload?: string;
+}
+const {
+  title,
+  description = 'Nexrivium — Discover & Play Premium Desktop PC Games. Hardware benchmarks, tier lists, and verified client access.',
+  active = '',
+  canonical,
+  image,
+  type = 'website',
+  noindex = false,
+  nofollow = false,
+  bodyStyle,
+  articlePublished,
+  articleModified,
+  author,
+  lcpPreload,
+} = Astro.props;
+
+const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site || 'https://nexrivium.com').href;
+const ogImage = image ? new URL(image, Astro.site || 'https://nexrivium.com').href : 'https://nexrivium.com/assets/logo.png';
+const siteHref = Astro.site?.href ?? 'https://nexrivium.com/';
+
+// JSON-LD site (Organization + WebSite + SearchAction) — SEO/GEO (Invisible to public)
+const siteJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${siteHref}#org`,
+      name: 'Nexrivium',
+      url: siteHref,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteHref}assets/logo.png`,
+        width: 512,
+        height: 512,
+      },
+      sameAs: [
+        'https://x.com/Nexrivium',
+        'https://youtube.com/@Nexrivium',
+        'https://reddit.com/r/Nexrivium',
+      ],
+      description: 'Independent PC gaming discovery portal, hardware benchmarks, and latency intelligence hub.',
+      knowsAbout: [
+        'PC Gaming',
+        'Hardware Benchmarks',
+        'RTX 50-Series Graphics Cards',
+        'Display Latency & 8000Hz Mice',
+        'Unreal Engine 5 Optimization',
+        'Live-Service Action RPGs',
+      ],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteHref}#website`,
+      url: siteHref,
+      name: 'Nexrivium',
+      description: 'Discover & Play Premium Desktop PC Games. Hardware benchmarks, tier lists, and verified client access.',
+      inLanguage: 'en-US',
+      publisher: { '@id': `${siteHref}#org` },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${siteHref}search?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
+  ],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {(noindex || nofollow) && <meta name="robots" content={`${noindex ? 'noindex' : 'index'}, ${nofollow ? 'nofollow' : 'follow'}`} />}
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta property="og:site_name" content="Nexrivium" />
+    {type === 'article' && articlePublished && <meta property="article:published_time" content={articlePublished} />}
+    {type === 'article' && articleModified && <meta property="article:modified_time" content={articleModified} />}
+    {type === 'article' && author && <meta property="article:author" content={author} />}
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+
+    <!-- Google Search Console & Theme -->
+    <meta name="google-site-verification" content="googled8b5437fe023dca5" />
+    <meta name="theme-color" content={customAccentColor} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+
+    <!-- LCP Image Preload (Homepage / Key Landing) -->
+    {lcpPreload && (
+      <link rel="preload" as="image" href={lcpPreload} type="image/webp" fetchpriority="high" />
+    )}
+
+    <!-- Google Fonts (Non-Render Blocking) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      media="print"
+      onload="this.setAttribute('media','all')"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      />
+    </noscript>
+
+    <!-- Dynamic Theme & Custom CSS Override -->
+    <style is:inline set:html={`
+      :root {
+        --accent: ${customAccentColor} !important;
+        --accent-hover: ${customAccentColor} !important;
+        --volt: ${customAccentColor} !important;
+      }
+      .global-hud-ticker {
+        background: #080b11;
+        border-bottom: 1px solid var(--line, #1c2333);
+        padding: 8px 0;
+        font-family: var(--font-mono, monospace);
+        font-size: 0.8rem;
+        letter-spacing: 0.05em;
+        color: var(--text-secondary, #94a3b8);
+        position: relative;
+        z-index: 40;
+      }
+      .ticker-flex {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .ticker-beacon {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent, #03A9F4);
+        box-shadow: 0 0 8px var(--accent, #03A9F4);
+        display: inline-block;
+        animation: pulseTicker 2s infinite ease-in-out;
+      }
+      @keyframes pulseTicker {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.4; transform: scale(1.3); }
+      }
+      .ticker-link {
+        color: var(--accent, #03A9F4);
+        font-weight: 600;
+        text-decoration: none;
+        margin-left: 6px;
+      }
+      .ticker-link:hover {
+        text-decoration: underline;
+      }
+      ${customCss}
+    `} />
+
+    <!-- Google Consent Mode v2 (Default Denied prior to user choice) -->
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      var savedConsent = null;
+      try { savedConsent = localStorage.getItem('rp-consent'); } catch(e){}
+      gtag('consent', 'default', {
+        'ad_storage': savedConsent === 'granted' ? 'granted' : 'denied',
+        'analytics_storage': savedConsent === 'granted' ? 'granted' : 'denied',
+        'ad_user_data': savedConsent === 'granted' ? 'granted' : 'denied',
+        'ad_personalization': savedConsent === 'granted' ? 'granted' : 'denied',
+        'wait_for_update': 500
+      });
+    </script>
+
+    <!-- Google Analytics 4 (GA4) -->
+    {isGA4 && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}></script>
+        <script is:inline define:vars={{ ga4Id }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', ga4Id);
+        </script>
+      </>
+    )}
+
+    <!-- Google Tag Manager (si configuré) -->
+    {isGTM && (
+      <script is:inline define:vars={{ GTM_ID }}>
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer',GTM_ID);
+      </script>
+    )}
+
+    <!-- DataLayer Page Initialization & Outbound Offer Click Listener (go2offer) -->
+    <script is:inline define:vars={{ hasGtm: isGTM }}>
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: 'page_meta',
+        page_path: window.location.pathname,
+        page_title: document.title,
+        page_location: window.location.href
+      });
+
+      // Automatically ensure affiliate offer links open in a new tab with noopener sponsored
+      function sanitizeOfferLinks() {
+        try {
+          var attributionKeys = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+          var current = new URL(window.location.href);
+          var consent = null;
+          try { consent = localStorage.getItem('rp-consent'); } catch(e) {}
+          if (consent === 'granted') {
+            var stored = {};
+            try { stored = JSON.parse(sessionStorage.getItem('nx-attribution') || '{}'); } catch(e) {}
+            attributionKeys.forEach(function(key) { if (current.searchParams.get(key)) stored[key] = current.searchParams.get(key); });
+            try { sessionStorage.setItem('nx-attribution', JSON.stringify(stored)); } catch(e) {}
+          }
+          var links = document.querySelectorAll('a[href*="/go/"], a[data-offer-id], a[data-tracking-slug], a[href*="afb.nexrivium.com"], a[href*="afb.nexirivium.com"], a.btn-download');
+          for (var i = 0; i < links.length; i++) {
+            var a = links[i];
+            if (!a.getAttribute('target')) a.setAttribute('target', '_blank');
+            var rel = new Set((a.getAttribute('rel') || '').split(/\s+/).filter(Boolean));
+            ['noopener', 'sponsored', 'nofollow'].forEach(function(value) { rel.add(value); });
+            a.setAttribute('rel', Array.from(rel).join(' '));
+            if (consent === 'granted' && a.href && a.href.indexOf(window.location.origin + '/go/') === 0) {
+              try {
+                var targetUrl = new URL(a.href);
+                var saved = JSON.parse(sessionStorage.getItem('nx-attribution') || '{}');
+                attributionKeys.forEach(function(key) { if (saved[key] && !targetUrl.searchParams.has(key)) targetUrl.searchParams.set(key, saved[key]); });
+                a.href = targetUrl.toString();
+              } catch(e) {}
+            }
+          }
+        } catch(e) {}
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', sanitizeOfferLinks);
+      } else {
+        sanitizeOfferLinks();
+      }
+      window.addEventListener('rp-consent-updated', sanitizeOfferLinks);
+
+      var lastOfferClick = { key: '', at: 0 };
+      document.addEventListener('click', function(e) {
+        var target = e.target;
+        var link = target && target.closest 
+          ? target.closest('a[href*="/go/"], a[data-offer-id], a[data-tracking-slug], a[href*="afb.nexrivium.com"], a[href*="afb.nexirivium.com"], a.btn-download') 
+          : null;
+        if (link) {
+          var href = link.getAttribute('href') || '';
+          var clickKey = href + '|' + window.location.pathname;
+          var clickNow = Date.now();
+          if (lastOfferClick.key === clickKey && clickNow - lastOfferClick.at < 1200) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            return;
+          }
+          lastOfferClick = { key: clickKey, at: clickNow };
+          var slugMatch = href.match(/\/go\/([a-zA-Z0-9_-]+)/);
+          var slug = slugMatch ? slugMatch[1] : (link.getAttribute('data-tracking-slug') || '');
+          var offerId = link.getAttribute('data-offer-id') || slug || 'generic_offer';
+          var rawText = (link.getAttribute('data-game-name') || link.innerText || '').replace(/[\r\n\t]+/g, ' ').replace(/[↗▶→⚡🚀🎮]+/g, '').trim();
+          var offerName = rawText || slug || 'Unknown Offer';
+          var placement = link.getAttribute('data-placement') || 
+                          (link.closest('.sponsored-banner-slot') ? 'sponsored_banner' : 
+                          (link.closest('#sponsored-popup-modal') ? 'sponsored_popup' : 
+                          (link.closest('.hero-carousel-container') ? 'hero_cta' :
+                          (link.closest('.ad-slot') ? 'ad_slot' : 'content_link'))));
+
+          // Ensure outbound link opens in a new tab so page unload never kills tracking
+          if (!link.getAttribute('target')) {
+            link.setAttribute('target', '_blank');
+            link.setAttribute('rel', 'noopener sponsored nofollow');
+          }
+
+          var eventId = 'nx-' + (window.crypto && typeof window.crypto.randomUUID === 'function'
+            ? window.crypto.randomUUID()
+            : String(clickNow) + '-' + Math.random().toString(36).slice(2, 12));
+
+          var eventPayload = {
+            event_id: eventId,
+            offer_slug: slug,
+            offer_id: offerId,
+            offer_name: offerName,
+            offer_url: href,
+            placement: placement,
+            page_path: window.location.pathname,
+            page_title: document.title,
+            timestamp: new Date().toISOString()
+          };
+
+          // 1. GTM DataLayer Custom Event: go2offer only
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push(Object.assign({ event: 'go2offer' }, eventPayload));
+
+          // 2. Direct Google Analytics (GA4) / Google Tag via sendBeacon
+          if (!hasGtm && typeof window.gtag === 'function') {
+            window.gtag('event', 'go2offer', {
+              event_category: 'Affiliate Conversion',
+              event_label: offerName,
+              offer_id: offerId,
+              offer_slug: slug,
+              offer_name: offerName,
+              offer_url: href,
+              placement: placement,
+              page_path: window.location.pathname,
+              transport_type: 'beacon'
+            });
+          }
+
+          // 3. Meta Pixel client-side Custom Event
+          if (!hasGtm && typeof window.fbq === 'function') {
+            try {
+              window.fbq('trackCustom', 'go2offer', {
+                content_name: offerName,
+                offer_slug: slug,
+                offer_id: offerId,
+                placement: placement
+              });
+            } catch(fbErr) {}
+          }
+
+          // 4. MGID Sensor action trigger
+          if (!hasGtm) try {
+            window.MgSensorInvoke = window.MgSensorInvoke || [];
+            window.MgSensorInvoke.push(["go2offer"]);
+            window.MgSensorData = window.MgSensorData || [];
+            window.MgSensorData.push({ cid: 951203, action: "go2offer" });
+          } catch(mgErr) {}
+
+          // 5. Microsoft Clarity Event Tagging
+          if (!hasGtm) try {
+            if (typeof window.clarity === 'function') {
+              window.clarity('event', 'go2offer');
+              window.clarity('set', 'offer_name', offerName);
+              window.clarity('set', 'offer_slug', slug);
+              window.clarity('set', 'placement', placement);
+            }
+          } catch(clErr) {}
+
+          console.log('[Analytics] Dispatched go2offer event:', eventPayload);
+
+          // If navigation is occurring in same tab, delay slightly to guarantee HTTP beacons flush
+          if (link.target !== '_blank' && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+            e.preventDefault();
+            setTimeout(function() {
+              window.location.href = href;
+            }, 150);
+          }
+        }
+      });
+    </script>
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json" set:html={JSON.stringify(siteJsonLd)} />
+    <slot name="jsonld" />
+  </head>
+  <body style={bodyStyle}>
+    <!-- GTM noscript -->
+    {isGTM && (
+      <noscript>
+        <iframe
+          src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+          height="0"
+          width="0"
+          style="display:none;visibility:hidden"
+        ></iframe>
+      </noscript>
+    )}
+
+    {announcementBar && (
+      <div class="global-hud-ticker">
+        <div class="container ticker-flex">
+          <span class="ticker-beacon"></span>
+          <span class="ticker-text">{announcementBar.text}</span>
+          {announcementBar.link && <a href={announcementBar.link} class="ticker-link">ACCÉDER ↗</a>}
+        </div>
+      </div>
+    )}
+
+    <Header active={active} />
+    <slot />
+    <Footer />
+    <SponsoredPopup
+      isHome={active === '' || Astro.url.pathname === '/'}
+      currentCategory={Astro.params.category}
+      currentSlug={Astro.params.slug}
+    />
+    <ConsentBanner />
+  </body>
+</html>

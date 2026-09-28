@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexrivium — Control Center</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Ambient Overlays -->
+  <div class="bg-grid"></div>
+  <div class="ambient-glow-1"></div>
+
+  <!-- Command HUD Header Topbar -->
+  <header class="admin-topbar">
+    <div class="admin-topbar-inner">
+      <!-- Brand Logo & HUD Badge -->
+      <a href="/" class="admin-topbar-logo" title="Nexrivium Home">
+        <img src="assets/logo.png?v=2" alt="Nexrivium Logo">
+        <span class="admin-hud-badge">
+          <span class="admin-hud-dot"></span>
+          Admin Console
+        </span>
+      </a>
+
+      <!-- Action Utilities & Site Access -->
+      <div class="admin-topbar-actions">
+        <!-- Access Public Site Button (Command HUD Style) -->
+        <a href="/" class="admin-hud-site-btn" target="_blank" rel="noopener" title="Open live public website">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span>Access Public Site</span>
+          <span class="hud-arrow-glyph">↗</span>
+        </a>
+
+        <!-- Language Selector -->
+        <div class="lang-selector-container">
+          <button class="lang-btn" id="lang-btn" aria-label="Select Language">
+            🌐 <span id="current-lang">English</span> <span style="font-size: 8px;">▼</span>
+          </button>
+          <div class="lang-dropdown">
+            <a href="#" data-lang="en">English</a>
+            <a href="#" data-lang="fr">Français</a>
+            <a href="#" data-lang="es">Español</a>
+            <a href="#" data-lang="de">Deutsch</a>
+            <a href="#" data-lang="it">Italiano</a>
+            <a href="#" data-lang="ar">العربية</a>
+            <a href="#" data-lang="pt">Português</a>
+            <a href="#" data-lang="ja">日本語</a>
+            <a href="#" data-lang="ko">한국어</a>
+          </div>
+        </div>
+
+        <!-- Lock Console Button -->
+        <button class="admin-hud-lock-btn" id="admin-lock-btn" title="Lock Console">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Lock Console</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Admin Login Overlay (Command HUD Security Gate) -->
+  <div id="admin-login-overlay" class="admin-login-overlay">
+    <div class="login-card hud-security-gate">
+      <!-- Security Status Badge -->
+      <div class="login-security-tag">
+        <span class="security-dot"></span>
+        RESTRICTED ACCESS · LEVEL 4 GATEWAY
+      </div>
+
+      <!-- Centered Logo -->
+      <div class="login-logo">
+        <img src="assets/logo.png?v=2" alt="Nexrivium Logo">
+      </div>
+
+      <h2>Administration Gateway</h2>
+      <p>Enter cryptographic administrator credentials to decrypt console controls.</p>
+      
+      <form id="admin-login-form">
+        <div class="form-group" style="margin-bottom: 0;">
+          <div class="login-input-wrapper">
+            <span class="input-lock-glyph">🔒</span>
+            <input type="password" id="admin-password-input" class="form-control hud-login-input" placeholder="••••••••" required autocomplete="current-password" autofocus>
+          </div>
+        </div>
+        <div id="login-error-msg" class="login-error-msg"></div>
+        <button type="submit" class="hud-login-submit-btn" id="admin-unlock-btn">
+          <span>Unlock Console</span>
+          <span class="submit-arrow">➔</span>
+        </button>
+      </form>
+
+      <!-- Micro Security HUD Details -->
+      <div class="login-footer-security">
+        <span>256-BIT SHA ENCRYPTED</span>
+        <span class="hud-sep">·</span>
+        <span>NODE: CLOUDFLARE EDGE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Main Layout -->
+  <div class="admin-layout blurred">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-header">
+        <span class="admin-sidebar-tag">Control Console</span>
+      </div>
+      <button class="admin-menu-btn active" data-tab="overview">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+          <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+          <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+        </svg>
+        <span class="menu-label">Dashboard Overview</span>
+      </button>
+
+      <button class="admin-menu-btn" data-tab="analytics" id="sidebar-tab-analytics">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span class="menu-label">Analytics (GA4)</span>
+        <span id="ga4-live-badge" class="menu-badge badge-cyan" style="border-radius:4px; font-size:10px;">API</span>
+      </button>
+
+      <button class="admin-menu-btn" data-tab="tracking" id="sidebar-tab-tracking">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="2" x2="12" y2="6"></line>
+          <line x1="12" y1="18" x2="12" y2="22"></line>
+          <line x1="2" y1="12" x2="6" y2="12"></line>
+          <line x1="18" y1="12" x2="22" y2="12"></line>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <span class="menu-label">Tracking, GTM &amp; S2S</span>
+        <span id="tracking-live-badge" class="menu-badge badge-emerald" style="border-radius:4px; font-size:10px;">LIVE</span>
+      </button>
+
+      <button class="admin-menu-btn" data-tab="offers" id="sidebar-tab-offers">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="3"></rect>
+          <path d="M6 12h4m-2-2v4m7-1h.01m2 2h.01"></path>
+        </svg>
+        <span class="menu-label">Offers &amp; Games</span>
+      </button>
+
+      <button class="admin-menu-btn" data-tab="seo" id="sidebar-tab-seo">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          <path d="M11 8v6m-3-3h6"></path>
+        </svg>
+        <span class="menu-label">SEO Health &amp; Audit</span>
+      </button>
+
+      <button class="admin-menu-btn" data-tab="comments" id="sidebar-tab-comments">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span class="menu-label">Comments Moderation</span>
+        <span id="pending-comments-badge" class="menu-badge">2</span>
+      </button>
+
+      <button class="admin-menu-btn" data-tab="speed" id="sidebar-tab-speed">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        <span class="menu-label">Speed &amp; Performance</span>
+      </button>
+
+      <button class="admin-menu-btn" data-tab="permissions">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span class="menu-label">Reviewer Permissions</span>
+      </button>
+
+      <button class="admin-menu-btn" data-tab="banners">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span class="menu-label">Banners &amp; Pop-ups</span>
+      </button>
+
+      <button class="admin-menu-btn" data-tab="leads" id="sidebar-tab-leads">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+          <polyline points="22,6 12,13 2,6"></polyline>
+        </svg>
+        <span class="menu-label">Email Leads &amp; CSV</span>
+      </button>
+
+      <button class="admin-menu-btn" data-tab="design" id="sidebar-tab-design">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+          <path d="M2 12h20"></path>
+        </svg>
+        <span class="menu-label">Design &amp; Homepage</span>
+      </button>
+
+      <button class="admin-menu-btn" data-tab="mcp" id="sidebar-tab-mcp">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+          <rect x="9" y="9" width="6" height="6"></rect>
+          <line x1="9" y1="1" x2="9" y2="4"></line>
+          <line x1="15" y1="1" x2="15" y2="4"></line>
+          <line x1="9" y1="20" x2="9" y2="23"></line>
+          <line x1="15" y1="20" x2="15" y2="23"></line>
+        </svg>
+        <span class="menu-label">MCP &amp; API Keys</span>
+        <span id="mcp-keys-badge" class="menu-badge" style="background:#03A9F4; color:#07080b; font-weight:700;">0</span>
+      </button>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+
+      <section class="admin-section active" id="section-overview">
+        <div class="admin-header">
+          <div>
+            <h1>Dashboard Overview</h1>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Real-time conversions tracking and campaign optimization</p>
+          </div>
+          <!-- Network Sync Actions -->
+          <div style="display:flex; align-items:center; gap:16px;">
+            <div style="font-size:12.5px; color:var(--text-muted); display:flex; align-items:center; gap:8px;">
+              <span class="region-dot" id="afbooster-status-dot"></span>
+              <span id="afbooster-status-text">Network API Connected</span>
+            </div>
+            <button class="btn btn-cyan btn-download" id="sync-network-btn">🔄 Sync Network</button>
+          </div>
+        </div>
+
+        <!-- Local Control Center Architecture Notice -->
+        <div style="background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 10px; padding: 12px 18px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text-muted, #94a3b8);">
+          <span style="font-size: 20px;">ℹ️</span>
+          <div>
+            <strong style="color: var(--accent-cyan, #00f0ff);">Local Preview Mode:</strong> This console operates in local-state preview mode. Production articles, search index, and database records are deployed and served globally on Cloudflare Workers and D1 database via the <code style="color:#00f0ff;">site/</code> Astro application.
+          </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="admin-stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total Clicks</span>
+            <span class="stat-value" id="stat-clicks">12,480 <span>+8.2%</span></span>
+            <span class="stat-sub">Partner campaign click events (7 days)</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Active Campaigns</span>
+            <span class="stat-value" id="stat-campaigns">8</span>
+            <span class="stat-sub">Promoted offers and integrations</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Earnings</span>
+            <span class="stat-value" id="stat-earnings">$3,420.50 <span>+14.5%</span></span>
+            <span class="stat-sub">Estimated revenue from conversions</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Avg. Conversion</span>
+            <span class="stat-value" id="stat-conversion">18.5%</span>
+            <span class="stat-sub">Click-to-install success ratio</span>
+          </div>
+        </div>
+
+        <!-- Chart Grid -->
+        <div class="admin-grid-2col">
+          <!-- Click Traffic Analytics Chart -->
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span>Traffic & Earnings Analytics</span>
+              <span style="font-size:11px; color:var(--text-muted); font-weight:normal;">Last 7 Days</span>
+            </div>
+            <div style="height:220px; position:relative;">
+              <svg viewBox="0 0 500 200" style="width:100%; height:100%; overflow:visible;">
+                <!-- Grid Lines -->
+                <line x1="0" y1="40" x2="500" y2="40" stroke="var(--border-color)" stroke-width="1"></line>
+                <line x1="0" y1="90" x2="500" y2="90" stroke="var(--border-color)" stroke-width="1"></line>
+                <line x1="0" y1="140" x2="500" y2="140" stroke="var(--border-color)" stroke-width="1"></line>
+                <!-- Line Chart Paths -->
+                <path d="M 0 160 Q 80 120 160 140 T 320 80 T 500 50" class="chart-path-revenue"></path>
+                <path d="M 0 180 Q 80 150 160 160 T 320 120 T 500 90" class="chart-path-clicks"></path>
+                <!-- Chart Dots -->
+                <circle cx="500" cy="50" r="5" fill="var(--accent-cyan)"></circle>
+                <circle cx="500" cy="90" r="4" fill="var(--accent-purple)"></circle>
+              </svg>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:16px; font-size:11px; color:var(--text-muted);">
+              <span>Monday</span>
+              <span>Wednesday</span>
+              <span>Friday</span>
+              <span>Today (Sunday)</span>
+            </div>
+          </div>
+
+          <!-- Recent conversions log -->
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span>Recent Conversions Log</span>
+              <span style="font-size:11px; color:var(--accent-emerald); font-weight:bold;">Live Logs</span>
+            </div>
+            <div class="log-list" id="conversion-logs">
+              <!-- Rendered via script.js -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Google Analytics 4 Telemetry by Date -->
+      <section class="admin-section" id="section-analytics">
+        <div class="admin-header">
+          <div>
+            <h1>Google Analytics 4 — Suivi &amp; Télémétrie par Date</h1>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Rapports officiels GA4 en direct via Service Account (Property ID: 553024370) · Analyse des visiteurs, sessions, pages vues et clics go2offer</p>
+          </div>
+          <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <div class="range-btn-group" id="ga4-range-selector">
+              <button type="button" class="range-btn" data-range="today">Aujourd'hui</button>
+              <button type="button" class="range-btn" data-range="yesterday">Hier</button>
+              <button type="button" class="range-btn" data-range="7d">7 Jours</button>
+              <button type="button" class="range-btn" data-range="14d">14 Jours</button>
+              <button type="button" class="range-btn active" data-range="30d">30 Jours</button>
+              <button type="button" class="range-btn" data-range="90d">90 Jours</button>
+            </div>
+            <button type="button" class="btn btn-cyan action-btn-sm" id="btn-refresh-ga4">
+              <span id="ga4-refresh-icon">🔄</span> <span>Rafraîchir</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Connection Status & Real-time banner -->
+        <div style="background: rgba(3, 169, 244, 0.06); border: 1px solid rgba(3, 169, 244, 0.25); border-radius: 8px; padding: 12px 18px; margin-bottom: 20px; display: flex; justify-content:space-between; align-items: center; flex-wrap:wrap; gap: 12px; font-size: 13px;">
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <span class="hud-badge-pulse">
+              <span class="hud-pulse-dot"></span>
+              API GA4 CONNECTÉE
+            </span>
+            <span style="color:var(--text-muted);">Propriété: <strong style="color:#ffffff; font-family:'JetBrains Mono', monospace;">553024370 (Nexrivium)</strong></span>
+            <span style="color:var(--text-muted);">· Mesure: <strong style="color:var(--accent-cyan); font-family:'JetBrains Mono', monospace;">G-NY73X4NS13</strong></span>
+            <span style="color:var(--text-muted);">· GTM: <strong style="color:#ffffff; font-family:'JetBrains Mono', monospace;">GTM-TRDBBK2X</strong></span>
+          </div>
+          <div style="display:flex; align-items:center; gap:16px; font-size:12px; color:var(--text-muted);">
+            <div>En direct (30 min): <strong id="ga4-stat-realtime" style="color:var(--accent-emerald); font-size:14px; font-family:'JetBrains Mono', monospace;">0</strong></div>
+            <div>Dernière synchro: <span id="ga4-last-sync-time" style="font-family:'JetBrains Mono', monospace;">À l'instant</span></div>
+          </div>
+        </div>
+
+        <!-- Real-Time Telemetry Stats Grid -->
+        <div class="admin-stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Visiteurs Uniques (Users)</span>
+            <span class="stat-value" id="ga4-stat-users">0</span>
+            <span class="stat-sub" id="ga4-sub-users">Utilisateurs actifs sur la période</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Sessions Totales</span>
+            <span class="stat-value" id="ga4-stat-sessions">0</span>
+            <span class="stat-sub" id="ga4-sub-sessions">Visites enregistrées sur le site</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Pages Vues (Pageviews)</span>
+            <span class="stat-value" id="ga4-stat-pageviews" style="color:var(--accent-cyan);">0</span>
+            <span class="stat-sub" id="ga4-sub-pps">0.00 pages consultées / session</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Clics go2offer</span>
+            <span class="stat-value" id="ga4-stat-go2offer" style="color:var(--accent-emerald);">0</span>
+            <span class="stat-sub" id="ga4-sub-cr">Clics par session: 0.00%</span>
+          </div>
+        </div>
+
+        <!-- Main Card: Tableau Analytics par Date -->
+        <div class="admin-card" style="margin-bottom: 24px;">
+          <div class="admin-card-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <span>📅 Performance Détaillée par Date</span>
+              <p style="font-size:12px; color:var(--text-muted); margin-top:2px; font-family:'Inter', sans-serif; text-transform:none;">
+                Historique jour par jour synchronisé en direct avec Google Analytics Data API
+              </p>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <input type="text" id="ga4-table-search" placeholder="Filtrer une date..." class="form-control" style="width:180px; padding:6px 12px; font-size:12px;">
+              <button type="button" class="btn btn-secondary action-btn-sm" id="btn-export-ga4-csv">📥 Exporter CSV</button>
+            </div>
+          </div>
+
+          <div class="table-responsive" style="margin-top:14px; max-height: 520px;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Jour</th>
+                  <th style="text-align:right;">Visiteurs (Users)</th>
+                  <th style="text-align:right;">Sessions</th>
+                  <th style="text-align:right;">Pages Vues</th>
+                  <th style="text-align:right;">Pages / Session</th>
+                  <th style="text-align:right;">Clics go2offer</th>
+                  <th style="text-align:right;">Taux Conversion</th>
+                  <th style="text-align:right;">Total Événements</th>
+                </tr>
+              </thead>
+              <tbody id="ga4-daily-tbody">
+                <tr>
+                  <td colspan="9" style="text-align:center; color:var(--text-muted); padding:32px;">
+                    Chargement des données Analytics...
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot id="ga4-daily-tfoot" style="background:#141924; font-weight:700; border-top:2px solid #232a38;">
+                <!-- Totals row rendered by JS -->
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2-Col Grid: Top Pages & Device Distribution -->
+        <div class="admin-grid-2col">
+          <!-- Top Pages Visited -->
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span>📄 Top Pages les Plus Consultées</span>
+              <span class="badge badge-cyan" id="ga4-top-pages-count">Top 10</span>
+            </div>
+            <div class="table-responsive" style="max-height: 320px; margin-top:10px;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Chemin de Page (URL)</th>
+                    <th style="text-align:right;">Pages Vues</th>
+                    <th style="text-align:right;">Visiteurs</th>
+                  </tr>
+                </thead>
+                <tbody id="ga4-top-pages-tbody">
+                  <tr><td colspan="3" style="text-align:center; color:var(--text-muted); padding:20px;">Chargement...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Device Breakdown -->
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span>📱 Répartition par Appareil</span>
+              <span style="font-size:11px; color:var(--text-muted); font-family:'JetBrains Mono', monospace;">Sessions GA4</span>
+            </div>
+            <div id="ga4-devices-container" style="display:flex; flex-direction:column; gap:16px; margin-top:16px; padding:8px 0;">
+              <!-- Device bars rendered dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Tracking Engine, GTM & S2S Postback -->
+      <section class="admin-section" id="section-tracking">
+        <div class="admin-header">
+          <div>
+            <h1>Tracking Engine, GTM &amp; S2S Postback</h1>
+            <p>Real-time /go/ redirection engine, AFBooster click logs, S2S conversion reconciliation &amp; GTM dataLayer</p>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <button type="button" class="btn btn-secondary" id="btn-refresh-tracking">🔄 Refresh Stream</button>
+            <button type="button" class="btn btn-cyan" id="btn-open-create-link">+ New Tracking Link</button>
+          </div>
+        </div>
+
+        <!-- Real-Time Telemetry Stats Grid -->
+        <div class="admin-stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total Outbound Clicks</span>
+            <span class="stat-value" id="tracking-stat-clicks">0 <span>+0%</span></span>
+            <span class="stat-sub" id="tracking-stat-clicks-24h">0 clicks logged in last 24h</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">S2S Conversions</span>
+            <span class="stat-value" id="tracking-stat-convs" style="color:var(--accent-emerald);">0</span>
+            <span class="stat-sub" id="tracking-stat-convs-24h">0 validated in last 24h</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Affiliate Revenue</span>
+            <span class="stat-value" id="tracking-stat-revenue" style="color:var(--accent-cyan);">$0.00</span>
+            <span class="stat-sub" id="tracking-stat-revenue-24h">+$0.00 recorded today</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Conversion Rate</span>
+            <span class="stat-value" id="tracking-stat-cr">0.00%</span>
+            <span class="stat-sub">Click-to-install success ratio</span>
+          </div>
+        </div>
+
+        <!-- 1. GTM & AFBooster Integration 2-Col Grid -->
+        <div class="admin-grid-2col" style="margin-bottom: 24px;">
+          <!-- GTM Configuration Card -->
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span>Google Tag Manager &amp; GA4 Telemetry</span>
+              <span class="badge badge-cyan" id="gtm-active-badge">Active</span>
+            </div>
+            <p style="color:var(--text-muted); font-size:12.5px; margin-bottom:16px; line-height:1.5;">
+              All outbound <code style="color:var(--accent-cyan);">/go/*</code> redirects, sponsored banners, and ad units fire a <code style="color:var(--accent-emerald);">go2offer</code> event into <code style="color:var(--accent-cyan);">window.dataLayer</code> with offer slug, name, placement, and destination URL.
+            </p>
+            <div class="form-control-row" style="margin-bottom:14px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="gtm-container-id-input">GTM Container ID *</label>
+                <input type="text" id="gtm-container-id-input" class="form-control" placeholder="GTM-XXXXXXX" value="GTM-TRDBBK2X" style="font-family:'JetBrains Mono', monospace;">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="ga4-measurement-id-input">GA4 Measurement ID (Optional)</label>
+                <input type="text" id="ga4-measurement-id-input" class="form-control" placeholder="G-XXXXXXXXXX" value="G-NY73X4NS13" style="font-family:'JetBrains Mono', monospace;">
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <a href="/gtm-container-nexrivium.json" download="gtm-container-nexrivium.json" class="btn btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:11px;">
+                📦 <span>Download GTM Container JSON</span>
+              </a>
+              <button type="button" class="btn btn-cyan" id="btn-save-gtm-settings">Save GTM Settings</button>
+            </div>
+          </div>
+
+          <!-- AFBooster S2S Postback Card -->
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span>AFBooster S2S Postback Webhook</span>
+              <span class="badge badge-emerald">Edge Receiver Live</span>
+            </div>
+            <p style="color:var(--text-muted); font-size:12.5px; margin-bottom:12px; line-height:1.5;">
+              Paste this webhook into AFBooster or your affiliate network. Conversions reconcile in real time with Cloudflare D1.
+            </p>
+            <div style="display:flex; gap:8px; margin-bottom:14px;">
+              <input type="text" id="afbooster-postback-url-input" class="form-control" readonly value="https://nexrivium.com/api/postback/afbooster?click_id={sub1}&source=nxrv&payout={payout}&status={status}&offer_id={offer_id}&tx_id={transaction_id}" style="font-family:'JetBrains Mono', monospace; font-size:11px; background:#080a0f; color:var(--accent-cyan);">
+              <button type="button" class="btn btn-secondary action-btn-sm" id="btn-copy-postback-url" style="white-space:nowrap; padding:0 14px;">📋 Copy</button>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-muted); line-height:1.6; background:#080a0f; border:1px solid #1f2736; padding:10px 14px; border-radius:4px;">
+              <div>• <strong style="color:#ffffff;">{sub1}</strong> ➔ <span style="color:var(--accent-cyan);">click_id</span>: Unique click token (e.g. <code style="color:var(--accent-cyan);">nx_c_...</code>)</div>
+              <div>• <strong style="color:#ffffff;">source</strong> ➔ Nexrivium source marker: <code style="color:var(--accent-cyan);">nxrv</code></div>
+              <div>• <strong style="color:#ffffff;">{payout}</strong> ➔ <span style="color:var(--accent-emerald);">payout</span>: Commission earned ($ USD or € EUR)</div>
+              <div>• <strong style="color:#ffffff;">{status}</strong> ➔ <span style="color:var(--text-main);">status</span>: <code style="color:var(--accent-emerald);">approved</code>, <code style="color:#fbbf24;">pending</code>, <code style="color:#f87171;">rejected</code></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Live S2S Postback Simulator -->
+        <div class="admin-card" style="margin-bottom: 24px;">
+          <div class="admin-card-title">
+            <span>⚡ S2S Postback Simulation Console</span>
+            <span style="font-size:11px; color:var(--text-muted); font-family:'JetBrains Mono', monospace;">Instant D1 Reconcile</span>
+          </div>
+          <form id="postback-simulator-form" style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; gap:10px; align-items:flex-end;">
+              <div class="form-group" style="flex:1; margin-bottom:0;">
+                <label for="sim-click-id">Click ID (Generated on /go/*) *</label>
+                <input type="text" id="sim-click-id" class="form-control" placeholder="e.g. nx_c_1725..." required style="font-family:'JetBrains Mono', monospace; font-size:12px;">
+              </div>
+              <button type="button" class="btn btn-secondary" id="btn-use-latest-click" style="white-space:nowrap; height:42px;" title="Insert latest recorded click ID">Latest Click ID</button>
+            </div>
+            <div class="form-control-row">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="sim-payout">Commission Payout ($) *</label>
+                <input type="number" step="0.01" id="sim-payout" class="form-control" value="2.50">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="sim-status">Status *</label>
+                <select id="sim-status" class="form-control">
+                  <option value="approved">approved</option>
+                  <option value="pending">pending</option>
+                  <option value="rejected">rejected</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="sim-offer-id">Offer / Game Slug *</label>
+                <input type="text" id="sim-offer-id" class="form-control" value="nte">
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; border-top:1px solid #1f2736; padding-top:12px;">
+              <button type="submit" class="btn btn-cyan" id="btn-fire-sim-postback">⚡ Fire Test Postback</button>
+              <span id="sim-postback-result" style="font-size:12px; font-family:'JetBrains Mono', monospace; font-weight:700;"></span>
+            </div>
+          </form>
+        </div>
+
+        <!-- 3. Real-Time Click Stream & Conversions Stream -->
+        <div class="admin-grid-2col" style="margin-bottom: 24px;">
+          <!-- Click Logs Stream -->
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span>🎯 Outbound Click Stream (/go/*)</span>
+              <span class="badge badge-cyan">Live D1 Edge</span>
+            </div>
+            <div class="table-responsive" style="max-height: 380px;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Link / Offer</th>
+                    <th>Country</th>
+                    <th>Placement</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tracking-clicks-tbody">
+                  <tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">Loading click stream...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Conversions Stream -->
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span>💰 Verified Conversions Stream (S2S)</span>
+              <span class="badge badge-emerald">Postbacks Logged</span>
+            </div>
+            <div class="table-responsive" style="max-height: 380px;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Click ID</th>
+                    <th>Offer</th>
+                    <th>Payout</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tracking-convs-tbody">
+                  <tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">No conversions recorded yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. /go/ Tracking Links Management -->
+        <div class="admin-card">
+          <div class="admin-card-title">
+            <div>
+              <span>Internal Redirection Links Manager (/go/[slug])</span>
+              <p style="font-size:12px; color:var(--text-muted); margin-top:2px; text-transform:none; font-family:'Inter', sans-serif;">High-speed redirects using unique sub1 click IDs and source=nxrv for AFBooster</p>
+            </div>
+            <button type="button" class="btn btn-cyan action-btn-sm" id="btn-add-tracking-link-action">+ New Link</button>
+          </div>
+          <div class="table-responsive" style="margin-top:14px;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Nexrivium Route</th>
+                  <th>Game / Offer Name</th>
+                  <th>Partner Destination URL</th>
+                  <th>Clicks</th>
+                  <th>Conversions</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tracking-links-tbody">
+                <tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">Loading tracking links...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="section-offers">
+        <div class="admin-header">
+          <div>
+            <h1>Offers &amp; Games Manager</h1>
+            <p>Manage and synchronize affiliate gaming offers and campaigns with AFBooster and Cloudflare D1</p>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <button class="btn btn-cyan" id="btn-sync-afbooster" style="display:inline-flex; align-items:center; gap:8px;">
+              <span id="sync-spinner" style="display:none;">⏳</span>
+              <span id="sync-icon">🔄</span>
+              <span id="sync-btn-text">Sync AFBooster Offers</span>
+            </button>
+            <button class="btn btn-secondary" id="add-offer-btn">+ New Offer</button>
+          </div>
+        </div>
+
+        <!-- AFBooster MCP Sync Status & Filter Bar -->
+        <div style="background: rgba(14, 18, 26, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;">
+          <div style="display:flex; align-items:center; gap:16px;">
+            <div style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600;">
+              <span class="region-dot" id="offers-afb-dot" style="background:#10b981; box-shadow:0 0 8px #10b981;"></span>
+              <span id="offers-afb-status" style="color:#10b981;">AFBooster Edge API Connected</span>
+            </div>
+            <span style="color:rgba(255,255,255,0.2);">|</span>
+            <div id="afbooster-stats-pill" style="font-size:12.5px; color:var(--text-muted);">
+              23 offers available
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <label style="font-size:12px; color:var(--text-muted); margin:0;">GEO:</label>
+            <select id="filter-offer-geo" class="form-control" style="width:auto; padding:5px 10px; font-size:12px; height:auto;">
+              <option value="ALL">All Countries (ALL)</option>
+              <option value="FR">France (FR)</option>
+              <option value="US">United States (US)</option>
+              <option value="DE">Germany (DE)</option>
+              <option value="JP">Japan (JP)</option>
+              <option value="GB">United Kingdom (GB)</option>
+              <option value="KR">South Korea (KR)</option>
+            </select>
+            <select id="filter-offer-status" class="form-control" style="width:auto; padding:5px 10px; font-size:12px; height:auto;">
+              <option value="all">All Statuses</option>
+              <option value="active">🟢 Active Only</option>
+              <option value="paused">🔴 Paused / Archived</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Offers Table Grid -->
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Thumbnail</th>
+                <th>Campaign / Game</th>
+                <th>Status</th>
+                <th>Feed</th>
+                <th>Target GEOs</th>
+                <th>Payout</th>
+                <th>Tracking Route</th>
+                <th>Offer ID</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="offers-table-body">
+              <!-- Rendered dynamically via script.js -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-section" id="section-seo">
+        <div class="admin-header">
+          <div>
+            <h1>SEO Health & Content Freshness Audit</h1>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Monitor article SEO scores, schema validation, target keywords, and freshness status</p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-cyan" id="recheck-seo-btn">🔍 Run SEO Audit</button>
+          </div>
+        </div>
+
+        <div class="admin-stats-grid" style="margin-bottom:24px;">
+          <div class="stat-card">
+            <span class="stat-label">Total Indexable Articles</span>
+            <span class="stat-value">26 <span>100% Active</span></span>
+            <span class="stat-sub">Valid canonical URLs & sitemap XML</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Average SEO Score</span>
+            <span class="stat-value" style="color:var(--accent-emerald);">95.4 / 100</span>
+            <span class="stat-sub">E-E-A-T & Schema JSON-LD Compliant</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Fresh Articles (2026)</span>
+            <span class="stat-value" style="color:var(--accent-cyan);">22</span>
+            <span class="stat-sub">Updated within last 90 days</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">SERP Top 3 Rankings</span>
+            <span class="stat-value" style="color:#fbbf24;">18 Keywords</span>
+            <span class="stat-sub">Estimated Google Search Rank</span>
+          </div>
+        </div>
+
+        <div class="admin-card" style="padding:0; overflow:hidden;">
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Article Title & Slug</th>
+                  <th>Category</th>
+                  <th>SEO Score</th>
+                  <th>Target Keyword</th>
+                  <th>SERP Rank</th>
+                  <th>Last Modified</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-seo-tbody">
+                <!-- Rendered dynamically via script.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="section-comments">
+        <div class="admin-header">
+          <div>
+            <h1>Comment Moderation Queue</h1>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Approve or reject submitted player comments before they are published live to article pages</p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-cyan" id="approve-all-comments-btn">Approve All Pending ✅</button>
+            <button class="btn btn-secondary" id="refresh-comments-btn">🔄 Refresh Queue</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-secondary comment-filter-btn active" data-filter="all" style="padding:6px 14px; font-size:12px;">All Comments</button>
+          <button class="btn btn-secondary comment-filter-btn" data-filter="pending" style="padding:6px 14px; font-size:12px;">Pending Approval</button>
+          <button class="btn btn-secondary comment-filter-btn" data-filter="approved" style="padding:6px 14px; font-size:12px;">Approved</button>
+          <button class="btn btn-secondary comment-filter-btn" data-filter="rejected" style="padding:6px 14px; font-size:12px;">Rejected</button>
+        </div>
+
+        <div class="admin-card" style="padding:0; overflow:hidden;">
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Article Target</th>
+                  <th>Gamer Tag / Author</th>
+                  <th>Comment Content</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-comments-tbody">
+                <!-- Rendered dynamically via script.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="section-speed">
+        <div class="admin-header">
+          <div>
+            <h1>Speed Performance & Core Web Vitals</h1>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Real-time rendering metrics, CDN status, and cache management controls</p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-cyan" id="purge-cache-btn">⚡ Purge Site CDN Cache</button>
+          </div>
+        </div>
+
+        <div class="admin-stats-grid" style="margin-bottom:24px;">
+          <div class="stat-card">
+            <span class="stat-label">Largest Contentful Paint (LCP)</span>
+            <span class="stat-value" style="color:var(--accent-emerald);">0.82 s <span>Fast</span></span>
+            <span class="stat-sub">Target: &lt; 2.5s</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Cumulative Layout Shift (CLS)</span>
+            <span class="stat-value" style="color:var(--accent-emerald);">0.00 <span>Perfect</span></span>
+            <span class="stat-sub">Target: &lt; 0.10</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Interaction to Next Paint (INP)</span>
+            <span class="stat-value" style="color:var(--accent-emerald);">24 ms <span>Fast</span></span>
+            <span class="stat-sub">Target: &lt; 200ms</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">First Contentful Paint (FCP)</span>
+            <span class="stat-value" style="color:var(--accent-cyan);">0.38 s</span>
+            <span class="stat-sub">Target: &lt; 1.8s</span>
+          </div>
+        </div>
+
+        <div class="admin-grid-2col">
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span>Active Speed Optimizations</span>
+              <span style="font-size:11px; color:var(--accent-emerald);">100% Configured</span>
+            </div>
+            <ul style="padding-left:20px; font-size:13.5px; line-height:2; color:var(--text-muted);">
+              <li>✅ <strong>Content Visibility Auto:</strong> Offscreen DOM elements defer rendering until scrolled into view.</li>
+              <li>✅ <strong>Resource Hints Preconnect:</strong> Google Fonts DNS & TLS handshakes established early.</li>
+              <li>✅ <strong>Script Defer Execution:</strong> <code>script.js</code> parsing never blocks HTML layout rendering.</li>
+              <li>✅ <strong>GPU Acceleration:</strong> <code>will-change: transform</code> enabled for smooth 120 FPS card animations.</li>
+            </ul>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-title">
+              <span>CDN & Asset Cache Control</span>
+            </div>
+            <p style="font-size:13.5px; color:var(--text-muted); line-height:1.6; margin-bottom:16px;">Purging the CDN cache forces all global edge servers to fetch the latest CSS, JS, and HTML bundles from the primary origin server.</p>
+            <button class="btn btn-secondary btn-block" id="purge-cdn-btn-inner">🔄 Purge Edge CDN & Image Cache</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="section-permissions">
+        <div class="admin-header">
+          <div>
+            <h1>Reviewer Permissions</h1>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Grant specific authors access to publish and edit articles</p>
+          </div>
+        </div>
+
+        <div class="permission-grid" id="reviewer-permissions-container">
+          <!-- Rendered dynamically via script.js -->
+        </div>
+      </section>
+
+      <section class="admin-section" id="section-banners">
+        <div class="admin-header">
+          <div>
+            <h1>Targeted Sponsored Banners &amp; Pop-ups</h1>
+            <p>Deploy and orchestrate high-impact sponsored banners, sidebars, and interstitial pop-ups targeted by game, homepage, or specific articles</p>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <button type="button" class="btn btn-secondary" id="btn-refresh-campaigns">🔄 Refresh</button>
+            <button type="button" class="btn btn-cyan" id="btn-open-campaign-modal">+ New Campaign</button>
+          </div>
+        </div>
+
+        <!-- Quick Summary Cards -->
+        <div class="admin-stats-grid" style="margin-bottom: 24px;">
+          <div class="stat-card">
+            <span class="stat-label">Active Ad Units</span>
+            <span class="stat-value" id="stat-active-banners" style="color:var(--accent-cyan);">0</span>
+            <span class="stat-sub">Leaderboards &amp; Rectangles deployed</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Pop-ups &amp; Interstitials</span>
+            <span class="stat-value" id="stat-active-popups" style="color:var(--accent-purple);">0</span>
+            <span class="stat-sub">Targeted overlay modals active</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Targeted Placements</span>
+            <span class="stat-value" id="stat-targeted-articles" style="color:var(--accent-emerald);">0</span>
+            <span class="stat-sub">Article-specific sponsorships</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">GTM &amp; Edge Sync</span>
+            <span class="stat-value" style="color:var(--accent-emerald);">100%</span>
+            <span class="stat-sub">Cloudflare D1 edge serving</span>
+          </div>
+        </div>
+
+        <!-- Filter & Placement Targeting Bar -->
+        <div style="background: rgba(14, 18, 26, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;">
+          <div style="display:flex; align-items:center; gap:16px;">
+            <div style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600;">
+              <span class="region-dot" style="background:#03A9F4; box-shadow:0 0 8px #03A9F4;"></span>
+              <span style="color:#03A9F4;">Edge Ad Engine Active</span>
+            </div>
+            <span style="color:rgba(255,255,255,0.2);">|</span>
+            <div id="campaigns-count-pill" style="font-size:12.5px; color:var(--text-muted);">
+              0 campaigns configured
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <label style="font-size:12px; color:var(--text-muted); margin:0;">Format:</label>
+            <select id="filter-campaign-type" class="form-control" style="width:auto; padding:5px 10px; font-size:12px; height:auto;">
+              <option value="all">All Formats</option>
+              <option value="banner_leaderboard">Leaderboard (728×90)</option>
+              <option value="banner_sidebar">Sidebar (300×250)</option>
+              <option value="popup_interstitial">Popup Interstitial</option>
+            </select>
+            <label style="font-size:12px; color:var(--text-muted); margin:0; margin-left:8px;">Targeting:</label>
+            <select id="filter-campaign-target" class="form-control" style="width:auto; padding:5px 10px; font-size:12px; height:auto;">
+              <option value="all">All Placements</option>
+              <option value="all_site">Sitewide</option>
+              <option value="home_only">Homepage Only</option>
+              <option value="all_articles">All Articles</option>
+              <option value="specific_articles">Specific Articles</option>
+            </select>
+            <select id="filter-campaign-status" class="form-control" style="width:auto; padding:5px 10px; font-size:12px; height:auto;">
+              <option value="all">All Statuses</option>
+              <option value="active">🟢 Active Only</option>
+              <option value="paused">🔴 Paused</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Campaigns Datagrid Table (HUD Style) -->
+        <div class="table-responsive" style="margin-bottom: 24px;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Creative</th>
+                <th>Campaign Name &amp; Game</th>
+                <th>Format</th>
+                <th>Placement Targeting</th>
+                <th>Headline &amp; Badge</th>
+                <th>CTA Action</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="campaigns-table-body">
+              <tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:30px;">Loading campaigns...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Live Ad Units Simulation & Preview Card -->
+        <div class="admin-card" style="margin-bottom: 24px;">
+          <div class="admin-card-title">
+            <span>⚡ Live Ad Units Simulation &amp; Preview</span>
+            <span class="badge badge-cyan">Client-Side Rendering</span>
+          </div>
+          <p style="color:var(--text-muted); font-size:12.5px; margin-bottom:16px;">
+            Inspect how your deployed sponsored units render on public reader screens. Click test buttons to verify responsive layouts and GTM event firing.
+          </p>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+            <!-- Leaderboard Banner Preview -->
+            <div style="background:#080a0f; border:1px solid #1f2736; border-radius:6px; padding:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-family:'Chakra Petch', sans-serif; font-weight:700; color:#fff; font-size:13px; text-transform:uppercase;">Leaderboard Header (728×90)</span>
+                <span class="badge badge-cyan">Desktop Header</span>
+              </div>
+              <div id="preview-leaderboard-box" style="background:#0c1017; border:1px solid #232d3f; border-radius:4px; padding:12px; display:flex; justify-content:space-between; align-items:center; min-height:70px; background-size:cover; background-position:center;">
+                <div>
+                  <span style="font-size:9px; font-family:'JetBrains Mono', monospace; color:var(--accent-cyan); font-weight:700;">[ SPONSORED PARTNER ]</span>
+                  <h4 style="font-size:13px; color:#fff; margin:2px 0 0 0; font-weight:700;">Neverness to Everness</h4>
+                  <p style="font-size:11px; color:#94a3b8; margin:0;">Official PC Client Launch</p>
+                </div>
+                <span style="background:#03A9F4; color:#07080b; font-size:10px; font-family:'Chakra Petch', sans-serif; font-weight:700; padding:6px 12px; border-radius:3px; white-space:nowrap;">PLAY FREE ↗</span>
+              </div>
+            </div>
+
+            <!-- Sidebar Rectangle Preview -->
+            <div style="background:#080a0f; border:1px solid #1f2736; border-radius:6px; padding:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-family:'Chakra Petch', sans-serif; font-weight:700; color:#fff; font-size:13px; text-transform:uppercase;">Sidebar Rectangle (300×250)</span>
+                <span class="badge badge-emerald">Article Rail</span>
+              </div>
+              <div id="preview-sidebar-box" style="background:#0c1017; border:1px solid #232d3f; border-radius:4px; padding:14px; text-align:center;">
+                <span style="font-size:9px; font-family:'JetBrains Mono', monospace; color:var(--accent-cyan); font-weight:700;">[ RECOMMENDED GAME ]</span>
+                <h4 style="font-size:14px; color:#fff; margin:6px 0; font-weight:700;">Once Human PC</h4>
+                <p style="font-size:11.5px; color:#94a3b8; margin-bottom:10px;">Post-apocalyptic open-world survival</p>
+                <span style="display:inline-block; background:#10b981; color:#022c22; font-size:10px; font-family:'Chakra Petch', sans-serif; font-weight:700; padding:6px 14px; border-radius:3px;">DOWNLOAD ↗</span>
+              </div>
+            </div>
+
+            <!-- Popup Interstitial Preview -->
+            <div style="background:#080a0f; border:1px solid #1f2736; border-radius:6px; padding:16px; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <span style="font-family:'Chakra Petch', sans-serif; font-weight:700; color:#fff; font-size:13px; text-transform:uppercase;">Interstitial Pop-up Modal</span>
+                  <span class="badge badge-purple">Overlay</span>
+                </div>
+                <p style="font-size:12px; color:var(--text-muted); line-height:1.5;">
+                  Triggered on entry with custom delay and high-converting visual creative.
+                </p>
+              </div>
+              <div style="margin-top:14px;">
+                <button type="button" class="btn btn-secondary action-btn-sm" id="btn-test-popup-preview" style="width:100%; justify-content:center; padding:10px;">👁️ Test Live Pop-up Simulation</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="section-leads">
+        <div class="admin-header">
+          <div>
+            <h2 style="font-size: 24px; color: #fff; font-weight: 700;">📬 Captured Email Leads & Subscribers</h2>
+            <p style="color: var(--text-muted); font-size: 13px;">View and export all email addresses captured via the FPS Playbook Lead Magnet & Newsletter</p>
+          </div>
+          <button id="export-leads-csv-btn" class="btn btn-cyan" style="padding: 10px 18px; font-weight: 700; cursor: pointer;">📥 Export to CSV</button>
+        </div>
+
+        <div class="admin-stats-grid" style="margin-bottom:24px;">
+          <div class="stat-card">
+            <span class="stat-label">Total Email Leads</span>
+            <span class="stat-value" id="leads-total-count" style="color:var(--accent-cyan);">0</span>
+            <span class="stat-sub">Active Subscribers</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Lead Magnet Conversion</span>
+            <span class="stat-value" style="color:var(--accent-emerald);">4.8%</span>
+            <span class="stat-sub">FPS Playbook Opt-ins</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Storage Method</span>
+            <span class="stat-value" style="color:var(--accent-purple); font-size:16px;">LocalStorage + CSV</span>
+            <span class="stat-sub">100% Privacy Compliant</span>
+          </div>
+        </div>
+
+        <div class="admin-card" style="padding:0; overflow:hidden;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Email Address</th>
+                <th>Source / Magnet</th>
+                <th>Signup Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-leads-tbody">
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+
+      <!-- 9. Design & Homepage Studio -->
+      <section class="admin-section" id="section-design">
+        <div class="admin-header">
+          <div>
+            <h1>Design &amp; Homepage Studio</h1>
+            <p style="color:var(--text-muted); font-size:13px; margin-top:2px;">Live customization of visual branding, neon color palette, hero slides and CSS injection</p>
+          </div>
+          <div>
+            <button class="btn btn-cyan" id="save-design-settings-btn">
+              <span>Save &amp; Deploy to Edge</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Telemetry Cards -->
+        <div class="admin-stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Current Accent Color</span>
+            <div style="display:flex; align-items:center; gap:10px; margin-top:6px;">
+              <span id="stat-accent-preview" style="width:20px; height:20px; border-radius:50%; background:#03A9F4; box-shadow:0 0 10px #03A9F4; display:inline-block;"></span>
+              <span class="stat-value" id="stat-accent-hex" style="font-size:18px; color:var(--text-primary);">#03A9F4</span>
+            </div>
+            <span class="stat-sub">CSS Variable --volt &amp; --accent</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Visual Ambience Mode</span>
+            <span class="stat-value" id="stat-theme-mode" style="color:var(--accent-cyan); font-size:18px;">Cyber Dark</span>
+            <span class="stat-sub">Borders &amp; HUD 45°</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Hero Spotlight Carousel</span>
+            <span class="stat-value" style="color:var(--accent-emerald);">3 Video Slides</span>
+            <span class="stat-sub">Edge CDN MP4 Stream</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Top Announcement Ticker</span>
+            <span class="stat-value" id="stat-ticker-status" style="color:var(--accent-purple); font-size:18px;">Active</span>
+            <span class="stat-sub">Global animated banner</span>
+          </div>
+        </div>
+
+        <!-- Palette & Global Theme Card -->
+        <div class="admin-card" style="margin-bottom:24px;">
+          <h3 style="font-family:var(--font-display, inherit); margin-bottom:6px;">Neon Palette &amp; Visual Ambience</h3>
+          <p style="color:var(--text-muted); font-size:13px; margin-bottom:18px;">Select the master accent color or enter a custom hex code.</p>
+
+          <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
+            <button type="button" class="theme-preset-btn" data-color="#03A9F4" style="border:1px solid #03A9F4; background:#03A9F41a; color:#03A9F4; padding:8px 16px; border-radius:4px; font-weight:600; cursor:pointer;">
+              ● Volt Cyan (#03A9F4)
+            </button>
+            <button type="button" class="theme-preset-btn" data-color="#a855f7" style="border:1px solid #a855f7; background:#a855f71a; color:#a855f7; padding:8px 16px; border-radius:4px; font-weight:600; cursor:pointer;">
+              ● Neon Violet (#A855F7)
+            </button>
+            <button type="button" class="theme-preset-btn" data-color="#22c55e" style="border:1px solid #22c55e; background:#22c55e1a; color:#22c55e; padding:8px 16px; border-radius:4px; font-weight:600; cursor:pointer;">
+              ● Matrix Green (#22C55E)
+            </button>
+            <button type="button" class="theme-preset-btn" data-color="#f43f5e" style="border:1px solid #f43f5e; background:#f43f5e1a; color:#f43f5e; padding:8px 16px; border-radius:4px; font-weight:600; cursor:pointer;">
+              ● Crimson Red (#F43F5E)
+            </button>
+            <button type="button" class="theme-preset-btn" data-color="#ffb703" style="border:1px solid #ffb703; background:#ffb7031a; color:#ffb703; padding:8px 16px; border-radius:4px; font-weight:600; cursor:pointer;">
+              ● Cyber Amber (#FFB703)
+            </button>
+          </div>
+
+          <div class="form-control-row">
+            <div class="form-group">
+              <label for="custom-accent-color">Custom Accent Color (Hex)</label>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <input type="color" id="accent-color-picker" value="#03A9F4" style="width:46px; height:40px; border:1px solid var(--border-color); background:transparent; cursor:pointer; padding:2px;">
+                <input type="text" id="custom-accent-color" class="form-control" value="#03A9F4" style="font-family:monospace; text-transform:uppercase;">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="design-theme-mode">Surface Background Mode</label>
+              <select id="design-theme-mode" class="form-control">
+                <option value="dark-cyber">Cyber Dark (#07080b · Standard Nexrivium)</option>
+                <option value="ultra-black">Ultra Noir OLED (#000000 Pure)</option>
+                <option value="midnight-blue">Midnight Deep Navy (#050914)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Announcement Ticker Card -->
+        <div class="admin-card" style="margin-bottom:24px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <div>
+              <h3 style="font-family:var(--font-display, inherit); margin-bottom:4px;">Top Bar Announcement Banner (Global HUD Ticker)</h3>
+              <p style="color:var(--text-muted); font-size:13px;">Priority alert banner displayed across the top of all public pages.</p>
+            </div>
+            <div class="toggle-container" style="margin:0;">
+              <label class="switch">
+                <input type="checkbox" id="ticker-active-toggle">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-control-row">
+            <div class="form-group" style="flex:2;">
+              <label for="ticker-text-input">Announcement Text</label>
+              <input type="text" id="ticker-text-input" class="form-control" placeholder="e.g. New strategy guides live now...">
+            </div>
+            <div class="form-group" style="flex:1;">
+              <label for="ticker-link-input">Target Redirection Link (optional)</label>
+              <input type="text" id="ticker-link-input" class="form-control" placeholder="e.g. /reviews or /guides">
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Spotlight Carousel Editor -->
+        <div class="admin-card" style="margin-bottom:24px;">
+          <h3 style="font-family:var(--font-display, inherit); margin-bottom:4px;">Hero Spotlight Carousel (Homepage)</h3>
+          <p style="color:var(--text-muted); font-size:13px; margin-bottom:18px;">Configure the 3 cinematic slides on the homepage carousel (titles, background MP4 videos, CTA links).</p>
+
+          <div id="hero-slides-container">
+            <!-- Dynamic Slide Accordions will be rendered here -->
+          </div>
+        </div>
+
+        <!-- Homepage Section Titles Customizer -->
+        <div class="admin-card" style="margin-bottom:24px;">
+          <h3 style="font-family:var(--font-display, inherit); margin-bottom:4px;">Homepage Section Titles</h3>
+          <p style="color:var(--text-muted); font-size:13px; margin-bottom:18px;">Customize titles for public homepage sections.</p>
+
+          <div class="form-control-row">
+            <div class="form-group">
+              <label for="title-games-section">PC Games Section Title</label>
+              <input type="text" id="title-games-section" class="form-control" value="Games covered">
+            </div>
+            <div class="form-group">
+              <label for="title-guides-section">Strategy Guides Section Title</label>
+              <input type="text" id="title-guides-section" class="form-control" value="Latest Strategy Guides">
+            </div>
+          </div>
+
+          <div class="form-control-row">
+            <div class="form-group">
+              <label for="title-hardware-section">Hardware Benchmarks Section Title</label>
+              <input type="text" id="title-hardware-section" class="form-control" value="Hardware Benchmarks &amp; Latency Tests">
+            </div>
+            <div class="form-group">
+              <label for="title-news-section">Gaming News Section Title</label>
+              <input type="text" id="title-news-section" class="form-control" value="Latest PC Gaming News">
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom CSS Live Override -->
+        <div class="admin-card">
+          <h3 style="font-family:var(--font-display, inherit); margin-bottom:4px;">Live Custom CSS Editor</h3>
+          <p style="color:var(--text-muted); font-size:13px; margin-bottom:14px;">Inject custom CSS rules instantly applied across the entire public site.</p>
+          <textarea id="custom-css-editor" class="form-control" rows="8" style="font-family:monospace; font-size:13px; background:#040508; color:#03A9F4;" placeholder="/* Your custom CSS rules */&#10;.site-header { backdrop-filter: blur(16px); }"></textarea>
+        </div>
+      </section>
+
+      <!-- 10. Model Context Protocol & API Keys -->
+      <section class="admin-section" id="section-mcp">
+        <div class="admin-header">
+          <div>
+            <h1>Model Context Protocol (MCP) &amp; API Keys</h1>
+            <p>Access control and secure API keys for AI assistants (Claude Desktop, Cursor, Antigravity) connecting to Nexrivium Cloudflare D1</p>
+          </div>
+          <div style="display:flex; gap:12px;">
+            <button class="btn btn-secondary action-btn-sm" id="btn-refresh-mcp-keys">Refresh</button>
+            <button class="btn btn-cyan" id="btn-open-create-key-modal">
+              <span>+ Generate MCP API Key</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MCP Telemetry Grid -->
+        <div class="admin-stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">MCP Edge Node Status</span>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+              <span style="width:8px; height:8px; border-radius:50%; background:#22c55e; box-shadow:0 0 8px #22c55e; display:inline-block;"></span>
+              <span class="stat-value" style="color:var(--accent-emerald); font-size:18px;">ONLINE · CLOUDFLARE</span>
+            </div>
+            <span class="stat-sub">https://nexrivium.com/api/mcp</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Active API Keys</span>
+            <span class="stat-value" id="stat-mcp-active-keys" style="color:var(--accent-cyan); font-size:20px;">0</span>
+            <span class="stat-sub">Bearer Token Authentication</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Protocol &amp; Tools</span>
+            <span class="stat-value" style="color:var(--accent-purple); font-size:20px;">14 Tools</span>
+            <span class="stat-sub">MCP Spec 2024-11-05</span>
+          </div>
+
+          <div class="stat-card">
+            <span class="stat-label">Access Permissions</span>
+            <span class="stat-value" style="color:var(--text-primary); font-size:16px;">Full &amp; Read-Only</span>
+            <span class="stat-sub">Granular D1 Scopes</span>
+          </div>
+        </div>
+
+        <!-- MCP Keys Datagrid -->
+        <div class="admin-card" style="padding:0; overflow:hidden; margin-bottom:28px;">
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Client / Application</th>
+                  <th>API Key Token</th>
+                  <th>Permissions</th>
+                  <th>Created At</th>
+                  <th>Last Used</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="mcp-keys-tbody">
+                <tr>
+                  <td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted);">
+                    Loading MCP API keys...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Assistant Quickstart Guides -->
+        <div class="admin-card">
+          <h3 style="font-family:var(--font-display, inherit); margin-bottom:6px;">AI Assistant Integration Quickstart</h3>
+          <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">Copy-paste these configuration blocks to connect your AI IDEs and agents directly to the Nexrivium database.</p>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+            <div style="background:#040508; border:1px solid var(--border-color); padding:16px; border-radius:4px;">
+              <h4 style="color:var(--accent-cyan); margin-bottom:8px; font-size:14px;">1. Claude Desktop (via Stdio Bridge)</h4>
+              <p style="color:var(--text-muted); font-size:12px; margin-bottom:10px;">Add to your <code>claude_desktop_config.json</code>:</p>
+              <pre style="font-size:11px; background:#080a0f; padding:12px; border:1px solid #1c2333; border-radius:4px; overflow-x:auto; color:#a5b4fc;"><code>{
+  "mcpServers": {
+    "nexrivium": {
+      "command": "node",
+      "args": ["c:/Users/HP/.gemini/antigravity/scratch/nexrivium/mcp/nexrivium-mcp-bridge.cjs"],
+      "env": {
+        "NEXRIVIUM_API_KEY": "&lt;YOUR_API_KEY_HERE&gt;"
+      }
+    }
+  }
+}</code></pre>
+            </div>
+
+            <div style="background:#040508; border:1px solid var(--border-color); padding:16px; border-radius:4px;">
+              <h4 style="color:var(--accent-cyan); margin-bottom:8px; font-size:14px;">2. Cursor AI / HTTP SSE</h4>
+              <p style="color:var(--text-muted); font-size:12px; margin-bottom:10px;">In Cursor Settings &gt; MCP:</p>
+              <pre style="font-size:11px; background:#080a0f; padding:12px; border:1px solid #1c2333; border-radius:4px; overflow-x:auto; color:#a5b4fc;"><code>Type: SSE
+URL: https://nexrivium.com/api/mcp/sse?token=&lt;YOUR_API_KEY_HERE&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Footer Section -->
+  <footer>
+    <div class="container footer-content">
+      <p class="footer-disclaimer">Nexrivium Admin Control Panel is a secure gateway. Unauthorized accesses are logged and flagged.</p>
+      <p>&copy; 2026 Nexrivium. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Admin Offer Add/Edit Modal -->
+  <div class="admin-modal" id="offer-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="admin-modal-content">
+      <div class="admin-modal-header">
+        <h3 id="modal-title">Add New Gaming Campaign</h3>
+        <button class="admin-modal-close" id="offer-modal-close">✕</button>
+      </div>
+      
+      <form id="offer-form">
+        <!-- Hidden field for editing target -->
+        <input type="hidden" id="offer-edit-id">
+
+        <div class="form-control-row">
+          <div class="form-group">
+            <label for="offer-name">Game Name *</label>
+            <input type="text" id="offer-name" class="form-control" required placeholder="e.g. Valorant">
+          </div>
+          <div class="form-group">
+            <label for="offer-category">Category *</label>
+            <select id="offer-category" class="form-control" required>
+              <option value="rpg">Action RPG</option>
+              <option value="strategy">MMO & Strategy</option>
+              <option value="survival">Survival</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-control-row">
+          <div class="form-group">
+            <label for="offer-platforms">Platforms Supported *</label>
+            <input type="text" id="offer-platforms" class="form-control" required placeholder="e.g. Windows · Steam">
+          </div>
+          <div class="form-group">
+            <label for="offer-rating">Rating (out of 5) / Stats</label>
+            <input type="text" id="offer-rating" class="form-control" placeholder="e.g. ★★★★☆ 4.6">
+          </div>
+        </div>
+
+        <div class="form-control-row">
+          <div class="form-group">
+            <label for="offer-link">Affiliate/Partner Link *</label>
+            <input type="url" id="offer-link" class="form-control" required placeholder="https://afb.nexrivium.com/...">
+          </div>
+          <div class="form-group">
+            <label for="offer-id-num">Campaign Offer ID *</label>
+            <input type="text" id="offer-id-num" class="form-control" required placeholder="e.g. 20299">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="offer-image">Card Banner Image (local path or URL)</label>
+          <input type="text" id="offer-image" class="form-control" placeholder="e.g. assets/nte_bg.webp">
+        </div>
+
+        <div class="form-group">
+          <label for="offer-geos">Target GEOs / Allowed Countries *</label>
+          <input type="text" id="offer-geos" class="form-control" placeholder="e.g. FR, US, DE, GB, CA, ALL">
+          <small style="color:var(--text-muted);">Enter ISO 2-letter country codes comma-separated. The game will ONLY be displayed to users in countries where the affiliate offer is active.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="offer-excerpt">Card Excerpt / Short Summary *</label>
+          <input type="text" id="offer-excerpt" class="form-control" required placeholder="Enter a brief 1-2 sentence tagline for the catalog cards.">
+        </div>
+
+        <div class="form-group">
+          <label for="offer-review-text">Review Content Markdown/HTML (for dynamic articles)</label>
+          <textarea id="offer-review-text" class="form-control" rows="6" placeholder="Write full review text here. Reviewers with permissions can write/edit this."></textarea>
+        </div>
+
+        <div class="form-group toggle-container" style="margin-top:24px;">
+          <label class="switch">
+            <input type="checkbox" id="offer-featured">
+            <span class="slider"></span>
+          </label>
+          <label for="offer-featured" style="margin-bottom:0; cursor:pointer;">Feature in Homepage Hero Slide (Maximum 4 campaigns)</label>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:30px; border-top:1px solid var(--border-color); padding-top:20px;">
+          <button type="button" class="btn btn-secondary" id="offer-form-cancel">Cancel</button>
+          <button type="submit" class="btn btn-cyan" id="offer-form-submit">Save Campaign</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- MCP Key Generation Modal -->
+  <div class="admin-modal" id="mcp-key-modal" role="dialog" aria-modal="true" aria-labelledby="mcp-modal-title">
+    <div class="admin-modal-content">
+      <div class="admin-modal-header">
+        <h3 id="mcp-modal-title">Generate MCP API Key</h3>
+        <button class="admin-modal-close" id="mcp-modal-close">✕</button>
+      </div>
+
+      <div id="mcp-modal-form-view">
+        <form id="mcp-key-form">
+          <div class="form-group">
+            <label for="mcp-key-name-input">Client Name / Application *</label>
+            <input type="text" id="mcp-key-name-input" class="form-control" required placeholder="e.g. Claude Desktop MacBook Pro">
+            <small style="color:var(--text-muted); font-size:12px;">Identifies the AI application or developer using this token.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="mcp-key-perm-input">Permission Level *</label>
+            <select id="mcp-key-perm-input" class="form-control" required>
+              <option value="all">Full Access (Read, Write, Settings &amp; SQL Tools)</option>
+              <option value="read_only">Read Only (Search &amp; Read Articles only)</option>
+            </select>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:24px; border-top:1px solid var(--border-color); padding-top:16px;">
+            <button type="button" class="btn btn-secondary" id="mcp-modal-cancel">Cancel</button>
+            <button type="submit" class="btn btn-cyan" id="mcp-modal-submit">Generate Key</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="mcp-modal-result-view" style="display:none;">
+        <div style="background:#03A9F414; border:1px solid #03A9F440; padding:16px; border-radius:4px; margin-bottom:18px;">
+          <div style="color:var(--accent-cyan); font-weight:700; margin-bottom:6px; font-size:14px;">API Key Generated Successfully!</div>
+          <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">Copy this API key now. For security purposes, it will not be displayed again in plaintext.</p>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <input type="text" id="newly-created-key-input" readonly class="form-control" style="font-family:monospace; font-weight:700; color:#03A9F4; background:#07080b;">
+            <button type="button" class="btn btn-cyan" id="btn-copy-new-key">Copy</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; margin-top:20px;">
+          <button type="button" class="btn btn-secondary" id="btn-close-mcp-result">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tracking Link Creation/Edit Modal -->
+  <div class="admin-modal" id="tracking-link-modal" role="dialog" aria-modal="true" aria-labelledby="tracking-link-modal-title">
+    <div class="admin-modal-content">
+      <div class="admin-modal-header">
+        <h3 id="tracking-link-modal-title">Add / Edit Tracking Link</h3>
+        <button class="admin-modal-close" id="btn-close-link-modal">✕</button>
+      </div>
+      <form id="tracking-link-form">
+        <div class="form-group">
+          <label for="link-form-slug">Redirection Route Slug *</label>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-family:'JetBrains Mono', monospace; color:var(--accent-cyan); font-weight:700; font-size:13px;">nexrivium.com/go/</span>
+            <input type="text" id="link-form-slug" class="form-control" placeholder="e.g. nte" required style="font-family:'JetBrains Mono', monospace;">
+          </div>
+          <small style="color:var(--text-muted); font-size:11.5px;">Visitors are logged with unique timestamped sub1 click IDs and tagged with source=nxrv before forwarding.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="link-form-title">Game / Campaign Title *</label>
+          <input type="text" id="link-form-title" class="form-control" placeholder="e.g. Neverness to Everness (Official Client)" required>
+        </div>
+
+        <div class="form-group">
+          <label for="link-form-destination">Partner Destination URL *</label>
+          <input type="url" id="link-form-destination" class="form-control" placeholder="https://afb.nexrivium.com/5J0D/2J2B7/" required style="font-family:'JetBrains Mono', monospace; font-size:12px;">
+          <small style="color:var(--text-muted); font-size:11.5px;">The redirect engine always uses <code style="color:var(--accent-cyan);">sub1={click_id}</code> and <code style="color:var(--accent-cyan);">source=nxrv</code>.</small>
+        </div>
+
+        <div class="form-group toggle-container" style="margin-top:16px;">
+          <label class="switch">
+            <input type="checkbox" id="link-form-active" checked>
+            <span class="slider"></span>
+          </label>
+          <label for="link-form-active" style="margin-bottom:0; cursor:pointer; font-size:12.5px;">Active Redirection Route</label>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:24px; border-top:1px solid var(--border-color); padding-top:16px;">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-link-modal">Cancel</button>
+          <button type="submit" class="btn btn-cyan" id="btn-submit-link">Save Tracking Link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Targeted Sponsored Campaign Modal -->
+  <div class="admin-modal" id="campaign-modal" role="dialog" aria-modal="true" aria-labelledby="campaign-modal-title">
+    <div class="admin-modal-content modal-lg">
+      <div class="admin-modal-header">
+        <h3 id="campaign-modal-title">Configure Sponsored Campaign</h3>
+        <button class="admin-modal-close" id="btn-close-campaign-modal">✕</button>
+      </div>
+      <form id="campaign-form">
+        <input type="hidden" id="campaign-form-id">
+
+        <div class="form-control-row">
+          <div class="form-group">
+            <label for="campaign-form-name">Campaign Internal Name *</label>
+            <input type="text" id="campaign-form-name" class="form-control" required placeholder="e.g. NTE - Q3 Global Launch">
+          </div>
+          <div class="form-group">
+            <label for="campaign-form-type">Ad Unit Format *</label>
+            <select id="campaign-form-type" class="form-control" required>
+              <option value="banner_leaderboard">Leaderboard Header (728×90)</option>
+              <option value="banner_sidebar">Sidebar Rectangle (300×250)</option>
+              <option value="popup_interstitial">Interstitial Pop-up Modal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-control-row">
+          <div class="form-group">
+            <label for="campaign-form-slug">Associated Tracking Link (/go/[slug]) *</label>
+            <select id="campaign-form-slug" class="form-control" style="font-family:'JetBrains Mono', monospace;">
+              <option value="nte">Neverness to Everness (nte)</option>
+              <option value="once-human">Once Human (once-human)</option>
+              <option value="arknights-endfield">Arknights: Endfield (arknights-endfield)</option>
+              <option value="where-winds-meet">Where Winds Meet (where-winds-meet)</option>
+              <option value="war-thunder">War Thunder (war-thunder)</option>
+              <option value="world-of-tanks-heat">World of Tanks HEAT (world-of-tanks-heat)</option>
+              <option value="raid-shadow-legends">Raid: Shadow Legends (raid-shadow-legends)</option>
+              <option value="star-trek-fleet-command">Star Trek Fleet Command (star-trek-fleet-command)</option>
+              <option value="rise-of-kingdoms">Rise of Kingdoms (rise-of-kingdoms)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="campaign-form-target">Placement Targeting Rule *</label>
+            <select id="campaign-form-target" class="form-control">
+              <option value="all_site">🌐 Sitewide (All Public Pages)</option>
+              <option value="home_only">🏠 Homepage Only</option>
+              <option value="all_articles">📰 All Editorial Articles</option>
+              <option value="category_only">📂 Specific Category</option>
+              <option value="specific_articles">🎯 Specific Articles (by Slugs)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" id="target-category-wrap" style="display:none;">
+          <label for="campaign-form-category">Target Category *</label>
+          <select id="campaign-form-category" class="form-control">
+            <option value="guides">Strategy Guides (/guides)</option>
+            <option value="hardware">Hardware Benchmarks (/hardware)</option>
+            <option value="news">Gaming News (/news)</option>
+            <option value="reviews">Game Reviews (/reviews)</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="target-slugs-wrap" style="display:none;">
+          <label for="campaign-form-slugs">Target Article Slugs (comma-separated) *</label>
+          <input type="text" id="campaign-form-slugs" class="form-control" placeholder="e.g. neverness-to-everness, once-human-stardust, where-winds-meet" style="font-family:'JetBrains Mono', monospace; font-size:12px;">
+          <small style="color:var(--text-muted); font-size:11.5px;">This ad unit will ONLY render on articles matching these exact URL slugs.</small>
+        </div>
+
+        <div class="form-control-row">
+          <div class="form-group">
+            <label for="campaign-form-title">Creative Headline / Title *</label>
+            <input type="text" id="campaign-form-title" class="form-control" required placeholder="e.g. Neverness to Everness">
+          </div>
+          <div class="form-group">
+            <label for="campaign-form-badge">Partner Badge Label *</label>
+            <input type="text" id="campaign-form-badge" class="form-control" value="SPONSORED PARTNER" placeholder="e.g. SPONSORED PARTNER or RECOMMENDED GAME">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="campaign-form-description">Short Description / Sub-headline</label>
+          <input type="text" id="campaign-form-description" class="form-control" placeholder="e.g. Supernatural open-world urban Action RPG. Official PC client launch.">
+        </div>
+
+        <div class="form-control-row">
+          <div class="form-group">
+            <label for="campaign-form-image">Creative Image / Asset URL</label>
+            <input type="text" id="campaign-form-image" class="form-control" placeholder="e.g. assets/nte_bg.webp or https://...">
+          </div>
+          <div class="form-group">
+            <label for="campaign-form-cta">Call to Action (CTA) Text *</label>
+            <input type="text" id="campaign-form-cta" class="form-control" value="PLAY FREE NOW ↗" required>
+          </div>
+        </div>
+
+        <div class="form-group toggle-container" style="margin-top:16px;">
+          <label class="switch">
+            <input type="checkbox" id="campaign-form-active" checked>
+            <span class="slider"></span>
+          </label>
+          <label for="campaign-form-active" style="margin-bottom:0; cursor:pointer; font-size:12.5px;">Deploy Campaign Live on Edge</label>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:24px; border-top:1px solid var(--border-color); padding-top:16px;">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-campaign-modal">Cancel</button>
+          <button type="submit" class="btn btn-cyan" id="btn-submit-campaign">Deploy Ad Campaign</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Live Simulation Pop-up Modal Preview -->
+  <div class="admin-modal" id="simulation-popup-modal" role="dialog" aria-modal="true">
+    <div class="admin-modal-content" style="max-width:520px; text-align:center; padding:32px 24px; position:relative; background:#0b0f16; border:1px solid #03A9F4; box-shadow:0 0 30px rgba(3,169,244,0.3);">
+      <button class="admin-modal-close" id="btn-close-sim-popup" style="position:absolute; top:12px; right:16px;">✕</button>
+      <div style="font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--accent-cyan); font-weight:700; letter-spacing:0.1em; margin-bottom:8px;">[ CLIENT SIMULATION MODE ]</div>
+      <div style="font-size:38px; margin-bottom:12px;">🔥</div>
+      <h3 id="sim-pop-title" style="font-family:'Chakra Petch', sans-serif; font-size:22px; font-weight:700; color:#fff; text-transform:uppercase; margin-bottom:8px;">Neverness to Everness</h3>
+      <p id="sim-pop-desc" style="font-size:13px; color:var(--text-muted); line-height:1.5; margin-bottom:20px;">Experience next-generation urban anime supernatural warfare. Download the official PC client now and claim exclusive pre-registration rewards.</p>
+      <div style="display:flex; justify-content:center; gap:12px;">
+        <button type="button" class="btn btn-secondary" id="btn-dismiss-sim-popup" style="padding:10px 18px;">Dismiss</button>
+        <a href="/go/nte?placement=sim_popup" target="_blank" class="btn btn-cyan" id="sim-pop-btn" style="padding:10px 24px; font-weight:700;">PLAY FREE NOW ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Wrapper -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-icon">✓</span>
+    <span id="toast-text"></span>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
+

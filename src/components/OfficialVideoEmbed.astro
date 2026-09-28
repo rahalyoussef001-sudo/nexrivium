@@ -1,0 +1,27 @@
+---
+interface Props { slug: string; }
+const { slug } = Astro.props;
+const videos: Record<string, { id: string; title: string; source: string }> = {
+  'once-human-complete-guide': { id: '1RiZKdA_d6Q', title: 'Once Human — 2026 Second Half Preview', source: 'Once Human official channel' },
+  'arknights-endfield-complete-guide': { id: '0OiR9ATg_H8', title: 'Arknights: Endfield — Back to the North', source: 'Arknights: Endfield official channel' },
+};
+const video = videos[slug];
+---
+{video && (
+  <section class="official-video" aria-labelledby={`video-${slug}`}>
+    <div class="official-video__label">Official video</div>
+    <h2 id={`video-${slug}`}>{video.title}</h2>
+    <div class="official-video__frame">
+      <iframe src={`https://www.youtube-nocookie.com/embed/${video.id}`} title={video.title} loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    </div>
+    <p>Source: {video.source}. Embedded for context; editorial analysis remains independent.</p>
+  </section>
+)}
+<style>
+  .official-video { margin: var(--s6) 0; }
+  .official-video__label { color: var(--volt); font: 600 11px/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+  .official-video h2 { margin: 7px 0 14px; }
+  .official-video__frame { position: relative; aspect-ratio: 16/9; overflow: hidden; border: 1px solid var(--border-strong); background: #000; }
+  .official-video iframe { width: 100%; height: 100%; border: 0; }
+  .official-video p { margin-top: 8px; color: var(--text-faint); font-size: 12px; }
+</style>

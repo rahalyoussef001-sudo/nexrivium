@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import AdLeaderboard from '../components/AdLeaderboard.astro';
+import AdRectangle from '../components/AdRectangle.astro';
+import HeroSpotlight from '../components/HeroSpotlight.astro';
+import TrendingNowGames from '../components/TrendingNowGames.astro';
+import { latestInCategory, trending } from '../lib/queries';
+import { env } from 'cloudflare:workers';
+
+const DB = (env as any).DB as D1Database;
+const guides = await latestInCategory(DB, 'guides', 4);
+const hardware = await latestInCategory(DB, 'hardware', 4);
+const news = await latestInCategory(DB, 'news', 4);
+const trend = await trending(DB, 4);
+
+let customSlides = undefined;
+let gamesTitle = 'Trending Now';
+let guidesTitle = 'Latest Strategy Guides';
+let hardwareTitle = 'Hardware Benchmarks & Latency Tests';
+let newsTitle = 'Latest PC Gaming News';
+
+if (DB) {
+  try {
+    const hpRow = await DB.prepare('SELECT value FROM site_settings WHERE key = "homepage_config"').first<{ value: string }>();
+    if (hpRow) {
+      const hp = JSON.parse(hpRow.value);
+      if (Array.isArray(hp.hero_slides) && hp.hero_slides.length > 0) {
+        customSlides = hp.hero_slides.map((s: any) => {
+          let playUrl = s.playUrl;
+          if (playUrl && (playUrl.includes('afb.nexrivium.com') || playUrl.includes('afb.nexirivium.com'))) {
+            if (playUrl.includes('2J2B7')) playUrl = '/go/nte?placement=hero_spotlight';
+            else if (playUrl.includes('2J1A2')) playUrl = '/go/once-human?placement=hero_spotlight';
+            else if (playUrl.includes('2J1J9')) playUrl = '/go/where-winds-meet?placement=hero_spotlight';
+            else playUrl = '/go/nte?placement=hero_spotlight';
+          }
+          return { ...s, playUrl };
+        });
+      }
+      if (hp.games_section_title && hp.games_section_title !== 'Games covered') gamesTitle = hp.games_section_title;
+      if (hp.guides_section_title) guidesTitle = hp.guides_section_title;
+      if (hp.hardware_section_title) hardwareTitle = hp.hardware_section_title;
+      if (hp.news_section_title) newsTitle = hp.news_section_title;
+    }
+  } catch (e) {
+    // Fail-safe default
+  }
+}
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('Vary', 'CF-IPCountry');
+---
+<BaseLayout title="Nexrivium — Discover & Play Premium Desktop PC Games" active="">
+  <!-- [1] HERO SPOTLIGHT CINÉMATIQUE AVEC PREVIEW VIDÉO -->
+  <HeroSpotlight featuredSlides={customSlides} />
+
+  <!-- RIGPEAK BANNER BAND (EN BAS DU CARROUSEL) -->
+  <div class="blassa-band" style="padding: 24px 0 16px;">
+    <div class="container">
+      <AdLeaderboard isHome={true} placement="leaderboard" />
+    </div>
+  </div>
+
+  <div class="article-wrap">
+    <!-- [2] TRENDING NOW (VIDEO PREVIEW CARDS) -->
+    <div class="container">
+      <TrendingNowGames title={gamesTitle} />
+    </div>
+
+    <!-- [5] MAIN CONTENT & SIDEBAR -->
+    <div class="container" style="margin-top:var(--s7)">
+      <div class="listing-layout">
+        <main>
+          <!-- LATEST GUIDES (Alex Mercer) -->
+          <div class="section-head">
+            <h2>{guidesTitle}</h2>
+            <a href="/guides" class="see-all">View all guides →</a>
+          </div>
+          <div class="grid cols-2">
+            {guides.map((a: any, i: number) => <ArticleCard art={a} index={i + 1} />)}
+          </div>
+
+          <!-- PUB IN-FEED -->
+          <div class="blassa-band" style="padding-top:16px;margin-bottom:24px">
+            <AdLeaderboard isHome={true} placement="in_feed" />
+          </div>
+
+          <!-- LATEST HARDWARE BENCHMARKS (Marcus Vance) -->
+          <div class="section-head" style="margin-top:var(--s7)">
+            <h2>{hardwareTitle}</h2>
+            <a href="/hardware" class="see-all">All benchmarks →</a>
+          </div>
+          <div class="grid cols-2">
+            {hardware.map((a: any, i: number) => <ArticleCard art={a} index={i + 1} />)}
+          </div>
+
+          <!-- LATEST NEWS (David Chen) -->
+          <div class="section-head" style="margin-top:var(--s7)">
+            <h2>{newsTitle}</h2>
+            <a href="/news" class="see-all">All news →</a>
+          </div>
+          <div class="grid cols-2">
+            {news.map((a: any, i: number) => <ArticleCard art={a} index={i + 1} />)}
+          </div>
+        </main>
+
+        <!-- SIDEBAR -->
+        <aside class="listing-side">
+          <AdRectangle isHome={true} showSky={true} />
+          <div id="trending">
+            <div class="section-head" style="margin-bottom:14px">
+              <h2 style="font-size:var(--fs-lg)">Trending Benchmarks</h2>
+            </div>
+            <div class="trending">
+              {trend.map((a: any, i: number) => (
+                <a class="tr-item" href={`/${a.catSlug}/${a.slug}`} style="color:inherit">
+                  <span class="rank">{i + 1}</span>
+                  <div>
+                    <h4>{a.title}</h4>
+                    <div class="t-meta">{a.author ? a.author.toUpperCase() : 'NEXRIVIUM EDITORIAL'}{Number(a.views) > 0 ? ` · ${Number(a.views).toLocaleString('en-US')} VIEWS` : ''}</div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <!-- NEWSLETTER CARD -->
+          <div class="card newsletter-card" id="newsletter" style="margin-top:var(--s6);padding:var(--s5);background:var(--surface-1);scroll-margin-top:calc(var(--header-h) + 30px);transition:all 0.3s ease">
+            <h3 style="font-size:var(--fs-base);margin-bottom:6px">Follow Nexrivium updates</h3>
+            <p style="font-size:var(--fs-xs);color:var(--text-secondary);margin-bottom:14px">The email briefing is not open yet. Follow new guides, benchmarks, and reviews through our live RSS feed.</p>
+            <a href="/rss.xml" class="btn btn-primary btn-sm">Open RSS Feed</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

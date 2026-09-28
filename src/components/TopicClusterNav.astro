@@ -1,0 +1,82 @@
+---
+interface Props { currentSlug: string; }
+const { currentSlug } = Astro.props;
+
+const clusters = [
+  {
+    name: 'PC Performance',
+    pillar: { title: 'Complete PC Gaming Performance & Optimization Guide', href: '/hardware/pc-gaming-performance-optimization' },
+    slugs: ['pc-gaming-performance-optimization','windows-11-fps-optimization-guide','ue5-5-shader-stutter-fixes','dlss-4-vs-fsr-4-frame-generation-showdown','hags-rebar-ryzen-x3d-1percent-lows','rtx-5080-5090-best-settings','8000hz-mouse-input-lag-benchmark','oled-gaming-monitors-2026','best-budget-gaming-monitors-under-300','mechanical-keyboard-guide-2026','best-pc-gaming-gear-2026'],
+    links: [
+      ['Windows 11 FPS optimization', '/hardware/windows-11-fps-optimization-guide'],
+      ['Fix UE5 shader stutter', '/hardware/ue5-5-shader-stutter-fixes'],
+      ['DLSS vs FSR frame generation', '/hardware/dlss-4-vs-fsr-4-frame-generation-showdown'],
+      ['RTX 5080/5090 settings', '/hardware/rtx-5080-5090-best-settings'],
+    ],
+  },
+  {
+    name: 'Once Human',
+    pillar: { title: 'Once Human Complete PC Guide & Progression Roadmap', href: '/guides/once-human-complete-guide' },
+    slugs: ['once-human-complete-guide','once-human','once-human-base-building-guide','once-human-endgame-weapon-calibration-guide','once-human-stardust','nte-vs-once-human-comparison'],
+    links: [
+      ['Base building and defense', '/guides/once-human-base-building-guide'],
+      ['Weapon calibration', '/guides/once-human-endgame-weapon-calibration-guide'],
+      ['Stardust farming', '/guides/once-human-stardust'],
+      ['Once Human PC overview', '/reviews/once-human'],
+    ],
+  },
+  {
+    name: 'Arknights: Endfield',
+    pillar: { title: 'Arknights: Endfield Complete Guide', href: '/guides/arknights-endfield-complete-guide' },
+    slugs: ['arknights-endfield-complete-guide','arknights-endfield','endfield-logistique','endfield-squad-tier-list'],
+    links: [
+      ['Industrial logistics', '/guides/endfield-logistique'],
+      ['Operator and squad tier list', '/guides/endfield-squad-tier-list'],
+      ['PC game overview', '/reviews/arknights-endfield'],
+    ],
+  },
+  {
+    name: 'Neverness to Everness',
+    pillar: { title: 'Neverness to Everness Complete Guide', href: '/guides/neverness-to-everness-complete-guide' },
+    slugs: ['neverness-to-everness-complete-guide','neverness-to-everness','nte-guide-debutant','nte-tier-list','nte-vs-once-human-comparison'],
+    links: [
+      ['Beginner guide', '/guides/nte-guide-debutant'],
+      ['Character tier list', '/guides/nte-tier-list'],
+      ['NTE PC overview', '/reviews/neverness-to-everness'],
+      ['NTE vs Once Human', '/reviews/nte-vs-once-human-comparison'],
+    ],
+  },
+  {
+    name: 'Where Winds Meet',
+    pillar: { title: 'Where Winds Meet Complete Guide', href: '/guides/where-winds-meet-complete-guide' },
+    slugs: ['where-winds-meet-complete-guide','where-winds-meet','where-winds-meet-fps-guide','where-winds-meet-martial-arts-combat-mastery'],
+    links: [
+      ['Combat, parries, and counters', '/guides/where-winds-meet-martial-arts-combat-mastery'],
+      ['Graphics settings and FPS', '/guides/where-winds-meet-fps-guide'],
+      ['PC game overview', '/reviews/where-winds-meet'],
+    ],
+  },
+] as const;
+
+const cluster = clusters.find((item) => item.slugs.includes(currentSlug as never));
+const links = cluster?.links.filter(([, href]) => !href.endsWith(`/${currentSlug}`)).slice(0, 4) ?? [];
+---
+{cluster && (
+  <nav class="topic-cluster" aria-label={`${cluster.name} guide collection`}>
+    <div class="topic-cluster__eyebrow">// {cluster.name} Knowledge Hub</div>
+    <a class="topic-cluster__pillar" href={cluster.pillar.href}>{cluster.pillar.title}</a>
+    {links.length > 0 && (
+      <ul>{links.map(([title, href]) => <li><a href={href}>{title}</a></li>)}</ul>
+    )}
+  </nav>
+)}
+
+<style>
+  .topic-cluster { margin: 0 0 var(--s5); padding: 18px 20px; border: 1px solid var(--border-strong); background: linear-gradient(135deg, var(--volt-tint), var(--surface-1) 62%); }
+  .topic-cluster__eyebrow { margin-bottom: 8px; color: var(--volt); font: 600 11px/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+  .topic-cluster__pillar { display: inline-block; color: #fff; font: 700 18px/1.25 var(--font-display); }
+  .topic-cluster ul { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 13px 0 0; padding: 12px 0 0; border-top: 1px solid var(--border); list-style: none; }
+  .topic-cluster li { margin: 0; }
+  .topic-cluster li a { color: var(--text-soft); font-size: 13px; }
+  .topic-cluster a:hover { color: var(--volt); }
+</style>

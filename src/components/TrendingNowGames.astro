@@ -1,0 +1,851 @@
+---
+import { env } from 'cloudflare:workers';
+import { isGameAvailable, loadAfboosterOffers, normalizeCountry } from '../lib/offer-geo';
+
+interface GameItem {
+  id: string;
+  name: string;
+  category: string;
+  badge?: string;
+  poster: string;
+  video?: string;
+  excerpt: string;
+  platform: string;
+  rating?: string;
+  starsCount?: number;
+  playUrl: string;
+  reviewUrl?: string;
+  offerId?: string;
+}
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  games?: GameItem[];
+}
+
+const defaultGames: GameItem[] = [
+  {
+    id: "neverness-to-everness",
+    name: "Neverness to Everness",
+    category: "RPG",
+    badge: "Top Choice",
+    poster: "/assets/nte_bg.webp",
+    video: "https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4",
+    excerpt: "Explore anomaly disruptions and lead street-racing crews inside Hesperia City, a giant supernatural neon metropolis in Hotta's new UE5 open-world ARPG.",
+    platform: "Windows · Steam",
+    rating: "4.9",
+    starsCount: 5,
+    playUrl: "/go/nte?placement=trending_card",
+    reviewUrl: "/reviews/neverness-to-everness",
+    offerId: "20227"
+  },
+  {
+    id: "arknights-endfield",
+    name: "Arknights: Endfield",
+    category: "RPG",
+    badge: "Most Anticipated",
+    poster: "/assets/endfield_bg.webp",
+    video: "https://web-static.hg-cdn.com/upload/video/20260710/b37e139e9494bd716410c7fa8a7f39ca.mp4",
+    excerpt: "Manage complex production hubs and control real-time squad attacks across Talos-II in this sci-fi RPG expansion by Hypergryph.",
+    platform: "Windows PC",
+    rating: "4.6",
+    starsCount: 5,
+    playUrl: "/go/arknights-endfield?placement=trending_card",
+    reviewUrl: "/reviews/arknights-endfield",
+    offerId: "20116"
+  },
+  {
+    id: "once-human",
+    name: "Once Human",
+    category: "SURVIVAL",
+    badge: "Live Season",
+    poster: "/assets/once_human_bg.webp",
+    excerpt: "Build bases, craft high-tier gear, and fight Stardust monsters in this post-apocalyptic cosmic open-world survival game by Starry Studio.",
+    platform: "Windows · Steam",
+    rating: "4.7",
+    starsCount: 5,
+    playUrl: "/go/once-human?placement=trending_card",
+    reviewUrl: "/reviews/once-human",
+    offerId: "20112"
+  },
+  {
+    id: "where-winds-meet",
+    name: "Where Winds Meet",
+    category: "RPG",
+    badge: "Beta Access",
+    poster: "/assets/where_winds_meet_bg.webp",
+    video: "https://yysls-build-na.fp.ps.easebar.com/file/68f9e743aa64b1cb56a24497Kikt7VqB03",
+    excerpt: "Forge your destiny in a dynastic Chinese setting. Customize martial arts styles, practice medicine, or construct custom outposts in this open-world epic.",
+    platform: "Windows PC",
+    rating: "4.9",
+    starsCount: 5,
+    playUrl: "/go/where-winds-meet?placement=trending_card",
+    reviewUrl: "/reviews/where-winds-meet",
+    offerId: "20109"
+  },
+  {
+    id: "war-thunder",
+    name: "War Thunder",
+    category: "STRATEGY",
+    badge: "Combined Arms",
+    poster: "/assets/war_thunder_bg.webp",
+    video: "https://oh.fp.ps.easebar.com/file/6a4f4b0ef630f5f355c45829fJXzCWHE03",
+    excerpt: "Command military aircraft, armored tanks, and naval warships across realistic combined-arms battlefields with detailed damage models.",
+    platform: "Windows · Steam",
+    rating: "4.9",
+    starsCount: 5,
+    playUrl: "/go/war-thunder?placement=trending_card",
+    offerId: "20259"
+  },
+  {
+    id: "world-of-tanks-heat",
+    name: "World of Tanks HEAT",
+    category: "STRATEGY",
+    badge: "Tactical Arena",
+    poster: "/assets/world_of_tanks_heat_bg.webp",
+    excerpt: "Engage in high-octane armored tank combat across explosive tactical arenas in World of Tanks HEAT with cutting-edge ballistics.",
+    platform: "Windows PC",
+    rating: "4.8",
+    starsCount: 5,
+    playUrl: "/go/world-of-tanks-heat?placement=trending_card",
+    offerId: "20260"
+  },
+  {
+    id: "raid-shadow-legends",
+    name: "Raid: Shadow Legends",
+    category: "RPG",
+    badge: "Dark Fantasy",
+    poster: "/assets/raid_bg.webp",
+    excerpt: "Command hundreds of collectible champions from 14 factions and conquer tactical turn-based dungeons in a rich dark fantasy RPG.",
+    platform: "Windows PC",
+    rating: "4.6",
+    starsCount: 4,
+    playUrl: "/go/raid-shadow-legends?placement=trending_card",
+    reviewUrl: "/reviews/raid-shadow-legends",
+    offerId: "20243"
+  },
+  {
+    id: "enlisted",
+    name: "Enlisted",
+    category: "STRATEGY",
+    badge: "Squad Combat",
+    poster: "/assets/enlisted_bg.webp",
+    excerpt: "Command squad soldiers across massive WWII battlefields in tactical combined-arms warfare with authentic weapons and vehicles.",
+    platform: "Windows PC",
+    rating: "4.8",
+    starsCount: 5,
+    playUrl: "/go/enlisted?placement=trending_card",
+    offerId: "20258"
+  }
+];
+
+const {
+  title = "Trending Now",
+  subtitle = "What community players are installing and playing this week",
+  games = defaultGames
+} = Astro.props;
+const db = (env as any).DB as D1Database | undefined;
+const country = normalizeCountry(Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX');
+const offers = await loadAfboosterOffers(db);
+const visibleGames = /^[A-Z]{2}$/.test(country) && country !== 'XX'
+  ? games.filter((game) => isGameAvailable(offers, game.id, country))
+  : games;
+---
+
+<section class="trending-games-section" id="trending-now" aria-label="Trending PC Games">
+  <div class="trending-header">
+    <div class="trending-title-wrap">
+      <h2 class="trending-main-title">{title}</h2>
+      <p class="trending-subtitle">{subtitle}</p>
+    </div>
+    <div class="trending-nav-controls">
+      <button class="trending-nav-btn prev-btn" aria-label="Previous games" title="Scroll left">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <button class="trending-nav-btn next-btn" aria-label="Next games" title="Scroll right">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="trending-rail-container">
+    <div class="trending-rail-track" id="trending-cards-track">
+      {visibleGames.map((game) => (
+        <article class="trending-card" data-game-id={game.id}>
+          <!-- Bigger Video Preview Banner -->
+          <div class="trending-card-media" data-video={game.video || ""}>
+            <img
+              src={game.poster}
+              alt={game.name}
+              class="trending-card-poster"
+              loading="lazy"
+              decoding="async"
+              width="600"
+              height="450"
+            />
+            {game.video && (
+              <video
+                class="trending-card-video"
+                muted
+                loop
+                playsinline
+                preload="none"
+                data-src={game.video}
+              ></video>
+            )}
+            <div class="trending-media-gradient"></div>
+
+            <!-- Heart / Wishlist Button -->
+            <button
+              class="trending-wishlist-btn"
+              data-wishlist-id={game.id}
+              data-wishlist-name={game.name}
+              aria-label={`Save ${game.name} to wishlist`}
+              type="button"
+            >
+              <svg class="heart-icon heart-empty" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+              <svg class="heart-icon heart-filled" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+
+            <!-- Genre / Category Tag (No emojis) -->
+            <span class={`trending-genre-tag tag-${game.category.toLowerCase().replace(/\s+/g, '-')}`}>
+              {game.category}
+            </span>
+
+            <!-- Status Badge (Bottom-Left, No emojis) -->
+            {game.badge && (
+              <span class="trending-status-badge">
+                {game.badge}
+              </span>
+            )}
+
+            <!-- Play Overlay Indicator -->
+            <div class="trending-play-indicator" aria-hidden="true">
+              <span class="play-pulse-circle"></span>
+              <span class="play-triangle">▶</span>
+            </div>
+          </div>
+
+          <!-- Card Content Body -->
+          <div class="trending-card-body">
+            <h3 class="trending-game-name">
+              <a href={game.reviewUrl || game.playUrl} rel={!game.reviewUrl ? "sponsored nofollow noopener" : undefined}>{game.name}</a>
+            </h3>
+
+            <p class="trending-game-excerpt">{game.excerpt}</p>
+
+            <!-- Platform metadata -->
+            <div class="trending-metadata-row">
+              <div class="trending-platform">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+                </svg>
+                <span>{game.platform}</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons: Chamfered cyber cut like the SUBSCRIBE button -->
+            <div class="trending-actions-row">
+              <a
+                href={game.playUrl}
+                class="btn-hud btn-hud-play"
+                target={game.playUrl.startsWith('/go/') || game.playUrl.startsWith('http') ? '_blank' : undefined}
+                rel={game.playUrl.startsWith('/go/') || game.playUrl.startsWith('http') ? 'noopener sponsored' : undefined}
+                data-tracking-slug={game.id}
+                data-game-name={game.name}
+                data-placement="trending_card"
+              >
+                Play Free
+              </a>
+              {game.reviewUrl && (
+                <a href={game.reviewUrl} class="btn-hud btn-hud-review">
+                  Review
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .trending-games-section {
+    position: relative;
+    width: 100%;
+    margin-top: var(--s5, 24px);
+  }
+
+  /* Header */
+  .trending-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border, #232a38);
+  }
+
+  .trending-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .trending-main-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-xl, 26px);
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text, #f8fafc);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .trending-main-title::before {
+    content: "";
+    width: 4px;
+    height: 22px;
+    background: var(--volt, #03A9F4);
+    box-shadow: 0 0 12px var(--volt-glow, rgba(3, 169, 244, 0.4));
+    flex-shrink: 0;
+  }
+
+  .trending-subtitle {
+    font-size: var(--fs-xs, 12.5px);
+    color: var(--text-dim, #94a3b8);
+    margin: 0;
+    padding-left: 16px;
+  }
+
+  .trending-nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .trending-nav-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface-2, #141821);
+    border: 1px solid var(--border, #232a38);
+    color: var(--text-soft, #e2e8f0);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    outline: none;
+  }
+
+  .trending-nav-btn:hover {
+    background: rgba(3, 169, 244, 0.12);
+    border-color: var(--volt, #03A9F4);
+    color: var(--volt, #03A9F4);
+    box-shadow: 0 0 12px var(--volt-glow, rgba(3, 169, 244, 0.25));
+    transform: translateY(-1px);
+  }
+
+  .trending-nav-btn:active {
+    transform: translateY(1px);
+  }
+
+  /* Rail Carousel */
+  .trending-rail-container {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    padding: 6px 0 16px;
+  }
+
+  .trending-rail-track {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-snap-type: x mandatory;
+    padding: 2px 2px 10px;
+  }
+
+  .trending-rail-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Card Anatomy */
+  .trending-card {
+    flex: 0 0 285px;
+    min-width: 0;
+    scroll-snap-align: start;
+    background: var(--surface-1, #0e1116);
+    border: 1px solid var(--border, #232a38);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+  }
+
+  @media (min-width: 640px) {
+    .trending-card {
+      flex: 0 0 300px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .trending-card {
+      flex: 0 0 calc((100% - 3 * 18px) / 4);
+      max-width: calc((100% - 3 * 18px) / 4);
+    }
+  }
+
+  .trending-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--volt-line, rgba(3, 169, 244, 0.35));
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 20px var(--volt-tint, rgba(3, 169, 244, 0.12));
+  }
+
+  /* BIGGER Media Banner with Video Preview */
+  .trending-card-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3; /* Noticeably taller & bigger visual preview */
+    min-height: 220px;
+    overflow: hidden;
+    background: #000;
+  }
+
+  .trending-card-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 1;
+  }
+
+  .trending-card:hover .trending-card-poster {
+    transform: scale(1.06);
+  }
+
+  .trending-card-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    z-index: 2;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
+
+  .trending-card:hover .trending-card-video.is-active,
+  .trending-card-media:hover .trending-card-video.is-active {
+    opacity: 1;
+  }
+
+  .trending-media-gradient {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(7, 8, 11, 0.95) 0%, rgba(7, 8, 11, 0.15) 60%, transparent 100%);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* Heart / Wishlist Button */
+  .trending-wishlist-btn {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(14, 17, 22, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.2s ease;
+    padding: 0;
+  }
+
+  .trending-wishlist-btn .heart-filled {
+    display: none;
+    color: #ff4d6d;
+  }
+
+  .trending-wishlist-btn:hover {
+    transform: scale(1.12);
+    background: rgba(255, 255, 255, 0.95);
+    color: #ff4d6d;
+    border-color: #ffffff;
+  }
+
+  .trending-wishlist-btn.active {
+    background: rgba(255, 77, 109, 0.2);
+    border-color: #ff4d6d;
+    box-shadow: 0 0 10px rgba(255, 77, 109, 0.4);
+  }
+
+  .trending-wishlist-btn.active .heart-empty {
+    display: none;
+  }
+
+  .trending-wishlist-btn.active .heart-filled {
+    display: block;
+  }
+
+  /* Genre Tag (No emojis) */
+  .trending-genre-tag {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(14, 17, 24, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--volt, #03A9F4);
+    z-index: 10;
+  }
+
+  .trending-genre-tag.tag-survival {
+    color: var(--success, #34d399);
+    border-color: rgba(52, 211, 153, 0.3);
+  }
+
+  .trending-genre-tag.tag-strategy {
+    color: #a78bfa;
+    border-color: rgba(167, 139, 250, 0.3);
+  }
+
+  /* Status Badge (Bottom-Left, No emojis) */
+  .trending-status-badge {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: rgba(7, 8, 11, 0.85);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(3, 169, 244, 0.35);
+    color: var(--volt-bright, #4fc3f7);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    z-index: 10;
+    box-shadow: 0 0 10px rgba(3, 169, 244, 0.2);
+  }
+
+  /* Play Hover Indicator */
+  .trending-play-indicator {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 4;
+    transition: opacity 0.25s ease;
+  }
+
+  .trending-card:hover .trending-play-indicator {
+    opacity: 1;
+  }
+
+  .trending-card:hover .trending-card-video.is-active ~ .trending-play-indicator {
+    opacity: 0;
+  }
+
+  .play-pulse-circle {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(3, 169, 244, 0.25);
+    box-shadow: 0 0 16px var(--volt-glow, rgba(3, 169, 244, 0.4));
+  }
+
+  .play-triangle {
+    position: relative;
+    font-size: 16px;
+    color: #fff;
+    margin-left: 2px;
+  }
+
+  /* Card Body */
+  .trending-card-body {
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    background: var(--surface-1, #0e1116);
+  }
+
+  .trending-game-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 1.25;
+    margin: 0 0 8px 0;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+  }
+
+  .trending-game-name a {
+    color: inherit;
+    transition: color 0.18s ease;
+  }
+
+  .trending-game-name a:hover {
+    color: var(--volt, #03A9F4);
+  }
+
+  .trending-game-excerpt {
+    color: var(--text-dim, #94a3b8);
+    font-size: 12.5px;
+    line-height: 1.45;
+    margin: 0 0 14px 0;
+    flex-grow: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Metadata Row */
+  .trending-metadata-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border, #232a38);
+    font-size: 12px;
+  }
+
+  .trending-platform {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-faint, #cbd5e1);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+
+  .trending-platform svg {
+    color: var(--volt, #03A9F4);
+    opacity: 0.9;
+  }
+
+  .trending-rating {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+
+  .stars-gold {
+    color: var(--volt, #03A9F4);
+    letter-spacing: 1px;
+    font-size: 11px;
+  }
+
+  .rating-num {
+    font-weight: 700;
+    color: var(--text, #f8fafc);
+  }
+
+  /* Buttons Row — Styled exactly like the SUBSCRIBE button */
+  .trending-actions-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  /* Base HUD Chamfered Button Style matching the header SUBSCRIBE button */
+  .btn-hud {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1;
+    padding: 10px 18px;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    white-space: nowrap;
+    clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  .btn-hud:active {
+    transform: translateY(1px);
+  }
+
+  /* PLAY FREE: Identical to the header SUBSCRIBE button */
+  .btn-hud-play {
+    flex: 1;
+    background: var(--grad-volt, linear-gradient(120deg, #4fc3f7, #03A9F4 55%, #0288d1));
+    color: #07080b;
+    box-shadow: 0 0 12px var(--volt-glow, rgba(3, 169, 244, 0.28));
+  }
+
+  .btn-hud-play:hover {
+    box-shadow: 0 6px 26px var(--volt-glow, rgba(3, 169, 244, 0.6));
+    transform: translateY(-1px);
+    color: #000;
+  }
+
+  /* REVIEW: Dark HUD variant with the exact same chamfered clip-path */
+  .btn-hud-review {
+    background: var(--surface-2, #141821);
+    color: var(--text-soft, #e2e8f0);
+    box-shadow: inset 0 0 0 1px var(--border-strong, #333c4f);
+  }
+
+  .btn-hud-review:hover {
+    background: var(--surface-3, #1c212d);
+    color: var(--volt, #03A9F4);
+    box-shadow: inset 0 0 0 1px var(--volt-line, rgba(3, 169, 244, 0.4)), 0 4px 16px rgba(0, 0, 0, 0.4);
+    transform: translateY(-1px);
+  }
+</style>
+
+<script>
+  function initTrendingRail() {
+    const track = document.getElementById('trending-cards-track');
+    const prevBtn = document.querySelector('.trending-nav-btn.prev-btn');
+    const nextBtn = document.querySelector('.trending-nav-btn.next-btn');
+
+    if (track && prevBtn && nextBtn) {
+      const getScrollDistance = () => {
+        const firstCard = track.querySelector<HTMLElement>('.trending-card');
+        return firstCard ? firstCard.offsetWidth + 18 : 320;
+      };
+
+      prevBtn.addEventListener('click', () => {
+        track.scrollBy({ left: -getScrollDistance(), behavior: 'smooth' });
+      });
+
+      nextBtn.addEventListener('click', () => {
+        track.scrollBy({ left: getScrollDistance(), behavior: 'smooth' });
+      });
+    }
+
+    // Video Hover Engine
+    const cards = document.querySelectorAll<HTMLElement>('.trending-card');
+    cards.forEach((card) => {
+      const media = card.querySelector<HTMLElement>('.trending-card-media');
+      const video = media?.querySelector<HTMLVideoElement>('.trending-card-video');
+      if (!media || !video) return;
+
+      const videoSrc = video.getAttribute('data-src');
+      let isLoaded = false;
+
+      const loadAndPlay = () => {
+        if (!videoSrc) return;
+        if (!isLoaded) {
+          video.src = videoSrc;
+          video.load();
+          isLoaded = true;
+        }
+        video.classList.add('is-active');
+        const playPromise = video.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {});
+        }
+      };
+
+      const pauseAndReset = () => {
+        video.classList.remove('is-active');
+        video.pause();
+        try {
+          video.currentTime = 0;
+        } catch (_) {}
+      };
+
+      card.addEventListener('mouseenter', loadAndPlay);
+      card.addEventListener('mouseleave', pauseAndReset);
+      card.addEventListener('focusin', loadAndPlay);
+      card.addEventListener('focusout', pauseAndReset);
+    });
+
+    // Wishlist Button Engine
+    const WISHLIST_STORAGE_KEY = 'nexrivium_wishlist_games';
+    let savedWishlist: string[] = [];
+    try {
+      savedWishlist = JSON.parse(localStorage.getItem(WISHLIST_STORAGE_KEY) || '[]');
+    } catch (_) {
+      savedWishlist = [];
+    }
+
+    const wishlistBtns = document.querySelectorAll<HTMLButtonElement>('.trending-wishlist-btn');
+    wishlistBtns.forEach((btn) => {
+      const gameId = btn.getAttribute('data-wishlist-id');
+      if (gameId && savedWishlist.includes(gameId)) {
+        btn.classList.add('active');
+      }
+
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!gameId) return;
+
+        const isFavorited = btn.classList.toggle('active');
+        if (isFavorited) {
+          if (!savedWishlist.includes(gameId)) savedWishlist.push(gameId);
+        } else {
+          savedWishlist = savedWishlist.filter((id) => id !== gameId);
+        }
+        try {
+          localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(savedWishlist));
+        } catch (_) {}
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTrendingRail);
+  } else {
+    initTrendingRail();
+  }
+</script>

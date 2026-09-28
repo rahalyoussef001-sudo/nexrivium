@@ -1,0 +1,54 @@
+---
+import SearchModal from './SearchModal.astro';
+
+interface Props { active?: string }
+const { active = '' } = Astro.props;
+
+const nav = [
+  { label: 'Guides', href: '/guides', key: 'guides' },
+  { label: 'Hardware', href: '/hardware', key: 'hardware' },
+  { label: 'Reviews', href: '/reviews', key: 'reviews' },
+  { label: 'News', href: '/news', key: 'news' },
+];
+---
+<header class="site-header" id="site-header">
+  <div class="container">
+    <a href="/" class="brand">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="#07080b" aria-hidden="true"><path d="M 3,20 L 3,7 L 7,3 L 10,3 L 16.5,14.5 L 16.5,5 L 21,3 L 21,17 L 17,21 L 14,21 L 7.5,9.5 L 7.5,19 Z"/></svg></span>
+      <span class="logo-text"><b>NEX</b><span>RIVIUM</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      {nav.map((n) => (
+        <a href={n.href} class={active === n.key ? 'active' : ''} aria-current={active === n.key ? 'page' : undefined}>{n.label}</a>
+      ))}
+    </nav>
+    <div class="header-actions">
+      <button type="button" class="search-box" id="header-search-trigger" aria-label="Search articles (Command+K)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>SEARCH ⌘K</span>
+      </button>
+      <a href="/rss.xml" class="btn btn-primary btn-sm">Follow Updates</a>
+    </div>
+  </div>
+</header>
+
+<SearchModal />
+
+<script is:inline>
+  // Header transparency transition on scroll
+  (function() {
+    const header = document.getElementById('site-header');
+    if (header) {
+      const updateHeader = () => {
+        if (window.scrollY > 30) {
+          header.classList.add('is-scrolled');
+        } else {
+          header.classList.remove('is-scrolled');
+        }
+      };
+      window.addEventListener('scroll', updateHeader, { passive: true });
+      updateHeader();
+    }
+
+  })();
+</script>

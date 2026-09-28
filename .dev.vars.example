@@ -1,0 +1,30 @@
+# ==============================================================================
+# Nexrivium — Local & Production Secrets Configuration Template
+# ==============================================================================
+# DO NOT COMMIT THIS FILE AS .dev.vars
+# In local development: copy this to .dev.vars (which is ignored by git)
+# In production: configure these using Wrangler CLI or Cloudflare Dashboard:
+#   npx wrangler secret put ADMIN_PASSWORD
+#   npx wrangler secret put ADMIN_SESSION_SECRET
+#   npx wrangler secret put MCP_API_KEY
+#   npx wrangler secret put AFBOOSTER_TOKEN
+#   npx wrangler secret put POSTBACK_SECRET
+#   npx wrangler secret put META_CAPI_ACCESS_TOKEN
+#   npx wrangler secret put GA4_SERVICE_ACCOUNT_JSON
+#   npx wrangler secret put IP_HASH_SECRET
+# ==============================================================================
+
+# Master Administrator Password (used by /api/admin/auth and /admin)
+ADMIN_PASSWORD=your_secure_admin_password_here
+ADMIN_SESSION_SECRET=use_a_separate_random_32_byte_secret
+
+# Master MCP API Key (used for full-access AI client integrations)
+MCP_API_KEY=your_secure_mcp_api_key_here
+
+# AFBooster MCP Integration Token
+AFBOOSTER_TOKEN=your_afbooster_token_here
+POSTBACK_SECRET=your_postback_authentication_secret
+META_PIXEL_ID=your_meta_pixel_id
+META_CAPI_ACCESS_TOKEN=your_rotated_meta_capi_token
+GA4_SERVICE_ACCOUNT_JSON={"client_email":"service-account@example.iam.gserviceaccount.com","private_key":"-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"}
+IP_HASH_SECRET=your_rotating_ip_hmac_secret

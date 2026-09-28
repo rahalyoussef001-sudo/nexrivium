@@ -1,0 +1,18 @@
+15:34:10 [@astrojs/cloudflare] Enabling sessions with Cloudflare KV with the "SESSION" KV binding.
+15:34:10 [types] Generated 156ms
+15:34:10 [build] output: "server"
+15:34:10 [build] mode: "server"
+15:34:10 [build] directory: C:\Users\HP\.gemini\antigravity\scratch\nexrivium\dist\
+15:34:10 [build] adapter: @astrojs/cloudflare
+15:34:10 [build] Collecting build info...
+15:34:10 [build] ✓ Completed in 260ms.
+15:34:10 [build] Building server entrypoints...
+Using secrets defined in .dev.vars
+15:34:11 [vite] ✓ built in 733ms
+Using secrets defined in .dev.vars
+15:34:12 [vite] ✓ built in 789ms
+15:34:12 [vite] ✓ built in 379ms
+15:34:12 [build] Rearranging server assets...
+15:34:12 [build] ✓ Completed in 2.05s.
+15:34:12 [build] Server built in 2.48s
+15:34:12 [build] Complete!

@@ -1,0 +1,140 @@
+[
+  {
+    "url": "https://nexrivium.com/$%7Bitem.cover%7D",
+    "status": 404,
+    "bytes": 0,
+    "cache": null
+  },
+  {
+    "url": "https://nexrivium.com/assets/nte_bg.webp",
+    "status": 200,
+    "bytes": 0,
+    "cache": "public, max-age=31536000, immutable"
+  },
+  {
+    "url": "https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4",
+    "status": 200,
+    "bytes": 7906462,
+    "cache": null
+  },
+  {
+    "url": "https://nexrivium.com/assets/once_human_bg.webp",
+    "status": 200,
+    "bytes": 0,
+    "cache": "public, max-age=31536000, immutable"
+  },
+  {
+    "url": "https://oh.fp.ps.easebar.com/file/6a4f4b0ef630f5f355c45829fJXzCWHE03",
+    "status": 200,
+    "bytes": 11408399,
+    "cache": "public, max-age=172800"
+  },
+  {
+    "url": "https://nexrivium.com/assets/where_winds_meet_bg.webp",
+    "status": 200,
+    "bytes": 0,
+    "cache": "public, max-age=31536000, immutable"
+  },
+  {
+    "url": "https://yysls-build-na.fp.ps.easebar.com/file/68f9e743aa64b1cb56a24497Kikt7VqB03",
+    "status": 200,
+    "bytes": 6999523,
+    "cache": "public, max-age=39631"
+  },
+  {
+    "url": "https://nexrivium.com/media/u/nte-w.gif",
+    "status": 200,
+    "bytes": 0,
+    "cache": "public, max-age=0, must-revalidate"
+  },
+  {
+    "url": "https://nexrivium.com/assets/war_thunder_bg.webp",
+    "status": 200,
+    "bytes": 0,
+    "cache": "public, max-age=31536000, immutable"
+  },
+  {
+    "url": "https://nexrivium.com/assets/world_of_tanks_heat_bg.webp",
+    "status": 200,
+    "bytes": 0,
+    "cache": "public, max-age=31536000, immutable"
+  },
+  {
+    "url": "https://nexrivium.com/assets/enlisted_bg.webp",
+    "status": 200,
+    "bytes": 0,
+    "cache": "public, max-age=31536000, immutable"
+  },
+  {
+    "url": "https://yysls-build-na.fp.ps.easebar.com/file/69118e9af5a2b7775166e5c6e0Q84oZo03",
+    "status": 200,
+    "bytes": 223995,
+    "cache": "public, max-age=118558"
+  },
+  {
+    "url": "https://nexrivium.com/wp-content/uploads/2026/08/31/nte-review-keyart.webp",
+    "status": 200,
+    "bytes": 0,
+    "cache": "public, max-age=0, must-revalidate"
+  },
+  {
+    "url": "https://web-static.hg-cdn.com/endfield/official-v4/_next/static/media/share-oversea.6f430b84.jpg",
+    "status": 200,
+    "bytes": 33988,
+    "cache": null
+  },
+  {
+    "url": "https://i.ytimg.com/vi/1RiZKdA_d6Q/maxresdefault.jpg",
+    "status": 200,
+    "bytes": 190604,
+    "cache": "public, max-age=7200"
+  },
+  {
+    "url": "https://nexrivium.com/assets/pc_gaming_gear.webp",
+    "status": 200,
+    "bytes": 0,
+    "cache": "public, max-age=31536000, immutable"
+  },
+  {
+    "url": "https://nexrivium.com/assets/mouse_sensor_tech.png",
+    "status": 200,
+    "bytes": 0,
+    "cache": "public, max-age=31536000, immutable"
+  },
+  {
+    "url": "https://nexrivium.com/assets/nte_bg.png",
+    "status": 200,
+    "bytes": 0,
+    "cache": "public, max-age=31536000, immutable"
+  },
+  {
+    "url": "https://nexrivium.com/assets/gear_guide_bg.png",
+    "status": 200,
+    "bytes": 0,
+    "cache": "public, max-age=31536000, immutable"
+  },
+  {
+    "url": "https://nexrivium.com/assets/unreal_engine.png",
+    "status": 200,
+    "bytes": 0,
+    "cache": "public, max-age=31536000, immutable"
+  },
+  {
+    "url": "https://nexrivium.com/assets/gaming_industry.png",
+    "status": 200,
+    "bytes": 0,
+    "cache": "public, max-age=31536000, immutable"
+  },
+  {
+    "url": "https://nexrivium.com/media/u/nte-b.webp",
+    "status": 200,
+    "bytes": 0,
+    "cache": "public, max-age=0, must-revalidate"
+  },
+  {
+    "url": "https://nexrivium.com/media/u/nte-sky.gif",
+    "status": 200,
+    "bytes": 0,
+    "cache": "public, max-age=0, must-revalidate"
+  }
+]

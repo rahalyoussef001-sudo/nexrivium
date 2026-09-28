@@ -1,0 +1,35 @@
+---
+import SponsoredBanner from './SponsoredBanner.astro';
+
+interface Props {
+  href?: string;
+  isHome?: boolean;
+  currentCategory?: string;
+  currentSlug?: string;
+  showSky?: boolean;
+}
+
+const {
+  isHome = false,
+  currentCategory,
+  currentSlug,
+  showSky = false
+} = Astro.props;
+---
+
+<SponsoredBanner
+  placement="sidebar"
+  isHome={isHome}
+  currentCategory={currentCategory}
+  currentSlug={currentSlug}
+/>
+
+{showSky && (
+  <SponsoredBanner
+    placement="skyscraper"
+    isHome={isHome}
+    currentCategory={currentCategory}
+    currentSlug={currentSlug}
+  />
+)}
+

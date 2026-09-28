@@ -1,0 +1,13 @@
+---
+import { env } from 'cloudflare:workers';
+import EditorialLayout from '../../layouts/EditorialLayout.astro';
+const { results: authors } = await env.DB.prepare(
+  `SELECT au.slug, au.name, COUNT(a.id) AS count FROM authors au
+   JOIN articles a ON a.author_id=au.id WHERE a.draft=0 AND a.noindex=0
+   GROUP BY au.id ORDER BY au.name`
+).all<{ slug: string; name: string; count: number }>();
+---
+<EditorialLayout title="Contributors" description="Browse Nexrivium contributor bylines and their published PC gaming guides, hardware explainers and game coverage.">
+  <p>This directory groups published articles by their credited contributor. For the evidence behind a specific claim, consult the article's sources and our <a href="/review-methodology">review methodology</a>.</p>
+  <ul>{authors.map(author => <li><a href={`/authors/${encodeURIComponent(author.slug)}`}>{author.name}</a> — {author.count} published articles</li>)}</ul>
+</EditorialLayout>

@@ -1,0 +1,64 @@
+15:31:49 [@astrojs/cloudflare] Enabling sessions with Cloudflare KV with the "SESSION" KV binding.
+15:31:49 [types] Generated 236ms
+15:31:49 [check] Getting diagnostics for Astro files in C:\Users\HP\.gemini\antigravity\scratch\nexrivium...
+[96msrc/db/schema.ts[0m:[93m141[0m:[93m28[0m - [93mwarning[0m[90m ts(6387): [0mThe signature '(name: "conversions", columns: { id: IsPrimaryKey<HasDefault<NotNull<SQLiteIntegerBuilderInitial<"id">>>>; clickId: NotNull<...>; ... 7 more ...; createdAt: NotNull<...>; }, extraConfig?: ((self: { ...; }) => SQLiteTableExtraConfig) | undefined): SQLiteTableWithColumns<...>' of 'sqliteTable' is deprecated.
+
+[7m141[0m export const conversions = sqliteTable('conversions', {
+[7m   [0m [93m                           ~~~~~~~~~~~[0m
+[96msrc/db/schema.ts[0m:[93m118[0m:[93m26[0m - [93mwarning[0m[90m ts(6387): [0mThe signature '(name: "click_logs", columns: { id: IsPrimaryKey<HasDefault<NotNull<SQLiteIntegerBuilderInitial<"id">>>>; clickId: NotNull<...>; ... 13 more ...; createdAt: NotNull<...>; }, extraConfig?: ((self: { ...; }) => SQLiteTableExtraConfig) | undefined): SQLiteTableWithColumns<...>' of 'sqliteTable' is deprecated.
+
+[7m118[0m export const clickLogs = sqliteTable('click_logs', {
+[7m   [0m [93m                         ~~~~~~~~~~~[0m
+[96msrc/db/schema.ts[0m:[93m86[0m:[93m27[0m - [93mwarning[0m[90m ts(6387): [0mThe signature '(name: "mcp_api_keys", columns: { id: IsPrimaryKey<HasDefault<NotNull<SQLiteIntegerBuilderInitial<"id">>>>; name: NotNull<...>; ... 4 more ...; status: HasDefault<...>; }, extraConfig?: ((self: { ...; }) => SQLiteTableExtraConfig) | undefined): SQLiteTableWithColumns<...>' of 'sqliteTable' is deprecated.
+
+[7m86[0m export const mcpApiKeys = sqliteTable(
+[7m  [0m [93m                          ~~~~~~~~~~~[0m
+[96msrc/db/schema.ts[0m:[93m75[0m:[93m28[0m - [93mwarning[0m[90m ts(6387): [0mThe signature '(name: "article_tags", columns: { articleId: NotNull<SQLiteIntegerBuilderInitial<"article_id">>; tagId: NotNull<SQLiteIntegerBuilderInitial<"tag_id">>; }, extraConfig?: ((self: { ...; }) => SQLiteTableExtraConfig) | undefined): SQLiteTableWithColumns<...>' of 'sqliteTable' is deprecated.
+
+[7m75[0m export const articleTags = sqliteTable(
+[7m  [0m [93m                           ~~~~~~~~~~~[0m
+[96msrc/db/schema.ts[0m:[93m30[0m:[93m25[0m - [93mwarning[0m[90m ts(6387): [0mThe signature '(name: "articles", columns: { id: IsPrimaryKey<HasDefault<NotNull<SQLiteIntegerBuilderInitial<"id">>>>; slug: NotNull<SQLiteTextBuilderInitial<...>>; ... 24 more ...; draft: HasDefault<...>; }, extraConfig?: ((self: { ...; }) => SQLiteTableExtraConfig) | undefined): SQLiteTableWithColumns<...>' of 'sqliteTable' is deprecated.
+
+[7m30[0m export const articles = sqliteTable(
+[7m  [0m [93m                        ~~~~~~~~~~~[0m
+
+[96msrc/layouts/BaseLayout.astro[0m:[93m75[0m:[93m3[0m - [93mwarning[0m[90m ts(6133): [0m'author' is declared but its value is never read.
+
+[7m75[0m   author,
+[7m  [0m [93m  ~~~~~~[0m
+[96msrc/layouts/BaseLayout.astro[0m:[93m74[0m:[93m3[0m - [93mwarning[0m[90m ts(6133): [0m'articleModified' is declared but its value is never read.
+
+[7m74[0m   articleModified,
+[7m  [0m [93m  ~~~~~~~~~~~~~~~[0m
+[96msrc/layouts/BaseLayout.astro[0m:[93m73[0m:[93m3[0m - [93mwarning[0m[90m ts(6133): [0m'articlePublished' is declared but its value is never read.
+
+[7m73[0m   articlePublished,
+[7m  [0m [93m  ~~~~~~~~~~~~~~~~[0m
+[96msrc/layouts/BaseLayout.astro[0m:[93m178[0m:[93m20[0m - [93mwarning[0m[90m ts(6133): [0m'media' is declared but its value is never read.
+
+[7m178[0m       onload="this.media='all'"
+[7m   [0m [93m                   ~~~~~[0m
+
+[96msrc/pages/index.astro[0m:[93m19[0m:[93m5[0m - [93mwarning[0m[90m ts(6133): [0m'gamesTitle' is declared but its value is never read.
+
+[7m19[0m let gamesTitle = 'Trending Now';
+[7m  [0m [93m    ~~~~~~~~~~[0m
+[96msrc/pages/index.astro[0m:[93m12[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'games' is declared but its value is never read.
+
+[7m12[0m const games = await listGames(DB, 8);
+[7m  [0m [93m      ~~~~~[0m
+[96msrc/pages/index.astro[0m:[93m8[0m:[93m10[0m - [93mwarning[0m[90m ts(6133): [0m'latest' is declared but its value is never read.
+
+[7m8[0m import { latest, latestInCategory, listGames, trending } from '../lib/queries';
+[7m [0m [93m         ~~~~~~[0m
+
+[96mworkers/capi/test.mjs[0m:[93m7[0m:[93m24[0m - [93mwarning[0m[90m ts(6133): [0m'url' is declared but its value is never read.
+
+[7m7[0m globalThis.fetch=async(url,options)=>{sent=JSON.parse(options.body);assert.equal(options.headers.Authorization,'Bearer test-secret');return Response.json({events_received:1});};
+[7m [0m [93m                       ~~~[0m
+
+Result (81 files): 
+- 0 errors
+- 0 warnings
+- 13 hints
+

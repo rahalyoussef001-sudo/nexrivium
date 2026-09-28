@@ -1,0 +1,188 @@
+
+ ⛅️ wrangler 4.133.0 (update available 4.143.0)
+───────────────────────────────────────────────
+Using secrets defined in dist\server\.dev.vars
+Your Worker has access to the following bindings:
+Binding                                                          Resource                  Mode
+env.SESSION (4ea5c7fbb7cd4f6988847bda25c0cd28)                   KV Namespace              local
+env.DB (nexrivium-db)                                            D1 Database               local
+env.MEDIA (nexrivium-media)                                      R2 Bucket                 local
+env.ASSETS                                                       Assets                    local
+env.GTM_ID ("GTM-TRDBBK2X")                                      Environment Variable      local
+env.ADMIN_SESSION_SECRET ("(hidden)")                            Environment Variable      local
+env.POSTBACK_SECRET ("(hidden)")                                 Environment Variable      local
+env.IP_HASH_SECRET ("(hidden)")                                  Environment Variable      local
+env.MCP_API_KEY ("(hidden)")                                     Environment Variable      local
+
+Wrangler detected this dev session is running in an AI agent.
+The Local Explorer API is available at http://127.0.0.1:4323/cdn-cgi/local/explorer/api
+Useful routes:
+  GET http://127.0.0.1:4323/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings
+  GET http://127.0.0.1:4323/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces
+  GET http://127.0.0.1:4323/cdn-cgi/local/explorer/api/d1/database - D1 databases
+  GET http://127.0.0.1:4323/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets
+  GET http://127.0.0.1:4323/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces
+  GET http://127.0.0.1:4323/cdn-cgi/local/explorer/api/workflows - Workflows
+  POST http://127.0.0.1:4323/cdn-cgi/local/explorer/api/local/observability/query - run a read-only SQL query (SELECT/WITH only) over captured request traces and console logs. Tables: spans, logs (read attributes via json(attributes)). Example:
+    curl -X POST http://127.0.0.1:4323/cdn-cgi/local/explorer/api/local/observability/query -H 'Content-Type: application/json' -d '{"sql":"SELECT service, name, outcome, duration_ms FROM spans WHERE parent_id IS NULL LIMIT 20"}'
+  POST http://127.0.0.1:4323/cdn-cgi/local/explorer/api/local/observability/clear - clear all captured traces and logs
+If the routes above don't cover what you need, fetch the full OpenAPI schema (large - use only as a last resort):
+  GET http://127.0.0.1:4323/cdn-cgi/local/explorer/api - OpenAPI schema
+Attaching additional modules:
+┌───────────────────────────────────────────────────────────┬──────┬─────────────┐
+│ Name                                                      │ Type │ Size        │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/404_DY5fxZaH.mjs                                   │ esm  │ 1.31 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/about_DcK-Hd5z.mjs                                 │ esm  │ 2.72 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/AdLeaderboard_D-BcyYyX.mjs                         │ esm  │ 0.97 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/admin_C1H6JyEr.mjs                                 │ esm  │ 0.93 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/AdRectangle_CmHrevZ6.mjs                           │ esm  │ 8.65 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/ads_fQGAo5r6.mjs                                   │ esm  │ 0.74 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/afbooster_CjfR3j8I.mjs                             │ esm  │ 7.99 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/assets_DVV63QLy.mjs                                │ esm  │ 14.56 KiB   │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/auth_jpl7Ll-n.mjs                                  │ esm  │ 3.58 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/BaseLayout_CWBDHcug.mjs                            │ esm  │ 45.94 KiB   │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/campaigns_CXnIKQBI.mjs                             │ esm  │ 7.23 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/clicks_-5B6_QWU.mjs                                │ esm  │ 5.04 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/compiler_Dg3Fn5SR.mjs                              │ esm  │ 1.19 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/console_BZpFelwR.mjs                               │ esm  │ 281.15 KiB  │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/cookies_CE0PhW_k.mjs                               │ esm  │ 2.62 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/editorial-policy_Cd54XOm3.mjs                      │ esm  │ 3.05 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/EditorialLayout_DZ1IYZn8.mjs                       │ esm  │ 1.16 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/entrypoints_BIPrBQSa.mjs                           │ esm  │ 1240.52 KiB │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/ga4_BSEAG5Jz.mjs                                   │ esm  │ 12.19 KiB   │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/games_DTove0XX.mjs                                 │ esm  │ 0.52 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/image-passthrough-endpoint_B0EonnjO.mjs            │ esm  │ 2.24 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/index_B1hnfNDL.mjs                                 │ esm  │ 1.94 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/index_BQZGxaR8.mjs                                 │ esm  │ 2.54 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/index_DRycoc0U.mjs                                 │ esm  │ 22.47 KiB   │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/index_Dw8DMXto.mjs                                 │ esm  │ 6.13 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/legal-notice_CJjff9Rh.mjs                          │ esm  │ 4.16 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/links_BkcWYjVe.mjs                                 │ esm  │ 6.60 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/llms_BUx30Qew.mjs                                  │ esm  │ 1.74 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/mcp-handler_CNgNOy8k.mjs                           │ esm  │ 84.85 KiB   │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/mcp-keys_DOUoOilU.mjs                              │ esm  │ 6.29 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/messages_KKzTWalh.mjs                              │ esm  │ 1.78 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/noop-entrypoint_BYLrzUxc.mjs                       │ esm  │ 0.15 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/noop_BpfDhmnX.mjs                                  │ esm  │ 0.66 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/offer-geo_B4jwtkgB.mjs                             │ esm  │ 3.98 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/offers_DnslhRS7.mjs                                │ esm  │ 11.23 KiB   │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/pages_zx-FAZK3.mjs                                 │ esm  │ 0.42 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/privacy_BLQ8YbZZ.mjs                               │ esm  │ 2.93 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/queries_CdLn5rj2.mjs                               │ esm  │ 3.79 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/review-methodology_CT182O9m.mjs                    │ esm  │ 3.42 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/robots_CQSKyEZH.mjs                                │ esm  │ 1.33 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/rolldown-runtime_D7vh-g_o.mjs                      │ esm  │ 0.41 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/rss_qt9t3ibm.mjs                                   │ esm  │ 1.73 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/search_CSy7TaJ2.mjs                                │ esm  │ 1.47 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/search_fl1UfOty.mjs                                │ esm  │ 3.47 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/security_BwE4MQhr.mjs                              │ esm  │ 3.20 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/sequence_D1ziDAx4.mjs                              │ esm  │ 43.90 KiB   │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/service_5Y_83Jbo.mjs                               │ esm  │ 41.69 KiB   │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/site-settings_CMHD43Ul.mjs                         │ esm  │ 3.25 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/sitemap_Cs76HL8B.mjs                               │ esm  │ 1.80 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/sse_Dk5cGg-0.mjs                                   │ esm  │ 1.63 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/static-image-collection_8r7cpLNS.mjs               │ esm  │ 2.49 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/util_nxi0nr1v.mjs                                  │ esm  │ 7.67 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/_.._BU9uavP9.mjs                                   │ esm  │ 2.19 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/_.._LGopUzPo.mjs                                   │ esm  │ 1.28 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/_.._nz_CRJYf.mjs                                   │ esm  │ 8.96 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/_astro_assets_CsnEC_re.mjs                         │ esm  │ 21.73 KiB   │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/_slug__C1V5ZkLH.mjs                                │ esm  │ 20.87 KiB   │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/_slug__CFWau4on.mjs                                │ esm  │ 3.18 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/_virtual_astro_server-island-manifest_q0HM18kM.mjs │ esm  │ 0.27 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ chunks/_virtual_astro_session-driver_TyipGO2P.mjs         │ esm  │ 2.88 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ virtual_astro_middleware.mjs                              │ esm  │ 1.65 KiB    │
+├───────────────────────────────────────────────────────────┼──────┼─────────────┤
+│ Total (61 modules)                                        │      │ 1986.38 KiB │
+└───────────────────────────────────────────────────────────┴──────┴─────────────┘
+⎔ Starting local server...
+[wrangler:info] ✨ Parsed 12 valid header rules.
+[wrangler:info] Ready on http://127.0.0.1:4323
+[wrangler:info] GET / 200 OK (288ms)
+[wrangler:info] GET /about 200 OK (14ms)
+[wrangler:info] GET /editorial-policy 200 OK (8ms)
+[wrangler:info] GET /review-methodology 200 OK (7ms)
+[wrangler:info] GET /authors 200 OK (22ms)
+[wrangler:info] GET /hardware/8000hz-mouse-input-lag-benchmark 200 OK (49ms)
+[wrangler:info] GET /hardware/steam-deck-2-vs-rog-ally-legion-go-2026 200 OK (29ms)
+[wrangler:info] GET /reviews/review 404 Not Found (24ms)
+[wrangler:info] GET /sitemap.xml 200 OK (23ms)
+[wrangler:info] GET /llms.txt 200 OK (37ms)
+[wrangler:info] GET /authors 200 OK (58ms)
+[wrangler:info] GET /favicon.ico 200 OK (15ms)
+[wrangler:info] GET /favicon.png 200 OK (10ms)
+[wrangler:info] GET /favicon.svg 200 OK (14ms)
+[wrangler:info] GET /authors/marcus-vance 200 OK (126ms)
+[wrangler:info] GET / 200 OK (91ms)
+[wrangler:info] GET /about 200 OK (12ms)
+[wrangler:info] GET /editorial-policy 200 OK (10ms)
+[wrangler:info] GET /review-methodology 200 OK (8ms)
+[wrangler:info] GET /authors 200 OK (19ms)
+[wrangler:info] GET /hardware/8000hz-mouse-input-lag-benchmark 200 OK (31ms)
+[wrangler:info] GET /hardware/steam-deck-2-vs-rog-ally-legion-go-2026 200 OK (33ms)
+[wrangler:info] GET /reviews/review 404 Not Found (19ms)
+[wrangler:info] GET /sitemap.xml 200 OK (15ms)
+[wrangler:info] GET /llms.txt 200 OK (21ms)
+[wrangler:info] GET /hardware/8000hz-mouse-input-lag-benchmark 200 OK (48ms)
+[wrangler:info] GET /assets/mouse_sensor_tech.png 200 OK (21ms)

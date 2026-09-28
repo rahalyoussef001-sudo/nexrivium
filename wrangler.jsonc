@@ -1,0 +1,47 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"compatibility_date": "2026-09-17",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"name": "nexrivium",
+	"main": "@astrojs/cloudflare/entrypoints/server",
+	"workers_dev": true,
+	"preview_urls": true,
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS"
+	},
+	"observability": {
+		"enabled": true,
+		"logs": { "head_sampling_rate": 1 },
+		"traces": { "enabled": true, "head_sampling_rate": 0.05 }
+	},
+	"routes": [
+		{
+			"pattern": "nexrivium.com",
+			"custom_domain": true
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "nexrivium-db",
+			"database_id": "1968eb01-5d9f-4929-99b0-9517cef60e52",
+			"migrations_dir": "migrations"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "nexrivium-media"
+		}
+	],
+	"kv_namespaces": [
+		{
+			"binding": "SESSION",
+			"id": "4ea5c7fbb7cd4f6988847bda25c0cd28"
+		}
+	],
+	"vars": {
+		"GTM_ID": "GTM-TRDBBK2X"
+	}
+}

@@ -1,0 +1,517 @@
+- banner:
+  - generic: Analytics
+  - button "Ouvrir le sélecteur universel":
+    - generic: Tous les comptes
+    - img: chevron_right
+    - generic: R&JO CAPITAL
+    - generic: Nexrivium
+    - img: arrow_drop_down
+  - search:
+    - img: search
+    - textbox "Rechercher":
+      - /placeholder: Essayez de rechercher "Administration"
+  - button "Passer à un autre produit":
+  - button "Menu d'aide":
+    - img: help
+  - button "Ouvrir le panneau du sélecteur de compte utilisateur."
+- navigation "Pages principales":
+  - link "Accueil":
+    - generic: Accueil
+  - link "Rapports":
+    - img: insert_chart_filled
+    - generic: Rapports
+  - link "Explorer":
+    - img: data_exploration
+    - generic: Explorer
+  - link "Publicité":
+    - img: ads_click
+    - generic: Publicité
+- navigation "Pages de paramètres":
+  - link "Tâches":
+    - img: task_alt
+    - generic: Tâches
+  - link "Administration":
+    - img: settings_filled
+    - generic: Administration
+- main:
+  - heading "Vue d'ensemble" [active] [level=1]
+  - generic "Afficher les annotations":
+    - button "Afficher les annotations":
+  - generic "Métriques":
+    - button "Métriques":
+  - tablist:
+    - 'tab "Utilisateurs actifs 2 : pas de changement" [selected]':
+      - 'generic "Utilisateurs actifs 2 : pas de changement"':
+        - button "Utilisateurs actifs":
+          - generic: Utilisateurs actifs
+          - img: arrow_drop_down
+        - generic: "2"
+        - generic: 0,0 %
+    - 'tab "Nombre d''événements 31 : diminution de 43,6 %"':
+      - 'generic "Nombre d''événements 31 : diminution de 43,6 %"':
+        - button "Nombre d'événements":
+          - generic: Nombre d'événements
+          - img: arrow_drop_down
+        - generic: "31"
+        - text: 43,6 %
+    - tab "Événements clés 0":
+      - generic "Événements clés 0":
+        - button "Événements clés":
+          - generic: Événements clés
+          - img: arrow_drop_down
+        - generic: "0"
+        - generic: "-"
+    - 'tab "Nouveaux utilisateurs 1 : pas de changement"':
+      - 'generic "Nouveaux utilisateurs 1 : pas de changement"':
+        - button "Nouveaux utilisateurs":
+          - generic: Nouveaux utilisateurs
+          - img: arrow_drop_down
+        - generic: "1"
+        - generic: 0,0 %
+  - 'tabpanel "Utilisateurs actifs 2 : pas de changement"'
+  - button "Données d'analyse comparative désactivées":
+  - button "Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.":
+    - img: check_circle
+    - generic: Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.
+  - combobox "Ouvrir le sélecteur de plage de dates":
+    - generic: Les 7 derniers jours
+    - img: arrow_drop_down
+  - button "Afficher l'instantané des rapports":
+    - generic: Afficher l'instantané des rapports
+    - img: arrow_forward
+  - button "Utilisateurs actifs au cours des 30 dernières minutes"
+  - generic: "0"
+  - button "Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.":
+    - img: check_circle
+    - generic: Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.
+  - generic: Utilisateurs actifs par minute
+  - table:
+    - row "Pays Utilisateurs actifs":
+      - columnheader "Pays":
+        - button "Pays":
+          - generic: Pays
+          - img: arrow_drop_down
+      - columnheader "Utilisateurs actifs":
+        - button "Utilisateurs actifs":
+          - generic: Utilisateurs actifs
+          - img: arrow_drop_down
+  - generic: Aucune donnée disponible
+  - table:
+    - row
+  - button "Afficher \"Temps réel\"":
+    - generic: Afficher "Temps réel"
+    - img: arrow_forward
+  - img: rocket_launch
+  - generic: Annonce de lancement
+  - text: thumb_up thumb_down close
+  - button "Autres actions":
+    - img: more_vert
+  - heading "Découvrez les tableaux de bord" [level=2]:
+    - generic: Découvrez les tableaux de bord
+  - generic: Les tableaux de bord sont un nouveau type de reporting, offrant la flexibilité du glisser-déposer pour visualiser des mesures clés et ainsi obtenir des insights concrets.
+  - button "Développer cet insight":
+    - img: fullscreen
+  - link "Créer un tableau de bord":
+    - /url: "#/a407070342p553024370/assetlibrary/builder/new"
+    - generic: Créer un tableau de bord
+  - heading "Accès récents" [level=2]:
+    - generic: Accès récents
+  - button "Faire défiler la zone vers l'arrière" [disabled]:
+    - img: keyboard_arrow_left
+  - img: settings
+  - link "Associations à Search Console":
+    - /url: "#/a407070342p553024370/admin/integrations/search-console/undefined?restoreUserState=true"
+    - generic: Associations à Search Console
+  - generic: hier
+  - img: settings
+  - link "Associations à Search Console":
+    - /url: "#/a407070342p553024370/admin/integrations/search-console?restoreUserState=true"
+    - generic: Associations à Search Console
+  - generic: hier
+  - img: insert_chart_outlined
+  - button "Événements":
+    - generic: Événements
+  - generic: hier
+  - img: insert_chart_outlined
+  - button "Page de destination":
+    - generic: Page de destination
+  - generic: hier
+  - img: insert_chart_outlined
+  - button "Acquisition de trafic":
+    - generic: Acquisition de trafic
+  - generic: hier
+  - button "Faire défiler la zone vers l'avant":
+    - img: keyboard_arrow_right
+  - heading "Recommandations" [level=2]:
+    - generic "Recommandations":
+      - button "Message expliquant comment les fiches de cette section sont fournies.": Recommandations
+  - button "Faire défiler la zone vers l'arrière" [disabled]:
+    - img: keyboard_arrow_left
+  - generic: thumb_up thumb_down
+  - generic "Utilisateurs actifs":
+    - combobox "Métriques":
+      - generic: Utilisateurs actifs
+  - text: par
+  - generic "Identifiant du pays":
+    - combobox "Dimensions":
+      - generic: Identifiant du pays
+  - button "Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.":
+    - img: check_circle
+    - generic: Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.
+    - img: arrow_drop_down
+  - table:
+    - row "Pays Utilisateurs actifs":
+      - columnheader "Pays":
+        - button "Pays"
+      - columnheader "Utilisateurs actifs":
+        - button "Utilisateurs actifs"
+    - row "United Kingdom 1 -":
+      - cell "United Kingdom"
+      - cell "1"
+      - cell "-":
+        - text: "-"
+    - row "Morocco 1 0,0 %":
+      - cell "Morocco"
+      - cell "1"
+      - cell "0,0 %":
+        - text: 0,0 %
+    - row "Ireland 0 100,0 %":
+      - cell "Ireland"
+      - cell "0"
+      - cell "100,0 %":
+        - text: 100,0 %
+  - table:
+    - row:
+      - columnheader
+    - row:
+      - cell
+    - row:
+      - cell
+    - row:
+      - cell
+  - combobox "Ouvrir le sélecteur de plage de dates":
+    - generic: Les 7 derniers jours
+    - img: arrow_drop_down
+  - button "Afficher les pays":
+    - generic: Afficher les pays
+    - img: arrow_forward
+  - generic: thumb_up thumb_down
+  - generic "Vues":
+    - button "Vues"
+  - text: par
+  - generic "Titre de la page et classe de l'écran":
+    - button "Titre de la page et classe de l'écran"
+  - button "Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.":
+    - img: check_circle
+    - generic: Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.
+    - img: arrow_drop_down
+  - table:
+    - row "Titre de la page et classe de l'écran Vues":
+      - columnheader "Titre de la page et classe de l'écran":
+        - button "Titre de la page et classe de l'écran"
+      - columnheader "Vues":
+        - button "Vues"
+    - row "Nexrivium — Discover & Play Premium Desktop PC Games 6 50,0 %":
+      - cell "Nexrivium — Discover & Play Premium Desktop PC Games"
+      - cell "6"
+      - cell "50,0 %":
+        - text: 50,0 %
+    - row "Is Neverness to Everness (NTE) the Ultimate Urban RPG of 2026? How to Play — Nexrivium 0 100,0 %":
+      - cell "Is Neverness to Everness (NTE) the Ultimate Urban RPG of 2026? How to Play — Nexrivium"
+      - cell "0"
+      - cell "100,0 %":
+        - text: 100,0 %
+    - 'row "Neverness to Everness Complete Guide: Characters, Teams & Progression 2 -"':
+      - 'cell "Neverness to Everness Complete Guide: Characters, Teams & Progression"'
+      - cell "2"
+      - cell "-":
+        - text: "-"
+    - row "Complete PC Gaming Performance & Optimization Guide — Nexrivium 0 100,0 %":
+      - cell "Complete PC Gaming Performance & Optimization Guide — Nexrivium"
+      - cell "0"
+      - cell "100,0 %":
+        - text: 100,0 %
+    - 'row "Gaming Industry Report 2026: Market Trends, Studio Tech & Engine Innovations — Nexrivium 0 100,0 %"':
+      - 'cell "Gaming Industry Report 2026: Market Trends, Studio Tech & Engine Innovations — Nexrivium"'
+      - cell "0"
+      - cell "100,0 %":
+        - text: 100,0 %
+    - row "Guides — Nexrivium 0 100,0 %":
+      - cell "Guides — Nexrivium"
+      - cell "0"
+      - cell "100,0 %":
+        - text: 100,0 %
+    - row "Mech Arena on PC and Mac — Desktop Download Guide — Nexrivium 1 -":
+      - cell "Mech Arena on PC and Mac — Desktop Download Guide — Nexrivium"
+      - cell "1"
+      - cell "-":
+        - text: "-"
+  - table:
+    - row:
+      - columnheader
+    - row:
+      - cell
+    - row:
+      - cell
+    - row:
+      - cell
+    - row:
+      - cell
+    - row:
+      - cell
+    - row:
+      - cell
+    - row:
+      - cell
+  - combobox "Ouvrir le sélecteur de plage de dates":
+    - generic: Les 7 derniers jours
+    - img: arrow_drop_down
+  - button "Afficher le rapport \"Pages et écrans\"":
+    - generic: Afficher le rapport "Pages et écrans"
+    - img: arrow_forward
+  - generic: thumb_up thumb_down
+  - generic "Sessions":
+    - combobox "Métriques":
+      - generic: Sessions
+  - text: par
+  - generic "Groupe de canaux principal de la session (Groupe de canaux par défaut)":
+    - combobox "Dimensions":
+      - generic: Groupe de canaux principal de la session (Groupe de canaux par défaut)
+  - button "Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.":
+    - img: check_circle
+    - generic: Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.
+    - img: arrow_drop_down
+  - table:
+    - row "Groupe de canaux principal de la session (Groupe de canaux par défaut) Sessions":
+      - columnheader "Groupe de canaux principal de la session (Groupe de canaux par défaut)":
+        - generic: Groupe de canaux principal de la session (Groupe de canaux par défaut)
+      - columnheader "Sessions":
+        - button "Sessions"
+    - row "Direct 5 16,7 %":
+      - cell "Direct"
+      - cell "5"
+      - cell "16,7 %":
+        - text: 16,7 %
+    - row "Organic Search 1 0,0 %":
+      - cell "Organic Search"
+      - cell "1"
+      - cell "0,0 %":
+        - text: 0,0 %
+    - row "Unassigned 1 -":
+      - cell "Unassigned"
+      - cell "1"
+      - cell "-":
+        - text: "-"
+  - table:
+    - row:
+      - columnheader
+    - row:
+      - cell
+    - row:
+      - cell
+    - row:
+      - cell
+  - combobox "Ouvrir le sélecteur de plage de dates":
+    - generic: Les 7 derniers jours
+    - img: arrow_drop_down
+  - button "Afficher l'acquisition de trafic":
+    - generic: Afficher l'acquisition de trafic
+    - img: arrow_forward
+  - generic: thumb_up thumb_down
+  - generic "Événements clés":
+    - combobox "Métriques":
+      - generic: Événements clés
+  - text: par
+  - generic "Plate-forme":
+    - button "Plate-forme"
+  - button "Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.":
+    - img: check_circle
+    - generic: Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.
+    - img: arrow_drop_down
+  - combobox "Ouvrir le sélecteur de plage de dates":
+    - generic: Les 7 derniers jours
+    - img: arrow_drop_down
+  - button "Afficher les données technologiques":
+    - generic: Afficher les données technologiques
+    - img: arrow_forward
+  - generic: thumb_up thumb_down
+  - generic "Utilisateurs actifs":
+    - button "Utilisateurs actifs"
+  - text: par
+  - generic "Première combinaison source/support de l'utilisateur":
+    - button "Première combinaison source/support de l'utilisateur"
+  - button "Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.":
+    - img: check_circle
+    - generic: Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.
+    - img: arrow_drop_down
+  - table:
+    - row "Première combinaison source/support de l'utilisateur Utilisateurs actifs":
+      - columnheader "Première combinaison source/support de l'utilisateur":
+        - button "Première combinaison source/support de l'utilisateur"
+      - columnheader "Utilisateurs actifs":
+        - button "Utilisateurs actifs"
+    - row "(direct) / (none) 1 0,0 %":
+      - cell "(direct) / (none)"
+      - cell "1"
+      - cell "0,0 %":
+        - text: 0,0 %
+    - row "bing / organic 1 -":
+      - cell "bing / organic"
+      - cell "1"
+      - cell "-":
+        - text: "-"
+    - row "google / organic 0 100,0 %":
+      - cell "google / organic"
+      - cell "0"
+      - cell "100,0 %":
+        - text: 100,0 %
+  - table:
+    - row:
+      - columnheader
+    - row:
+      - cell
+    - row:
+      - cell
+    - row:
+      - cell
+  - combobox "Ouvrir le sélecteur de plage de dates":
+    - generic: Les 7 derniers jours
+    - img: arrow_drop_down
+  - generic: thumb_up thumb_down
+  - generic "Sessions":
+    - button "Sessions"
+  - text: par
+  - generic "Source/Support de la session":
+    - button "Source/Support de la session"
+  - button "Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.":
+    - img: check_circle
+    - generic: Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.
+    - img: arrow_drop_down
+  - table:
+    - row "Source/Support de la session Sessions":
+      - columnheader "Source/Support de la session":
+        - button "Source/Support de la session"
+      - columnheader "Sessions":
+        - button "Sessions"
+    - row "(direct) / (none) 5 16,7 %":
+      - cell "(direct) / (none)"
+      - cell "5"
+      - cell "16,7 %":
+        - text: 16,7 %
+    - row "bing / organic 1 -":
+      - cell "bing / organic"
+      - cell "1"
+      - cell "-":
+        - text: "-"
+    - row "google / organic 0 100,0 %":
+      - cell "google / organic"
+      - cell "0"
+      - cell "100,0 %":
+        - text: 100,0 %
+  - table:
+    - row:
+      - columnheader
+    - row:
+      - cell
+    - row:
+      - cell
+    - row:
+      - cell
+  - combobox "Ouvrir le sélecteur de plage de dates":
+    - generic: Les 7 derniers jours
+    - img: arrow_drop_down
+  - generic: thumb_up thumb_down
+  - generic "Utilisateurs actifs":
+    - button "Utilisateurs actifs"
+  - text: par
+  - generic "Ville":
+    - button "Ville"
+  - button "Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.":
+    - img: check_circle
+    - generic: Ce(tte) fiche utilise 100 % des données disponibles. Cliquez pour afficher plus d'informations.
+    - img: arrow_drop_down
+  - table:
+    - row "Ville Utilisateurs actifs":
+      - columnheader "Ville":
+        - button "Ville"
+      - columnheader "Utilisateurs actifs":
+        - button "Utilisateurs actifs"
+    - row "Rabat 1 0,0 %":
+      - cell "Rabat"
+      - cell "1"
+      - cell "0,0 %":
+        - text: 0,0 %
+    - row "Dublin 0 100,0 %":
+      - cell "Dublin"
+      - cell "0"
+      - cell "100,0 %":
+        - text: 100,0 %
+    - row "Dundee 1 -":
+      - cell "Dundee"
+      - cell "1"
+      - cell "-":
+        - text: "-"
+    - row "Sale 0 100,0 %":
+      - cell "Sale"
+      - cell "0"
+      - cell "100,0 %":
+        - text: 100,0 %
+    - row "Temara 0 100,0 %":
+      - cell "Temara"
+      - cell "0"
+      - cell "100,0 %":
+        - text: 100,0 %
+  - table:
+    - row:
+      - columnheader
+    - row:
+      - cell
+    - row:
+      - cell
+    - row:
+      - cell
+    - row:
+      - cell
+    - row:
+      - cell
+  - combobox "Ouvrir le sélecteur de plage de dates":
+    - generic: Les 7 derniers jours
+    - img: arrow_drop_down
+  - button "Voir les villes":
+    - generic: Voir les villes
+    - img: arrow_forward
+  - button "Faire défiler la zone vers l'avant":
+    - img: keyboard_arrow_right
+  - heading "Insights et recommandations" [level=2]:
+    - generic: Insights et recommandations
+  - link "Afficher tous les insights":
+    - /url: "#/a407070342p553024370/insights/hub"
+    - generic: Afficher tous les insights
+    - img: arrow_right_alt
+  - button "Faire défiler la zone vers l'arrière" [disabled]:
+    - img: keyboard_arrow_left
+  - paragraph: Vos insights s'afficheront bientôt ici.
+  - paragraph:
+    - text: En attendant, vous pouvez créer des insights personnalisés pour suivre vos plus importantes métriques.
+    - link "En savoir plus sur les insights.":
+      - /url: https://support.google.com/analytics/answer/9443595?hl=fr&utm_id=ad
+      - text: En savoir plus
+  - button "Ouvrir l'outil suggéré de création d'insights personnalisés.":
+    - generic: Voir les suggestions d'insights
+  - button "Faire défiler la zone vers l'avant" [disabled]:
+    - img: keyboard_arrow_right
+  - text: ©2026 Google |
+  - link "Accueil Analytics":
+    - /url: https://www.google.com/analytics/?hl=fr
+  - text: "|"
+  - link "Conditions d'utilisation":
+    - /url: https://www.google.com/analytics/tos.html?hl=fr
+  - text: "|"
+  - link "Règles de confidentialité":
+    - /url: https://www.google.com/policies/privacy/?hl=fr
+  - text: "|"
+  - button "Envoyer des commentaires":
+    - img: feedback
+    - generic: Envoyer des commentaires
+- complementary
+- button "Ouvrir le menu contextuel"

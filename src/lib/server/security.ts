@@ -1,0 +1,86 @@
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+function toBase64Url(bytes: Uint8Array): string {
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function fromBase64Url(value: string): Uint8Array {
+  const padded = value.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(value.length / 4) * 4, '=');
+  const binary = atob(padded);
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+}
+
+export async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', encoder.encode(value));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export async function constantTimeEqual(left: string, right: string): Promise<boolean> {
+  const [leftHash, rightHash] = await Promise.all([sha256Hex(left), sha256Hex(right)]);
+  let difference = 0;
+  for (let index = 0; index < leftHash.length; index++) {
+    difference |= leftHash.charCodeAt(index) ^ rightHash.charCodeAt(index);
+  }
+  return difference === 0;
+}
+
+async function hmac(value: string, secret: string): Promise<Uint8Array> {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  return new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(value)));
+}
+
+export async function createAdminSession(secret: string, ttlSeconds = 3600): Promise<string> {
+  const payload = toBase64Url(encoder.encode(JSON.stringify({
+    v: 1,
+    exp: Math.floor(Date.now() / 1000) + ttlSeconds,
+    nonce: crypto.randomUUID(),
+  })));
+  return `${payload}.${toBase64Url(await hmac(payload, secret))}`;
+}
+
+export async function verifyAdminSession(token: string, secret: string): Promise<boolean> {
+  const [payload, providedSignature, ...extra] = token.split('.');
+  if (!payload || !providedSignature || extra.length) return false;
+
+  try {
+    const expectedSignature = toBase64Url(await hmac(payload, secret));
+    if (!(await constantTimeEqual(providedSignature, expectedSignature))) return false;
+    const parsed = JSON.parse(decoder.decode(fromBase64Url(payload))) as { v?: number; exp?: number };
+    return parsed.v === 1 && Number.isFinite(parsed.exp) && parsed.exp! > Math.floor(Date.now() / 1000);
+  } catch {
+    return false;
+  }
+}
+
+export function getBearerToken(request: Request): string {
+  const authorization = request.headers.get('authorization') || '';
+  return authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
+}
+
+export async function verifyAdminRequest(request: Request, runtimeEnv: Record<string, unknown>): Promise<boolean> {
+  const sessionSecret = String(runtimeEnv.ADMIN_SESSION_SECRET || runtimeEnv.ADMIN_PASSWORD || '');
+  if (!sessionSecret) return false;
+  const token = getBearerToken(request) || request.headers.get('x-admin-token') || '';
+  return !!token && verifyAdminSession(token, sessionSecret);
+}
+
+export async function encodeStoredApiKey(rawKey: string): Promise<string> {
+  return `v2:${rawKey.slice(0, 11)}:${await sha256Hex(rawKey)}`;
+}
+
+export function maskStoredApiKey(storedKey: string): string {
+  if (storedKey.startsWith('v2:')) {
+    const prefix = storedKey.split(':')[1] || 'nx_mcp_';
+    return `${prefix}••••••••••••`;
+  }
+  return storedKey.length > 12 ? `${storedKey.slice(0, 7)}••••••••${storedKey.slice(-4)}` : '••••••••';
+}

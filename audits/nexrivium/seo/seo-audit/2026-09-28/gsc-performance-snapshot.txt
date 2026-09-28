@@ -1,0 +1,292 @@
+- banner:
+  - button "Menu principal":
+  - link "Google Search Console":
+    - /url: ./search-console?resource_id=https%3A%2F%2Fnexrivium.com%2F
+  - search:
+    - textbox [disabled]: Inspecter n'importe quelle URL de "https://nexrivium.com/"
+    - combobox "Inspecter n'importe quelle URL de"
+    - button "Recherche":
+  - button "Aide":
+    - generic: help_outline
+  - tooltip: Aide
+  - button "Paramètres utilisateur":
+    - generic: manage_accounts
+  - tooltip: Paramètres utilisateur
+  - 'button "Messages non lus : 11"':
+    - generic: notifications
+  - tooltip: Messages
+  - generic: "11"
+  - button "Applications Google":
+  - button "Compte Google AffiliateR&JO (randjoaffiliate@gmail.com), Abonnement Google":
+- dialog "navigational drawer":
+  - navigation "Principal":
+    - button "Propriété de recherche":
+      - img "favicon"
+      - combobox "https://nexrivium.com/"
+      - generic: 
+    - link "Vue d'ensemble":
+      - /url: ./search-console?resource_id=https%3A%2F%2Fnexrivium.com%2F
+      - generic: home
+      - generic: Vue d'ensemble
+    - link "Insights":
+      - /url: ./search-console/performance/insights?resource_id=https%3A%2F%2Fnexrivium.com%2F
+      - generic: lightbulb_2
+      - generic: Insights
+    - link "Performances" [active]:
+      - /url: ./search-console/performance/search-analytics?resource_id=https%3A%2F%2Fnexrivium.com%2F
+      - generic: trending_up
+      - generic: Performances
+    - button "Section du rapport \"Performances\"":
+      - generic: keyboard_arrow_down
+    - button "Inspection de l'URL":
+      - generic: search
+      - generic: Inspection de l'URL
+    - generic: Indexation
+    - button "Section du rapport \"Indexation\"" [expanded]:
+      - generic: keyboard_arrow_up
+    - link "Pages":
+      - /url: ./search-console/index?resource_id=https%3A%2F%2Fnexrivium.com%2F
+      - generic: file_copy
+      - generic: Pages
+    - link "Vidéos":
+      - /url: ./search-console/video-index?resource_id=https%3A%2F%2Fnexrivium.com%2F
+      - generic: video_library
+      - generic: Vidéos
+    - link "Sitemaps":
+      - /url: ./search-console/sitemaps?resource_id=https%3A%2F%2Fnexrivium.com%2F
+      - generic: account_tree
+      - generic: Sitemaps
+    - link "Suppressions":
+      - /url: ./search-console/removals?resource_id=https%3A%2F%2Fnexrivium.com%2F
+      - generic: visibility_off
+      - generic: Suppressions
+    - generic: Expérience
+    - button "Section du rapport \"Expérience\"" [expanded]:
+      - generic: keyboard_arrow_up
+    - link "Core Web Vitals":
+      - /url: ./search-console/core-web-vitals?resource_id=https%3A%2F%2Fnexrivium.com%2F
+      - generic: speed
+      - generic: Core Web Vitals
+    - link "HTTPS":
+      - /url: ./search-console/https?resource_id=https%3A%2F%2Fnexrivium.com%2F
+      - generic: lock
+      - generic: HTTPS
+    - generic: Améliorations
+    - button "Section du rapport \"Améliorations\"" [expanded]:
+      - generic: keyboard_arrow_up
+    - link "Fils d'Ariane":
+      - /url: ./search-console/r/breadcrumbs?resource_id=https%3A%2F%2Fnexrivium.com%2F
+      - generic: layers
+      - generic: Fils d'Ariane
+    - link "Extraits d'avis":
+      - /url: ./search-console/r/review-snippet?resource_id=https%3A%2F%2Fnexrivium.com%2F
+      - generic: layers
+      - generic: Extraits d'avis
+    - generic: Sécurité et actions manuelles
+    - button "Section du rapport \"Sécurité et actions manuelles\"":
+      - generic: keyboard_arrow_down
+    - link "Rapport sur les liens":
+      - /url: ./search-console/links?resource_id=https%3A%2F%2Fnexrivium.com%2F
+      - generic: link_2
+      - generic: Liens
+    - link "Réussites":
+      - /url: ./search-console/achievements?resource_id=https%3A%2F%2Fnexrivium.com%2F
+      - generic: trophy
+      - generic: Réussites
+    - link "Paramètres":
+      - /url: ./search-console/settings?resource_id=https%3A%2F%2Fnexrivium.com%2F
+      - generic: settings
+      - generic: Paramètres
+    - button "Envoyer des commentaires":
+      - generic: feedback
+      - generic: Envoyer des commentaires
+    - button "À propos de la Search Console":
+      - generic: info
+      - generic: À propos de la Search Console
+    - link "Confidentialité":
+      - /url: https://myaccount.google.com/privacypolicy?hl=fr
+    - link "Conditions d'utilisation":
+      - /url: https://myaccount.google.com/termsofservice?hl=fr
+- navigation "Fils d'Ariane":
+  - heading "Performances" [level=1]
+- button "EXPORTER":
+  - generic: 
+  - generic: EXPORTER
+- radiogroup "Select time range":
+  - radio "24 heures":
+    - generic: 24 heures
+  - radio "7 jours":
+    - generic: 7 jours
+  - radio "28 jours":
+    - generic: 28 jours
+  - radio "3 mois" [checked]:
+    - generic: 3 mois
+- button "More time ranges":
+  - generic: Plus
+  - generic: arrow_drop_down
+- list:
+  - 'button "Type de recherche: Web (texte)"':
+    - generic: "Type de recherche: Web (texte)"
+    - generic: arrow_drop_down
+  - tooltip: "Type de recherche: Web (texte)"
+  - button "Ajouter un filtre":
+    - generic: add
+    - generic: Ajouter un filtre
+  - tooltip: Ajouter un filtre
+  - button "Personnaliser votre rapport sur les performances à l'aide de l'IA":
+    - generic: filter_list_spark
+  - tooltip: Personnaliser votre rapport sur les performances à l'aide de l'IA
+- generic: "Dernière mise à jour : il y a 5 heures"
+- main:
+  - button "Nombre total de clics 24":
+    - generic "Nombre total de clics":
+      - generic: 
+      - generic: Nombre total de clics
+    - generic "24"
+  - button "null":
+    - generic: 
+  - button "Nombre total d'impressions 2,25 k":
+    - generic "Nombre total d'impressions":
+      - generic: 
+      - generic: Nombre total d'impressions
+    - generic "2 248": 2,25 k
+  - button "null":
+    - generic: 
+  - button "CTR moyen 1,1 %":
+    - generic "CTR moyen":
+      - generic: CTR moyen
+    - generic "1,1 %"
+  - button "null":
+    - generic: 
+  - button "Position moyenne 12,7":
+    - generic "Position moyenne":
+      - generic: Position moyenne
+    - generic "12,7"
+  - button "null":
+    - generic: 
+  - 'button "Niveau de détail temporel sélectionné : Tous les jours"':
+    - generic: Tous les jours
+  - generic: Clics
+  - generic: Impressions
+  - application "chart":
+    - generic: Graphique qui contient le nombre de Nombre total de clics, Nombre total d'impressions, CTR moyen et Position moyenne entre le 5 août 2026 et le 25 septembre 2026
+  - generic: info
+  - generic: Obtenez plus d'informations sur les performances de votre site dans les fonctionnalités d'IA générative de la recherche Google
+  - generic: Ouvrir le rapport
+  - generic: chevron_forward
+  - link "Ouvrir le rapport sur les performances dans les fonctionnalités d'IA générative sur la recherche Google.":
+    - /url: ./search-console/performance/search-analytics/ai?resource_id=https%3A%2F%2Fnexrivium.com%2F
+  - tablist:
+    - tab "Requêtes" [selected]:
+      - generic: Requêtes
+    - tab "Pages":
+      - generic: Pages
+    - tab "Pays":
+      - generic: Pays
+    - tab "Appareils":
+      - generic: Appareils
+    - tab "Apparence dans les résultats de recherche":
+      - generic: Apparence dans les résultats de recherche
+    - tab "Jours":
+      - generic: Jours
+  - tabpanel:
+    - button "Filtrer des lignes de tableau":
+      - generic: 
+    - table:
+      - rowgroup:
+        - row "Requêtes les plus fréquentes Trier Requêtes les plus fréquentes Trier Clics Clics Trier Impressions Impressions":
+          - columnheader "Requêtes les plus fréquentes Trier Requêtes les plus fréquentes":
+            - generic: Requêtes les plus fréquentes
+            - button "Trier Requêtes les plus fréquentes":
+          - columnheader "Trier Clics Clics":
+            - button "Trier Clics":
+            - generic: Clics
+          - columnheader "Trier Impressions Impressions":
+            - button "Trier Impressions":
+            - generic: Impressions
+      - rowgroup:
+        - row "once human stardust source farm 2026 2 95":
+          - cell "once human stardust source farm 2026":
+            - generic: once human stardust source farm 2026
+          - cell "2":
+            - generic: "2"
+          - cell "95":
+            - generic: "95"
+        - row "nte tier list 1 29":
+          - cell "nte tier list":
+            - generic: nte tier list
+          - cell "1":
+            - generic: "1"
+          - cell "29":
+            - generic: "29"
+        - row "where winds meet character texture vram optimization on or off 1 5":
+          - cell "where winds meet character texture vram optimization on or off":
+            - generic: where winds meet character texture vram optimization on or off
+          - cell "1":
+            - generic: "1"
+          - cell "5":
+            - generic: "5"
+        - row "once human how to calibrate weapons 2026 1 1":
+          - cell "once human how to calibrate weapons 2026":
+            - generic: once human how to calibrate weapons 2026
+          - cell "1":
+            - generic: "1"
+          - cell "1":
+            - generic: "1"
+        - row "stardust farm once human 1 1":
+          - cell "stardust farm once human":
+            - generic: stardust farm once human
+          - cell "1":
+            - generic: "1"
+          - cell "1":
+            - generic: "1"
+        - row "once human how to farm stardust source 1 1":
+          - cell "once human how to farm stardust source":
+            - generic: once human how to farm stardust source
+          - cell "1":
+            - generic: "1"
+          - cell "1":
+            - generic: "1"
+        - row "once human petroleum process 1 1":
+          - cell "once human petroleum process":
+            - generic: once human petroleum process
+          - cell "1":
+            - generic: "1"
+          - cell "1":
+            - generic: "1"
+        - row "neverness to everness review 1 1":
+          - cell "neverness to everness review":
+            - generic: neverness to everness review
+          - cell "1":
+            - generic: "1"
+          - cell "1":
+            - generic: "1"
+        - row "nte character tier list 0 11":
+          - cell "nte character tier list":
+            - generic: nte character tier list
+          - cell "0":
+            - generic: "0"
+          - cell "11":
+            - generic: "11"
+        - row "once human stardust source 0 9":
+          - cell "once human stardust source":
+            - generic: once human stardust source
+          - cell "0":
+            - generic: "0"
+          - cell "9":
+            - generic: "9"
+    - generic: "Lignes par page :"
+    - listbox "Nombre de lignes par page":
+      - option "5"
+      - option "10" [selected]
+      - option "25"
+      - option "50"
+      - option "100"
+      - option "250"
+      - option "500"
+    - generic: 1-10 sur 217
+    - button "Page précédente" [disabled]:
+    - tooltip: Page précédente
+    - button "Page suivante":
+    - tooltip: Page suivante
+- generic: Performances

@@ -1,0 +1,13 @@
+---
+import BaseLayout from './BaseLayout.astro';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+<BaseLayout title={`${title} — Nexrivium`} description={description}>
+  <div class="article-wrap"><div class="container">
+    <main class="prose" style="max-width:800px;margin:0 auto;padding:48px 0">
+      <h1>{title}</h1>
+      <slot />
+    </main>
+  </div></div>
+</BaseLayout>

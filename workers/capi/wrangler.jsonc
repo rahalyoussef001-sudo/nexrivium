@@ -1,0 +1,18 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "nexrivium-capi",
+  "main": "index.mjs",
+  "compatibility_date": "2026-09-25",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "202609251", "simple": { "limit": 120, "period": 60 } }],
+  "vars": {
+    "PIXEL_ID": "1055643533965728",
+    "GRAPH_VERSION": "v26.0",
+    "ALLOWED_ORIGINS": "https://afb.nexrivium.com,https://nexrivium.com",
+    "TEST_EVENT_CODE": ""
+  }
+}
+

@@ -1,0 +1,4 @@
+import {writeFile} from 'node:fs/promises';
+const html=await(await fetch('https://nexrivium.com/')).text(); await writeFile('audits/nexrivium/performance/2026-09-28/home-before.html',html);
+const urls=[...new Set([...html.matchAll(/<(?:img|source|video)\b[^>]*(?:src|poster)="([^"]+)"/g)].map(m=>new URL(m[1],'https://nexrivium.com/').href))];
+const r=await Promise.all(urls.map(async url=>{try{const r=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(15000)});return {url,status:r.status,bytes:Number(r.headers.get('content-length')),cache:r.headers.get('cache-control')}}catch(e){return{url,error:e.message}}}));await writeFile('audits/nexrivium/performance/2026-09-28/resources-before.json',JSON.stringify(r,null,2));console.log(JSON.stringify(r.sort((a,b)=>(b.bytes||0)-(a.bytes||0)),null,2));

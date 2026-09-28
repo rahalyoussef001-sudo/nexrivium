@@ -1,0 +1,2958 @@
+{
+  "syncedAt": "2026-09-26T18:06:09.369Z",
+  "total": 27,
+  "offers": [
+    {
+      "id": 20244,
+      "name": "ARENA BREAKOUT INFINITE - WIN ONLY - CPP",
+      "status": "unknown",
+      "geos": [
+        "US",
+        "AU",
+        "DE",
+        "CA",
+        "GB",
+        "NZ",
+        "JP",
+        "SG",
+        "FR",
+        "RU",
+        "PL",
+        "UA",
+        "TR",
+        "TH",
+        "ES",
+        "BR",
+        "PH",
+        "WW"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US",
+            "AU"
+          ],
+          "payout": 9
+        },
+        {
+          "countries": [
+            "DE",
+            "CA",
+            "GB"
+          ],
+          "payout": 8
+        },
+        {
+          "countries": [
+            "NZ"
+          ],
+          "payout": 7
+        },
+        {
+          "countries": [
+            "JP",
+            "SG"
+          ],
+          "payout": 5
+        },
+        {
+          "countries": [
+            "FR",
+            "RU",
+            "PL",
+            "UA"
+          ],
+          "payout": 4
+        },
+        {
+          "countries": [
+            "TR",
+            "TH",
+            "ES"
+          ],
+          "payout": 2.5
+        },
+        {
+          "countries": [
+            "BR",
+            "PH"
+          ],
+          "payout": 1.5
+        },
+        {
+          "countries": [
+            "WW"
+          ],
+          "payout": 2.5
+        }
+      ],
+      "payout": 9,
+      "currency": "USD",
+      "conversionFlow": "CPP",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": "https://www.gamazi.com/cmp/559HM1H/2B99NW3/"
+    },
+    {
+      "id": 20116,
+      "name": "Arknights: Endfield >> Desktop WIN ONLY",
+      "status": "unknown",
+      "geos": [
+        "JP"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "JP"
+          ],
+          "payout": 50
+        }
+      ],
+      "payout": 50,
+      "currency": "USD",
+      "conversionFlow": "CPP",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video"
+      ],
+      "restrictedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video"
+      ],
+      "previewUrl": ""
+    },
+    {
+      "id": 20303,
+      "name": "DE - STOPWATT - Ecomm",
+      "status": "unknown",
+      "geos": [
+        "DE"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "DE"
+          ],
+          "payout": 80
+        }
+      ],
+      "payout": 80,
+      "currency": "USD",
+      "conversionFlow": "CPS",
+      "allowedTraffic": [],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    },
+    {
+      "id": 20258,
+      "name": "Enlisted - WIN ONLY - CPP",
+      "status": "unknown",
+      "geos": [
+        "US",
+        "CA",
+        "GB",
+        "AU",
+        "NZ",
+        "NO",
+        "DK",
+        "SE",
+        "FI",
+        "HK",
+        "KR",
+        "DE",
+        "AT",
+        "CH",
+        "FR",
+        "BE",
+        "LU",
+        "NL",
+        "TW",
+        "MO",
+        "PR",
+        "IL",
+        "IT",
+        "CZ",
+        "SK",
+        "HU",
+        "SI",
+        "GR",
+        "EE",
+        "ES",
+        "PT",
+        "PL",
+        "HR",
+        "RO",
+        "LT",
+        "LV",
+        "RS",
+        "ZA",
+        "RU",
+        "KZ",
+        "UZ",
+        "GE",
+        "BY",
+        "TH",
+        "BA",
+        "BG",
+        "EG",
+        "WW"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US",
+            "CA",
+            "GB",
+            "AU",
+            "NZ",
+            "NO",
+            "DK",
+            "SE",
+            "FI",
+            "HK",
+            "KR",
+            "DE",
+            "AT",
+            "CH",
+            "FR",
+            "BE",
+            "LU",
+            "NL"
+          ],
+          "payout": 10
+        },
+        {
+          "countries": [
+            "TW",
+            "MO",
+            "PR",
+            "IL"
+          ],
+          "payout": 7
+        },
+        {
+          "countries": [
+            "IT",
+            "CZ",
+            "SK",
+            "HU",
+            "SI",
+            "GR",
+            "EE"
+          ],
+          "payout": 4.5
+        },
+        {
+          "countries": [
+            "ES",
+            "PT",
+            "PL",
+            "HR",
+            "RO",
+            "LT",
+            "LV"
+          ],
+          "payout": 4
+        },
+        {
+          "countries": [
+            "RS",
+            "ZA"
+          ],
+          "payout": 2
+        },
+        {
+          "countries": [
+            "RU",
+            "KZ",
+            "UZ",
+            "GE",
+            "BY",
+            "TH",
+            "BA",
+            "BG"
+          ],
+          "payout": 1
+        },
+        {
+          "countries": [
+            "EG"
+          ],
+          "payout": 0.5
+        },
+        {
+          "countries": [
+            "WW"
+          ],
+          "payout": 0.2
+        }
+      ],
+      "payout": 10,
+      "currency": "EUR",
+      "conversionFlow": "CPP",
+      "allowedTraffic": [
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Email Marketing"
+      ],
+      "restrictedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM"
+      ],
+      "previewUrl": "https://www.gamazi.com/cmp/559HM1H/HN7SG7/"
+    },
+    {
+      "id": 20257,
+      "name": "Foundation: Galactic Frontier - WIN ONLY - CPI",
+      "status": "unknown",
+      "geos": [
+        "US",
+        "DE",
+        "JP",
+        "KR",
+        "GB",
+        "AU",
+        "FR",
+        "AT",
+        "CH",
+        "NL",
+        "CA",
+        "BE",
+        "DK",
+        "FI",
+        "IE",
+        "IS",
+        "LI",
+        "LU",
+        "MC",
+        "NO",
+        "SE",
+        "SM",
+        "HK",
+        "MO",
+        "TW",
+        "NZ",
+        "IT",
+        "AD",
+        "BG",
+        "CY",
+        "CZ",
+        "EE",
+        "ES",
+        "GR",
+        "HR",
+        "HU",
+        "LT",
+        "LV",
+        "MT",
+        "PL",
+        "PT",
+        "RO",
+        "SI",
+        "SK",
+        "SG"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US",
+            "DE"
+          ],
+          "payout": 23
+        },
+        {
+          "countries": [
+            "GB",
+            "AU",
+            "FR"
+          ],
+          "payout": 15
+        },
+        {
+          "countries": [
+            "AT",
+            "CH",
+            "NL"
+          ],
+          "payout": 13
+        },
+        {
+          "countries": [
+            "CA",
+            "BE",
+            "DK",
+            "FI",
+            "IE",
+            "IS",
+            "LI",
+            "LU",
+            "MC",
+            "NO",
+            "SE",
+            "SM"
+          ],
+          "payout": 10
+        },
+        {
+          "countries": [
+            "HK",
+            "MO",
+            "TW",
+            "NZ",
+            "IT"
+          ],
+          "payout": 8
+        },
+        {
+          "countries": [
+            "AD",
+            "BG",
+            "CY",
+            "CZ",
+            "EE",
+            "ES",
+            "GR",
+            "HR",
+            "HU",
+            "LT",
+            "LV",
+            "MT",
+            "PL",
+            "PT",
+            "RO",
+            "SI",
+            "SK",
+            "SG"
+          ],
+          "payout": 5
+        }
+      ],
+      "payout": 23,
+      "currency": "USD",
+      "conversionFlow": "CPI",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer"
+      ],
+      "restrictedTraffic": [
+        "Email Marketing"
+      ],
+      "previewUrl": "https://www.gamazi.com/cmp/559HM1H/2BNHQ28/"
+    },
+    {
+      "id": 20265,
+      "name": "Genshin Impact - WIN ONLY - CPP",
+      "status": "unknown",
+      "geos": [
+        "US",
+        "CA",
+        "JP",
+        "ID",
+        "TH",
+        "VN",
+        "PH",
+        "MY",
+        "SG",
+        "AU",
+        "NZ",
+        "DE",
+        "NL",
+        "SE",
+        "AT",
+        "FI",
+        "DK",
+        "NO",
+        "CH",
+        "IS",
+        "KR"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US",
+            "CA"
+          ],
+          "payout": 20
+        },
+        {
+          "countries": [
+            "JP"
+          ],
+          "payout": 25
+        },
+        {
+          "countries": [
+            "ID",
+            "TH",
+            "VN",
+            "PH",
+            "MY",
+            "SG",
+            "AU",
+            "NZ"
+          ],
+          "payout": 1.75
+        }
+      ],
+      "payout": 25,
+      "currency": "USD",
+      "conversionFlow": "CPP",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    },
+    {
+      "id": 20111,
+      "name": "Infinity Kingdom >> Desktop WIN ONLY",
+      "status": "unknown",
+      "geos": [
+        "BE",
+        "DK",
+        "FR",
+        "UA",
+        "US",
+        "AT",
+        "DE"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 9.35
+        },
+        {
+          "countries": [
+            "DE",
+            "DK"
+          ],
+          "payout": 8.5
+        }
+      ],
+      "payout": 9.35,
+      "currency": "USD",
+      "conversionFlow": "CPI",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    },
+    {
+      "id": 20126,
+      "name": "MU: Dark Epoch - WIN ONLY - STEAM - CPI",
+      "status": "unknown",
+      "geos": [
+        "AT",
+        "BE",
+        "CH",
+        "DE",
+        "GB",
+        "DK",
+        "FI",
+        "FR",
+        "IE",
+        "IT",
+        "LU",
+        "NL",
+        "NO",
+        "SE",
+        "RU",
+        "US",
+        "CA"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "AT",
+            "BE",
+            "CH",
+            "DE",
+            "GB"
+          ],
+          "payout": 12
+        },
+        {
+          "countries": [
+            "DK",
+            "FI",
+            "FR",
+            "IE",
+            "IT",
+            "LU",
+            "NL",
+            "NO",
+            "SE"
+          ],
+          "payout": 9
+        },
+        {
+          "countries": [
+            "RU"
+          ],
+          "payout": 5
+        },
+        {
+          "countries": [
+            "US",
+            "CA"
+          ],
+          "payout": 14
+        }
+      ],
+      "payout": 14,
+      "currency": "USD",
+      "conversionFlow": "CPI",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video"
+      ],
+      "restrictedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog"
+      ],
+      "previewUrl": "https://www.gamazi.com/cmp/559HM1H/2PTB16R/"
+    },
+    {
+      "id": 20305,
+      "name": "Mech Arena - WIN and MAC",
+      "status": "unknown",
+      "geos": [
+        "US",
+        "GB",
+        "CA",
+        "DE",
+        "AT",
+        "CH",
+        "FR",
+        "KR"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US",
+            "UK",
+            "CA",
+            "DE",
+            "AT",
+            "CH"
+          ],
+          "payout": 24
+        },
+        {
+          "countries": [
+            "FR"
+          ],
+          "payout": 13.6
+        },
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 20
+        }
+      ],
+      "payout": 24,
+      "currency": "USD",
+      "conversionFlow": "CPP",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    },
+    {
+      "id": 20246,
+      "name": "NTE - CPP — Windows uniquement — Steam",
+      "status": "unknown",
+      "geos": [
+        "US",
+        "JP",
+        "DE",
+        "KR",
+        "AT",
+        "CH",
+        "GB",
+        "CA",
+        "AU",
+        "NZ",
+        "DK",
+        "SG",
+        "FR",
+        "NO",
+        "IS",
+        "SE",
+        "NL",
+        "FI",
+        "IE",
+        "CZ",
+        "HU",
+        "PL",
+        "BG",
+        "SK",
+        "SI",
+        "ES",
+        "IT",
+        "PT",
+        "GR",
+        "LU",
+        "HR",
+        "CY",
+        "EE",
+        "LV",
+        "LT",
+        "MC",
+        "RU",
+        "AL",
+        "DZ",
+        "AS",
+        "AD",
+        "AO",
+        "AI",
+        "AG",
+        "AR",
+        "AM",
+        "AW",
+        "AZ",
+        "BS",
+        "BH",
+        "BB",
+        "BY",
+        "BZ",
+        "BJ",
+        "BM",
+        "BT",
+        "BO",
+        "BA",
+        "BW",
+        "BR",
+        "BN",
+        "BF",
+        "BI",
+        "CV",
+        "KH",
+        "CM",
+        "KY",
+        "CF",
+        "TD",
+        "CL",
+        "CO",
+        "KM",
+        "CG",
+        "CD",
+        "CR",
+        "CI",
+        "CU",
+        "CW",
+        "DJ",
+        "DM",
+        "DO",
+        "EC",
+        "EG",
+        "SV",
+        "GQ",
+        "ER",
+        "SZ",
+        "ET",
+        "FJ",
+        "GF",
+        "PF",
+        "GA",
+        "GM",
+        "GE",
+        "GH",
+        "GI",
+        "GL",
+        "GD",
+        "GP",
+        "GU",
+        "GT",
+        "GG",
+        "GN",
+        "GW",
+        "GY",
+        "HT",
+        "HN",
+        "ID",
+        "IR",
+        "IQ",
+        "IM",
+        "IL",
+        "JM",
+        "JE",
+        "JO",
+        "KZ",
+        "KE",
+        "KI",
+        "KP",
+        "KW",
+        "KG",
+        "LA",
+        "LB",
+        "LS",
+        "LR",
+        "LY",
+        "LI",
+        "MG",
+        "MW",
+        "MY",
+        "MV",
+        "ML",
+        "MT",
+        "MH",
+        "MQ",
+        "MR",
+        "MU",
+        "YT",
+        "MX",
+        "FM",
+        "MD",
+        "MN",
+        "ME",
+        "MS",
+        "MA",
+        "MZ",
+        "MM",
+        "NA",
+        "NR",
+        "NP",
+        "NC",
+        "NI",
+        "NE",
+        "NG",
+        "MK",
+        "OM",
+        "PK",
+        "PW",
+        "PS",
+        "PA",
+        "PG",
+        "PY",
+        "PE",
+        "PH",
+        "PR",
+        "QA",
+        "RE",
+        "RO",
+        "RW",
+        "KN",
+        "LC",
+        "VC",
+        "WS",
+        "SM",
+        "ST",
+        "SA",
+        "SN",
+        "RS",
+        "SC",
+        "SL",
+        "SX",
+        "SB",
+        "SO",
+        "ZA",
+        "SS",
+        "LK",
+        "SD",
+        "SR",
+        "SY",
+        "TJ",
+        "TZ",
+        "TL",
+        "TG",
+        "TO",
+        "TT",
+        "TN",
+        "TR",
+        "TM",
+        "TC",
+        "TV",
+        "UG",
+        "UA",
+        "AE",
+        "UY",
+        "UZ",
+        "VU",
+        "VA",
+        "VE",
+        "VG",
+        "VI",
+        "YE",
+        "ZM",
+        "ZW",
+        "WW"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 22.5
+        },
+        {
+          "countries": [
+            "JP"
+          ],
+          "payout": 31.5
+        },
+        {
+          "countries": [
+            "DE"
+          ],
+          "payout": 13.5
+        },
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 24
+        },
+        {
+          "countries": [
+            "AT",
+            "CH"
+          ],
+          "payout": 12
+        },
+        {
+          "countries": [
+            "CZ",
+            "SE",
+            "NL"
+          ],
+          "payout": 6.4
+        },
+        {
+          "countries": [
+            "RU"
+          ],
+          "payout": 5.6
+        },
+        {
+          "countries": [
+            "WW"
+          ],
+          "payout": 2.4
+        }
+      ],
+      "payout": 31.5,
+      "currency": "USD",
+      "conversionFlow": "CPP",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    },
+    {
+      "id": 20309,
+      "name": "NTE - STEAM login after install",
+      "status": "unknown",
+      "geos": [
+        "US",
+        "JP",
+        "DE",
+        "KR",
+        "AT",
+        "CH",
+        "GB",
+        "CA",
+        "AU",
+        "NZ",
+        "DK",
+        "SG",
+        "FR",
+        "NO",
+        "IS",
+        "SE",
+        "NL",
+        "FI",
+        "IE",
+        "CZ",
+        "HU",
+        "PL",
+        "BG",
+        "SK",
+        "SI",
+        "ES",
+        "IT",
+        "PT",
+        "GR",
+        "LU",
+        "HR",
+        "CY",
+        "EE",
+        "LV",
+        "LT",
+        "MC",
+        "RU",
+        "AL",
+        "DZ",
+        "AS",
+        "AD",
+        "AO",
+        "AI",
+        "AG",
+        "AR",
+        "AM",
+        "AW",
+        "AZ",
+        "BS",
+        "BH",
+        "BB",
+        "BY",
+        "BZ",
+        "BJ",
+        "BM",
+        "BT",
+        "BO",
+        "BA",
+        "BW",
+        "BR",
+        "BN",
+        "BF",
+        "BI",
+        "CV",
+        "KH",
+        "CM",
+        "KY",
+        "CF",
+        "TD",
+        "CL",
+        "CO",
+        "KM",
+        "CG",
+        "CD",
+        "CR",
+        "CI",
+        "CU",
+        "CW",
+        "DJ",
+        "DM",
+        "DO",
+        "EC",
+        "EG",
+        "SV",
+        "GQ",
+        "ER",
+        "SZ",
+        "ET",
+        "FJ",
+        "GF",
+        "PF",
+        "GA",
+        "GM",
+        "GE",
+        "GH",
+        "GI",
+        "GL",
+        "GD",
+        "GP",
+        "GU",
+        "GT",
+        "GG",
+        "GN",
+        "GW",
+        "GY",
+        "HT",
+        "HN",
+        "ID",
+        "IR",
+        "IQ",
+        "IM",
+        "IL",
+        "JM",
+        "JE",
+        "JO",
+        "KZ",
+        "KE",
+        "KI",
+        "KP",
+        "KW",
+        "KG",
+        "LA",
+        "LB",
+        "LS",
+        "LR",
+        "LY",
+        "LI",
+        "MG",
+        "MW",
+        "MY",
+        "MV",
+        "ML",
+        "MT",
+        "MH",
+        "MQ",
+        "MR",
+        "MU",
+        "YT",
+        "MX",
+        "FM",
+        "MD",
+        "MN",
+        "ME",
+        "MS",
+        "MA",
+        "MZ",
+        "MM",
+        "NA",
+        "NR",
+        "NP",
+        "NC",
+        "NI",
+        "NE",
+        "NG",
+        "MK",
+        "OM",
+        "PK",
+        "PW",
+        "PS",
+        "PA",
+        "PG",
+        "PY",
+        "PE",
+        "PH",
+        "PR",
+        "QA",
+        "RE",
+        "RO",
+        "RW",
+        "KN",
+        "LC",
+        "VC",
+        "WS",
+        "SM",
+        "ST",
+        "SA",
+        "SN",
+        "RS",
+        "SC",
+        "SL",
+        "SX",
+        "SB",
+        "SO",
+        "ZA",
+        "SS",
+        "LK",
+        "SD",
+        "SR",
+        "SY",
+        "TJ",
+        "TZ",
+        "TL",
+        "TG",
+        "TO",
+        "TT",
+        "TN",
+        "TR",
+        "TM",
+        "TC",
+        "TV",
+        "UG",
+        "UA",
+        "AE",
+        "UY",
+        "UZ",
+        "VU",
+        "VA",
+        "VE",
+        "VG",
+        "VI",
+        "YE",
+        "ZM",
+        "ZW"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "JP"
+          ],
+          "payout": 18
+        },
+        {
+          "countries": [
+            "US",
+            "DE",
+            "KR",
+            "AT",
+            "CH",
+            "GB",
+            "CA",
+            "AU",
+            "NZ",
+            "DK",
+            "SG",
+            "FR",
+            "NO",
+            "IS",
+            "SE",
+            "NL",
+            "FI",
+            "IE",
+            "CZ",
+            "HU",
+            "PL",
+            "BG",
+            "SK",
+            "SI",
+            "ES",
+            "IT",
+            "PT",
+            "GR",
+            "LU",
+            "HR",
+            "CY",
+            "EE",
+            "LV",
+            "LT",
+            "MC",
+            "RU",
+            "AL",
+            "DZ",
+            "AS",
+            "AD",
+            "AO",
+            "AI",
+            "AG",
+            "AR",
+            "AM",
+            "AW",
+            "AZ",
+            "BS",
+            "BH",
+            "BB",
+            "BY",
+            "BZ",
+            "BJ",
+            "BM",
+            "BT",
+            "BO",
+            "BA",
+            "BW",
+            "BR",
+            "BN",
+            "BF",
+            "BI",
+            "CV",
+            "KH",
+            "CM",
+            "KY",
+            "CF",
+            "TD",
+            "CL",
+            "CO",
+            "KM",
+            "CG",
+            "CD",
+            "CR",
+            "CI",
+            "CU",
+            "CW",
+            "DJ",
+            "DM",
+            "DO",
+            "EC",
+            "EG",
+            "SV",
+            "GQ",
+            "ER",
+            "SZ",
+            "ET",
+            "FJ",
+            "GF",
+            "PF",
+            "GA",
+            "GM",
+            "GE",
+            "GH",
+            "GI",
+            "GL",
+            "GD",
+            "GP",
+            "GU",
+            "GT",
+            "GG",
+            "GN",
+            "GW",
+            "GY",
+            "HT",
+            "HN",
+            "ID",
+            "IR",
+            "IQ",
+            "IM",
+            "IL",
+            "JM",
+            "JE",
+            "JO",
+            "KZ",
+            "KE",
+            "KI",
+            "KP",
+            "KW",
+            "KG",
+            "LA",
+            "LB",
+            "LS",
+            "LR",
+            "LY",
+            "LI",
+            "MG",
+            "MW",
+            "MY",
+            "MV",
+            "ML",
+            "MT",
+            "MH",
+            "MQ",
+            "MR",
+            "MU",
+            "YT",
+            "MX",
+            "FM",
+            "MD",
+            "MN",
+            "ME",
+            "MS",
+            "MA",
+            "MZ",
+            "MM",
+            "NA",
+            "NR",
+            "NP",
+            "NC",
+            "NI",
+            "NE",
+            "NG",
+            "MK",
+            "OM",
+            "PK",
+            "PW",
+            "PS",
+            "PA",
+            "PG",
+            "PY",
+            "PE",
+            "PH",
+            "PR",
+            "QA",
+            "RE",
+            "RO",
+            "RW",
+            "KN",
+            "LC",
+            "VC",
+            "WS",
+            "SM",
+            "ST",
+            "SA",
+            "SN",
+            "RS",
+            "SC",
+            "SL",
+            "SX",
+            "SB",
+            "SO",
+            "ZA",
+            "SS",
+            "LK",
+            "SD",
+            "SR",
+            "SY",
+            "TJ",
+            "TZ",
+            "TL",
+            "TG",
+            "TO",
+            "TT",
+            "TN",
+            "TR",
+            "TM",
+            "TC",
+            "TV",
+            "UG",
+            "UA",
+            "AE",
+            "UY",
+            "UZ",
+            "VU",
+            "VA",
+            "VE",
+            "VG",
+            "VI",
+            "YE",
+            "ZM",
+            "ZW"
+          ],
+          "payout": 2
+        }
+      ],
+      "payout": 18,
+      "currency": "USD",
+      "conversionFlow": "CPP",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    },
+    {
+      "id": 20301,
+      "name": "NTE _2_- CPP — Windows uniquement — Steam",
+      "status": "unknown",
+      "geos": [
+        "KR",
+        "RU",
+        "GB",
+        "DE",
+        "FR",
+        "ES",
+        "IT",
+        "CH",
+        "AT",
+        "WW"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 20
+        },
+        {
+          "countries": [
+            "RU"
+          ],
+          "payout": 3.2
+        },
+        {
+          "countries": [
+            "GB",
+            "DE",
+            "FR",
+            "ES",
+            "IT",
+            "CH",
+            "AT"
+          ],
+          "payout": 9.6
+        },
+        {
+          "countries": [
+            "WW"
+          ],
+          "payout": 2.4
+        }
+      ],
+      "payout": 20,
+      "currency": "USD",
+      "conversionFlow": "CPP",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    },
+    {
+      "id": 20236,
+      "name": "Nikke: Goddess of Victory - US/AU/NZ - WIN ONLY - CPI",
+      "status": "unknown",
+      "geos": [
+        "AU",
+        "NZ",
+        "US"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "AU",
+            "NZ",
+            "US"
+          ],
+          "payout": 10
+        }
+      ],
+      "payout": 10,
+      "currency": "USD",
+      "conversionFlow": "CPI",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    },
+    {
+      "id": 20110,
+      "name": "Project Entropy >> Desktop WIN ONLY",
+      "status": "unknown",
+      "geos": [
+        "DE",
+        "US",
+        "AU",
+        "GB",
+        "AT",
+        "BE",
+        "CA",
+        "CZ",
+        "DK",
+        "FI",
+        "IE",
+        "NL",
+        "NZ",
+        "NO",
+        "SG",
+        "SE",
+        "CH",
+        "HR",
+        "GR",
+        "IS",
+        "IL",
+        "IT",
+        "LU",
+        "PL",
+        "PT",
+        "ES",
+        "TR",
+        "BR",
+        "MX",
+        "RU",
+        "UA"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US",
+            "DE"
+          ],
+          "payout": 25
+        },
+        {
+          "countries": [
+            "AU",
+            "GB"
+          ],
+          "payout": 20
+        },
+        {
+          "countries": [
+            "NO",
+            "DK",
+            "SG",
+            "NL",
+            "BE",
+            "CH",
+            "AT",
+            "FI",
+            "SE",
+            "IE",
+            "CA",
+            "NZ",
+            "CZ"
+          ],
+          "payout": 13
+        },
+        {
+          "countries": [
+            "IS",
+            "LU",
+            "ES",
+            "TR",
+            "IT",
+            "PT",
+            "PL",
+            "GR",
+            "IL",
+            "HR"
+          ],
+          "payout": 10
+        },
+        {
+          "countries": [
+            "BR",
+            "MX"
+          ],
+          "payout": 9
+        },
+        {
+          "countries": [
+            "RU"
+          ],
+          "payout": 6
+        },
+        {
+          "countries": [
+            "UA"
+          ],
+          "payout": 4
+        },
+        {
+          "countries": [
+            "CA"
+          ],
+          "payout": 17.5
+        }
+      ],
+      "payout": 25,
+      "currency": "USD",
+      "conversionFlow": "CPI",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    },
+    {
+      "id": 20256,
+      "name": "Ragnarok Online STEAM: World Journey - WIN ONLY - CPI",
+      "status": "unknown",
+      "geos": [
+        "ID",
+        "PH",
+        "SG",
+        "MY",
+        "TH"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "TH"
+          ],
+          "payout": 4.5
+        },
+        {
+          "countries": [
+            "SG",
+            "MY"
+          ],
+          "payout": 4.5
+        },
+        {
+          "countries": [
+            "PH",
+            "ID"
+          ],
+          "payout": 3
+        },
+        {
+          "countries": [
+            "PH"
+          ],
+          "payout": 3.83
+        },
+        {
+          "countries": [
+            "TH"
+          ],
+          "payout": 6.3
+        },
+        {
+          "countries": [
+            "ID"
+          ],
+          "payout": 3.6
+        }
+      ],
+      "payout": 6.3,
+      "currency": "USD",
+      "conversionFlow": "CPI",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    },
+    {
+      "id": 20243,
+      "name": "Raid: Shadow Legends - WIN ONLY - CPI",
+      "status": "unknown",
+      "geos": [
+        "US",
+        "DE",
+        "KR",
+        "JP",
+        "CA",
+        "AU",
+        "NZ",
+        "GB",
+        "IE",
+        "TW"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 30
+        },
+        {
+          "countries": [
+            "DE",
+            "KR",
+            "JP",
+            "CA",
+            "AU",
+            "NZ",
+            "GB",
+            "IE"
+          ],
+          "payout": 25
+        },
+        {
+          "countries": [
+            "TW"
+          ],
+          "payout": 20
+        }
+      ],
+      "payout": 30,
+      "currency": "USD",
+      "conversionFlow": "CPI",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": "https://raidshadowlegends.com/"
+    },
+    {
+      "id": 20235,
+      "name": "Rise of Kingdoms - WIN ONLY - CPI",
+      "status": "unknown",
+      "geos": [
+        "CZ",
+        "IT",
+        "PL",
+        "PT",
+        "RO",
+        "ES",
+        "BE",
+        "FR",
+        "AT",
+        "DE",
+        "CH",
+        "DK",
+        "FI",
+        "NL",
+        "NO",
+        "SE",
+        "AU",
+        "CA",
+        "NZ",
+        "GB",
+        "US"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "CZ",
+            "IT",
+            "PL",
+            "PT",
+            "RO",
+            "ES"
+          ],
+          "payout": 16
+        },
+        {
+          "countries": [
+            "BE",
+            "FR"
+          ],
+          "payout": 25
+        },
+        {
+          "countries": [
+            "AT",
+            "DE",
+            "CH"
+          ],
+          "payout": 23
+        },
+        {
+          "countries": [
+            "DK",
+            "FI",
+            "NL",
+            "NO",
+            "SE"
+          ],
+          "payout": 18
+        },
+        {
+          "countries": [
+            "AU",
+            "CA",
+            "NZ",
+            "US",
+            "GB"
+          ],
+          "payout": 30
+        }
+      ],
+      "payout": 30,
+      "currency": "USD",
+      "conversionFlow": "CPI",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    },
+    {
+      "id": 20270,
+      "name": "Soul Land: Awakening World - RU - WIN ONLY - PC DOWNLOAD - CPI",
+      "status": "unknown",
+      "geos": [
+        "RU"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "RU"
+          ],
+          "payout": 13
+        }
+      ],
+      "payout": 13,
+      "currency": "USD",
+      "conversionFlow": "CPI",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": "https://www.gamazi.com/8K1FW4X/MDSRHRW/"
+    },
+    {
+      "id": 20237,
+      "name": "Star Trek Fleet Command - WIN/MAC - CPP",
+      "status": "unknown",
+      "geos": [
+        "DE",
+        "US"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "DE",
+            "US"
+          ],
+          "payout": 50
+        }
+      ],
+      "payout": 50,
+      "currency": "USD",
+      "conversionFlow": "CPP",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    },
+    {
+      "id": 20261,
+      "name": "Three Kingdoms: Strategy for the World - KR- WIN ONLY - CPI",
+      "status": "unknown",
+      "geos": [
+        "KR"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 8
+        }
+      ],
+      "payout": 8,
+      "currency": "USD",
+      "conversionFlow": "CPI",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": "https://www.gamazi.com/8K1FW4X/MBHJ17C/"
+    },
+    {
+      "id": 20114,
+      "name": "Tiles Survive >> Desktop WIN ONLY",
+      "status": "unknown",
+      "geos": [
+        "US",
+        "AU",
+        "CA",
+        "DE",
+        "HK",
+        "TW",
+        "GB",
+        "AT",
+        "BE",
+        "DK",
+        "FI",
+        "FR",
+        "IE",
+        "NL",
+        "NZ",
+        "NO",
+        "SG",
+        "SE",
+        "CH",
+        "CZ",
+        "GR",
+        "IT",
+        "PL",
+        "PT",
+        "RU",
+        "ES",
+        "TR",
+        "UA",
+        "JP",
+        "KR",
+        "MO",
+        "IS",
+        "LU",
+        "HR",
+        "IL"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 22
+        },
+        {
+          "countries": [
+            "JP",
+            "KR",
+            "DE"
+          ],
+          "payout": 18
+        },
+        {
+          "countries": [
+            "AU",
+            "CA",
+            "GB",
+            "TW",
+            "HK",
+            "MO"
+          ],
+          "payout": 16
+        },
+        {
+          "countries": [
+            "IE",
+            "AT",
+            "IS",
+            "BE",
+            "DK",
+            "FI",
+            "NL",
+            "LU",
+            "NO",
+            "SE",
+            "SG",
+            "NZ",
+            "FR"
+          ],
+          "payout": 13
+        },
+        {
+          "countries": [
+            "ES"
+          ],
+          "payout": 9
+        },
+        {
+          "countries": [
+            "PL",
+            "RU",
+            "HR",
+            "PT",
+            "UA",
+            "IT",
+            "IL"
+          ],
+          "payout": 7
+        }
+      ],
+      "payout": 22,
+      "currency": "USD",
+      "conversionFlow": "CPI",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": "https://tilesurvivegame.com/"
+    },
+    {
+      "id": 20259,
+      "name": "War Thunder - WIN/Mac - CPP",
+      "status": "unknown",
+      "geos": [
+        "US",
+        "AU",
+        "CA",
+        "NZ",
+        "NO",
+        "HK",
+        "KR",
+        "GB",
+        "IE",
+        "DE",
+        "AT",
+        "CH",
+        "BE",
+        "LU",
+        "NL",
+        "DK",
+        "SE",
+        "FI",
+        "FR",
+        "IL",
+        "EE",
+        "LT",
+        "LV",
+        "RS",
+        "TH",
+        "BA",
+        "EG",
+        "ES",
+        "IT",
+        "HU",
+        "JO",
+        "SA",
+        "AE",
+        "CZ",
+        "SK",
+        "HR",
+        "SI",
+        "GR",
+        "ZA",
+        "PR",
+        "RO",
+        "PT",
+        "PL",
+        "MO",
+        "TW",
+        "BG",
+        "QA",
+        "WW"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US",
+            "AU",
+            "CA",
+            "NZ",
+            "NO",
+            "HK",
+            "KR",
+            "GB",
+            "IE",
+            "DE",
+            "AT",
+            "CH",
+            "BE",
+            "LU",
+            "NL",
+            "DK",
+            "SE",
+            "FI",
+            "FR"
+          ],
+          "payout": 16
+        },
+        {
+          "countries": [
+            "IL"
+          ],
+          "payout": 12
+        },
+        {
+          "countries": [
+            "EE",
+            "LT",
+            "LV",
+            "RS",
+            "TH",
+            "BA",
+            "EG",
+            "ES",
+            "IT",
+            "HU",
+            "CZ",
+            "SK",
+            "HR",
+            "SI",
+            "GR",
+            "ZA"
+          ],
+          "payout": 6.4
+        },
+        {
+          "countries": [
+            "PR",
+            "RO",
+            "PT",
+            "PL",
+            "MO",
+            "TW"
+          ],
+          "payout": 4.8
+        },
+        {
+          "countries": [
+            "BG",
+            "QA"
+          ],
+          "payout": 2.4
+        }
+      ],
+      "payout": 16,
+      "currency": "EUR",
+      "conversionFlow": "CPP",
+      "allowedTraffic": [
+        "Display/Banner",
+        "Native Ads",
+        "Video",
+        "Pop/Popunder"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": "https://www.gamazi.com/cmp/559HM1H/JQ58TC/"
+    },
+    {
+      "id": 20109,
+      "name": "Where Winds Meet >> Desktop WIN ONLY",
+      "status": "unknown",
+      "geos": [
+        "US",
+        "CA",
+        "HK",
+        "KR",
+        "TW",
+        "RU",
+        "UA",
+        "MY",
+        "TH",
+        "VN",
+        "JP",
+        "MO",
+        "NO",
+        "SE",
+        "DK",
+        "AU",
+        "AT",
+        "CH",
+        "SG",
+        "NZ",
+        "DE",
+        "ID",
+        "GB"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "JP"
+          ],
+          "payout": 12
+        },
+        {
+          "countries": [
+            "HK",
+            "TW"
+          ],
+          "payout": 10
+        },
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 9.6
+        },
+        {
+          "countries": [
+            "VN"
+          ],
+          "payout": 2.5
+        },
+        {
+          "countries": [
+            "MO"
+          ],
+          "payout": 8.8
+        },
+        {
+          "countries": [
+            "NO",
+            "SE",
+            "DK"
+          ],
+          "payout": 8.8
+        },
+        {
+          "countries": [
+            "AU",
+            "CA",
+            "AT",
+            "CH",
+            "SG",
+            "NZ",
+            "DE"
+          ],
+          "payout": 7.2
+        },
+        {
+          "countries": [
+            "TH"
+          ],
+          "payout": 4.4
+        },
+        {
+          "countries": [
+            "MY"
+          ],
+          "payout": 3.2
+        },
+        {
+          "countries": [
+            "ID"
+          ],
+          "payout": 1.6
+        },
+        {
+          "countries": [
+            "GB",
+            "DE",
+            "AU",
+            "NZ",
+            "SG"
+          ],
+          "payout": 6
+        },
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 8
+        },
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 12
+        },
+        {
+          "countries": [
+            "TW",
+            "HK",
+            "MO"
+          ],
+          "payout": 12
+        }
+      ],
+      "payout": 12,
+      "currency": "USD",
+      "conversionFlow": "CPI",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    },
+    {
+      "id": 20242,
+      "name": "World of Sea Battle - WIN ONLY - CPI",
+      "status": "unknown",
+      "geos": [
+        "AU",
+        "AT",
+        "CA",
+        "DK",
+        "FI",
+        "FR",
+        "DE",
+        "HK",
+        "JP",
+        "LU",
+        "NL",
+        "NZ",
+        "NO",
+        "KR",
+        "SE",
+        "CH",
+        "GB",
+        "US",
+        "BE",
+        "IE",
+        "IL",
+        "MC",
+        "PR",
+        "TW",
+        "CZ",
+        "EE",
+        "GR",
+        "HU",
+        "IT",
+        "SK",
+        "SI",
+        "HR",
+        "LV",
+        "LT",
+        "PL",
+        "PT",
+        "RO",
+        "ES",
+        "RU",
+        "RS",
+        "ZA",
+        "BA",
+        "BG",
+        "TR",
+        "AM",
+        "AZ",
+        "BY",
+        "KZ",
+        "KG",
+        "MD",
+        "TJ",
+        "TM",
+        "UZ",
+        "AR",
+        "BR",
+        "EG",
+        "UA"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "AU",
+            "AT",
+            "CA",
+            "DK",
+            "FI",
+            "FR",
+            "DE",
+            "HK",
+            "JP",
+            "LU",
+            "NL",
+            "NZ",
+            "NO",
+            "KR",
+            "SE",
+            "CH",
+            "GB",
+            "US"
+          ],
+          "payout": 13.9
+        },
+        {
+          "countries": [
+            "BE",
+            "IE",
+            "IL",
+            "MC",
+            "PR",
+            "TW"
+          ],
+          "payout": 9
+        },
+        {
+          "countries": [
+            "CZ",
+            "EE",
+            "GR",
+            "HU",
+            "IT",
+            "SK",
+            "SI"
+          ],
+          "payout": 5
+        },
+        {
+          "countries": [
+            "HR",
+            "LV",
+            "LT",
+            "PL",
+            "PT",
+            "RO",
+            "ES"
+          ],
+          "payout": 3.8
+        },
+        {
+          "countries": [
+            "RU"
+          ],
+          "payout": 2.6
+        },
+        {
+          "countries": [
+            "RS",
+            "ZA"
+          ],
+          "payout": 2.5
+        },
+        {
+          "countries": [
+            "BA",
+            "BG",
+            "TR"
+          ],
+          "payout": 1.9
+        },
+        {
+          "countries": [
+            "AM",
+            "AZ",
+            "BY",
+            "KZ",
+            "KG",
+            "MD",
+            "TJ",
+            "TM",
+            "UZ",
+            "AR",
+            "BR",
+            "EG",
+            "UA"
+          ],
+          "payout": 1.2
+        }
+      ],
+      "payout": 13.9,
+      "currency": "USD",
+      "conversionFlow": "CPI",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    },
+    {
+      "id": 20260,
+      "name": "World of Tanks HEAT - WIN ONLY - SOI",
+      "status": "unknown",
+      "geos": [
+        "US",
+        "DE",
+        "GB",
+        "AU",
+        "CA",
+        "IE",
+        "PL",
+        "DK",
+        "FI",
+        "NO",
+        "SE",
+        "AT",
+        "CH",
+        "WW"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 8
+        },
+        {
+          "countries": [
+            "DE"
+          ],
+          "payout": 7
+        },
+        {
+          "countries": [
+            "GB"
+          ],
+          "payout": 5
+        },
+        {
+          "countries": [
+            "AU",
+            "CA",
+            "IE",
+            "PL",
+            "DK",
+            "FI",
+            "NO",
+            "SE",
+            "AT",
+            "CH"
+          ],
+          "payout": 4
+        },
+        {
+          "countries": [
+            "WW"
+          ],
+          "payout": 0.8
+        }
+      ],
+      "payout": 8,
+      "currency": "USD",
+      "conversionFlow": "CPA",
+      "allowedTraffic": [
+        "Social Media",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer"
+      ],
+      "restrictedTraffic": [
+        "Search/SEO",
+        "PPC/SEM",
+        "Email Marketing"
+      ],
+      "previewUrl": "https://www.gamazi.com/cmp/559HM1H/2LTS53N/"
+    },
+    {
+      "id": 20298,
+      "name": "Wuthering Waves - WIN ONLY - CPP",
+      "status": "unknown",
+      "geos": [
+        "PL",
+        "CZ",
+        "AE",
+        "AT",
+        "PT",
+        "TR",
+        "SK",
+        "CA",
+        "AU",
+        "GB",
+        "CH",
+        "JP",
+        "KR",
+        "US",
+        "SG",
+        "DE",
+        "WW"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US",
+            "SG",
+            "DE",
+            "CA",
+            "AU",
+            "GB",
+            "CH"
+          ],
+          "payout": 16.1
+        },
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 17.8
+        },
+        {
+          "countries": [
+            "JP"
+          ],
+          "payout": 18.7
+        },
+        {
+          "countries": [
+            "PL",
+            "CZ",
+            "AE",
+            "AT",
+            "PT",
+            "TR",
+            "SK"
+          ],
+          "payout": 5.9
+        },
+        {
+          "countries": [
+            "WW"
+          ],
+          "payout": 2.9
+        },
+        {
+          "countries": [
+            "PL",
+            "CZ",
+            "AE",
+            "AT",
+            "PT",
+            "TR",
+            "SK"
+          ],
+          "payout": 5
+        },
+        {
+          "countries": [
+            "CA",
+            "AU",
+            "GB",
+            "CH"
+          ],
+          "payout": 15
+        },
+        {
+          "countries": [
+            "JP"
+          ],
+          "payout": 21
+        },
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 21
+        },
+        {
+          "countries": [
+            "US",
+            "SG",
+            "DE"
+          ],
+          "payout": 15
+        },
+        {
+          "countries": [
+            "WW"
+          ],
+          "payout": 2.5
+        }
+      ],
+      "payout": 21,
+      "currency": "USD",
+      "conversionFlow": "CPP",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": "https://www.gamazi.com/cmp/559HM1H/23HTWCH/"
+    },
+    {
+      "id": 20264,
+      "name": "Zenless Zone Zero - WIN ONLY - CPP",
+      "status": "unknown",
+      "geos": [
+        "US",
+        "CA",
+        "JP",
+        "ID",
+        "TH",
+        "VN",
+        "PH",
+        "MY",
+        "SG",
+        "AU",
+        "NZ",
+        "DE",
+        "NL",
+        "SE",
+        "AT",
+        "FI",
+        "DK",
+        "NO",
+        "CH",
+        "IS",
+        "KR"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US",
+            "CA"
+          ],
+          "payout": 18
+        },
+        {
+          "countries": [
+            "JP"
+          ],
+          "payout": 25
+        },
+        {
+          "countries": [
+            "ID",
+            "TH",
+            "VN",
+            "PH",
+            "MY",
+            "SG",
+            "AU",
+            "NZ"
+          ],
+          "payout": 3.5
+        },
+        {
+          "countries": [
+            "DE",
+            "NL",
+            "SE",
+            "AT",
+            "FI",
+            "DK",
+            "NO",
+            "CH",
+            "IS"
+          ],
+          "payout": 10
+        },
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 10
+        }
+      ],
+      "payout": 25,
+      "currency": "USD",
+      "conversionFlow": "CPP",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    }
+  ]
+}
