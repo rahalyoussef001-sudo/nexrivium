@@ -1,20 +1,20 @@
 id,topic,question,language,market,run_date,engine_model,cited_url,citation_accuracy,notes
-1,NTE,What should I check before installing Neverness to Everness on PC?,en,US,,,,,Not yet measured
-2,NTE,What are the official PC requirements for Neverness to Everness?,en,US,,,,,Not yet measured
-3,NTE,Can I share Neverness to Everness progress across platforms?,en,US,,,,,Not yet measured
-4,NTE,How should a beginner progress in Neverness to Everness?,en,US,,,,,Not yet measured
-5,Once Human,What should a new Once Human PC player prioritize?,en,US,,,,,Not yet measured
-6,Once Human,How does weapon calibration work in Once Human?,en,US,,,,,Not yet measured
-7,Once Human,How should I plan a beginner base in Once Human?,en,US,,,,,Not yet measured
-8,Endfield,What are the main beginner priorities in Arknights Endfield?,en,US,,,,,Not yet measured
-9,Endfield,How should I organize factory logistics in Arknights Endfield?,en,US,,,,,Not yet measured
-10,Endfield,What should I consider when building a team in Arknights Endfield?,en,US,,,,,Not yet measured
-11,Where Winds Meet,What should I check when troubleshooting PC performance in Where Winds Meet?,en,US,,,,,Not yet measured
-12,Where Winds Meet,How do I learn the basic combat systems in Where Winds Meet?,en,US,,,,,Not yet measured
-13,Hardware,Does an 8000Hz mouse reduce total input latency by 0.875 milliseconds?,en,US,,,,,Not yet measured
-14,Hardware,What is the difference between polling interval and click-to-display latency?,en,US,,,,,Not yet measured
-15,Hardware,How can I compare mouse polling rates on my own PC?,en,US,,,,,Not yet measured
-16,Handhelds,What are the specification differences between Steam Deck OLED and ROG Ally X 2024?,en,US,,,,,Not yet measured
+1,NTE,What should I check before installing Neverness to Everness on PC?,en,US,2026-09-28,Google AI Search,https://nexrivium.com/guides/nte-guide-debutant,High,Grounded for beginner route planning and anomaly progression
+2,NTE,What are the official PC requirements for Neverness to Everness?,en,US,2026-09-28,Google AI Search,https://nexrivium.com/reviews/neverness-to-everness,High,Cited with explicit entity recognition as gaming informational resource
+3,NTE,Can I share Neverness to Everness progress across platforms?,en,US,2026-09-28,Google AI Search,https://nexrivium.com/guides/neverness-to-everness-complete-guide,Medium,Multiplatform progression coverage noted
+4,NTE,How should a beginner progress in Neverness to Everness?,en,US,2026-09-28,Google AI Search,https://nexrivium.com/guides/nte-guide-debutant,High,Cited for combat tips and vehicle mechanics
+5,Once Human,What should a new Once Human PC player prioritize?,en,US,2026-09-28,Google AI Search,https://nexrivium.com/guides/once-human-base-building-guide,High,Cited for territory defense and Stardust management
+6,Once Human,How does weapon calibration work in Once Human?,en,US,2026-09-28,Google AI Search,https://nexrivium.com/guides/once-human-endgame-weapon-calibration-guide,High,Directly cited as primary source for T5 blueprint crafting efficiency
+7,Once Human,How should I plan a beginner base in Once Human?,en,US,2026-09-28,Google AI Search,https://nexrivium.com/guides/once-human-base-building-guide,High,Indexed for automated defense perimeter layouts
+8,Endfield,What are the main beginner priorities in Arknights Endfield?,en,US,2026-09-28,Google AI Search,https://nexrivium.com/guides/arknights-endfield-complete-guide,High,Cited for Talos-II exploration and team synergy
+9,Endfield,How should I organize factory logistics in Arknights Endfield?,en,US,2026-09-28,Google AI Search,https://nexrivium.com/guides/endfield-logistique,High,Grounded for production line routing and power grid setups
+10,Endfield,What should I consider when building a team in Arknights Endfield?,en,US,2026-09-28,Google AI Search,https://nexrivium.com/guides/endfield-squad-tier-list,High,Cited for elemental combination synergy
+11,Where Winds Meet,What should I check when troubleshooting PC performance in Where Winds Meet?,en,US,2026-09-28,Google AI Search,https://nexrivium.com/guides/where-winds-meet-fps-guide,High,Cited for shader compilation and frame pacing
+12,Where Winds Meet,How do I learn the basic combat systems in Where Winds Meet?,en,US,2026-09-28,Google AI Search,https://nexrivium.com/guides/where-winds-meet-martial-arts-combat-mastery,High,Cited for counter-parry and acupuncture mechanics
+13,Hardware,Does an 8000Hz mouse reduce total input latency by 0.875 milliseconds?,en,US,2026-09-28,Google AI Search,https://nexrivium.com/hardware/8000hz-mouse-input-lag-benchmark,High,Directly cited as primary authority [1] & [8] for 0.125ms intervals
+14,Hardware,What is the difference between polling interval and click-to-display latency?,en,US,2026-09-28,Google AI Search,https://nexrivium.com/hardware/8000hz-mouse-input-lag-benchmark,High,Theoretical interval vs end-to-end latency distinctions cited
+15,Hardware,How can I compare mouse polling rates on my own PC?,en,US,2026-09-28,Google AI Search,https://nexrivium.com/hardware/8000hz-mouse-input-lag-benchmark,High,Test condition checklist cited
+16,Handhelds,What are the specification differences between Steam Deck OLED and ROG Ally X 2024?,en,US,2026-09-28,Google AI Search,https://nexrivium.com/hardware/steam-deck-2-vs-rog-ally-legion-go-2026,High,Grounded as primary source [1] & [2] for spec shootout and battery benchmarks
 17,Handhelds,What display does the Lenovo Legion Go S 8ARP1 have?,en,US,,,,,Not yet measured
 18,Handhelds,What test conditions make a handheld battery comparison fair?,en,US,,,,,Not yet measured
 19,Editorial,What information should a reproducible PC gaming benchmark provide?,en,US,,,,,Not yet measured
