@@ -6,10 +6,14 @@ dist/
 .astro/
 .output/
 .wrangler/
+tmp/
+preview-site/
+preview-*.html
 
 # Assistant Custom Skills, Rules & Workspace Scratch
 .agents/
 .brain/
+.codex/
 scratch/
 scratch_audit.json
 th-rows.json
@@ -19,10 +23,14 @@ th-rows.json
 
 # Audit Reports & Strategy Files
 audit/
+audits/
 blog-strategy/
 cluster-plan.json
 cluster-plan.md
 cluster-map.html
+tools/
+design/
+graphify-out/
 
 # Utility Scripts
 indexnow.js
@@ -33,5 +41,12 @@ google-api.json
 .env*
 .dev.vars
 
+# Local noise / accidental files
+Require
+datetime('now'
+
 # Heavy Media Files (Streamed via CDN/R2 in Production)
 *.mp4
+afbooster-offres-*.csv
+afbooster-offres-*.md
+offres-gaming-source-trafic.csv
