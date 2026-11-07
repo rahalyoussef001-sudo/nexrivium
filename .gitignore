@@ -45,6 +45,10 @@ google-api.json
 Require
 datetime('now'
 
+# Standalone LP project (not part of Nexrivium blog deployments)
+public/lp/
+archive/legacy-landing-pages-*/
+
 # Heavy Media Files (Streamed via CDN/R2 in Production)
 *.mp4
 afbooster-offres-*.csv
