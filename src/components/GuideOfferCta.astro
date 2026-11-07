@@ -1,0 +1,27 @@
+---
+import '../styles/offer-cta.css';
+interface Props {
+  available: boolean;
+  gameSlug: string;
+  gameName: string;
+  offerId: string;
+  placement: string;
+  pageSlug: string;
+  label: string;
+  disclosure?: string;
+}
+const { available, gameSlug, gameName, offerId, placement, pageSlug, label, disclosure } = Astro.props;
+const href = `/${gameSlug}/play?${new URLSearchParams({ offer: offerId, placement, ref_page: pageSlug })}`;
+const showOffer = available;
+---
+{showOffer && <aside class="guide-offer button-only">
+  <a class="btn btn-primary" href={href} data-offer-id={offerId} data-game-name={gameName} data-tracking-slug={gameSlug} data-placement={placement} rel="sponsored nofollow noopener" target="_blank">{label}</a>
+  {disclosure && <p>{disclosure}</p>}
+</aside>}
+<style>
+  .guide-offer{margin:24px 0;padding:0;border:0;background:none}
+  .guide-offer.button-only{padding:0;border:0;background:none}
+  .guide-offer .btn{color:var(--bg,#10131a);white-space:normal;text-align:center;line-height:1.5}
+  .guide-offer p{margin:12px 0 0;color:var(--text-faint);font-size:13px;line-height:1.6}
+  @media(max-width:620px){.guide-offer .btn{width:100%}}
+</style>

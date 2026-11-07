@@ -1,0 +1,13 @@
+---
+interface Props { partnerAvailable: boolean; language: string; steam: string }
+const { partnerAvailable, language, steam } = Astro.props;
+const label = language === 'ja' ? '広告' : language === 'ko' ? '광고' : 'Advertisement';
+const href = partnerAvailable ? `/neverness-to-everness/play?offer=20246&placement=${language}_guide_leaderboard&ref_page=nte-steam-windows` : steam;
+---
+<aside class="nte-guide-leaderboard" aria-label={label}>
+  <small>{label}</small>
+  <a href={href} target="_blank" rel={partnerAvailable ? 'sponsored nofollow noopener' : 'noopener'} data-offer-id={partnerAvailable ? '20246' : undefined} data-game-name={partnerAvailable ? 'Neverness to Everness — Steam Windows' : undefined} data-tracking-slug={partnerAvailable ? 'neverness-to-everness' : undefined} data-placement={`${language}_guide_leaderboard`}>
+    <img src="/media/u/nte-w.gif" alt="NTE: Neverness to Everness" width="728" height="146" decoding="async" />
+  </a>
+</aside>
+<style>.nte-guide-leaderboard{margin:20px auto;max-width:728px}.nte-guide-leaderboard small{font-size:11px;color:var(--text-faint)}.nte-guide-leaderboard a{display:block}.nte-guide-leaderboard img{display:block;width:100%;height:auto;border-radius:8px}</style>

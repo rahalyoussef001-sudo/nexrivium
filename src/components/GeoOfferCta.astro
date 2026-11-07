@@ -1,31 +1,18 @@
 ---
-import { env } from 'cloudflare:workers';
-import { isGameAvailable, loadAfboosterOffers, normalizeCountry } from '../lib/offer-geo';
-
-interface Props { gameSlug?: string; gameName?: string }
-const { gameSlug = '', gameName = 'this game' } = Astro.props;
-const db = (env as any).DB as D1Database | undefined;
-const country = normalizeCountry(Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX');
-const offers = await loadAfboosterOffers(db);
-const available = !!gameSlug && isGameAvailable(offers, gameSlug, country);
+import '../styles/offer-cta.css';
+interface Props { gameSlug?: string; gameName?: string; placement?: string; pageSlug?: string }
+const { gameSlug = '', gameName = 'this game', placement = 'article_cta', pageSlug = '' } = Astro.props;
+const available = !!gameSlug;
 ---
 
 {available && (
-  <aside class="geo-offer-cta" aria-label={`${gameName} official download`}>
-    <div>
-      <span class="geo-offer-eyebrow">AVAILABLE IN YOUR REGION</span>
-      <h2>Play {gameName} on desktop</h2>
-      <p>The partner offer has been checked against the current AFBooster country list for your location.</p>
-    </div>
-    <a href={`/go/${gameSlug}?placement=article_cta`} class="btn btn-primary" target="_blank" rel="sponsored nofollow noopener">Official download ↗</a>
+  <aside class="geo-offer-cta" aria-label={gameName}>
+    <a href={`/${gameSlug}/play?${new URLSearchParams({ placement, ref_page: pageSlug })}`} data-tracking-slug={gameSlug} data-game-name={gameName} data-placement={placement} class="btn btn-primary" target="_blank" rel="sponsored nofollow noopener">{gameSlug === 'arknights-endfield' ? 'Play Free — Exclusive Launch Rewards ↗' : 'Play Free ↗'}</a>
   </aside>
 )}
 
 <style>
-  .geo-offer-cta { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:22px; border:1px solid var(--volt-line); background:linear-gradient(135deg,var(--volt-tint),var(--surface-1) 60%); }
-  .geo-offer-eyebrow { color:var(--volt); font:700 10px/1 var(--font-mono); letter-spacing:.13em; }
-  .geo-offer-cta h2 { margin:7px 0 5px; font-size:var(--fs-lg); color:#fff; }
-  .geo-offer-cta p { margin:0; color:var(--text-faint); font-size:13px; line-height:1.5; }
+  .geo-offer-cta { margin:24px 0; padding:0; border:0; background:none; }
   .geo-offer-cta .btn { flex:none; }
   @media(max-width:620px){ .geo-offer-cta{align-items:flex-start;flex-direction:column}.geo-offer-cta .btn{width:100%} }
 </style>

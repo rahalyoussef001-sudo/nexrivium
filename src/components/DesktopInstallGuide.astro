@@ -1,0 +1,57 @@
+---
+import GameVideoPopup from './GameVideoPopup.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GuideOfferCta from './GuideOfferCta.astro';
+import DesktopGameIntro from './DesktopGameIntro.astro';
+import WwmBanner from './WwmBanner.astro';
+import MechArenaBanner from './MechArenaBanner.astro';
+import GameFooterBanner from './GameFooterBanner.astro';
+import { env } from 'cloudflare:workers';
+import { isOfferAvailable, loadAfboosterOffers, offersForSlug } from '../lib/offer-geo';
+import { desktopInstallGuides } from '../lib/desktop-install-guides';
+interface Props { game: keyof typeof desktopInstallGuides }
+const { game } = Astro.props;
+const c = desktopInstallGuides[game];
+const country = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX';
+const offers = await loadAfboosterOffers((env as any).DB);
+const available = offersForSlug(offers, game).some(o => String(o.offerId || o.id) === c.offerId && isOfferAvailable(o, country));
+const canonical = `https://nexrivium.com/en/guides/${c.slug}`;
+---
+<BaseLayout lang="en" title={c.title} description={c.description} canonical={canonical} type="article" active="guides" articlePublished="2026-10-09" articleModified="2026-10-10" author="Nexrivium Editorial">
+  <main class="container desktop-guide with-sidebar">
+    <nav aria-label="Breadcrumb"><a href="/">Nexrivium</a> / <a href="/guides">Guides</a> / {c.name}</nav>
+    <article>
+      <header><p class="eyebrow">{c.platform} · INSTALLATION GUIDE</p><h1>{c.title}</h1></header>
+      <DesktopGameIntro game={game} available={available} pageSlug={c.slug} placement="en_desktop_guide_intro" />
+      {game === 'where-winds-meet' && <WwmBanner available={available} placement="leaderboard" pageSlug={c.slug} />}
+      {game === 'mech-arena' && <MechArenaBanner available={available} placement="leaderboard" pageSlug={c.slug} />}
+      <p>{c.intro}</p>
+      <nav class="contents" aria-label="On this page"><a href="#before-installing">Before installing</a><a href="#installation">Installation steps</a><a href="#first-launch">First launch</a><a href="#help">Troubleshooting</a></nav>
+      <section id="before-installing"><h2>Before you install</h2><p>{c.before}</p><p>{c.requirements}</p><p>Check the current requirements and available storage before downloading. Allow space for updates, and choose a drive you can keep connected while playing.</p></section>
+      {game === 'mech-arena' && <figure class="game-art"><img src="/media/mech-arena/2026-10-09/mech-banner-3.jpg" alt="Mech Arena — black and gold Mech with electric effects" width="1024" height="537" loading="lazy" decoding="async" /></figure>}
+      <section id="installation"><h2>{c.installTitle}</h2><ol>{c.steps.map(step => <li>{step}</li>)}</ol></section>
+      <GuideOfferCta available={available} gameSlug={game} gameName={c.name} offerId={c.offerId} placement="en_desktop_guide_after_install" pageSlug={c.slug} label={c.cta} disclosure="Affiliate link: Nexrivium may earn a commission when qualifying conditions are met." />
+      {game === 'where-winds-meet' && <figure class="game-art"><img src="/media/wwm/2026-10-09/golden-autumn-en.jpg" alt="Where Winds Meet — Golden Autumn Celebration under a full moon" width="1920" height="1080" loading="lazy" decoding="async" /></figure>}
+      {game === 'mech-arena' && <video class="game-video" muted playsinline controls preload="metadata" aria-label="Mech Arena Blizz Frost promotional video"><source src="/media/mech-arena/2026-10-09/blizz-frost-en.mp4" type="video/mp4" /></video>}
+      <section id="first-launch"><h2>Your first launch</h2><p>{c.firstLaunch}</p><p>Start with the default graphics settings, complete the introductory steps, then adjust controls and sound. If performance is uneven, reduce graphics quality and close demanding background apps before increasing settings again.</p></section>
+      {game === 'mech-arena' && <figure class="game-art"><img src="/media/mech-arena/2026-10-09/mech-banner-1.jpg" alt="Mech Arena — armored Mech with red highlights in battle" width="1024" height="537" loading="lazy" decoding="async" /></figure>}
+      {game === 'where-winds-meet' && <figure class="game-art"><img src="/media/wwm/2026-10-09/season-4-sprint-en.jpg" alt="Where Winds Meet — Season 4 Final Sprint, two warriors in an autumn field" width="1200" height="628" loading="lazy" decoding="async" /></figure>}
+      <section id="help"><h2>If installation does not work</h2><ul><li>Check that the installer matches your operating system and comes from the expected game or launcher website.</li><li>Check free space on both the download drive and the installation drive.</li><li>Read the launcher error message before retrying. Check the publisher's support pages for that specific message.</li><li>Keep your account password private. Nexrivium does not collect game login details.</li></ul></section>
+      <section><h2>Questions before downloading</h2><h3>Is the game free to start?</h3><p>{c.free}</p><h3>Can I keep my existing progress?</h3><p>{c.progress}</p><h3>Does this page download the game?</h3><p>No. Use the button to open the available destination, then follow its installation steps. Downloads and game accounts are handled on the destination website and in the launcher.</p></section>
+      <GuideOfferCta available={available} gameSlug={game} gameName={c.name} offerId={c.offerId} placement="en_desktop_guide_end" pageSlug={c.slug} label={c.cta} disclosure="Affiliate link: Nexrivium may earn a commission when qualifying conditions are met." />
+      <footer><h2>Publisher guides and further reading</h2><ul>{c.sources.map(source => <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul><p><a href={`/reviews/${game}`}>Read our {c.name} overview</a></p></footer>
+    </article>
+    {game === 'where-winds-meet' && <aside class="wwm-guide-sidebar"><div class="sidebar-sticky"><WwmBanner available={available} placement="sidebar" pageSlug={c.slug} /></div></aside>}
+    {game === 'mech-arena' && <aside class="wwm-guide-sidebar"><div class="sidebar-sticky"><MechArenaBanner available={available} placement="sidebar" pageSlug={c.slug} /></div></aside>}
+  </main>
+  {game === 'where-winds-meet' && <GameFooterBanner game="wwm" currentSlug={c.slug} />}
+  {game === 'mech-arena' && <GameFooterBanner game="mech-arena" currentSlug={c.slug} />}
+  <GameVideoPopup available={true} game={game} language="en" />
+</BaseLayout>
+<style>
+  .desktop-guide{max-width:900px;padding-top:32px;padding-bottom:64px;line-height:1.85;overflow-wrap:anywhere}.desktop-guide h1{font-size:clamp(30px,4vw,46px);line-height:1.2;margin:16px 0}.desktop-guide h2{font-size:25px;margin:36px 0 16px}.desktop-guide h3{font-size:19px;margin:24px 0 12px}.desktop-guide p,.desktop-guide li{margin-bottom:14px}.lead{font-size:19px}.muted{color:var(--text-faint);font-size:13px}.eyebrow{color:var(--volt);font-size:12px;letter-spacing:.09em}.contents{display:flex;gap:20px;flex-wrap:wrap;margin:28px 0}.desktop-guide a{color:var(--volt)}footer{margin-top:40px}
+</style>
+<style>.desktop-guide h1{font-size:clamp(25px,3vw,34px);line-height:1.3;margin:8px 0 20px}</style>
+<style>.game-video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#10131a;border-radius:12px;margin:24px 0}</style>
+<style>.game-art{margin:28px 0}.game-art img{display:block;width:100%;height:auto;border-radius:12px}</style>
+<style>.wwm-guide-sidebar{display:none}@media(min-width:1100px){.desktop-guide.with-sidebar{max-width:1120px;display:grid;grid-template-columns:minmax(0,900px) 160px;gap:32px}.with-sidebar>nav{grid-column:1/-1}.with-sidebar>article{min-width:0}.wwm-guide-sidebar{display:block}.sidebar-sticky{position:sticky;top:84px}}</style>

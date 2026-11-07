@@ -1,5 +1,6 @@
 ---
 import { env } from 'cloudflare:workers';
+import EndfieldBanner from './EndfieldBanner.astro';
 import { isGameAvailable, loadAfboosterOffers, offersForSlug } from '../lib/offer-geo';
 
 interface Props {
@@ -99,12 +100,15 @@ if (!activeCampaign) {
   }
 }
 
-const targetGoUrl = `/go/${activeCampaign.tracking_slug || 'nte'}?placement=banner_${placement}&ref_page=${encodeURIComponent(currentSlug || (isHome ? 'home' : 'page'))}`;
+const targetGoUrl = `/${activeCampaign.tracking_slug || 'nte'}/play?placement=banner_${placement}&ref_page=${encodeURIComponent(currentSlug || (isHome ? 'home' : 'page'))}`;
 const isImageBanner = (format === 'image' || !!activeCampaign.banner_img) && activeCampaign.banner_img;
 const catalogOffers = await loadAfboosterOffers(db);
 const campaignSlug = activeCampaign.tracking_slug || 'nte';
-const showCampaign = offersForSlug(catalogOffers, campaignSlug).length > 0 && isGameAvailable(catalogOffers, campaignSlug, country);
+const isEndfieldArticle = !isHome && currentSlug.includes('endfield');
+const showCampaign = !isEndfieldArticle && offersForSlug(catalogOffers, campaignSlug).length > 0 && isGameAvailable(catalogOffers, campaignSlug, country);
 ---
+
+{isEndfieldArticle && <EndfieldBanner placement={placement} currentSlug={currentSlug} />}
 
 {showCampaign ? (isImageBanner ? (
   <div class={`blassa blassa-${placement === 'sidebar' ? 'box' : (placement === 'skyscraper' ? 'sky' : 'wide')} filled ${customClass}`}>

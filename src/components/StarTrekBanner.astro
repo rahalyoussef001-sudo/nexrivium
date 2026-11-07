@@ -1,0 +1,18 @@
+---
+import { env } from 'cloudflare:workers';
+import { isOfferAvailable, loadAfboosterOffers, offersForSlug } from '../lib/offer-geo';
+const { placement = 'leaderboard', currentSlug = 'star-trek-fleet-command' } = Astro.props;
+const sidebar = placement === 'sidebar';
+const country = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX';
+const offers = offersForSlug(await loadAfboosterOffers((env as any).DB), 'star-trek-fleet-command');
+const eligible = offers.some(o => String(o.offerId || o.id) === '20237' && isOfferAvailable(o, country));
+const href = eligible ? `/star-trek-fleet-command/play?offer=20237&placement=banner_${placement}&ref_page=${encodeURIComponent(currentSlug)}` : 'https://www.startrekfleetcommand.com/';
+---
+<aside class:list={['star-trek-banner', { sidebar }]} aria-label="Star Trek Fleet Command advertisement">
+  <small>Advertisement{eligible ? ' · Affiliate link' : ''}</small>
+  <a href={href} target="_blank" rel={eligible ? 'sponsored nofollow noopener' : 'noopener'} data-tracking-slug={eligible ? 'star-trek-fleet-command' : undefined} data-offer-id={eligible ? '20237' : undefined} data-game-name={eligible ? 'Star Trek Fleet Command' : undefined} data-placement={`banner_${placement}`}>
+    <img src={sidebar ? '/media/startrek/2026-10-09/sidebar-slideshow-v1.gif' : '/media/startrek/2026-10-08/wide-slideshow-v1.gif'} alt="Star Trek Fleet Command — Play Now" width={sidebar ? 160 : 728} height={sidebar ? 600 : 146} loading="lazy" decoding="async" />
+  </a>
+</aside>
+<style>.star-trek-banner{max-width:728px;margin:24px auto}.star-trek-banner small{display:block;font-size:11px;color:var(--text-faint);margin-bottom:6px}.star-trek-banner a,.star-trek-banner img{display:block}.star-trek-banner img{width:100%;height:auto;border-radius:8px}.star-trek-banner a:focus-visible{outline:2px solid var(--volt);outline-offset:4px}</style>
+<style>.star-trek-banner.sidebar{width:160px;max-width:100%;position:sticky;top:84px;margin:24px auto 0}</style>

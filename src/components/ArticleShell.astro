@@ -1,0 +1,77 @@
+---
+import V3GameBanner from './V3GameBanner.astro';
+import { estimateReadingMinutes, fmtDate } from '../lib/util';
+import { splitArticleForBanner } from '../lib/article-presentation';
+interface Props {
+  article: Record<string, any>;
+  html: string;
+  toc: {id: string; text: string}[];
+  gameSlug?: string;
+  language?: string;
+  campaign?: boolean;
+  heroHtml?: string;
+}
+const {article: a, html, toc, gameSlug = '', language = 'en', campaign = false, heroHtml = ''} = Astro.props;
+const heroVideos: Record<string,string> = {
+ 'arknights-endfield':'/media/endfield/2026-10-08/article-hero.mp4',
+ 'neverness-to-everness':'https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4',
+ 'once-human':'https://oh.fp.ps.easebar.com/file/6a4f4b0ef630f5f355c45829fJXzCWHE03',
+ 'where-winds-meet':'https://yysls-build-na.fp.ps.easebar.com/file/68f9e743aa64b1cb56a24497Kikt7VqB03',
+};
+const heroVideo = heroVideos[gameSlug];
+const words: Record<string, string[]> = {
+ en:['Home','At a glance','Contents','Nexrivium Editorial','min read'],
+ fr:['Accueil','En bref','Sommaire','Rédaction Nexrivium','min de lecture'],
+ de:['Startseite','Auf einen Blick','Inhalt','Nexrivium Redaktion','Min. Lesezeit'],
+ it:['Home','In breve','Indice','Redazione Nexrivium','min di lettura'],
+ pl:['Strona główna','W skrócie','Spis treści','Redakcja Nexrivium','min czytania'],
+ ja:['ホーム','概要','目次','Nexrivium 編集部','分で読めます'],
+ ko:['홈','한눈에 보기','목차','Nexrivium 편집부','분 읽기'],
+ 'zh-tw':['首頁','重點摘要','目錄','Nexrivium 編輯部','分鐘閱讀'],
+};
+const label = words[language.toLowerCase()] || words.en;
+const textDirection = /^(ar|he|fa|ur|dv)(?:-|$)/i.test(language) ? 'rtl' : 'ltr';
+const author = a.authorName || label[3];
+const authorHref = a.authorSlug ? `/authors/${encodeURIComponent(a.authorSlug)}` : undefined;
+const summary = a.verdict || a.dek || a.meta_description;
+const path = a.route_path || Astro.url.pathname;
+const sections = splitArticleForBanner(html);
+---
+<main class:list={['page approved-article', {'d1-campaign-article': campaign}]} lang={language} data-reading-content>
+ <nav class="breadcrumb" dir={textDirection} aria-label="Breadcrumb"><a href="/">{label[0]}</a><span aria-hidden="true">/</span><a href={`/${a.catSlug}`}>{a.catName || a.catSlug}</a><span aria-hidden="true">/</span><span class="current">{a.gameName || a.title}</span></nav>
+ <header class="article-heading" dir={textDirection}>
+  <div class="eyebrow"><span>{a.catName || a.catSlug}</span>{a.gameName && <><i aria-hidden="true"></i><span class="quiet">{a.gameName}</span></>}</div>
+  <h1>{a.title}</h1>
+  {a.dek && <p class="dek">{a.dek}</p>}
+  <div class="byline">
+   <div class="byline-person"><span class="avatar" aria-hidden="true">{author.slice(0,2).toUpperCase()}</span><div><b>{authorHref ? <a href={authorHref}>{author}</a> : author}</b><small><time datetime={a.updated_at || a.published_at}>{fmtDate(a.updated_at || a.published_at)}</time></small></div></div>
+   <div class="article-details"><span class="reading-time">{estimateReadingMinutes(html)} {label[4]}</span><button class="share" type="button" data-article-share aria-label="Share article">↗</button></div>
+  </div>
+ </header>
+ <slot name="languages" />
+ <div class="article-grid">
+  <div class="reading-column" dir={textDirection}>
+   {(heroHtml || a.cover) && <figure class="hero"><div class="hero-media">{heroHtml ? <Fragment set:html={heroHtml} /> : heroVideo ? <video src={heroVideo} poster={a.cover} controls muted loop playsinline preload="metadata" aria-label={a.gameName || a.title} /> : <img src={a.cover} alt={a.cover_alt || a.title} width="1200" height="675" fetchpriority="high" decoding="async" />}</div>{a.cover_source && !heroHtml && !heroVideo && <figcaption>{a.cover_source}</figcaption>}</figure>}
+   <slot name="intro" />
+   {summary && <aside class="quick-answer"><div class="block-label">{label[1]}{a.rating && <span> · {a.rating} / 10</span>}</div><p>{summary}</p></aside>}
+   {gameSlug && <V3GameBanner gameSlug={gameSlug} placement="B1" pageSlug={path} />}
+   {toc.length > 0 && <nav class="toc" aria-label={label[2]}><div class="toc-heading">{label[2]}</div><ol>{toc.map(item => <li><a href={`#${item.id}`}>{item.text}</a></li>)}</ol></nav>}
+   <div class="prose article-editorial" data-article-part="first" set:html={sections.before} />
+   {gameSlug && sections.hasSecondSection && <V3GameBanner gameSlug={gameSlug} placement="B2" pageSlug={path} />}
+   {sections.after && <div class="prose article-editorial" data-article-part="remaining" set:html={sections.after} />}
+   <slot />
+   <section class="author-card"><span class="avatar" aria-hidden="true">{author.slice(0,2).toUpperCase()}</span><div><h2>{authorHref ? <a href={authorHref}>{author}</a> : author}</h2>{a.authorBio && <p>{a.authorBio}</p>}<a href="/review-methodology">Nexrivium — {language === 'fr' ? 'notre méthode éditoriale' : 'editorial methodology'}</a></div></section>
+  </div>
+  {gameSlug && <aside class="rail"><div class="rail-sticky"><V3GameBanner gameSlug={gameSlug} vertical placement="B3" pageSlug={path} /></div></aside>}
+ </div>
+ <slot name="related" />
+</main>
+<script>
+ const share = document.querySelector<HTMLButtonElement>('[data-article-share]');
+ share?.addEventListener('click', async () => {
+  try {
+   if (navigator.share) await navigator.share({title: document.title, url: location.href});
+   else {await navigator.clipboard.writeText(location.href); share.textContent = '✓';}
+  } catch { /* A dismissed share sheet leaves the article untouched. */ }
+ });
+</script>

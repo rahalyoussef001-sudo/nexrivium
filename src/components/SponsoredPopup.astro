@@ -51,7 +51,7 @@ if (db) {
 }
 
 const targetGoUrl = activePopup
-  ? `/go/${activePopup.tracking_slug || 'nte'}?placement=popup_interstitial&ref_page=${encodeURIComponent(currentSlug || (isHome ? 'home' : 'page'))}`
+  ? `/${activePopup.tracking_slug || 'nte'}/play?placement=popup_interstitial&ref_page=${encodeURIComponent(currentSlug || (isHome ? 'home' : 'page'))}`
   : '';
 ---
 

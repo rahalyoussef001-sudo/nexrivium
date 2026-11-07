@@ -1,5 +1,16 @@
 type Offer = Record<string, any>;
 
+/** Retain recorded owner approvals when a catalog refresh repeats conflicting traffic lists. */
+export function preserveOwnerTrafficApprovals(incoming: Offer[], previous: Offer[]) {
+  const approvals = new Map(previous
+    .filter(offer => /^owner_confirmed_\d{4}-\d{2}-\d{2}$/.test(String(offer.seoApproval || '')))
+    .map(offer => [String(offer.offerId || offer.id), offer.seoApproval]));
+  return incoming.map(offer => {
+    const approval = approvals.get(String(offer.offerId || offer.id));
+    return approval ? { ...offer, trafficConflict: false, seoApproval: approval } : offer;
+  });
+}
+
 export const AFBOOSTER_TRACKING_HOST = 'afb.nexrivium.com';
 export const AFBOOSTER_SOURCE_ID = 'nxrv';
 
@@ -27,12 +38,14 @@ export function normalizeAfboosterTrackingUrl(raw?: string | null) {
 const OFFER_GAME_SLUGS: Record<string, string> = {
   '20244': 'arena-breakout-infinite',
   '20116': 'arknights-endfield',
+  '20331': 'arknights-endfield',
+  '20333': 'arknights-endfield',
   '20258': 'enlisted',
   '20257': 'foundation-galactic-frontier',
   '20265': 'genshin-impact',
   '20111': 'infinity-kingdom',
   '20126': 'mu-dark-epoch',
-  '20305': 'mech-arena',
+  '20305': 'once-human',
   '20246': 'neverness-to-everness',
   '20309': 'neverness-to-everness',
   '20301': 'neverness-to-everness',
@@ -40,6 +53,7 @@ const OFFER_GAME_SLUGS: Record<string, string> = {
   '20110': 'project-entropy',
   '20256': 'ragnarok-online',
   '20243': 'raid-shadow-legends',
+  '20330': 'raid-shadow-legends',
   '20235': 'rise-of-kingdoms',
   '20270': 'soul-land-awakening-world',
   '20237': 'star-trek-fleet-command',
@@ -57,7 +71,17 @@ const SLUG_ALIASES: Record<string, string> = {
   nte: 'neverness-to-everness',
   raid: 'raid-shadow-legends',
   'star-trek': 'star-trek-fleet-command',
+  'arknights-endfield-steam': 'arknights-endfield',
 };
+
+/** Offer contract, not the game's general platform support. Unknown offers do not convert. */
+export const OFFER_PLATFORMS: Record<string, 'windows' | 'windows_mac'> = Object.fromEntries(
+  Object.keys(OFFER_GAME_SLUGS).map(id => [id, ['20237', '20259'].includes(id) ? 'windows_mac' : 'windows'])
+) as Record<string, 'windows' | 'windows_mac'>;
+
+export function offerPlatform(offerId: string): 'windows' | 'windows_mac' | undefined {
+  return OFFER_PLATFORMS[offerId];
+}
 
 export function normalizeCountry(country?: string | null) {
   const value = String(country || '').trim().toUpperCase();
@@ -71,6 +95,9 @@ export function canonicalOfferSlug(slug?: string | null) {
 }
 
 export function offerGameSlug(offer: Offer) {
+  // IDs may be reassigned by the network. The current catalog identifies 20305 as Once Human.
+  if (/^once\s+human\b/i.test(String(offer.name || ''))) return 'once-human';
+  if (String(offer.offerId || offer.id) === '20305' && offer.name && !/^once\s+human\b/i.test(offer.name)) return '';
   return OFFER_GAME_SLUGS[String(offer.offerId || offer.id)] || '';
 }
 
@@ -111,6 +138,18 @@ export async function loadAfboosterOffers(db?: D1Database) {
 export function offersForSlug(offers: Offer[], slug: string) {
   const canonical = canonicalOfferSlug(slug);
   return offers.filter((offer) => offerGameSlug(offer) === canonical);
+}
+
+/** Same selection for HTML CTA identity and the redirect destination. */
+export function selectOffer(offers: Offer[], slug: string, country: string, requested?: string | null) {
+  const canonical = canonicalOfferSlug(slug);
+  const id = canonical === 'arknights-endfield' && ['20116','20333'].includes(requested || '') ? '20331' : requested;
+  const candidates = offersForSlug(offers, canonical).filter(offer => isOfferAvailable(offer, country)
+    // Only the direct Windows offer is enabled; migrate historical and Steam links.
+    && (canonical !== 'arknights-endfield' || String(offer.offerId || offer.id) === '20331'));
+  if (id) return candidates.find(offer => String(offer.offerId || offer.id) === id);
+  const preferred: Record<string,string> = {'arknights-endfield':'20331','neverness-to-everness':'20246','raid-shadow-legends':'20243'};
+  return candidates.find(offer => String(offer.offerId || offer.id) === preferred[canonical]) || candidates[0];
 }
 
 export function isGameAvailable(offers: Offer[], slug: string, country?: string | null) {

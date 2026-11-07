@@ -3,9 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import AdLeaderboard from '../../components/AdLeaderboard.astro';
 import AdRectangle from '../../components/AdRectangle.astro';
-import { CATEGORIES, getCategory, listByCategory, countByCategory, trending } from '../../lib/queries';
+import { CATEGORIES, getCategory, latestLocalizedInCategory, countLocalizedInCategory, trending } from '../../lib/queries';
+import {visitorLanguage,regionalLabel} from '../../lib/regional-editions';
 import { env } from 'cloudflare:workers';
-import { availableGameSlugs, loadAfboosterOffers, normalizeCountry } from '../../lib/offer-geo';
 
 const { category } = Astro.params;
 if (!category || !CATEGORIES.includes(category as any)) return Astro.rewrite('/404');
@@ -14,33 +14,22 @@ const DB = (env as any).DB as D1Database;
 const cat = await getCategory(DB, category);
 if (!cat) return Astro.rewrite('/404');
 
-const categoryTitles: Record<string, string> = { guides: 'PC Gaming Guides & Settings', hardware: 'PC Hardware Guides & Performance', reviews: 'PC Game Reviews & Download Guides', news: 'PC Gaming & Technology News' };
 const PER = 12;
+const language=visitorLanguage(Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX');
 const page = Math.max(1, parseInt(Astro.url.searchParams.get('page') || '1', 10) || 1);
-const country = normalizeCountry(Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX');
-let total = await countByCategory(DB, category);
+let total = await countLocalizedInCategory(DB, category,language);
 let arts: any[];
-if (category === 'reviews' && /^[A-Z]{2}$/.test(country) && country !== 'XX') {
-  const offers = await loadAfboosterOffers(DB);
-  const allowedSlugs = availableGameSlugs(offers, country);
-  const allReviews = await listByCategory(DB, category, 200, 0) as any[];
-  const visibleReviews = allReviews.filter((article: any) => allowedSlugs.has(article.slug));
-  total = visibleReviews.length;
-  arts = visibleReviews.slice((page - 1) * PER, page * PER);
-} else {
-  arts = await listByCategory(DB, category, PER, (page - 1) * PER) as any[];
-}
+arts = await latestLocalizedInCategory(DB, category, language, PER, (page - 1) * PER) as any[];
 const pages = Math.max(1, Math.ceil(total / PER));
-const trend = await trending(DB, 4);
+const trend = await trending(DB, 4,language);
 const heroCover = (arts[0] as any)?.cover;
-Astro.response.headers.set('Cache-Control', category === 'reviews' ? 'private, no-store' : 'public, s-maxage=300, stale-while-revalidate=600');
-if (category === 'reviews') Astro.response.headers.set('Vary', 'CF-IPCountry');
+Astro.response.headers.set('Cache-Control', 'private, no-store');
 // SEO pagination : canonical auto-référente, noindex,follow au-delà de la page 1 (évite le duplicate/thin)
 const canonical = page > 1
   ? new URL(`/${category}?page=${page}`, Astro.site).href
   : new URL(`/${category}`, Astro.site).href;
 ---
-<BaseLayout title={page > 1 ? `${cat.name} — page ${page} — Nexrivium` : `${categoryTitles[category] || cat.name} — Nexrivium`} description={cat.description as string} active={category} canonical={canonical} noindex={page > 1}>
+<BaseLayout lang={language} title={page > 1 ? `${regionalLabel(String(cat.name),language)} — ${page} — Nexrivium` : `${regionalLabel(String(cat.name),language)} — Nexrivium`} description={`${regionalLabel(String(cat.name),language)} — ${regionalLabel('PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations.',language)}`} active={category} canonical={canonical} noindex={page > 1}>
   <div class="blassa-band"><div class="container"><AdLeaderboard currentCategory={category} /></div></div>
 
   <div class="article-wrap">
@@ -50,7 +39,7 @@ const canonical = page > 1
       <div class="hub-header">
         {heroCover ? <img class="bg" src={heroCover} alt={cat.name as string} /> : <div class="bg ph-img ph-3"></div>}
         <span class="badge" style="align-self:flex-start">Category</span>
-        <h1 class="h-title">{cat.name}</h1>
+        <h1 class="h-title">{regionalLabel(String(cat.name),language)}</h1>
         <p class="h-desc">{cat.description}</p>
         <div class="h-stats"><div class="hs"><b>{total}</b><span>Articles</span></div></div>
       </div>
@@ -84,7 +73,7 @@ const canonical = page > 1
             <div class="section-head" style="margin-bottom:14px"><h2 style="font-size:var(--fs-lg)">Trending</h2></div>
             <div class="trending">
               {trend.map((a: any, i: number) => (
-                <a class="tr-item" href={`/${a.catSlug}/${a.slug}`} style={`color:inherit;${i === trend.length - 1 ? 'border:none' : ''}`}>
+                <a class="tr-item" href={a.url || `/${a.catSlug}/${a.slug}`} style={`color:inherit;${i === trend.length - 1 ? 'border:none' : ''}`}>
                   <span class="rank">{i + 1}</span><div><h4>{a.title}</h4><div class="t-meta">{a.catName.toUpperCase()}</div></div>
                 </a>
               ))}
@@ -95,3 +84,4 @@ const canonical = page > 1
     </div>
   </div>
 </BaseLayout>
+

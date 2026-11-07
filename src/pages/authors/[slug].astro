@@ -6,10 +6,10 @@ const author = await env.DB.prepare('SELECT id, slug, name FROM authors WHERE sl
   .bind(Astro.params.slug).first<{ id: number; slug: string; name: string }>();
 if (!author) return Astro.rewrite('/404');
 const { results: articles } = await env.DB.prepare(
-  `SELECT a.title, a.slug, c.slug AS category FROM articles a
+  `SELECT a.title, a.slug, a.route_path, c.slug AS category FROM articles a
    JOIN categories c ON c.id=a.category_id
    WHERE a.author_id=? AND a.draft=0 AND a.noindex=0 ORDER BY a.published_at DESC, a.id DESC`
-).bind(author.id).all<{ title: string; slug: string; category: string }>();
+).bind(author.id).all<{ title: string; slug: string; route_path: string | null; category: string }>();
 const url = new URL(`/authors/${encodeURIComponent(author.slug)}`, Astro.site).href;
 const schema = { '@context': 'https://schema.org', '@type': 'ProfilePage', url,
   mainEntity: { '@type': 'Person', '@id': `${url}#person`, name: author.name, url } };
@@ -22,7 +22,7 @@ const schema = { '@context': 'https://schema.org', '@type': 'ProfilePage', url,
       <p>This page collects PC gaming and hardware articles credited to {author.name} at Nexrivium.</p>
       <p>For the scope and evidence of each article, check its sources and <a href="/review-methodology">our review methodology</a>. See also our <a href="/editorial-policy">editorial policy</a>.</p>
       <h2>Published articles</h2>
-      <ul>{articles.map(article => <li><a href={`/${article.category}/${article.slug}`}>{article.title}</a></li>)}</ul>
+      <ul>{articles.map(article => <li><a href={article.route_path || `/${article.category}/${article.slug}`}>{article.title}</a></li>)}</ul>
       <p>To request a correction, <a href="/legal-notice#contact">contact the editorial team</a> and include the article URL.</p>
     </main>
   </div></div>

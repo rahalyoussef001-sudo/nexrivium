@@ -1,137 +1,52 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ArticleCard from '../components/ArticleCard.astro';
-import AdLeaderboard from '../components/AdLeaderboard.astro';
-import AdRectangle from '../components/AdRectangle.astro';
-import HeroSpotlight from '../components/HeroSpotlight.astro';
-import TrendingNowGames from '../components/TrendingNowGames.astro';
-import { latestInCategory, trending } from '../lib/queries';
-import { env } from 'cloudflare:workers';
-
-const DB = (env as any).DB as D1Database;
-const guides = await latestInCategory(DB, 'guides', 4);
-const hardware = await latestInCategory(DB, 'hardware', 4);
-const news = await latestInCategory(DB, 'news', 4);
-const trend = await trending(DB, 4);
-
-let customSlides = undefined;
-let gamesTitle = 'Trending Now';
-let guidesTitle = 'Latest Strategy Guides';
-let hardwareTitle = 'Hardware Benchmarks & Latency Tests';
-let newsTitle = 'Latest PC Gaming News';
-
-if (DB) {
-  try {
-    const hpRow = await DB.prepare('SELECT value FROM site_settings WHERE key = "homepage_config"').first<{ value: string }>();
-    if (hpRow) {
-      const hp = JSON.parse(hpRow.value);
-      if (Array.isArray(hp.hero_slides) && hp.hero_slides.length > 0) {
-        customSlides = hp.hero_slides.map((s: any) => {
-          let playUrl = s.playUrl;
-          if (playUrl && (playUrl.includes('afb.nexrivium.com') || playUrl.includes('afb.nexirivium.com'))) {
-            if (playUrl.includes('2J2B7')) playUrl = '/go/nte?placement=hero_spotlight';
-            else if (playUrl.includes('2J1A2')) playUrl = '/go/once-human?placement=hero_spotlight';
-            else if (playUrl.includes('2J1J9')) playUrl = '/go/where-winds-meet?placement=hero_spotlight';
-            else playUrl = '/go/nte?placement=hero_spotlight';
-          }
-          return { ...s, playUrl };
-        });
-      }
-      if (hp.games_section_title && hp.games_section_title !== 'Games covered') gamesTitle = hp.games_section_title;
-      if (hp.guides_section_title) guidesTitle = hp.guides_section_title;
-      if (hp.hardware_section_title) hardwareTitle = hp.hardware_section_title;
-      if (hp.news_section_title) newsTitle = hp.news_section_title;
-    }
-  } catch (e) {
-    // Fail-safe default
-  }
-}
-
-Astro.response.headers.set('Cache-Control', 'private, no-store');
-Astro.response.headers.set('Vary', 'CF-IPCountry');
+import V3Hero from '../components/V3Hero.astro';
+import DiscoveryCarousel from '../components/DiscoveryCarousel.astro';
+import V3GameBanner from '../components/V3GameBanner.astro';
+import Newsletter from '../components/Newsletter.astro';
+import {latestLocalizedInCategory,trending} from '../lib/queries';
+import {visitorLanguage} from '../lib/visitor-language';
+import {regionalLabel} from '../lib/regional-editions';
+import {env} from 'cloudflare:workers';
+import GameVideoPopup from '../components/GameVideoPopup.astro';
+import {homepagePromotionGame} from '../lib/game-creatives';
+import {loadAfboosterOffers,selectOffer} from '../lib/offer-geo';
+const DB=(env as any).DB as D1Database;
+const country=Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX';
+const homeOffer=selectOffer(await loadAfboosterOffers(DB),homepagePromotionGame,country);
+const preferredLanguage=visitorLanguage(Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX');
+const [guides,hardware,news,trend]=await Promise.all([latestLocalizedInCategory(DB,'guides',preferredLanguage,8),latestLocalizedInCategory(DB,'hardware',preferredLanguage,8),latestLocalizedInCategory(DB,'news',preferredLanguage,8),trending(DB,4,preferredLanguage)]);
+const sections=[{id:'guides',title:'Latest guides',items:guides},{id:'hardware',title:'PC hardware and settings',items:hardware},{id:'news',title:'PC news',items:news}];
+Astro.response.headers.set('Cache-Control','private, no-store');
 ---
-<BaseLayout title="Nexrivium — Discover & Play Premium Desktop PC Games" active="">
-  <!-- [1] HERO SPOTLIGHT CINÉMATIQUE AVEC PREVIEW VIDÉO -->
-  <HeroSpotlight featuredSlides={customSlides} />
-
-  <!-- RIGPEAK BANNER BAND (EN BAS DU CARROUSEL) -->
-  <div class="blassa-band" style="padding: 24px 0 16px;">
-    <div class="container">
-      <AdLeaderboard isHome={true} placement="leaderboard" />
+<BaseLayout lang={preferredLanguage} title={regionalLabel('Nexrivium — jeux PC, guides et actualités',preferredLanguage)} description={regionalLabel('PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations.',preferredLanguage)} active="">
+ <main class="v3-home">
+  <V3Hero />
+  <div class="home-container">
+   <DiscoveryCarousel />
+   <div class="v3-home-leaderboard"><V3GameBanner home placement="leaderboard" /></div>
+   <div class="home-layout">
+    <div class="smooth-stack-container">
+     {sections.map(section=><section class="smooth-stack-card" id={section.id}>
+      <div class="section-head-title"><h2>{section.title}</h2><div class="section-scroller-controls"><a href={`/${section.id}`}>View all →</a><button type="button" data-rail-prev aria-label={`Précédent : ${section.title}`}>‹</button><button type="button" data-rail-next aria-label={`Suivant : ${section.title}`}>›</button></div></div>
+      <div class="section-scroller-wrap"><div class="section-scroll-track">
+       {section.items.map((art:any)=><a class="home-card" lang={art.language || 'en'} href={art.url||`/${art.catSlug}/${art.slug}`}>
+        {art.cover&&<img src={art.cover} alt={art.cover_alt||art.title} width="480" height="270" loading="lazy" />}
+        <div><small>{art.catName}</small><h3>{art.title}</h3><p>{art.author||'Nexrivium Editorial'}</p></div>
+       </a>)}
+      </div></div>
+     </section>)}
     </div>
+    <aside class="home-side">
+     <V3GameBanner home vertical placement="sidebar" />
+     <div class="sidebar-block"><h3>Most read</h3>{trend.map((a:any,i:number)=><a class="rank-item" lang={a.language || 'en'} href={a.url||`/${a.catSlug}/${a.slug}`}><span>{i+1}</span><b>{a.title}</b></a>)}</div>
+    </aside>
+   </div>
+   <Newsletter />
   </div>
-
-  <div class="article-wrap">
-    <!-- [2] TRENDING NOW (VIDEO PREVIEW CARDS) -->
-    <div class="container">
-      <TrendingNowGames title={gamesTitle} />
-    </div>
-
-    <!-- [5] MAIN CONTENT & SIDEBAR -->
-    <div class="container" style="margin-top:var(--s7)">
-      <div class="listing-layout">
-        <main>
-          <!-- LATEST GUIDES (Alex Mercer) -->
-          <div class="section-head">
-            <h2>{guidesTitle}</h2>
-            <a href="/guides" class="see-all">View all guides →</a>
-          </div>
-          <div class="grid cols-2">
-            {guides.map((a: any, i: number) => <ArticleCard art={a} index={i + 1} />)}
-          </div>
-
-          <!-- PUB IN-FEED -->
-          <div class="blassa-band" style="padding-top:16px;margin-bottom:24px">
-            <AdLeaderboard isHome={true} placement="in_feed" />
-          </div>
-
-          <!-- LATEST HARDWARE BENCHMARKS (Marcus Vance) -->
-          <div class="section-head" style="margin-top:var(--s7)">
-            <h2>{hardwareTitle}</h2>
-            <a href="/hardware" class="see-all">All benchmarks →</a>
-          </div>
-          <div class="grid cols-2">
-            {hardware.map((a: any, i: number) => <ArticleCard art={a} index={i + 1} />)}
-          </div>
-
-          <!-- LATEST NEWS (David Chen) -->
-          <div class="section-head" style="margin-top:var(--s7)">
-            <h2>{newsTitle}</h2>
-            <a href="/news" class="see-all">All news →</a>
-          </div>
-          <div class="grid cols-2">
-            {news.map((a: any, i: number) => <ArticleCard art={a} index={i + 1} />)}
-          </div>
-        </main>
-
-        <!-- SIDEBAR -->
-        <aside class="listing-side">
-          <AdRectangle isHome={true} showSky={true} />
-          <div id="trending">
-            <div class="section-head" style="margin-bottom:14px">
-              <h2 style="font-size:var(--fs-lg)">Trending Benchmarks</h2>
-            </div>
-            <div class="trending">
-              {trend.map((a: any, i: number) => (
-                <a class="tr-item" href={`/${a.catSlug}/${a.slug}`} style="color:inherit">
-                  <span class="rank">{i + 1}</span>
-                  <div>
-                    <h4>{a.title}</h4>
-                    <div class="t-meta">{a.author ? a.author.toUpperCase() : 'NEXRIVIUM EDITORIAL'}{Number(a.views) > 0 ? ` · ${Number(a.views).toLocaleString('en-US')} VIEWS` : ''}</div>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <!-- NEWSLETTER CARD -->
-          <div class="card newsletter-card" id="newsletter" style="margin-top:var(--s6);padding:var(--s5);background:var(--surface-1);scroll-margin-top:calc(var(--header-h) + 30px);transition:all 0.3s ease">
-            <h3 style="font-size:var(--fs-base);margin-bottom:6px">Follow Nexrivium updates</h3>
-            <p style="font-size:var(--fs-xs);color:var(--text-secondary);margin-bottom:14px">The email briefing is not open yet. Follow new guides, benchmarks, and reviews through our live RSS feed.</p>
-            <a href="/rss.xml" class="btn btn-primary btn-sm">Open RSS Feed</a>
-          </div>
-        </aside>
-      </div>
-    </div>
-  </div>
+ </main>
+ <GameVideoPopup available={!!homeOffer} game={homepagePromotionGame} language={preferredLanguage} currentPage="/" />
 </BaseLayout>
+<script>
+ document.querySelectorAll('.smooth-stack-card').forEach(section=>{const track=section.querySelector<HTMLElement>('.section-scroll-track')!;const prev=section.querySelector<HTMLButtonElement>('[data-rail-prev]')!;const next=section.querySelector<HTMLButtonElement>('[data-rail-next]')!;const update=()=>{prev.disabled=track.scrollLeft<1;next.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-2;};prev.addEventListener('click',()=>track.scrollBy({left:-track.clientWidth*.8,behavior:'smooth'}));next.addEventListener('click',()=>track.scrollBy({left:track.clientWidth*.8,behavior:'smooth'}));track.addEventListener('scroll',update,{passive:true});new ResizeObserver(update).observe(track);update();});
+</script>

@@ -5,7 +5,7 @@ export function isCommercialLink(href: string, base: string): boolean {
     if (!['http:', 'https:'].includes(url.protocol)) return false;
     return ['afb.nexrivium.com', 'afb.nexirivium.com'].includes(url.hostname)
       || ((url.origin === new URL(base).origin || url.hostname === 'nexrivium.com')
-        && url.pathname.startsWith('/go/'));
+        && /^\/[a-z0-9-]+\/play\/?$/.test(url.pathname));
   } catch {
     return false;
   }

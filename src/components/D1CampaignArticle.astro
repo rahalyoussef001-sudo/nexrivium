@@ -1,0 +1,62 @@
+---
+import { env } from 'cloudflare:workers';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GameVideoPopup from './GameVideoPopup.astro';
+import GameFooterBanner from './GameFooterBanner.astro';
+import { articleAlternates } from '../lib/queries';
+import { loadAfboosterOffers, selectOffer, offerGameSlug } from '../lib/offer-geo';
+import { sanitizeEditorialHtml, serializeJsonLd } from '../lib/util';
+import ArticleShell from './ArticleShell.astro';
+import {articlePresentation} from '../lib/article-presentation';
+import {parseDocument} from 'htmlparser2';
+import {findAll,removeElement} from 'domutils';
+import render from 'dom-serializer';
+
+const DB = (env as any).DB as D1Database;
+interface Props { article: Record<string, any> }
+const {article}=Astro.props;
+const languageLabel=(language:string)=>{
+  try{return new Intl.DisplayNames([language],{type:'language'}).of(language)||language;}catch{return language;}
+};
+const variants = article.translation_group ? await articleAlternates(DB, article.translation_group) : [];
+const alternates = variants.map(v=>({lang:v.language, href:new URL(v.route_path, Astro.site).href}));
+const defaultVariant = variants.find(v=>v.language==='en');
+if(defaultVariant) alternates.push({lang:'x-default',href:new URL(defaultVariant.route_path,Astro.site).href});
+const country = (Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX').toUpperCase();
+const offers = await loadAfboosterOffers(DB);
+const offer = article.offer_id ? selectOffer(offers, article.gameSlug || '', country, article.offer_id) || selectOffer(offers, article.gameSlug || '', country) : undefined;
+const available = !!offer;
+const gameSlug = offer ? offerGameSlug(offer) : article.gameSlug || '';
+const canonical = new URL(article.route_path, Astro.site).href;
+// Replace captured legacy ad markup with the live V3 slots, keeping editorial prose.
+const document = parseDocument(sanitizeEditorialHtml(article.body_html || ''));
+for(const node of findAll(e=>e.type==='tag' && /(?:^|\s)(?:endfield-banner|nte-guide-banner|nte-guide-sidebar|endfield-sidebar|guide-sidebar|desktop-guide-sidebar|star-trek-banner|mech-banner|wwm-banner)(?:\s|$)/.test(e.attribs.class || ''),document.children)) removeElement(node);
+for(const node of findAll(e=>e.type==='tag' && e.name==='a' && !!e.attribs['data-offer-id'],document.children)) {
+  const slug=node.attribs['data-tracking-slug']||gameSlug;
+  const selected=selectOffer(offers,slug,country,node.attribs['data-offer-id'])||selectOffer(offers,slug,country);
+  if(!selected) removeElement(node);
+  else {const id=String(selected.offerId||selected.id);node.attribs['data-offer-id']=id;const url=new URL(node.attribs.href,'https://nexrivium.com');url.searchParams.set('offer',id);node.attribs.href=`/${offerGameSlug(selected)}/play${url.search}`;}
+}
+const {html, toc, heroHtml} = articlePresentation(render(document,{encodeEntities:'utf8'}),article.title,article.dek);
+const popupLanguage=article.language;
+const schema = {'@context':'https://schema.org','@type':'Article',headline:article.title,description:article.meta_description||article.dek,inLanguage:article.language,datePublished:article.published_at,dateModified:article.updated_at||article.published_at,mainEntityOfPage:canonical,author:{'@type':'Organization',name:'Nexrivium Editorial'},publisher:{'@id':new URL('/#org',Astro.site).href}};
+const structuredData={'@context':'https://schema.org','@graph':[
+ {...schema,image:article.cover?new URL(article.cover,Astro.site).href:undefined,author:{...schema.author,url:new URL('/editorial-policy',Astro.site).href}},
+ {'@type':'BreadcrumbList',itemListElement:[
+  {'@type':'ListItem',position:1,name:'Nexrivium',item:new URL('/',Astro.site).href},
+  {'@type':'ListItem',position:2,name:article.catName||article.catSlug,item:new URL('/'+article.catSlug,Astro.site).href},
+  {'@type':'ListItem',position:3,name:article.title,item:canonical}
+ ]}
+]};
+Astro.response.headers.set('Cache-Control','private, no-store');
+---
+
+<BaseLayout lang={article.language} title={article.title} description={article.meta_description||article.dek} canonical={canonical} alternates={alternates} image={article.cover} type="article" active={article.catSlug} noindex={!!article.noindex} articlePublished={article.published_at} articleModified={article.updated_at} measurementPageType="article" measurementGameSlug={gameSlug}>
+ <script slot="jsonld" type="application/ld+json" set:html={serializeJsonLd(structuredData)} />
+ <ArticleShell article={article} html={html} toc={toc} heroHtml={heroHtml} gameSlug={gameSlug} language={article.language} campaign>
+  <nav slot="languages" class="article-languages" aria-label="Languages">{variants.map(v => <a href={v.route_path} lang={v.language} hreflang={v.language} aria-current={v.language===article.language?'page':undefined}>{languageLabel(v.language)}</a>)}</nav>
+  {article.offer_id && <p slot="intro" lang="en" class="disclosure">This article contains affiliate links. Nexrivium may receive a commission for qualifying activity. See our <a href="/legal-notice#affiliate">affiliate disclosure</a>.</p>}
+ </ArticleShell>
+ {gameSlug && <GameVideoPopup available={available} game={gameSlug} language={popupLanguage} currentPage={article.route_path} />}
+ {gameSlug && <GameFooterBanner game={gameSlug} lang={popupLanguage} currentSlug={article.route_path} />}
+</BaseLayout>

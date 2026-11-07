@@ -6,9 +6,9 @@ export const GET: APIRoute = async (context) => {
   const DB = (env as any).DB as D1Database;
   const site = context.site?.href ?? 'https://nexrivium.com/';
   const { results } = await DB.prepare(
-    `SELECT a.slug, a.updated_at, a.published_at, c.slug AS catSlug
+    `SELECT a.slug, a.route_path, a.updated_at, a.published_at, c.slug AS catSlug
      FROM articles a JOIN categories c ON c.id=a.category_id WHERE a.draft=0 AND a.noindex=0`
-  ).all<{ slug: string; updated_at: string; published_at: string; catSlug: string }>();
+  ).all<{ slug: string; route_path: string | null; updated_at: string; published_at: string; catSlug: string }>();
 
   const urls: { loc: string; lastmod?: string }[] = [{ loc: site }];
   for (const path of ['about', 'authors', 'editorial-policy', 'review-methodology']) {
@@ -21,7 +21,7 @@ export const GET: APIRoute = async (context) => {
   for (const author of authors) urls.push({ loc: `${site}authors/${encodeURIComponent(author.slug)}` });
   for (const c of CATEGORIES) urls.push({ loc: `${site}${c}` });
   for (const r of results) {
-    urls.push({ loc: `${site}${r.catSlug}/${r.slug}`, lastmod: r.updated_at || r.published_at });
+    urls.push({ loc: r.route_path ? new URL(r.route_path,site).href : `${site}${r.catSlug}/${r.slug}`, lastmod: r.updated_at || r.published_at });
   }
 
   const xml =

@@ -1,0 +1,46 @@
+<script>
+ const selector = '.game-button,.game-btn,.pill,.liquid-metal-btn,.btn-primary';
+
+ function wrapTextNodes() {
+  document.querySelectorAll<HTMLElement>(selector).forEach(btn => {
+   btn.childNodes.forEach(node => {
+    if (node.nodeType === Node.TEXT_NODE && node.textContent && node.textContent.trim().length > 0) {
+     const span = document.createElement('span');
+     span.textContent = node.textContent;
+     node.replaceWith(span);
+    }
+   });
+  });
+ }
+
+ function ripple(target: EventTarget | null, x?: number, y?: number) {
+  if (!(target instanceof Element)) return;
+  const button = target.closest<HTMLElement>(selector) || target.closest('.v3-creative')?.querySelector<HTMLElement>('.game-button');
+  if (!button || button.matches(':disabled,[aria-disabled="true"]')) return;
+  const rect = button.getBoundingClientRect();
+  const inside = x !== undefined && y !== undefined && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+  const wave = document.createElement('span');
+  wave.className = 'liquid-ripple';
+  wave.setAttribute('aria-hidden', 'true');
+  wave.style.left = (inside ? x! - rect.left : rect.width / 2) + 'px';
+  wave.style.top = (inside ? y! - rect.top : rect.height / 2) + 'px';
+  wave.style.setProperty('--ripple-size', Math.round(Math.max(rect.width, rect.height) * 0.75) + 'px');
+  button.querySelector('.liquid-ripple')?.remove();
+  button.appendChild(wave);
+  setTimeout(() => wave.remove(), 700);
+ }
+
+ if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', wrapTextNodes);
+ } else {
+  wrapTextNodes();
+ }
+
+ document.addEventListener('pointerdown', event => {
+  if (event.button === 0) ripple(event.target, event.clientX, event.clientY);
+ }, { passive: true });
+
+ document.addEventListener('keydown', event => {
+  if (!event.repeat && (event.key === 'Enter' || event.key === ' ')) ripple(event.target);
+ });
+</script>

@@ -1,14 +1,27 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+const localized = {
+ pl: {title:'Ustawienia plików cookie',summary:'Możesz odrzucić lub wycofać zgodę na opcjonalne narzędzia analityczne i reklamowe. Czytanie artykułów i korzystanie z linków partnerskich nie wymaga zgody. Wycofanie dotyczy przyszłego przetwarzania i nie usuwa automatycznie wcześniej zebranych danych.',withdraw:'Wycofaj opcjonalną zgodę',review:'Zmień ustawienia',status:'Opcjonalna zgoda została wycofana.',notice:'Pełna polityka plików cookie znajduje się poniżej w języku angielskim.'},
+ it: {title:'Preferenze cookie',summary:'Puoi rifiutare o revocare il consenso facoltativo per analisi e pubblicità. Leggere gli articoli e usare i link dei partner non richiede il consenso. La revoca riguarda il trattamento futuro e non cancella automaticamente i dati già raccolti.',withdraw:'Revoca il consenso facoltativo',review:'Rivedi le preferenze',status:'Consenso facoltativo revocato.',notice:'Di seguito trovi l’informativa completa sui cookie in inglese.'},
+ zh: {title:'Cookie 設定',summary:'您可以拒絕或撤回非必要的分析及廣告同意。閱讀文章與使用合作連結不需要同意。撤回僅影響後續處理，不會自動刪除已收集的資料。',withdraw:'撤回非必要同意',review:'檢視選擇',status:'已撤回非必要同意。',notice:'下方提供英文版完整 Cookie 政策。'},
+ ja: {title:'Cookieの設定',summary:'Cookieや類似の技術を使用して、サイトの動作、アクセス解析、広告のパーソナライズを行います。任意の解析・広告への同意は拒否または撤回できます。記事の閲覧や提携先リンクの利用には同意は必要ありません。撤回は今後の処理に適用され、すでに収集されたデータは自動削除されません。',withdraw:'任意の同意を撤回する',review:'設定を確認する',status:'任意の同意を撤回しました。',notice:'以下に英語のCookieポリシー全文を掲載しています。'},
+ ko: {title:'쿠키 설정',summary:'사이트 운영, 방문자 분석 및 맞춤형 광고를 위해 쿠키와 유사한 기술을 사용합니다. 선택적인 분석 및 광고에 대한 동의를 거부하거나 철회할 수 있습니다. 기사 열람이나 제휴 링크 이용에는 동의가 필요하지 않습니다. 철회는 향후 처리에 적용되며 이미 수집된 데이터가 자동으로 삭제되지는 않습니다.',withdraw:'선택적 동의 철회',review:'설정 확인',status:'선택적 동의가 철회되었습니다.',notice:'아래에 영문 쿠키 정책 전문이 있습니다.'},
+ en: {title:'Cookie preferences',summary:'You can decline or withdraw optional analytics and advertising consent. Reading articles and using partner links do not require consent. Withdrawal affects future processing and does not automatically delete data already collected.',withdraw:'Withdraw optional consent',review:'Review choices',status:'Optional consent withdrawn.',notice:'The full Cookie Policy follows below.'},
+};
+const requested = Astro.url.searchParams.get('lang') || 'en';
+const lang = requested in localized ? requested as keyof typeof localized : 'en';
+const c = localized[lang];
 ---
 <BaseLayout
+  lang={lang}
   title="Cookie Policy — Nexrivium"
   description="Cookie and tracker information for Nexrivium: what cookies we use, why we use them and how to control your choices."
 >
   <div class="article-wrap"><div class="container">
     <article class="prose" style="max-width:760px;margin:0 auto">
-      <h1>Cookie Policy</h1>
-      <p><em>Last updated: August 24, 2026</em></p>
+      <section lang={lang}><h1>{c.title}</h1><p>{c.summary}</p><p>{c.notice}</p></section>
+      <h2>Cookie Policy</h2>
+      <p><em>Last updated: October 17, 2026</em></p>
 
       <p>This Cookie Policy explains how Nexrivium ("we", "us") uses cookies and similar technologies on <a href="https://nexrivium.com">nexrivium.com</a>.</p>
 
@@ -19,15 +32,32 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <ul>
         <li><strong>Strictly necessary cookies:</strong> Required for the basic operation of the site (Edge routing, session state, consent recording). These cannot be disabled.</li>
         <li><strong>Analytics cookies:</strong> Used to understand how visitors interact with our guides and benchmarks to improve user experience.</li>
-        <li><strong>Advertising cookies:</strong> Used by Google AdSense and advertising partners to serve relevant ads with zero layout shift.</li>
+        <li><strong>Advertising cookies and identifiers:</strong> Configured Google tools, and Meta where enabled, may measure campaigns or personalise advertising with consent. See our <a href="/privacy">Privacy Policy</a> for recipients and purposes.</li>
       </ul>
 
       <h2>Managing your preferences</h2>
+      <p>Google Consent Mode remains active after a refusal and can send limited measurement signals without advertising or analytics cookies. Google's URL passthrough may carry measurement parameters between pages on this same domain without storing them in cookies. Advertising click identifiers in Google Ads requests are redacted when advertising storage is denied. In the European consent region, our offer redirect still removes advertising identifiers before forwarding to the partner. These signals may support conversion modelling where Google makes it available; they do not guarantee individual attribution.</p>
+      <p>The consent banner appears automatically in our European consent region (EU, EEA, United Kingdom and Switzerland). There, campaign click identifiers are retained only after acceptance. Outside that region, campaign parameters such as <code>gclid</code>, <code>gbraid</code> and <code>wbraid</code> are retained in session storage and forwarded with partner links independently of optional tracker choices. Declining optional trackers does not remove these link attribution parameters outside that region.</p>
+      <p>The <code>rp-consent</code> cookie remembers your choice for up to one year. Your choice and its latest timestamp are stored locally until changed or cleared. With consent, <code>nx-attribution</code> session storage retains campaign parameters for the browser session. Provider cookies have their own lifetimes. Depending on configured tags, Google Consent Mode may send limited measurement signals without optional storage.</p>
+      <p>Declining optional consent does not prevent you from reading the site or following a partner link. External destinations apply their own policies. Withdrawal affects future processing and does not automatically delete data already collected.</p>
       <p>You can change your consent preferences at any time by clicking the button below or by configuring your browser settings.</p>
 
       <p style="margin-top:24px">
-        <button class="btn btn-primary" onclick="localStorage.removeItem('rp-consent');document.cookie='rp-consent=; Max-Age=0; Path=/; SameSite=Lax; Secure';location.reload();">Re-open Consent Banner</button>
+        <button class="btn btn-primary" id="withdrawConsent">{c.withdraw}</button>
+        <button class="btn btn-secondary" id="reopenConsent">{c.review}</button>
+        <span id="consentStatus" role="status" data-withdrawn={c.status}></span>
       </p>
     </article>
   </div></div>
 </BaseLayout>
+<script is:inline>
+  document.getElementById('withdrawConsent').addEventListener('click', function () {
+    window.dispatchEvent(new CustomEvent('rp-consent-set', { detail: 'denied' }));
+    var status = document.getElementById('consentStatus');
+    status.textContent = status.dataset.withdrawn;
+  });
+  document.getElementById('reopenConsent').addEventListener('click', function () {
+    var banner = document.getElementById('cookieBanner');
+    if (banner) banner.style.display = 'flex';
+  });
+</script>

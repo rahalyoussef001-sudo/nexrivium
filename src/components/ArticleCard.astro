@@ -2,7 +2,7 @@
 import { badgeClass, fmtDate, readTime } from '../lib/util';
 interface Props { art: any; index?: number }
 const { art, index } = Astro.props;
-const href = `/${art.catSlug}/${art.slug}`;
+const href = art.url || `/${art.catSlug}/${art.slug}`;
 const idx = index != null ? `FEATURE ${String(index).padStart(2, '0')}` : '';
 let right = '';
 if (art.catSlug === 'news') right = fmtDate(art.published_at);
@@ -10,7 +10,7 @@ else if (art.catSlug === 'reviews') right = art.rating ? `${art.rating}/10` : 'R
 else if (art.catSlug === 'guides') right = art.tier ? `TIER ${art.tier}` : 'GUIDE';
 else right = fmtDate(art.published_at);
 ---
-<article class="card magazine-card">
+<article class="card magazine-card" lang={art.language || 'en'}>
   <a href={href} style="display:contents; color:inherit;">
     <div class="thumb">
       {art.cover ? <img src={art.cover} alt={art.cover_alt || art.title} loading="lazy" decoding="async" width="480" height="270" /> : <div class="ph-img ph-1">{art.catName}</div>}

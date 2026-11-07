@@ -1,4 +1,5 @@
 ---
+import { playLink } from '../lib/play-links';
 interface Props {
   featuredSlides?: Array<{
     title: string;
@@ -22,7 +23,7 @@ const defaultSlides = [
     posterUrl: "/assets/nte_bg.webp",
     genre: "Open World ARPG",
     pillText: "2026 PC Benchmarks: RTX 50-Series + DLSS 4 Live",
-    playUrl: "/go/nte?placement=hero_cta",
+    playUrl: "/nte/play?placement=hero_cta",
     reviewUrl: "/reviews/neverness-to-everness",
     badgeText: "Available Now",
     badgeType: "success"
@@ -34,7 +35,7 @@ const defaultSlides = [
     posterUrl: "/assets/once_human_bg.webp",
     genre: "Survival Sandbox",
     pillText: "Endgame Stardust Calibration Walkthrough",
-    playUrl: "/go/once-human?placement=hero_cta",
+    playUrl: "/once-human/play?placement=hero_cta",
     reviewUrl: "/guides/once-human-stardust",
     badgeText: "Live Season",
     badgeType: "info"
@@ -46,7 +47,7 @@ const defaultSlides = [
     posterUrl: "/assets/where_winds_meet_bg.webp",
     genre: "Wuxia Action RPG",
     pillText: "Imperial Palace Expansion & Martial Arts Guide",
-    playUrl: "/go/where-winds-meet?placement=hero_cta",
+    playUrl: "/where-winds-meet/play?placement=hero_cta",
     reviewUrl: "/reviews/where-winds-meet",
     badgeText: "Beta Access",
     badgeType: "warning"
@@ -246,11 +247,11 @@ const { featuredSlides = defaultSlides } = Astro.props;
           <p class="hero-tagline">{slide.tagline}</p>
           <div class="hero-ctas">
             <a
-              href={slide.playUrl}
+              href={playLink(slide.playUrl)}
               class="btn btn-primary btn-lg"
               target="_blank"
               rel="noopener sponsored"
-              data-tracking-slug={slide.playUrl.includes('/go/') ? slide.playUrl.split('/go/')[1].split('?')[0] : 'offer'}
+              data-tracking-slug={slide.playUrl.match(/^\/(?:go\/)?([a-z0-9-]+)/)?.[1] || 'offer'}
               data-game-name={slide.title.replace(/<[^>]*>/g, '')}
               data-placement="hero_cta"
             >

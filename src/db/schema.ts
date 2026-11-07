@@ -58,6 +58,11 @@ export const articles = sqliteTable(
     canonical: text('canonical'),
     noindex: integer('noindex', { mode: 'boolean' }).default(false),
     draft: integer('draft', { mode: 'boolean' }).default(false),
+    language: text('language').notNull().default('en'),
+    routePath: text('route_path'),
+    translationGroup: text('translation_group'),
+    offerId: text('offer_id'),
+    articleTemplate: text('article_template').notNull().default('article'),
   },
   (t) => [
     uniqueIndex('idx_articles_cat_slug').on(t.categoryId, t.slug),

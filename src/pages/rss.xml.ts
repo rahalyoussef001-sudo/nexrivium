@@ -8,14 +8,14 @@ export const GET: APIRoute = async (context) => {
   const DB = (env as any).DB as D1Database;
   const site = context.site?.href ?? 'https://nexrivium.com/';
   const { results } = await DB.prepare(
-    `SELECT a.slug, a.title, a.dek, a.published_at, c.slug AS catSlug
+    `SELECT a.slug, a.route_path, a.title, a.dek, a.published_at, c.slug AS catSlug
      FROM articles a JOIN categories c ON c.id=a.category_id
      WHERE a.draft=0 ORDER BY a.published_at DESC, a.id DESC LIMIT 30`
   ).all<{ slug: string; title: string; dek: string; published_at: string; catSlug: string }>();
 
   const items = results
     .map((r: any) => {
-      const link = `${site}${r.catSlug}/${r.slug}`;
+      const link = r.route_path ? new URL(r.route_path,site).href : `${site}${r.catSlug}/${r.slug}`;
       const pub = r.published_at ? new Date(r.published_at + 'T00:00:00Z').toUTCString() : '';
       return `    <item>\n      <title>${esc(r.title)}</title>\n      <link>${link}</link>\n      <guid>${link}</guid>\n      <description>${esc(r.dek)}</description>\n      ${pub ? `<pubDate>${pub}</pubDate>` : ''}\n    </item>`;
     })

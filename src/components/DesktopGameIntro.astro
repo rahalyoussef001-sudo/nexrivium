@@ -1,0 +1,32 @@
+---
+import StarTrekHeroVideo from './StarTrekHeroVideo.astro';
+import GuideOfferCta from './GuideOfferCta.astro';
+interface Props { game: 'mech-arena' | 'where-winds-meet' | 'star-trek-fleet-command'; available: boolean; pageSlug: string; placement: string }
+const {game,available,pageSlug,placement}=Astro.props;
+const games={
+ 'mech-arena':{name:'Mech Arena',offer:'20305',heading:'Build your Mech. Find your team. Enter the arena.',text:'Jump into team battles with a squad built around your play style.',benefits:['Choose Mechs with different abilities','Combine your Mechs with the weapons you want','Fight alongside your team in fast-paced matches'],cta:'Play Mech Arena on PC & Mac ↗',platform:'Windows & Mac · Plarium Play · Free to play, with optional purchases',image:'/media/mech-arena/2026-10-09/mech-banner-3.jpg'},
+ 'where-winds-meet':{name:'Where Winds Meet',offer:'20109',heading:'Your martial arts adventure starts here.',text:'Explore an open world inspired by wuxia and forge your own path as a wandering swordsman.',benefits:['Discover cities, mountains and hidden encounters','Master martial arts and different weapons','Shape your fighting style as your journey unfolds'],cta:'Play Where Winds Meet on Windows ↗',platform:'Windows PC · PC launcher · Free to play, with optional purchases',image:'/media/wwm/2026-10-09/forged-fire.jpg'},
+ 'star-trek-fleet-command':{name:'Star Trek Fleet Command',offer:'20237',heading:'Build your fleet. Explore the galaxy.',text:'Take command of your own Star Trek adventure, from your first ship to an expanding fleet.',benefits:['Build and upgrade iconic starships','Recruit familiar Star Trek characters','Explore new systems and forge alliances'],cta:'Start Star Trek Fleet Command on PC ↗',platform:'Desktop · Check supported systems before installing · Optional in-game purchases',image:'/media/startrek/2026-10-08/hero-poster-v1.jpg'},
+};
+const c=games[game];
+---
+<section class="game-pitch" data-campaign-revision="2026-10-10">
+ <div class="hero-media">
+ {game === 'star-trek-fleet-command' ? <StarTrekHeroVideo /> : <video autoplay muted loop playsinline controls preload="metadata" poster={c.image} aria-label={`${c.name} gameplay video`}><source src={game === 'mech-arena' ? '/media/lp/mech-arena/20260923-v1/card.mp4' : '/media/wwm/2026-10-09/crimson-night-en.mp4'} type="video/mp4" /></video>}
+ </div>
+ <div>
+  <h2>{c.heading}</h2><p>{c.text}</p>
+  <ul>{c.benefits.map(benefit=><li>{benefit}</li>)}</ul>
+  <GuideOfferCta available={available} gameSlug={game} gameName={c.name} offerId={c.offer} placement={placement} pageSlug={pageSlug} label={c.cta} disclosure="Ad / affiliate link: Nexrivium may earn a commission when qualifying conditions are met." />
+  {!available && <p class="platform">The partner offer is unavailable in your region. You can still read the guide and visit the publisher using the banners.</p>}
+  <p class="platform">{c.platform}</p>
+  {game !== 'star-trek-fleet-command' && <a class="requirements" href="#before-installing">Check requirements and account steps ↓</a>}
+ </div>
+
+</section>
+<style>
+ .game-pitch{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:24px;padding:24px;margin:24px 0 32px;background:var(--surface-1,#171c25);border:1px solid var(--border-color,#334155);border-radius:16px}.game-pitch>div{min-width:0}.game-pitch h2{font-size:clamp(23px,2.4vw,30px);line-height:1.3;margin:0 0 12px}.game-pitch p{margin:0 0 12px;line-height:1.6}.game-pitch ul{margin:0;padding-left:20px;font-size:15px;line-height:1.65}.game-pitch li{margin:6px 0}.game-pitch img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px}.game-pitch :global(.guide-offer){margin:18px 0 12px}.game-pitch :global(.guide-offer p){font-size:12px;line-height:1.5}.game-pitch .platform{font-size:13px;color:var(--text-faint);margin:8px 0}.requirements{font-size:14px;text-underline-offset:3px}
+ @media(max-width:800px){.game-pitch{grid-template-columns:1fr;padding:20px}.game-pitch h2{font-size:24px}}
+</style>
+
+<style>.game-pitch{grid-template-columns:1fr;padding:0;overflow:hidden}.game-pitch>div:not(.hero-media){padding:0 24px 24px}.hero-media :global(video){display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;margin:0;border-radius:0;background:#10131a}</style>

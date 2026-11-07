@@ -1,0 +1,31 @@
+---
+const { lang = 'en', imageIndex } = Astro.props;
+const jp = lang === 'ja';
+const translations: Record<string,string[]> = {
+ pl:['Grafiki z Endfield','Grafika postaci Endfield','Grafika postaci Typhoeus','Grafika walki w Endfield','Grafiki: '],
+ it:['Uno sguardo a Endfield','Illustrazione dei personaggi di Endfield','Illustrazione di Typhoeus','Illustrazione dei combattimenti di Endfield','Immagini: '],
+ 'zh-TW':['終末地遊戲美術','終末地角色美術','Typhoeus 角色美術','終末地戰鬥美術','圖片：'],
+};
+const copy = translations[lang];
+const images = lang === 'zh-TW' ? [
+  ['endfield/2026-10-18/tw/shi-53.webp', '祀與幹員的實機畫面', 1200, 628],
+  ['endfield/2026-10-18/tw/shi-61.webp', '祀的角色實機畫面', 1200, 628],
+] : [
+  ['characters-hq.png', jp ? 'エンドフィールドのキャラクタービジュアル' : 'Endfield character artwork', 1080, 1080],
+  ['typhoeus-hq.jpg', jp ? 'ティフォロスのキャラクタービジュアル' : 'Typhoeus character artwork', 1200, 628],
+  ['combat-hq.jpg', jp ? 'エンドフィールドの戦闘ビジュアル' : 'Endfield combat artwork', 1080, 1080],
+];
+---
+<section class="endfield-gallery">
+  {imageIndex === undefined && <h2>{copy?.[0] || (jp ? 'エンドフィールドのビジュアル' : 'A look at Endfield')}</h2>}
+  {(imageIndex === undefined ? images : [images[imageIndex]]).map(([file, originalCaption, width, height], index) => {
+   const caption = lang === 'zh-TW' ? originalCaption : copy?.[(imageIndex ?? index) + 1] || originalCaption;
+   return <figure>
+    <img src={lang === 'zh-TW' ? `/media/${file}` : `/media/endfield/2026-10-08/${file}`} alt={String(caption)} width={Number(width)} height={Number(height)} loading="lazy" decoding="async" />
+    <figcaption>{caption}</figcaption>
+  </figure>})}
+  <p class="credit">{copy?.[4] || (jp ? '画像：' : 'Images: ')}© GRYPHLINE</p>
+</section>
+<style>
+  .endfield-gallery{margin:32px 0}.endfield-gallery figure{margin:24px 0}.endfield-gallery img{display:block;width:100%;height:auto;border-radius:12px}.endfield-gallery figcaption,.credit{font-size:13px;color:var(--text-faint);margin-top:8px}
+</style>

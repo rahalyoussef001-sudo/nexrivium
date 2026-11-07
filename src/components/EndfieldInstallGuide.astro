@@ -1,0 +1,134 @@
+---
+import {promotionFor} from '../lib/endfield-promotion';
+import {env} from 'cloudflare:workers';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EndfieldArticleGallery from './EndfieldArticleGallery.astro';
+import EndfieldBanner from './EndfieldBanner.astro';
+import GameFooterBanner from './GameFooterBanner.astro';
+import GameVideoPopup from './GameVideoPopup.astro';
+import GuideOfferCta from './GuideOfferCta.astro';
+import EndfieldLanguagePicker from './EndfieldLanguagePicker.astro';
+import {endfieldGuides, endfieldGuidePath, endfieldGuideUrl, endfieldAlternates, type TranslatedEndfieldLanguage} from '../lib/endfield-guides';
+import {isOfferAvailable, loadAfboosterOffers, offersForSlug} from '../lib/offer-geo';
+import {serializeJsonLd} from '../lib/util';
+interface Props { language: TranslatedEndfieldLanguage }
+const {language} = Astro.props;
+const taiwan = language === 'zh-TW';
+const twMedia = '/media/endfield/2026-10-18/tw';
+const c = endfieldGuides[language];
+const promo = promotionFor(language);
+const geoOverride = Astro.url.searchParams.get('geo')?.toUpperCase() || Astro.url.searchParams.get('country')?.toUpperCase();
+const isPreview = Astro.url.searchParams.has('preview') || Astro.url.searchParams.has('popup');
+const detectedCountry = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country;
+const country = geoOverride || (isPreview ? (taiwan ? 'TW' : 'US') : (detectedCountry || (taiwan ? 'TW' : 'US')));
+const offers = offersForSlug(await loadAfboosterOffers((env as any).DB),'arknights-endfield');
+const available = offers.some(offer => (String(offer.offerId || offer.id) === '20331' || String(offer.offerId || offer.id) === '20331') && isOfferAvailable(offer,country));
+const placement = `${language.toLowerCase().replace('-','_')}_endfield_guide`;
+const pageSlug = endfieldGuidePath(language);
+const official = `https://endfield.gryphline.com/${c.officialLocale}/`;
+const url = endfieldGuideUrl(language);
+const socialImage = taiwan ? `https://nexrivium.com${twMedia}/shi-53.webp` : 'https://nexrivium.com/media/endfield/2026-10-08/cover.jpg';
+const modified = taiwan ? '2026-10-18' : '2026-10-17';
+const schema = {'@context':'https://schema.org','@type':'Article',headline:c.title,description:c.description,inLanguage:language,image:socialImage,datePublished:'2026-10-17',dateModified:modified,author:{'@type':'Organization',name:'Nexrivium Editorial'},publisher:{'@id':'https://nexrivium.com/#org'},mainEntityOfPage:url};
+---
+<BaseLayout lang={language} title={c.title} description={c.description} canonical={url} alternates={endfieldAlternates} image={taiwan?`${twMedia}/shi-53.webp`:'/media/endfield/2026-10-08/cover.jpg'} type="article" active="guides" articlePublished="2026-10-17" articleModified={modified} author="Nexrivium Editorial">
+ <div slot="jsonld" set:html={`<script type="application/ld+json">${serializeJsonLd(schema)}</script>`} />
+ <main class="container endfield-guide" lang={language}>
+  <nav class="breadcrumbs" aria-label={c.guides}><a href="/">Nexrivium</a> / <a href="/guides">{c.guides}</a> / Endfield PC</nav>
+  {!taiwan && <EndfieldLanguagePicker language={language} label={c.languages} />}
+  <article>
+   <header><p class="eyebrow">{c.label}</p><h1>{c.title}</h1></header>
+   <EndfieldBanner lang={language} currentSlug={pageSlug} />
+   <div class="endfield-body"><div class="endfield-text">
+   <section class="intro">
+    <figure><video controls autoplay={taiwan} muted={taiwan} loop={taiwan} playsinline preload={taiwan?'metadata':'none'} width={taiwan?1280:1920} height={taiwan?720:1080} poster={taiwan?`${twMedia}/shi-53.webp`:'/media/endfield/2026-10-08/cover.jpg'} aria-label={c.video}><source src={taiwan?`${twMedia}/boss-720p.mp4`:'/media/endfield/2026-10-08/article-hero.mp4'} type="video/mp4" /><a href={taiwan?`${twMedia}/boss-720p.mp4`:'/media/endfield/2026-10-08/article-hero.mp4'}>{c.video}</a></video><figcaption>{c.videoCredit}</figcaption></figure>
+    <div class="intro-copy">{available && <aside class="reward-callout"><p>{promo.lead}</p><strong>{promo.reward}</strong><small>{promo.terms}</small></aside>}<h2>{c.heading}</h2><p>{c.intro}</p><ul>{c.benefits.map(text => <li>{text}</li>)}</ul>
+     <GuideOfferCta available={available} gameSlug="arknights-endfield" gameName="Arknights: Endfield — Windows" offerId="20331" placement={`${placement}_hero`} pageSlug={pageSlug} label={c.cta} disclosure={c.disclosure} />
+     {!available && <p class="availability" role="status">{c.unavailable}</p>}
+     <a href={official} target="_blank" rel="noopener">{c.official} ↗</a>
+    </div>
+   </section>
+   {taiwan && <section class="tw-combat-video" aria-label="《明日方舟：終末地》戰鬥影片"><h2>祀的實機戰鬥畫面</h2><p>GRYPHLINE 提供的繁體中文遊戲畫面；這不是 Nexrivium 進行的效能測試。</p><figure><video data-tw-deferred-video autoplay muted loop playsinline controls preload="none" width="1280" height="720" poster={`${twMedia}/shi-61.webp`} aria-label="祀的實機戰鬥影片"><source data-src={`${twMedia}/combat-720p.mp4`} type="video/mp4" /><a href={`${twMedia}/combat-720p.mp4`}>開啟戰鬥影片</a></video><figcaption>遊戲實錄：© GRYPHLINE</figcaption></figure></section>}
+   <nav class="contents" aria-label={c.contents}><h2>{c.contents}</h2><ul>{[['requirements',c.requirements],['download',c.download],['first-launch',c.firstLaunch],['help',c.help],['faq',c.faq]].map(([anchor,label]) => <li><a href={`#${anchor}`}>{label}</a></li>)}</ul></nav>
+   <EndfieldArticleGallery lang={language} imageIndex={0} />
+   <section id="requirements"><h2>{c.requirements}</h2><p>{c.requirementsNote}</p><p><strong>{c.storageNote}</strong></p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label={c.requirements}><table><caption>{c.requirements}</caption><thead><tr>{c.columns.map(label => <th scope="col">{label}</th>)}</tr></thead><tbody>
+     <tr><th scope="row">{c.rows[0]}</th><td colspan="2">Windows 10 / 11 (64-bit)</td></tr>
+     <tr><th scope="row">{c.rows[1]}</th><td>Intel Core i5-9400F {c.equivalent}</td><td>Intel Core i7-10700K {c.equivalent}</td></tr>
+     <tr><th scope="row">{c.rows[2]}</th><td>NVIDIA GeForce GTX 1060 {c.equivalent}</td><td>NVIDIA GeForce RTX 2060 {c.equivalent}</td></tr>
+     <tr><th scope="row">{c.rows[3]}</th><td>16 GB</td><td>16 GB+</td></tr>
+     <tr><th scope="row">{c.rows[4]}</th><td colspan="2">DirectX 11.1+</td></tr>
+     <tr><th scope="row">{c.rows[5]}</th><td colspan="2">{c.storage}</td></tr>
+    </tbody></table></div><p>{c.performance}</p>
+   </section>
+   <section id="download"><h2>{c.download}</h2><ol>{c.steps.map(step => <li>{step}</li>)}</ol><p>{c.oldLauncher}</p></section>
+   <GuideOfferCta available={available} gameSlug="arknights-endfield" gameName="Arknights: Endfield — Windows" offerId="20331" placement={`${placement}_after_install`} pageSlug={pageSlug} label={c.cta} disclosure={c.disclosure} />
+   <EndfieldArticleGallery lang={language} imageIndex={1} />
+   <section id="first-launch"><h2>{c.firstLaunch}</h2><p>{c.firstLaunchText}</p></section>
+   <section id="help"><h2>{c.help}</h2><p>{c.helpText}</p></section>
+   {!taiwan && <EndfieldArticleGallery lang={language} imageIndex={2} />}
+   <section id="faq"><h2>{c.faq}</h2>{c.questions.map((question,index) => <><h3>{question}</h3><p>{c.answers[index]}</p></>)}</section>
+   <GuideOfferCta available={available} gameSlug="arknights-endfield" gameName="Arknights: Endfield — Windows" offerId="20331" placement={`${placement}_end`} pageSlug={pageSlug} label={c.cta} disclosure={c.disclosure} />
+   <footer class="sources"><h2>{c.sources}</h2><ul><li><a href="https://endfield.gryphline.com/en-us/news/9574" lang="en" target="_blank" rel="noopener">{c.sourceLink} (EN)</a></li><li><a href="https://gryphline.helpshift.com/hc/en/4-arknights-endfield/" lang="en" target="_blank" rel="noopener">{c.support} (EN)</a></li></ul><p>{c.editorialNote}</p></footer>
+   </div><aside class="endfield-guide-sidebar"><EndfieldBanner lang={language} placement="sidebar" currentSlug={pageSlug} /></aside></div>
+  </article>
+  <GameFooterBanner game="endfield" lang={language} currentSlug={pageSlug} />
+ </main>
+ <GameVideoPopup available={true} game="endfield" language={language} currentPage={pageSlug} />
+</BaseLayout>
+<script>
+ const deferred = document.querySelector<HTMLVideoElement>('[data-tw-deferred-video]');
+ if (deferred) {
+  const activate = () => {
+   const source = deferred.querySelector<HTMLSourceElement>('source');
+   if (!source?.dataset.src) return;
+   source.src = source.dataset.src;
+   delete source.dataset.src;
+   deferred.load();
+   void deferred.play().catch(() => {});
+  };
+  if ('IntersectionObserver' in window) {
+   const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) { activate(); observer.disconnect(); }
+   }, {rootMargin:'300px'});
+   observer.observe(deferred);
+  } else activate();
+ }
+</script>
+<style>
+ .endfield-guide{max-width:1000px;padding-top:28px;padding-bottom:60px;line-height:1.8;overflow-wrap:anywhere}.breadcrumbs{font-size:13px;color:var(--text-faint)}h1{font-size:clamp(26px,4vw,42px);line-height:1.25;margin:12px 0 24px}h2{font-size:clamp(22px,3vw,28px);line-height:1.4;margin:28px 0 14px}h3{font-size:19px;margin-top:24px}.eyebrow{font-size:12px;letter-spacing:.08em;color:var(--text-faint)}a{color:var(--volt,#80e7a8)}p,li{margin-bottom:12px}.intro{border:1px solid var(--border-color,#334155);border-radius:14px;overflow:hidden;background:var(--surface-1)}figure{margin:0}video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#10131a}figcaption{font-size:12px;padding:10px 22px;color:var(--text-faint)}.intro-copy{padding:0 24px 28px}.intro-copy h2{margin-top:12px}.availability,.sources p{color:var(--text-faint);font-size:14px}.contents{padding:4px 24px 12px;margin:28px 0;border-left:3px solid var(--volt,#80e7a8);background:var(--surface-1)}section{scroll-margin-top:90px}.table-wrap{overflow-x:auto;border:1px solid var(--border-color,#334155);border-radius:8px}table{border-collapse:collapse;width:100%;font-size:14px}caption{text-align:left;padding:12px}th,td{padding:12px;border:1px solid var(--border-color,#334155);text-align:left;vertical-align:top}th{font-weight:600}.sources{border-top:1px solid var(--border-color,#334155);margin-top:32px}.endfield-guide :global(.guide-offer .btn){color:var(--bg,#10131a)}@media(max-width:600px){.endfield-guide{padding-left:16px;padding-right:16px}.intro-copy{padding:0 18px 22px}.contents{padding-left:16px}.table-wrap{font-size:13px}}
+ .tw-combat-video{margin:30px 0;border:1px solid rgba(255,232,20,.25);border-radius:10px;background:#0d1215;box-shadow:0 6px 24px rgba(0,0,0,.5);overflow:hidden}
+ .tw-combat-video h2,.tw-combat-video p{padding:0 20px}
+ .tw-combat-video figure{margin:0}
+ .tw-combat-video figcaption{padding:10px 20px}
+ .endfield-guide[lang="zh-TW"]{--volt:#ffe814;--volt-line:rgba(255,232,20,.4)}
+ .endfield-guide[lang="zh-TW"] .intro,.endfield-guide[lang="zh-TW"] .contents{border-radius:10px;background:#0d1215;border:1px solid rgba(255,232,20,.2);box-shadow:0 6px 24px rgba(0,0,0,.45)}
+ .endfield-guide[lang="zh-TW"] :global(.guide-offer .btn){
+  background:linear-gradient(135deg, #FFE814 0%, #FFB800 100%);
+  color:#080b0e;
+  border:1px solid #FFF585;
+  border-radius:4px;
+  box-shadow:0 4px 16px rgba(255,184,0,.45),0 2px 4px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.8);
+  font-weight:900;
+  font-size:16px;
+  letter-spacing:.04em;
+  padding:14px 28px;
+  display:inline-block;
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+  animation:endfield-offer-glow 2.8s ease-in-out infinite;
+ }
+ @keyframes endfield-offer-glow{
+  0%,100%{filter:brightness(1) drop-shadow(0 0 4px rgba(255,210,0,.35));}
+  50%{filter:brightness(1.1) drop-shadow(0 0 14px rgba(255,210,0,.7));}
+ }
+ .endfield-guide[lang="zh-TW"] :global(.guide-offer .btn:hover){
+  animation:none;
+  filter:brightness(1.12);
+  transform:translateY(-2px);
+  box-shadow:0 6px 22px rgba(255,184,0,.65),0 3px 6px rgba(0,0,0,.6),inset 0 1px 0 #fff;
+ }
+</style>
+
+<style>.endfield-text{min-width:0}.endfield-guide-sidebar{display:none}@media(min-width:1100px){.endfield-guide{max-width:1200px}.endfield-body{display:grid;grid-template-columns:minmax(0,850px) 300px;gap:32px}.endfield-guide-sidebar{display:block;align-self:stretch}.endfield-guide-sidebar :global(.endfield-banner){position:sticky;top:84px}}</style>
+
+<style>.reward-callout{margin:20px 0;padding:20px;border:1px solid #ae8cff;border-left:5px solid #ffe990;background:linear-gradient(115deg,#23182f,#151322);border-radius:8px;color:white}.reward-callout p{margin:0 0 6px;font-size:14px}.reward-callout strong{display:block;color:#ffe990;font-size:clamp(26px,4vw,38px);line-height:1.2}.reward-callout small{display:block;margin-top:10px;font-size:12px;line-height:1.5;color:#d2cada}</style>

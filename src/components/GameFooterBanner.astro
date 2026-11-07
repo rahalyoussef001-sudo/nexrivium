@@ -1,0 +1,33 @@
+---
+import V3GameBanner from './V3GameBanner.astro';
+import {canonicalOfferSlug} from '../lib/offer-geo';
+interface Props { game?:string; lang?:string; currentSlug?:string }
+const {game='',currentSlug='',lang='en'}=Astro.props;
+const closeLabels:Record<string,string>={en:'Close advertisement',fr:'Fermer la publicité',de:'Werbung schließen',it:'Chiudi la pubblicità',pl:'Zamknij reklamę',ja:'広告を閉じる',ko:'광고 닫기','zh-TW':'關閉廣告','zh-tw':'關閉廣告'};
+const aliases:Record<string,string>={endfield:'arknights-endfield',nte:'neverness-to-everness',wwm:'where-winds-meet','star-trek':'star-trek-fleet-command',genshin:'genshin-impact'};
+const slug=canonicalOfferSlug(aliases[game]||game);
+---
+<div class="v3-footer-banner" data-footer-game={slug} hidden>
+ <button class="v3-footer-close" type="button" aria-label={closeLabels[lang]||closeLabels.en}>×</button>
+ <V3GameBanner gameSlug={slug} placement="footer" pageSlug={currentSlug} />
+</div>
+<script>
+ const banner=document.querySelector<HTMLElement>('.v3-footer-banner');
+ if(banner&&banner.querySelector('a')){
+  let dismissed=false;
+  const update=()=>{
+   const column=document.querySelector<HTMLElement>('.reading-column') || document.querySelector<HTMLElement>('.d1-reading') || document.querySelector<HTMLElement>('.article-main') || document.querySelector<HTMLElement>('[data-reading-content]');
+   const rect=column?.getBoundingClientRect();
+   const distance=document.documentElement.scrollHeight-innerHeight;
+   banner.hidden=dismissed||distance<=0||scrollY/distance<.2||!!document.querySelector('dialog[open],.consent-modal[open]');
+   const width=Math.min(728,rect?.width||innerWidth-32,innerWidth-32);
+   banner.style.width=width+'px';
+   banner.style.left=(rect?Math.max(width/2+16,Math.min(innerWidth-width/2-16,rect.left+rect.width/2)):innerWidth/2)+'px';
+  };
+  banner.querySelector('button')!.addEventListener('click',()=>{dismissed=true;update();});
+  window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);
+  new ResizeObserver(update).observe(document.body);
+  new MutationObserver(update).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+  update();
+ }
+</script>

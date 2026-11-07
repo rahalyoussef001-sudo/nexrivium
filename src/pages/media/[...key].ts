@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
+import { r2VideoResponse } from '../../lib/r2-video-response';
 
 const TYPES: Record<string, string> = {
   png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp',
@@ -7,9 +8,10 @@ const TYPES: Record<string, string> = {
 };
 
 // Sert les médias depuis le bucket R2 (binding MEDIA) à l'URL /media/<key>
-export const GET: APIRoute = async ({ params }) => {
+export const GET: APIRoute = async ({ params, request }) => {
   const key = params.key;
   if (!key) return new Response('Not found', { status: 404 });
+  if (key.toLowerCase().endsWith('.mp4')) return r2VideoResponse((env as any).MEDIA, key, request);
   const obj = await (env as any).MEDIA.get(key);
   if (!obj) return new Response('Not found', { status: 404 });
   const ext = key.split('.').pop()?.toLowerCase() || '';
@@ -29,3 +31,4 @@ export const GET: APIRoute = async ({ params }) => {
 
   return new Response(obj.body, { headers });
 };
+export const HEAD = GET;

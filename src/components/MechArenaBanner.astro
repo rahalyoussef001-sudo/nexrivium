@@ -1,0 +1,22 @@
+---
+import { isKnownAutomatedVisitor } from '../lib/automated-visitor';
+interface Props { available: boolean; placement?: 'sidebar' | 'footer' | 'leaderboard'; pageSlug?: string }
+const {available,placement='sidebar',pageSlug='mech-arena-desktop-installation'}=Astro.props;
+const visible=!isKnownAutomatedVisitor(Astro.request);
+const href=available ? `/mech-arena/play?${new URLSearchParams({offer:'20305',placement:`banner_${placement}`,ref_page:pageSlug})}` : 'https://plarium.com/en/news/mech-arena-pc/';
+---
+{visible && <aside class:list={['mech-banner',{vertical:placement==='sidebar'}]} aria-label="Mech Arena on PC and Mac">
+ <small class="ad-label">Advertisement{available ? ' · Affiliate link' : ''}</small>
+ <a href={href} target="_blank" rel={available ? 'sponsored nofollow noopener' : 'noopener'} data-offer-id={available ? '20305' : undefined} data-tracking-slug={available ? 'mech-arena' : undefined} data-game-name="Mech Arena" data-placement={`banner_${placement}`}>
+  <div class="art" aria-hidden="true">{['mech-banner-3.jpg','mech-banner-1.jpg'].map((file,i)=><img class={`slide slide-${i}`} src={`/media/mech-arena/2026-10-09/${file}`} alt="" width="1024" height="537" loading="lazy" decoding="async" />)}</div>
+  <div class="copy"><span class="title"><span>MECH</span>ARENA</span><span class="platform">PC &amp; MAC</span><span class="play">PLAY FREE <span aria-hidden="true">↗</span></span></div>
+ </a>
+</aside>}
+<style>
+.mech-banner{max-width:728px;width:100%;margin:0 auto;overflow:hidden;background:#0d1722;border-radius:6px}.mech-banner a{display:block;height:146px;position:relative;isolation:isolate;color:white;text-decoration:none}.art{position:absolute;inset:0;overflow:hidden}.slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:25% 38%;animation:mech-slide 2.4s infinite;opacity:0}.slide-0{opacity:1}.slide-1{animation-delay:1.2s}.copy{height:100%;position:relative;z-index:1;display:flex;align-items:center;justify-content:flex-end;gap:20px;padding:16px 24px;background:linear-gradient(90deg,#0d172200 0%,#0d172222 28%,#0d1722ed 50%,#0d1722 100%)}.title{display:flex;flex-direction:column;font:900 33px/.96 var(--font-heading,Arial,sans-serif);letter-spacing:.07em;transform:skew(-5deg);text-shadow:0 2px 12px #000}.title>span{font-size:17px;letter-spacing:.35em;margin-bottom:5px;color:#c2e6f4}.platform{font:700 10px/1.2 var(--font-mono,monospace);letter-spacing:.12em;color:#b6cfde}.play{display:flex;gap:10px;align-items:center;justify-content:center;padding:14px 18px;color:#07131b;background:linear-gradient(120deg,#79eafa,#0db6f0);font:800 14px/1.2 var(--font-mono,monospace);clip-path:polygon(8% 0,100% 0,100% 80%,92% 100%,0 100%,0 20%);box-shadow:0 0 20px #24c5f055;white-space:nowrap}.vertical{width:160px;max-width:100%}.vertical a{height:600px}.vertical .art{top:90px;bottom:55px}.vertical .slide{width:100%;height:100%;object-position:25% 50%}.vertical .copy{flex-direction:column;justify-content:flex-start;gap:12px;padding:22px 10px;background:linear-gradient(#0d1722 0%,#0d1722b0 16%,#0d172200 27%,#0d172200 68%,#0d1722 90%)}.vertical .title{font-size:31px;align-items:center}.vertical .title>span{font-size:15px}.vertical .platform{font-size:10px}.vertical .play{margin-top:auto;width:100%;padding:16px 8px;font-size:12px;gap:7px}.mech-banner a:focus-visible{outline:3px solid #5de5ff;outline-offset:-3px}
+@keyframes mech-slide{0%,44%{opacity:1}50%,94%{opacity:0}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.slide{animation:none;opacity:0}.slide-0{opacity:1}}
+@media(max-width:600px){.mech-banner a{height:110px}.copy{gap:12px;padding:12px;background:linear-gradient(90deg,#0d172200,#0d1722ed 48%,#0d1722)}.title{font-size:25px}.title>span{font-size:12px}.platform{display:none}.play{font-size:12px;padding:12px}}
+</style>
+
+<style>.ad-label{display:block;padding:5px 8px;font-size:11px;color:var(--text-faint)}.mech-banner,.wwm-banner{margin-top:20px;margin-bottom:20px}</style>

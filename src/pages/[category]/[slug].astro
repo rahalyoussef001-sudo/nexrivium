@@ -1,13 +1,15 @@
 ---
+import ArticleShell from '../../components/ArticleShell.astro';
+import {articlePresentation} from '../../lib/article-presentation';
+import {discoveryManifest} from '../../lib/discovery-games';
+import {selectOffer} from '../../lib/offer-geo';
+import GameVideoPopup from '../../components/GameVideoPopup.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ArticleCard from '../../components/ArticleCard.astro';
-import AdLeaderboard from '../../components/AdLeaderboard.astro';
-import AdRectangle from '../../components/AdRectangle.astro';
-import TopicClusterNav from '../../components/TopicClusterNav.astro';
 import OfficialVideoEmbed from '../../components/OfficialVideoEmbed.astro';
-import GeoOfferCta from '../../components/GeoOfferCta.astro';
-import { CATEGORIES, getArticle, relatedArticles } from '../../lib/queries';
-import { badgeClass, estimateReadingMinutes, fmtDate, readTime, truncateSeoText, withHeadingIds, parseJsonArray, serializeJsonLd } from '../../lib/util';
+import GameFooterBanner from '../../components/GameFooterBanner.astro';
+import { loadAfboosterOffers } from '../../lib/offer-geo';
+import { CATEGORIES, getArticle, relatedArticles, articleAlternates } from '../../lib/queries';
+import { truncateSeoText, parseJsonArray, serializeJsonLd } from '../../lib/util';
 import { env } from 'cloudflare:workers';
 
 const { category, slug } = Astro.params;
@@ -29,18 +31,31 @@ if (!category || !CATEGORIES.includes(category as any)) return Astro.rewrite('/4
 const DB = (env as any).DB as D1Database;
 const a: any = await getArticle(DB, category, slug!);
 if (!a) return Astro.rewrite('/404');
+if (a.route_path && a.route_path !== Astro.url.pathname) return Astro.redirect(a.route_path, 301);
+const variants=await articleAlternates(DB,a.translation_group || `article:${a.id}`);
+const alternates=variants.map(v=>({lang:v.language,href:new URL(v.route_path,Astro.site).href}));
+const english=variants.find(v=>v.language==='en');
+if(english)alternates.push({lang:'x-default',href:new URL(english.route_path,Astro.site).href});
 
 const isReview = a.catSlug === 'reviews';
+const detectedCountry = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country;
+const visitorCountry = detectedCountry || 'XX';
+
+const allAfOffers = await loadAfboosterOffers(DB);
+
+const subjectSlug = a.slug || slug || '';
+const subjectAlias = /^nte-/.test(subjectSlug) ? 'neverness-to-everness' : /^endfield-/.test(subjectSlug) ? 'arknights-endfield' : '';
+const popupGame = ['guides','reviews'].includes(a.catSlug) ? discoveryManifest.find(game => game.slug === a.gameSlug || game.slug === subjectAlias || subjectSlug.startsWith(game.slug + '-'))?.slug || '' : '';
+const popupAvailable = !!popupGame && !!selectOffer(allAfOffers, popupGame, visitorCountry);
 // Google requires a visible, genuine rating and a named reviewed item for Review rich results.
 // Category membership alone is not enough; unrated game pages remain regular articles.
 const hasValidReviewMarkup = isReview && !!a.rating && !!a.gameName && a.slug !== 'review';
 const rawHtml = a.body_html || '';
 const hasPartnerLinks = rawHtml.includes('afb.nexrivium.com') || rawHtml.includes('afb.nexirivium.com') || rawHtml.includes('rel="sponsored"') || isReview || !!a.game_id;
 const hasInlineDisclosure = /disclosure|partenaire|affiliate/i.test(rawHtml.substring(0, 800));
-const { html, toc } = withHeadingIds(rawHtml);
+const { html, toc, heroHtml } = articlePresentation(rawHtml, a.title, a.dek);
 const pros = parseJsonArray(a.pros);
 const cons = parseJsonArray(a.cons);
-const readingMinutes = estimateReadingMinutes(rawHtml);
 const seoTitle = a.title.length > 54 ? a.title : `${a.title} — Nexrivium`;
 const seoDescription = truncateSeoText(a.meta_description || a.dek);
 const related = await relatedArticles(DB, a.id, a.game_id, 3);
@@ -88,148 +103,17 @@ const jsonld = {
 };
 
 Astro.response.headers.set('Cache-Control', 'private, no-store');
-Astro.response.headers.set('Vary', 'CF-IPCountry');
 ---
-<BaseLayout
-  title={seoTitle}
-  description={seoDescription}
-  active={category}
-  image={a.og_image || a.cover}
-  type="article"
-  noindex={!!a.noindex}
-  bodyStyle="padding-bottom:140px"
-  articlePublished={a.published_at}
-  articleModified={a.updated_at || a.published_at}
-  author={a.authorName || 'Nexrivium Editorial'}
->
-  <div slot="jsonld" set:html={`<script type="application/ld+json">${serializeJsonLd(jsonld)}</script>`} />
 
-  <!-- READING PROGRESS -->
-  <div class="reading-progress" style="position:sticky;top:0;z-index:60"><span id="progress" style="width:0"></span></div>
-
-  <!-- RIGPEAK LEADERBOARD BAND -->
-  <div class="blassa-band">
-    <div class="container">
-      <AdLeaderboard currentCategory={category} currentSlug={slug} placement="leaderboard" />
-    </div>
-  </div>
-
-  <div class="article-wrap" style="padding-top: var(--s4);">
-    <!-- MAGAZINE HERO -->
-    <div class="container">
-      <header class="magazine-hero">
-        <div class="article-head">
-          <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="chev" aria-hidden="true">/</span><a href={`/${a.catSlug}`}>{a.catName}</a>{a.gameName && <><span class="chev" aria-hidden="true">/</span><span class="current">{a.gameName}</span></>}</nav>
-          <div class="magazine-kicker"><span>NEXRIVIUM</span><i aria-hidden="true"></i><span>{a.catName}</span><i aria-hidden="true"></i><span>{a.gameName || 'PC Gaming'}</span></div>
-          <div class="head-tags"><span class={badgeClass(a.catSlug)}>{a.catName}</span>{a.tier && <span class="badge info">Tier {a.tier}</span>}{isReview && a.rating && <span class="badge success"><span class="dot" aria-hidden="true"></span>{a.rating}/10</span>}</div>
-          <h1>{a.title}</h1>
-          {a.dek && <p class="dek">{a.dek}</p>}
-          <div class="article-byline">
-            <span class="who"><span class="mini-av" aria-hidden="true">{(a.authorName || 'Alex Mercer').charAt(0)}</span> By <a href={authorUrl || "/authors"} style="color:var(--text)">{a.authorName || 'Nexrivium Editorial'}</a></span>
-            <span class="sep" aria-hidden="true">·</span><span>{fmtDate(a.published_at)}</span>
-            {a.updated_at && a.updated_at !== a.published_at && <><span class="sep" aria-hidden="true">·</span><span class="updated-label">Updated {fmtDate(a.updated_at)}</span></>}
-            {a.reading_time && <><span class="sep" aria-hidden="true">·</span><span>{readTime(readingMinutes)}</span></>}
-          </div>
-        </div>
-      </header>
-
-      {a.cover && (
-        <figure class="magazine-cover">
-          <div class="magazine-cover-frame">
-            <img src={a.cover} alt={a.cover_alt || a.title} fetchpriority="high" decoding="async" />
-            <span class="magazine-issue" aria-hidden="true">FIELD NOTES&nbsp;&nbsp;/&nbsp;&nbsp;{a.catName}</span>
-          </div>
-          <figcaption><span>{a.gameName || a.title}</span>{a.cover_source && <span>{a.cover_source}</span>}</figcaption>
-        </figure>
-      )}
-    </div>
-
-    <!-- BODY + SIDEBAR -->
-    <div class="container">
-      <div class="article-body">
-        <main class="article-main flow">
-          {hasPartnerLinks && !hasInlineDisclosure && (
-            <div class="disclosure" style="margin-bottom: var(--s4); border-radius: 4px;">
-              <span class="d-tag">SPONSORED / AFFILIATE</span>
-              <span>Nexrivium maintains strict editorial independence. This content may contain partner download links. If you install a game, we may receive compensation at no cost to you. <a href="/legal-notice#affiliate" style="color:var(--volt);text-decoration:underline;">Affiliate Disclosure</a></span>
-            </div>
-          )}
-
-          <TopicClusterNav currentSlug={a.slug} />
-
-          {isReview && a.verdict && (
-            <div class="verdict">
-              <div class="v-head"><span class="rating"><span class="score">{a.rating}</span><span class="over">/ 10</span></span><h4>Verdict</h4></div>
-              <p>{a.verdict}</p>
-            </div>
-          )}
-
-          <div class="prose" set:html={html} />
-
-          <GeoOfferCta gameSlug={a.gameSlug} gameName={a.gameName} />
-
-          <OfficialVideoEmbed slug={a.slug} />
-
-          {isReview && (pros.length > 0 || cons.length > 0) && (
-            <div class="proscons">
-              <div class="pc-col pros"><h4>Pros</h4><ul>{pros.map((p) => <li>{p}</li>)}</ul></div>
-              <div class="pc-col cons"><h4>Cons</h4><ul>{cons.map((c) => <li>{c}</li>)}</ul></div>
-            </div>
-          )}
-
-          <div class="author-box">
-            <div class="avatar" aria-hidden="true">{(a.authorName || 'A')[0]}</div>
-            <div>
-              <div class="a-name"><a href={authorUrl || "/authors"}>{a.authorName || 'Nexrivium Editorial'}</a></div>
-              <div class="a-role">{a.authorRole || 'Lead Analyst'}</div>
-              <p class="a-bio">Browse this contributor’s <a href={authorUrl || "/authors"}>published articles</a> and read our <a href="/review-methodology">review methodology</a>.</p>
-            </div>
-          </div>
-        </main>
-
-        <!-- SIDEBAR : ad first, then contents -->
-        <aside class="article-side">
-          <AdRectangle currentCategory={category} currentSlug={slug} />
-          {toc.length > 0 && (
-            <nav class="toc" aria-label="Contents">
-              <div class="toc-title">// Contents</div>
-              <ol>{toc.map((h, i) => <li><a href={`#${h.id}`} class={i === 0 ? 'active' : ''}>{h.text}</a></li>)}</ol>
-            </nav>
-          )}
-        </aside>
-      </div>
-    </div>
-
-    <!-- RELATED -->
-    {related.length > 0 && (
-      <div class="article-related">
-        <div class="container">
-          <div class="section-head"><h2>Read next</h2><a href={`/${a.catSlug}`} class="see-all">View all →</a></div>
-          <div class="related-grid">{related.map((r: any, i: number) => <ArticleCard art={r} index={i + 1} />)}</div>
-        </div>
-      </div>
-    )}
-  </div>
-
-  <!-- DOCK BANNER (RigPeak Style) -->
-  <div class="blassa-dock" id="blassaDock">
-    <div class="blassa blassa-wide filled">
-      <AdLeaderboard currentCategory={category} currentSlug={slug} placement="anchor" />
-    </div>
-    <button class="close" aria-label="Close ad" onclick="closeBlassa()">✕</button>
-  </div>
-
-  <script is:inline>
-    var bar = document.getElementById('progress');
-    var main = document.querySelector('.article-main');
-    function onScroll(){ if(!main||!bar) return; var top=main.offsetTop,h=main.offsetHeight,vh=window.innerHeight; var p=(window.scrollY-top+vh*0.5)/h; bar.style.width=Math.max(0,Math.min(1,p))*100+'%'; }
-    window.addEventListener('scroll', onScroll, { passive:true }); onScroll();
-    var tocLinks=document.querySelectorAll('.toc a'), mapT={};
-    tocLinks.forEach(function(x){ var id=x.getAttribute('href').slice(1); var el=document.getElementById(id); if(el) mapT[id]=x; });
-    if(tocLinks.length){ var obs=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ tocLinks.forEach(function(x){x.classList.remove('active');}); if(mapT[e.target.id]) mapT[e.target.id].classList.add('active'); }}); },{ rootMargin:'-70px 0px -75% 0px' }); Object.keys(mapT).forEach(function(id){ obs.observe(document.getElementById(id)); }); }
-    var anchor=document.getElementById('blassaDock'), byline=document.querySelector('.article-byline'), closed=false;
-    function toggleAnchor(){ if(closed||!byline||!anchor) return; anchor.classList.toggle('is-visible', byline.getBoundingClientRect().bottom < 0); }
-    window.closeBlassa=function(){ closed=true; if(anchor) anchor.classList.remove('is-visible'); };
-    window.addEventListener('scroll', toggleAnchor, { passive:true }); toggleAnchor();
-  </script>
+<BaseLayout lang={a.language || 'en'} alternates={alternates} title={seoTitle} description={seoDescription} active={category} measurementPageType="article" measurementGameSlug={a.gameSlug || undefined} image={a.og_image || a.cover} type="article" noindex={!!a.noindex} articlePublished={a.published_at} articleModified={a.updated_at || a.published_at} author={a.authorName || 'Nexrivium Editorial'}>
+ <script slot="jsonld" type="application/ld+json" set:html={serializeJsonLd(jsonld)} />
+ <ArticleShell article={a} html={html} toc={toc} heroHtml={heroHtml} gameSlug={popupGame}>
+  {variants.length>1 && <nav slot="languages" class="article-languages" aria-label="Languages">{variants.map(v=><a href={v.route_path} lang={v.language} hreflang={v.language} aria-current={v.language===a.language?'page':undefined}>{new Intl.DisplayNames([v.language],{type:'language'}).of(v.language)||v.language}</a>)}</nav>}
+  <div slot="intro">{hasPartnerLinks && !hasInlineDisclosure && <p class="disclosure">This article contains partner links. Nexrivium may receive compensation for qualifying activity. <a href="/legal-notice#affiliate">Affiliate disclosure</a>.</p>}</div>
+  <OfficialVideoEmbed slug={a.slug} />
+  {isReview && (pros.length > 0 || cons.length > 0) && <div class="proscons">{pros.length > 0 && <section><h2>Pros</h2><ul>{pros.map(p => <li>{p}</li>)}</ul></section>}{cons.length > 0 && <section><h2>Cons</h2><ul>{cons.map(c => <li>{c}</li>)}</ul></section>}</div>}
+  {related.length > 0 && <section slot="related" class="related"><h2>Read next</h2><div class="related-grid">{related.map((r:any) => <a class="related-card" href={r.url || '/'+r.catSlug+'/'+r.slug}>{r.cover && <img src={r.cover} alt={r.cover_alt || r.title} width="480" height="270" loading="lazy" />}<h3>{r.title}</h3></a>)}</div></section>}
+ </ArticleShell>
+ {popupGame && <GameFooterBanner game={popupGame} currentSlug={Astro.url.pathname} />}
+ <GameVideoPopup available={popupAvailable} game={popupGame} language="en" currentPage={a.slug || slug} />
 </BaseLayout>

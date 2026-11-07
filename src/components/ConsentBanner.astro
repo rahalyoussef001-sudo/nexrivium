@@ -2,13 +2,29 @@
 // Bannière de consentement (RGPD/ePrivacy) reliée à Google Consent Mode v2.
 // NOTE : pour une conformité TCF complète (partenaires AdSense), un CMP certifié
 // Google reste requis ; ce composant fournit le socle Consent Mode + le stockage du choix.
+interface Props { lang?: string; required?: boolean }
+const translations = {
+ en: {title:'We use cookies.',text:'To measure our audience and personalise advertising. You can accept, decline or manage your choices.',see:'See our',policy:'Cookie Policy',manage:'Manage',decline:'Decline',accept:'Accept'},
+ ja: {title:'Cookieを使用しています。',text:'アクセス解析と広告のパーソナライズに使用します。同意、拒否、または設定の管理を選べます。',see:'詳しくは',policy:'Cookieポリシー',manage:'設定を管理',decline:'拒否する',accept:'同意する'},
+ ko: {title:'쿠키를 사용합니다.',text:'방문자 분석과 맞춤형 광고에 사용합니다. 동의하거나 거부하고 설정을 관리할 수 있습니다.',see:'자세한 내용:',policy:'쿠키 정책',manage:'설정 관리',decline:'거부',accept:'동의'},
+ fr: {title:'Nous utilisons des cookies.',text:'Pour mesurer notre audience et personnaliser la publicité. Vous pouvez accepter, refuser ou gérer vos choix.',see:'Consultez notre',policy:'Politique relative aux cookies',manage:'Gérer',decline:'Refuser',accept:'Accepter'},
+ de: {title:'Wir verwenden Cookies.',text:'Zur Reichweitenmessung und Personalisierung von Werbung. Sie können zustimmen, ablehnen oder Ihre Auswahl verwalten.',see:'Lesen Sie unsere',policy:'Cookie-Richtlinie',manage:'Verwalten',decline:'Ablehnen',accept:'Zustimmen'},
+ it: {title:'Utilizziamo cookie.',text:'Per misurare il pubblico e personalizzare la pubblicità. Puoi accettare, rifiutare o gestire le tue scelte.',see:'Consulta la nostra',policy:'Informativa sui cookie',manage:'Gestisci',decline:'Rifiuta',accept:'Accetta'},
+ pl: {title:'Używamy plików cookie.',text:'Do pomiaru odwiedzin i personalizacji reklam. Możesz zaakceptować, odrzucić lub zmienić ustawienia.',see:'Zobacz naszą',policy:'Politykę plików cookie',manage:'Ustawienia',decline:'Odrzuć',accept:'Akceptuj'},
+ zh: {title:'我們使用 Cookie。',text:'用於分析網站使用情況及個人化廣告。您可以接受、拒絕或管理選擇。',see:'查看我們的',policy:'Cookie 政策',manage:'管理設定',decline:'拒絕',accept:'接受'},
+};
+const requested = (Astro.props.lang || 'en').split('-')[0];
+const language = requested in translations ? requested as keyof typeof translations : 'en';
+const c = translations[language];
+const cookieUrl = `/cookies?lang=${language}`;
+const requiresConsent = Astro.props.required ?? true;
 ---
-<div class="cookie-banner" id="cookieBanner" style="position:fixed;left:0;right:0;bottom:0;z-index:70;display:none">
-  <div class="cb-text"><b>We use cookies.</b> To measure our audience and personalise advertising. You can accept, decline or manage your choices. See our <a href="/cookies" style="color:var(--volt)">Cookie Policy</a>.</div>
+<div class="cookie-banner" id="cookieBanner" lang={language} data-required={String(requiresConsent)} style="position:fixed;left:0;right:0;bottom:0;z-index:70;display:none">
+  <div class="cb-text"><b>{c.title}</b> {c.text} {c.see} <a href={cookieUrl} style="color:var(--volt)">{c.policy}</a>.</div>
   <div class="cb-actions">
-    <button class="btn btn-ghost btn-sm" onclick="location.href='/cookies'">Manage</button>
-    <button class="btn btn-secondary btn-sm" id="cbDecline">Decline</button>
-    <button class="btn btn-primary btn-sm" id="cbAccept">Accept</button>
+    <a class="btn btn-ghost btn-sm" href={cookieUrl}>{c.manage}</a>
+    <button class="btn btn-secondary btn-sm" id="cbDecline">{c.decline}</button>
+    <button class="btn btn-primary btn-sm" id="cbAccept">{c.accept}</button>
   </div>
 </div>
 <script is:inline>
@@ -16,15 +32,32 @@
     var b = document.getElementById('cookieBanner');
     if (!b) return;
     function gtag(){ window.dataLayer = window.dataLayer || []; dataLayer.push(arguments); }
-    if (!localStorage.getItem('rp-consent')) b.style.display = 'flex';
+    var requiresConsent = b.dataset.required !== 'false';
+    var saved = null;
+    try { saved = localStorage.getItem('rp-consent'); } catch(e) {}
+    if (requiresConsent && !saved) {
+      b.style.display = 'flex';
+    } else if (!requiresConsent && !saved) {
+      try {
+        localStorage.setItem('rp-consent', 'granted');
+        document.cookie = 'rp-consent=granted; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
+      } catch(e){}
+    }
     function set(v) {
       gtag('consent', 'update', { ad_storage: v, analytics_storage: v, ad_user_data: v, ad_personalization: v });
-      localStorage.setItem('rp-consent', v);
+      try {
+        localStorage.setItem('rp-consent', v);
+        localStorage.setItem('rp-consent-record', JSON.stringify({ choice: v, updatedAt: new Date().toISOString(), policyVersion: '2026-10-01' }));
+        if (v === 'denied') sessionStorage.removeItem('nx-attribution');
+      } catch(e) {}
       document.cookie = 'rp-consent=' + encodeURIComponent(v) + '; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
       window.dispatchEvent(new CustomEvent('rp-consent-updated', { detail: v }));
       b.style.display = 'none';
     }
     document.getElementById('cbAccept').addEventListener('click', function(){ set('granted'); });
     document.getElementById('cbDecline').addEventListener('click', function(){ set('denied'); });
+    window.addEventListener('rp-consent-set', function(event) {
+      if (event.detail === 'granted' || event.detail === 'denied') set(event.detail);
+    });
   })();
 </script>

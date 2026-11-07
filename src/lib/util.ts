@@ -1,3 +1,6 @@
+import { offerGameSlug } from './offer-geo';
+import sanitizeHtml from 'sanitize-html';
+
 export function badgeClass(catSlug: string): string {
   switch (catSlug) {
     case 'news': return 'badge success';
@@ -20,11 +23,33 @@ export function slugifyHeading(s: string): string {
   return s.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[^;]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 }
 
-/** Conservative sanitizer for editorial HTML stored in D1. */
+/** Parse HTML before validating URLs, including entity-encoded protocols. */
 export function sanitizeEditorialHtml(input: string): string {
-  const withoutElements = input.replace(/<\/?(?:script|style|iframe|object|embed|form|input|button|textarea|select|option|meta|link|base)\b[^>]*>/gi, '');
-  const withoutHandlers = withoutElements.replace(/\s(?:on[a-z]+|srcdoc)\s*=/gi, ' data-removed=');
-  return withoutHandlers.replace(/(?:javascript|vbscript)\s*:|data\s*:\s*text\/html/gi, '');
+  return sanitizeHtml(input, {
+    allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img', 'video', 'source', 'details', 'summary'],
+    allowedAttributes: {
+      '*': ['id', 'class', 'style', 'title', 'lang', 'dir', 'aria-label', 'aria-hidden', 'translate', 'data-astro-cid-*'],
+      a: ['href', 'target', 'rel', 'hreflang', 'aria-current', 'data-offer-id', 'data-tracking-slug', 'data-placement', 'data-game-name'],
+      img: ['src', 'alt', 'width', 'height', 'loading', 'decoding', 'fetchpriority'],
+      video: ['src', 'poster', 'controls', 'muted', 'loop', 'playsinline', 'preload', 'width', 'height'],
+      source: ['src', 'type'],
+      td: ['colspan', 'rowspan'], th: ['colspan', 'rowspan', 'scope'],
+      ol: ['start'], time: ['datetime'], details: ['open'],
+    },
+    allowedSchemes: ['http', 'https', 'mailto', 'tel'],
+    allowedSchemesByTag: { img: ['http', 'https'], video: ['http', 'https'], source: ['http', 'https'] },
+    allowProtocolRelative: false,
+    // Preserve editorial presentation without permitting CSS URLs or expressions.
+    allowedStyles: { '*': {
+      color: [/^(?:#[\da-f]{3,8}|[a-z]+|rgba?\([\d\s.,%]+\)|var\(--[a-z-]+(?:,\s*#[\da-f]+)?\))$/i],
+      'background-color': [/^(?:#[\da-f]{3,8}|[a-z]+|rgba?\([\d\s.,%]+\))$/i],
+      'text-align': [/^(?:left|right|center|justify)$/],
+      'font-weight': [/^(?:normal|bold|[1-9]00)$/],
+      'font-size': [/^\d+(?:\.\d+)?(?:px|rem|em|%)$/],
+      'text-decoration': [/^(?:none|underline|line-through)$/],
+      'margin': [/^[\d\s.pxrem%auto-]+$/], 'padding': [/^[\d\s.pxrem%-]+$/],
+    } },
+  });
 }
 
 export function serializeJsonLd(value: unknown): string {
@@ -78,7 +103,18 @@ export function normalizeArticleHtml(html: string): string {
   };
   normalized = normalized.replace(/href=(["'])(https?:\/\/afb\.nexi?rivium\.com\/[^"']+)\1/gi, (match, quote, url) => {
     const code = Object.keys(offerCodes).find((candidate) => url.includes(`/${candidate}/`) || url.endsWith(`/${candidate}`));
-    return code ? `href=${quote}/go/${offerCodes[code]}?placement=article_content${quote}` : match;
+    return code ? `href=${quote}/${offerCodes[code]}/play?placement=article_content${quote}` : match;
+  });
+  normalized = normalized.replace(/href=(["'])(?:https?:\/\/nexrivium\.com)?\/go\/([a-z0-9-]+)\/?([^"']*)\1/gi,
+    (_, quote, slug, suffix) => `href=${quote}/${slug}/play${suffix}${quote}`);
+  // Imported partner links for any catalogue game may identify their offer by data attributes.
+  normalized = normalized.replace(/<a\b[^>]*>/gi, (tag) => {
+    const href = tag.match(/href=(["'])(https?:\/\/afb\.nexi?rivium\.com\/[^"']+)\1/i);
+    if (!href) return tag;
+    const tracking = tag.match(/data-tracking-slug=(["'])([a-z0-9-]+)\1/i)?.[2];
+    const offerId = tag.match(/data-offer-id=(["'])([0-9]+)\1/i)?.[2];
+    const slug = tracking || (offerId ? offerGameSlug({ offerId }) || offerId : '');
+    return slug ? tag.replace(href[0], `href=${href[1]}/${slug}/play?placement=article_content${href[1]}`) : tag;
   });
 
   // Détection et réparation de contenu accidentellement enfermé dans <pre><code> (erreur markdown CommonMark 4-espaces)

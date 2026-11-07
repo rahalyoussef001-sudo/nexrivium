@@ -1,6 +1,6 @@
 ---
 ---
-<div id="search-modal" class="search-modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search articles and guides" hidden inert>
+<div id="search-modal" lang="en" class="search-modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search articles and guides" hidden inert>
   <div class="search-modal-backdrop" id="search-modal-backdrop"></div>
   
   <div class="search-modal-container">
@@ -422,6 +422,7 @@
 
     function openModal() {
       if (!modal) return;
+      if (!modal.classList.contains('open')) document.dispatchEvent(new CustomEvent('nx-search-open'));
       modal.removeAttribute('hidden');
       modal.removeAttribute('inert');
       modal.classList.add('open');
@@ -543,19 +544,27 @@
       });
     }
 
+    let searchRequest = 0;
     async function performSearch(query) {
+      const request = ++searchRequest;
       if (loading) loading.hidden = false;
       if (suggestions) suggestions.hidden = true;
 
       try {
         const res = await fetch('/api/search?q=' + encodeURIComponent(query));
+        if (!res.ok) throw new Error('Search request failed');
         const data = await res.json();
+        if (request !== searchRequest || input.value.trim() !== query) return;
         currentResults = data.results || [];
         renderResults();
+        document.dispatchEvent(new CustomEvent('nx-search-results', { detail: {
+          count: currentCategory === 'all' ? currentResults.length : currentResults.filter(r => r.catSlug === currentCategory).length,
+          category: currentCategory, surface: 'modal'
+        } }));
       } catch (err) {
         console.error('Search failed:', err);
       } finally {
-        if (loading) loading.hidden = true;
+        if (loading && request === searchRequest) loading.hidden = true;
       }
     }
 
@@ -579,24 +588,44 @@
       if (noResults) noResults.hidden = true;
       resultsContainer.hidden = false;
 
-      resultsContainer.innerHTML = filtered.map(item => `
-        <a href="${item.url}" class="search-result-item">
-          <img src="${item.cover}" alt="" class="search-result-thumb" loading="lazy" />
-          <div class="search-result-content">
-            <div class="search-result-meta">
-              <span class="search-cat-badge">${item.catName || item.catSlug}</span>
-              <span class="search-result-time">${item.reading_time} min read</span>
-            </div>
-            <div class="search-result-title">${escapeHtml(item.title)}</div>
-            ${item.dek ? `<div class="search-result-dek">${escapeHtml(item.dek)}</div>` : ''}
-          </div>
-        </a>
-      `).join('');
+      const fragment = document.createDocumentFragment();
+      for (const item of filtered) {
+        const link = document.createElement('a');
+        link.className = 'search-result-item';
+        link.href = item.url || '/' + encodeURIComponent(String(item.catSlug || '')) + '/' + encodeURIComponent(String(item.slug || ''));
+        const image = document.createElement('img');
+        image.className = 'search-result-thumb';
+        image.alt = '';
+        image.loading = 'lazy';
+        image.src = safeCoverUrl(item.cover);
+        const content = document.createElement('div');
+        content.className = 'search-result-content';
+        const meta = document.createElement('div');
+        meta.className = 'search-result-meta';
+        appendText(meta, 'span', 'search-cat-badge', item.catName || item.catSlug);
+        appendText(meta, 'span', 'search-result-time', String(item.reading_time || 5) + ' min read');
+        content.appendChild(meta);
+        appendText(content, 'div', 'search-result-title', item.title);
+        if (item.dek) appendText(content, 'div', 'search-result-dek', item.dek);
+        link.append(image, content);
+        fragment.appendChild(link);
+      }
+      resultsContainer.replaceChildren(fragment);
     }
 
-    function escapeHtml(text) {
-      if (!text) return '';
-      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    function appendText(parent, tag, className, value) {
+      const element = document.createElement(tag);
+      element.className = className;
+      element.textContent = String(value ?? '');
+      parent.appendChild(element);
+    }
+
+    function safeCoverUrl(value) {
+      try {
+        const url = new URL(String(value || ''), window.location.origin);
+        if ((url.protocol === 'http:' || url.protocol === 'https:') && !url.username && !url.password) return url.href;
+      } catch {}
+      return '/assets/logo.png';
     }
   })();
 </script>

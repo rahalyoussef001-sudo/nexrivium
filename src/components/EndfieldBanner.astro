@@ -1,0 +1,37 @@
+---
+import EndfieldCreative from './EndfieldCreative.astro';
+import {promotionFor} from '../lib/endfield-promotion';
+import { env } from 'cloudflare:workers';
+import { isOfferAvailable, loadAfboosterOffers, offersForSlug } from '../lib/offer-geo';
+interface Props { placement?: string; currentSlug?: string; lang?: string }
+const {placement='leaderboard',currentSlug='endfield',lang='en'}=Astro.props;
+const geoOverride = Astro.url.searchParams.get('geo')?.toUpperCase() || Astro.url.searchParams.get('country')?.toUpperCase();
+const isPreview = Astro.url.searchParams.has('preview') || Astro.url.searchParams.has('popup');
+const detectedCountry = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country;
+const country = geoOverride || (isPreview ? (lang === 'zh-TW' ? 'TW' : lang === 'ja' ? 'JP' : 'US') : (detectedCountry || (lang === 'zh-TW' ? 'TW' : lang === 'ja' ? 'JP' : 'US')));
+const offers=offersForSlug(await loadAfboosterOffers((env as any).DB),'arknights-endfield');
+const partnerAvailable=offers.some(o=>String(o.offerId||o.id)==='20331' && isOfferAvailable(o,country));
+const href=partnerAvailable ? `/arknights-endfield/play?offer=20331&placement=banner_${placement}&ref_page=${encodeURIComponent(currentSlug)}` : `https://endfield.gryphline.com/${lang==='ja'?'ja-jp':lang==='zh-TW'?'zh-tw':lang==='it'?'it-it':'en-us'}/`;
+const sidebar=placement==='sidebar'||placement==='skyscraper';
+const promo = promotionFor(lang);
+const japanese=lang==='ja';
+const translations: Record<string,string[]> = {
+ en:['Advertisement','Affiliate link','Explore Arknights: Endfield on Windows','Official Endfield Windows artwork'],
+ pl:['Reklama','Link afiliacyjny','Zobacz Arknights: Endfield na Windows','Oficjalna grafika Endfield na Windows'],
+ it:['Pubblicità','Link affiliato','Scopri Arknights: Endfield su Windows','Grafica ufficiale di Endfield su Windows'],
+ 'zh-TW':['廣告','合作連結','在 Windows 查看終末地','終末地官方 Windows 美術']
+};
+const copy = translations[lang] || translations.en;
+---
+<aside class:list={['endfield-banner',{'sidebar':sidebar}]} aria-label={japanese?'エンドフィールド Windows 広告':copy[0]}>
+ <p class="label">{japanese?'広告':copy[0]}{partnerAvailable ? (japanese?' · アフィリエイトリンク':' · '+copy[1]) : ''}</p>
+ <a href={href} target="_blank" rel={partnerAvailable?'sponsored nofollow noopener':'noopener'} data-tracking-slug={partnerAvailable?'arknights-endfield':undefined} data-offer-id={partnerAvailable?'20331':undefined} data-game-name={partnerAvailable?'Arknights: Endfield — Windows':undefined} data-placement={`banner_${placement}`} aria-label={japanese?'アークナイツ：エンドフィールド Windows版を見る':copy[2]}>
+  <EndfieldCreative language={lang} format={sidebar?'square':'wide'} promotional={partnerAvailable} />
+ </a>
+ {partnerAvailable && <p class="promo-terms">{promo.terms}</p>}
+</aside>
+<style>.endfield-banner{margin:24px auto;max-width:728px}.endfield-banner.sidebar{max-width:300px}.label{font-size:11px;color:var(--text-faint);margin:0 0 6px}.endfield-banner a{display:block;text-decoration:none;transition:transform .2s ease,filter .2s ease}.endfield-banner a:hover{transform:translateY(-2px);filter:drop-shadow(0 8px 24px rgba(0,0,0,.5))}.endfield-banner img{display:block;width:100%;height:auto;border-radius:8px}.endfield-banner a:focus-visible{outline:2px solid var(--volt);outline-offset:4px}</style>
+
+
+
+<style>.promo-terms{font-size:10px;line-height:1.4;color:var(--text-faint);margin:6px 0 0}.endfield-banner a{text-decoration:none}</style>

@@ -1,9 +1,14 @@
 ---
 import '../styles/styles-v2.css';
+import '../styles/v3-approved.css';
+import '../styles/v3-production.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import ButtonEffects from '../components/ButtonEffects.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
-import SponsoredPopup from '../components/SponsoredPopup.astro';
+import { measurementContext } from '../lib/measurement';
+import { OFFER_PLATFORMS } from '../lib/offer-geo';
+import { consentRequired } from '../lib/consent-policy';
 import { env } from 'cloudflare:workers';
 
 const db = (env as any).DB as D1Database | undefined;
@@ -18,8 +23,8 @@ if (db) {
     const themeRow = await db.prepare('SELECT value FROM site_settings WHERE key = "theme_settings"').first<{ value: string }>();
     if (themeRow) {
       const parsed = JSON.parse(themeRow.value);
-      if (parsed.accent_color) customAccentColor = parsed.accent_color;
-      if (parsed.custom_css) customCss = parsed.custom_css;
+      if (typeof parsed.accent_color === 'string' && /^#[\da-f]{3}(?:[\da-f]{3})?$/i.test(parsed.accent_color)) customAccentColor = parsed.accent_color;
+      if (typeof parsed.custom_css === 'string' && !/[<>]/.test(parsed.custom_css)) customCss = parsed.custom_css;
     }
     const hpRow = await db.prepare('SELECT value FROM site_settings WHERE key = "homepage_config"').first<{ value: string }>();
     if (hpRow) {
@@ -40,16 +45,24 @@ if (db) {
 }
 
 const GTM_ID = configuredGtmId && configuredGtmId !== 'GTM-XXXXXXX' ? configuredGtmId : undefined;
-const isGTM = !!GTM_ID && GTM_ID.startsWith('GTM-');
+const analyticsHost = String((env as any).NEXRIVIUM_ANALYTICS_DISABLED) !== 'true'
+  && (Astro.url.hostname === 'nexrivium.com' || Astro.url.hostname === 'www.nexrivium.com');
+const isGTM = analyticsHost && !!GTM_ID && GTM_ID.startsWith('GTM-');
 const isDirectGA4 = !!GTM_ID && GTM_ID.startsWith('G-');
 const ga4Id = (configuredGa4Id && configuredGa4Id.startsWith('G-')) ? configuredGa4Id : (isDirectGA4 ? GTM_ID : undefined);
-const isGA4 = !!ga4Id;
+// GTM owns GA4 configuration when present; retain direct GA4 as a fallback.
+const isGA4 = analyticsHost && !!ga4Id && !isGTM;
+
+const userCountry = (Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX').toUpperCase();
+const isEUMarket = consentRequired(userCountry);
 
 interface Props {
+  lang?: string;
   title: string;
   description?: string;
   active?: string;
   canonical?: string;
+  alternates?: { lang: string; href: string }[];
   image?: string;
   type?: string;
   noindex?: boolean;
@@ -59,12 +72,16 @@ interface Props {
   articleModified?: string;
   author?: string;
   lcpPreload?: string;
+  measurementPageType?: string;
+  measurementGameSlug?: string;
 }
 const {
+  lang = 'en',
   title,
   description = 'Nexrivium — Discover & Play Premium Desktop PC Games. Hardware benchmarks, tier lists, and verified client access.',
   active = '',
   canonical,
+  alternates = [],
   image,
   type = 'website',
   noindex = false,
@@ -74,7 +91,13 @@ const {
   articleModified,
   author,
   lcpPreload,
+  measurementPageType,
+  measurementGameSlug,
 } = Astro.props;
+
+const pageMeasurement = measurementContext(Astro.url.pathname, {
+  lang, pageType: measurementPageType, gameSlug: measurementGameSlug, status: Astro.response.status,
+});
 
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site || 'https://nexrivium.com').href;
 const ogImage = image ? new URL(image, Astro.site || 'https://nexrivium.com').href : 'https://nexrivium.com/assets/logo.png';
@@ -128,13 +151,14 @@ const siteJsonLd = {
 };
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang} translate="yes">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {alternates.map(({lang: alternateLang, href}) => <link rel="alternate" hreflang={alternateLang} href={href} />)}
     {(noindex || nofollow) && <meta name="robots" content={`${noindex ? 'noindex' : 'index'}, ${nofollow ? 'nofollow' : 'follow'}`} />}
 
     <!-- Open Graph / Facebook -->
@@ -156,10 +180,10 @@ const siteJsonLd = {
 
     <!-- Google Search Console & Theme -->
     <meta name="google-site-verification" content="googled8b5437fe023dca5" />
-    <meta name="theme-color" content={customAccentColor} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="shortcut icon" href="/favicon.ico" />
+    <meta name="theme-color" content="#ff9230" />
+    <link rel="icon" type="image/svg+xml" href="/favicon-v3.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-v3.png" />
+    <link rel="shortcut icon" href="/favicon-v3.ico" />
 
     <!-- LCP Image Preload (Homepage / Key Landing) -->
     {lcpPreload && (
@@ -237,30 +261,59 @@ const siteJsonLd = {
       ${customCss}
     `} />
 
-    <!-- Google Consent Mode v2 (Default Denied prior to user choice) -->
-    <script is:inline>
+    <!-- Google Consent Mode v2 (Region-aware: Opt-in for EU/EEA/UK, Opt-out for JP/US/KR/WW) -->
+    <script is:inline define:vars={{ isEUMarket, userCountry }}>
       window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      function gtag(){ window.gtag.apply(window, arguments); }
       var savedConsent = null;
       try { savedConsent = localStorage.getItem('rp-consent'); } catch(e){}
+      var defaultStatus = savedConsent === 'granted' || savedConsent === 'denied'
+        ? savedConsent : (isEUMarket ? 'denied' : 'granted');
+      if (!savedConsent && !isEUMarket) {
+        try {
+          localStorage.setItem('rp-consent', 'granted');
+          document.cookie = 'rp-consent=granted; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
+        } catch(e){}
+      }
       gtag('consent', 'default', {
-        'ad_storage': savedConsent === 'granted' ? 'granted' : 'denied',
-        'analytics_storage': savedConsent === 'granted' ? 'granted' : 'denied',
-        'ad_user_data': savedConsent === 'granted' ? 'granted' : 'denied',
-        'ad_personalization': savedConsent === 'granted' ? 'granted' : 'denied',
+        'ad_storage': defaultStatus,
+        'analytics_storage': defaultStatus,
+        'ad_user_data': defaultStatus,
+        'ad_personalization': defaultStatus,
         'wait_for_update': 500
       });
+      // Google's same-domain, cookieless navigation support. No custom storage
+      // or forwarding to partner domains is enabled by this setting.
+      gtag('set', 'url_passthrough', true);
+      // With denied ad_storage, remove click IDs from Ads/Floodlight requests.
+      gtag('set', 'ads_data_redaction', true);
     </script>
 
+    <!-- Context is queued before Google configuration; it enriches the existing page_view. -->
+    <script is:inline define:vars={{ pageMeasurement, ga4Id, measurementEnabled: isGTM || isGA4, offerPlatforms: OFFER_PLATFORMS }}>
+      window.nxMeasurement = { context: pageMeasurement, measurementId: ga4Id, enabled: measurementEnabled && /^(www\.)?nexrivium\.com$/.test(window.location.hostname) };
+      window.nxOfferPlatforms = offerPlatforms;
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push(pageMeasurement);
+      (function () {
+        function setContext() { window.dataLayer.push(arguments); }
+        setContext('set', pageMeasurement);
+        if (pageMeasurement.page_type === 'search') {
+          setContext('set', { page_location: location.origin + location.pathname, page_title: 'Search — Nexrivium' });
+        }
+      })();
+    </script>
+    <script is:inline src="/analytics/site.js" defer></script>
     <!-- Google Analytics 4 (GA4) -->
     {isGA4 && (
       <>
-        <script async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}></script>
+        <script async src={`/nxmetrics/gtag/js?id=${ga4Id}`}></script>
         <script is:inline define:vars={{ ga4Id }}>
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());
-          gtag('config', ga4Id);
+          gtag('config', ga4Id, (window.nxMeasurement || {}).context || {});
         </script>
       </>
     )}
@@ -269,54 +322,84 @@ const siteJsonLd = {
     {isGTM && (
       <script is:inline define:vars={{ GTM_ID }}>
         (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        new Date().getTime(),event:'gtm.js'});if (!/^(www\.)?nexrivium\.com$/.test(w.location.hostname)) return;
+        // Cloudflare marks an existing first-party loader; keep the event, avoid a second download.
+        if (Array.isArray(w.google_tags_first_party) && w.google_tags_first_party.indexOf(i) !== -1) return;
+        var f=d.getElementsByTagName(s)[0],
         j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        '/nxmetrics/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
         })(window,document,'script','dataLayer',GTM_ID);
       </script>
     )}
 
     <!-- DataLayer Page Initialization & Outbound Offer Click Listener (go2offer) -->
-    <script is:inline define:vars={{ hasGtm: isGTM }}>
+    <script is:inline define:vars={{ hasGtm: isGTM, isEUMarket }}>
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({
         event: 'page_meta',
         page_path: window.location.pathname,
-        page_title: document.title,
+        page_title: ((window.nxMeasurement || {}).context || {}).page_type === 'search' ? 'Search — Nexrivium' : document.title,
         page_location: window.location.href
       });
 
       // Automatically ensure affiliate offer links open in a new tab with noopener sponsored
+      function isInternalOfferUrl(href) {
+        try {
+          var url = new URL(href, window.location.origin);
+          return url.origin === window.location.origin && /^\/[a-z0-9-]+\/play\/?$/.test(url.pathname);
+        } catch(e) { return false; }
+      }
+
       function sanitizeOfferLinks() {
         try {
           var attributionKeys = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
           var current = new URL(window.location.href);
-          var consent = null;
-          try { consent = localStorage.getItem('rp-consent'); } catch(e) {}
-          if (consent === 'granted') {
+          var savedConsent = null;
+          try { savedConsent = localStorage.getItem('rp-consent'); } catch(e) {}
+
+          // L'attribution de campagne est conservée par défaut pour les offres partenaires
+          // Elle n'est retirée que si l'utilisateur a expressément choisi 'denied'.
+          var isConsentDenied = savedConsent !== 'granted' && (isEUMarket || savedConsent === 'denied');
+
+          if (!isConsentDenied) {
             var stored = {};
             try { stored = JSON.parse(sessionStorage.getItem('nx-attribution') || '{}'); } catch(e) {}
-            attributionKeys.forEach(function(key) { if (current.searchParams.get(key)) stored[key] = current.searchParams.get(key); });
+            attributionKeys.forEach(function(key) {
+              if (current.searchParams.get(key)) stored[key] = current.searchParams.get(key);
+            });
             try { sessionStorage.setItem('nx-attribution', JSON.stringify(stored)); } catch(e) {}
           }
-          var links = document.querySelectorAll('a[href*="/go/"], a[data-offer-id], a[data-tracking-slug], a[href*="afb.nexrivium.com"], a[href*="afb.nexirivium.com"], a.btn-download');
+
+          var links = document.querySelectorAll('a[href*="/play"], a[data-offer-id], a[data-tracking-slug], a[href*="afb.nexrivium.com"], a[href*="afb.nexirivium.com"], a.btn-download');
           for (var i = 0; i < links.length; i++) {
             var a = links[i];
             if (!a.getAttribute('target')) a.setAttribute('target', '_blank');
             var rel = new Set((a.getAttribute('rel') || '').split(/\s+/).filter(Boolean));
             ['noopener', 'sponsored', 'nofollow'].forEach(function(value) { rel.add(value); });
             a.setAttribute('rel', Array.from(rel).join(' '));
-            if (consent === 'granted' && a.href && a.href.indexOf(window.location.origin + '/go/') === 0) {
+
+            if (isConsentDenied && a.href && isInternalOfferUrl(a.href)) {
+              try {
+                var cleanUrl = new URL(a.href);
+                attributionKeys.forEach(function(key) { cleanUrl.searchParams.delete(key); });
+                cleanUrl.searchParams.delete('fbclid');
+                a.href = cleanUrl.toString();
+              } catch(e) {}
+            }
+            if (!isConsentDenied && a.href && isInternalOfferUrl(a.href)) {
               try {
                 var targetUrl = new URL(a.href);
                 var saved = JSON.parse(sessionStorage.getItem('nx-attribution') || '{}');
-                attributionKeys.forEach(function(key) { if (saved[key] && !targetUrl.searchParams.has(key)) targetUrl.searchParams.set(key, saved[key]); });
+                attributionKeys.forEach(function(key) {
+                  if (saved[key] && !targetUrl.searchParams.has(key)) targetUrl.searchParams.set(key, saved[key]);
+                });
                 a.href = targetUrl.toString();
               } catch(e) {}
             }
           }
         } catch(e) {}
       }
+
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', sanitizeOfferLinks);
       } else {
@@ -324,122 +407,196 @@ const siteJsonLd = {
       }
       window.addEventListener('rp-consent-updated', sanitizeOfferLinks);
 
-      var lastOfferClick = { key: '', at: 0 };
-      document.addEventListener('click', function(e) {
+      // Strict Anti-Double Click Protection
+      // 1. Debounce window per offer key: 3,500ms
+      // 2. In-flight lock to suppress immediate rapid clicks across the page
+      var recentOfferClicks = new Map();
+      var isClickProcessing = false;
+
+      function trackOfferClick(e) {
+        if (e.type === 'auxclick' && e.button !== 1) return;
+
         var target = e.target;
         var link = target && target.closest 
-          ? target.closest('a[href*="/go/"], a[data-offer-id], a[data-tracking-slug], a[href*="afb.nexrivium.com"], a[href*="afb.nexirivium.com"], a.btn-download') 
+          ? target.closest('a[href*="/play"], a[data-offer-id], a[data-tracking-slug], a[href*="afb.nexrivium.com"], a[href*="afb.nexirivium.com"], a.btn-download')
           : null;
-        if (link) {
-          var href = link.getAttribute('href') || '';
-          var clickKey = href + '|' + window.location.pathname;
-          var clickNow = Date.now();
-          if (lastOfferClick.key === clickKey && clickNow - lastOfferClick.at < 1200) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            return;
-          }
-          lastOfferClick = { key: clickKey, at: clickNow };
-          var slugMatch = href.match(/\/go\/([a-zA-Z0-9_-]+)/);
-          var slug = slugMatch ? slugMatch[1] : (link.getAttribute('data-tracking-slug') || '');
-          var offerId = link.getAttribute('data-offer-id') || slug || 'generic_offer';
-          var rawText = (link.getAttribute('data-game-name') || link.innerText || '').replace(/[\r\n\t]+/g, ' ').replace(/[↗▶→⚡🚀🎮]+/g, '').trim();
-          var offerName = rawText || slug || 'Unknown Offer';
-          var placement = link.getAttribute('data-placement') || 
-                          (link.closest('.sponsored-banner-slot') ? 'sponsored_banner' : 
-                          (link.closest('#sponsored-popup-modal') ? 'sponsored_popup' : 
-                          (link.closest('.hero-carousel-container') ? 'hero_cta' :
-                          (link.closest('.ad-slot') ? 'ad_slot' : 'content_link'))));
+        if (!link || (!isInternalOfferUrl(link.href) && !link.hasAttribute('data-offer-id') && !link.hasAttribute('data-tracking-slug') && !/afb\.nexi?rivium\.com/.test(link.href))) {
+          return;
+        }
 
-          // Ensure outbound link opens in a new tab so page unload never kills tracking
-          if (!link.getAttribute('target')) {
-            link.setAttribute('target', '_blank');
-            link.setAttribute('rel', 'noopener sponsored nofollow');
-          }
+        sanitizeOfferLinks();
 
-          var eventId = 'nx-' + (window.crypto && typeof window.crypto.randomUUID === 'function'
-            ? window.crypto.randomUUID()
-            : String(clickNow) + '-' + Math.random().toString(36).slice(2, 12));
+        var href = link.getAttribute('href') || '';
+        var slugMatch = href.match(/\/([a-zA-Z0-9_-]+)\/play(?:[/?#]|$)/);
+        var slug = slugMatch ? slugMatch[1] : (link.getAttribute('data-tracking-slug') || 'generic_offer');
+        var parsedLink = new URL(link.href, window.location.origin);
+        var offerId = link.getAttribute('data-offer-id') || parsedLink.searchParams.get('offer') || '';
 
-          var eventPayload = {
+        // Unique key for this game offer (not just the link DOM node)
+        var offerDedupeKey = (slug || offerId).toLowerCase();
+        var now = Date.now();
+        var lastClickTime = recentOfferClicks.get(offerDedupeKey) || 0;
+
+        // ANTI-DOUBLE CLICK GUARD: 3.5 seconds per offer
+        if (now - lastClickTime < 3500 || isClickProcessing) {
+          console.warn('[Analytics] Duplicate click prevented for offer:', offerDedupeKey);
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return false;
+        }
+
+        isClickProcessing = true;
+        recentOfferClicks.set(offerDedupeKey, now);
+        setTimeout(function() { isClickProcessing = false; }, 800);
+
+        // Visual click lock: prevent multi-triggering on the clicked element
+        try {
+          link.classList.add('offer-clicked');
+          link.style.pointerEvents = 'none';
+          setTimeout(function() {
+            link.classList.remove('offer-clicked');
+            link.style.pointerEvents = '';
+          }, 3000);
+        } catch(styleErr) {}
+
+        var rawText = (link.getAttribute('data-game-name') || link.innerText || '').replace(/[\r\n\t]+/g, ' ').replace(/[↗▶→⚡🚀🎮]+/g, '').trim();
+        var offerName = rawText || slug || 'Unknown Offer';
+        var placement = link.getAttribute('data-placement') ||
+                        (link.closest('.sponsored-banner-slot') ? 'sponsored_banner' :
+                        (link.closest('#sponsored-popup-modal') ? 'sponsored_popup' :
+                        (link.closest('.hero-carousel-container') ? 'hero_cta' :
+                        (link.closest('.ad-slot') ? 'ad_slot' : 'content_link'))));
+
+        // Ensure outbound link opens in a new tab so page unload never kills tracking
+        if (!link.getAttribute('target')) {
+          link.setAttribute('target', '_blank');
+          link.setAttribute('rel', 'noopener sponsored nofollow');
+        }
+
+        var clickUrl = new URL(link.href, window.location.origin);
+        var eventId = 'nx_c_' + now.toString(36) + '_' + (window.crypto && typeof window.crypto.randomUUID === 'function'
+          ? window.crypto.randomUUID().replace(/-/g, '').slice(0, 10)
+          : Math.random().toString(16).slice(2).padEnd(10, '0').slice(0, 10));
+
+        if (isInternalOfferUrl(link.href)) {
+          clickUrl.searchParams.set('nx_click_id', eventId);
+          link.href = clickUrl.toString();
+          href = link.href;
+        }
+
+        var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+        var isMobile = /android|iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+        var isWindows = !isMobile && /windows|win32|win64/i.test(ua);
+        var isMac = !isMobile && /macintosh|mac os x/i.test(ua);
+        var deviceOs = isWindows ? 'windows' : (isMac ? 'mac' : 'other');
+
+        var eventPayload = {
+          event_id: eventId,
+          click_id: eventId,
+          transaction_id: eventId,
+          offer_slug: slug,
+          offer_id: offerId,
+          offer_name: offerName,
+          offer_url: href,
+          placement: placement,
+          page_path: window.location.pathname,
+          page_title: ((window.nxMeasurement || {}).context || {}).page_type === 'search' ? 'Search — Nexrivium' : document.title,
+          device_os: deviceOs,
+          is_windows: isWindows ? 1 : 0,
+          timestamp: new Date().toISOString()
+        };
+
+        // 1. GTM DataLayer Custom Event:
+        // Pour Google Ads (action principale de bidding), on réserve l'événement natif 'go2offer' exclusivement à Windows.
+        // Sur Mac / autres OS, on émet 'go2offer_mac' ou 'go2offer_other' pour empêcher le déclenchement de la balise Google Ads native.
+        window.dataLayer = window.dataLayer || [];
+        var offerPlatform = (window.nxOfferPlatforms || {})[offerId];
+        var eligibleDesktop = isWindows && !!offerPlatform || isMac && offerPlatform === 'windows_mac';
+        var conversionEvent = offerPlatform === 'windows_mac' ? 'go2offer_all' : 'go2offer';
+        eventPayload.offer_platform = offerPlatform || 'unknown';
+        eventPayload.eligible_desktop = eligibleDesktop ? 1 : 0;
+        eventPayload.conversion_event = eligibleDesktop ? conversionEvent : 'none';
+        // One conversion event per offer contract. Mobile and unknown offers never convert.
+        window.dataLayer.push(Object.assign({ event: eligibleDesktop ? conversionEvent : 'offer_click_ineligible' }, eventPayload));
+
+        // 2. Direct Google Analytics (GA4) / Google Tag via sendBeacon - ALWAYS dispatch for maximum reliability
+        if (eligibleDesktop && (window.nxMeasurement || {}).enabled !== false && typeof window.gtag === 'function') {
+          window.gtag('event', 'go2offer', Object.assign({}, (window.nxMeasurement || {}).context || {}, {
+            send_to: (window.nxMeasurement || {}).measurementId,
+            conversion_event: conversionEvent,
+            offer_platform: offerPlatform,
+            event_category: 'Affiliate Conversion',
+            link_type: 'affiliate',
             event_id: eventId,
-            offer_slug: slug,
+            click_id: eventId,
+            transaction_id: eventId,
+            event_label: offerName,
             offer_id: offerId,
+            offer_slug: slug,
             offer_name: offerName,
             offer_url: href,
             placement: placement,
+            device_os: deviceOs,
+            is_windows: isWindows ? 1 : 0,
             page_path: window.location.pathname,
-            page_title: document.title,
-            timestamp: new Date().toISOString()
-          };
-
-          // 1. GTM DataLayer Custom Event: go2offer only
-          window.dataLayer = window.dataLayer || [];
-          window.dataLayer.push(Object.assign({ event: 'go2offer' }, eventPayload));
-
-          // 2. Direct Google Analytics (GA4) / Google Tag via sendBeacon
-          if (!hasGtm && typeof window.gtag === 'function') {
-            window.gtag('event', 'go2offer', {
-              event_category: 'Affiliate Conversion',
-              event_label: offerName,
-              offer_id: offerId,
-              offer_slug: slug,
-              offer_name: offerName,
-              offer_url: href,
-              placement: placement,
-              page_path: window.location.pathname,
-              transport_type: 'beacon'
-            });
-          }
-
-          // 3. Meta Pixel client-side Custom Event
-          if (!hasGtm && typeof window.fbq === 'function') {
-            try {
-              window.fbq('trackCustom', 'go2offer', {
-                content_name: offerName,
-                offer_slug: slug,
-                offer_id: offerId,
-                placement: placement
-              });
-            } catch(fbErr) {}
-          }
-
-          // 4. MGID Sensor action trigger
-          if (!hasGtm) try {
-            window.MgSensorInvoke = window.MgSensorInvoke || [];
-            window.MgSensorInvoke.push(["go2offer"]);
-            window.MgSensorData = window.MgSensorData || [];
-            window.MgSensorData.push({ cid: 951203, action: "go2offer" });
-          } catch(mgErr) {}
-
-          // 5. Microsoft Clarity Event Tagging
-          if (!hasGtm) try {
-            if (typeof window.clarity === 'function') {
-              window.clarity('event', 'go2offer');
-              window.clarity('set', 'offer_name', offerName);
-              window.clarity('set', 'offer_slug', slug);
-              window.clarity('set', 'placement', placement);
-            }
-          } catch(clErr) {}
-
-          console.log('[Analytics] Dispatched go2offer event:', eventPayload);
-
-          // If navigation is occurring in same tab, delay slightly to guarantee HTTP beacons flush
-          if (link.target !== '_blank' && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
-            e.preventDefault();
-            setTimeout(function() {
-              window.location.href = href;
-            }, 150);
-          }
+            transport_type: 'beacon'
+          }));
         }
-      });
+
+        // Optional marketing remains separate from Google's restricted Consent Mode measurement.
+        var optionalMarketingGranted = false;
+        try { optionalMarketingGranted = localStorage.getItem('rp-consent') === 'granted'; } catch(e) {}
+        // 3. Meta Pixel client-side Custom Event
+        if (!hasGtm && eligibleDesktop && optionalMarketingGranted && typeof window.fbq === 'function') {
+          try {
+            window.fbq('trackCustom', 'go2offer', {
+              content_name: offerName,
+              offer_slug: slug,
+              offer_id: offerId,
+              placement: placement,
+              device_os: deviceOs
+            }, { eventID: eventId });
+          } catch(fbErr) {}
+        }
+
+        // 4. MGID Sensor action trigger
+        if (!hasGtm && optionalMarketingGranted) try {
+          window.MgSensorInvoke = window.MgSensorInvoke || [];
+          window.MgSensorInvoke.push(["go2offer"]);
+          window.MgSensorData = window.MgSensorData || [];
+          window.MgSensorData.push({ cid: 951203, action: "go2offer" });
+        } catch(mgErr) {}
+
+        // 5. Microsoft Clarity Event Tagging
+        if (!hasGtm && optionalMarketingGranted) try {
+          if (typeof window.clarity === 'function') {
+            window.clarity('event', 'go2offer');
+            window.clarity('set', 'offer_name', offerName);
+            window.clarity('set', 'offer_slug', slug);
+            window.clarity('set', 'placement', placement);
+          }
+        } catch(clErr) {}
+
+        console.log('[Analytics] Dispatched go2offer event (unique):', eventPayload);
+
+        // If navigation is occurring in same tab, delay slightly to guarantee HTTP beacons flush
+        if (link.target !== '_blank' && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+          e.preventDefault();
+          setTimeout(function() {
+            window.location.href = href;
+          }, 150);
+        }
+      }
+
+      document.addEventListener('click', trackOfferClick);
+      document.addEventListener('auxclick', trackOfferClick);
     </script>
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify(siteJsonLd)} />
     <slot name="jsonld" />
   </head>
-  <body style={bodyStyle}>
+  <body class="v3-site" style={bodyStyle}>
     <!-- GTM noscript -->
     {isGTM && (
       <noscript>
@@ -462,14 +619,12 @@ const siteJsonLd = {
       </div>
     )}
 
-    <Header active={active} />
+    <div class="v3-frame">
+    <Header active={active} lang={lang} />
     <slot />
-    <Footer />
-    <SponsoredPopup
-      isHome={active === '' || Astro.url.pathname === '/'}
-      currentCategory={Astro.params.category}
-      currentSlug={Astro.params.slug}
-    />
-    <ConsentBanner />
+    <Footer lang={lang} />
+    </div>
+    <ConsentBanner lang={lang} required={isEUMarket} />
+    <ButtonEffects />
   </body>
 </html>

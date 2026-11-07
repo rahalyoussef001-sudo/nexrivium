@@ -1,0 +1,7 @@
+---
+const { lang = 'en' } = Astro.props;
+---
+<video class="endfield-hero-video" autoplay muted loop playsinline controls preload="metadata" poster="/media/endfield/2026-10-08/cover.jpg" aria-label={lang === 'ja' ? 'エンドフィールドの戦闘映像' : 'Endfield combat footage'}>
+  <source src="/media/endfield/2026-10-08/article-hero.mp4" type="video/mp4" />
+</video>
+<style>.endfield-hero-video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#10131a;margin:24px 0}</style>

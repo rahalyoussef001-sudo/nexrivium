@@ -1,0 +1,17 @@
+---
+const {lang='en'} = Astro.props;
+const descriptions:Record<string,string> = {
+ en:'Neverness to Everness characters in a red car in the city',
+ de:'Charaktere aus Neverness to Everness in einem roten Auto in der Stadt',
+ ja:'Neverness to Evernessのキャラクターと街を走る赤い車',
+ ko:'도시의 빨간 자동차에 탄 Neverness to Everness 캐릭터',
+ fr:'Personnages de Neverness to Everness dans une voiture rouge en ville',
+ it:'Personaggi di Neverness to Everness in una macchina rossa in città'
+};
+---
+<figure>
+ <video autoplay muted loop playsinline controls preload="metadata" poster="/media/nte/2026-10-08/article-hero-poster.jpg" width="1280" height="720" aria-label="NTE: Neverness to Everness">
+  <source src="/media/nte/2026-10-08/article-hero.mp4" type="video/mp4" />
+ </video>
+</figure>
+<style>figure{margin:24px 0 28px}video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;border:1px solid var(--volt-line);background:#10131a}</style>

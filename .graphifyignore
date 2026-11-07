@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+archive/
+audits/
+scratch/
+tmp/
+graphify-out/
+**/worker-configuration.d.ts
+package-lock.json
+afbooster-live-catalog.json
+.env*
+.dev.vars*

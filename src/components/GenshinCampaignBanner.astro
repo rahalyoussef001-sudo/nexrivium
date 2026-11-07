@@ -1,0 +1,19 @@
+---
+interface Props { href: string; sidebar?: boolean; available: boolean }
+const { href, sidebar = false, available } = Astro.props;
+const placement = sidebar ? 'jp_genshin_sidebar' : 'jp_genshin_top_banner';
+---
+<a class:list={['genshin-banner', { skyscraper: sidebar }]} href={`${href}${available ? `&placement=${placement}` : ''}`} target="_blank" rel="sponsored nofollow noopener" aria-label="原神 — Windows PCで今すぐプレイ" data-offer-id={available ? '20265' : undefined} data-game-name={available ? 'Genshin Impact — Windows' : undefined} data-tracking-slug={available ? 'genshin-impact' : undefined} data-placement={placement}>
+  <img class="art" src="/media/genshin/2026-10-11/ja-official-banner.png" alt="" loading="lazy" decoding="async" />
+  <span class="shade" aria-hidden="true"></span>
+  <span class="title"><strong>原神</strong><span>テイワットの冒険へ</span></span>
+  <span class="action"><span class="cta">今すぐプレイ</span><span class="platform">Windows PC</span></span>
+</a>
+<style>
+ .genshin-banner{position:relative;isolation:isolate;display:block;width:100%;aspect-ratio:728/146;overflow:hidden;border-radius:8px;border:1px solid #ab834d;color:#ffedbe!important;text-decoration:none;font-family:'Yu Mincho','Hiragino Mincho ProN','Noto Serif JP',serif;box-sizing:border-box}
+ .art,.shade{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.art{object-fit:cover;object-position:54% 48%}.shade{background:linear-gradient(90deg,#080d19ed 0%,#080d19b8 23%,transparent 43%,transparent 65%,#080d19d9 100%)}
+ .title{position:absolute;left:3%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;text-align:center}.title strong{font-size:clamp(24px,6vw,48px);line-height:1.15;font-weight:900;letter-spacing:.08em;text-shadow:0 2px 5px #000,0 0 10px #b88d38}.title>span{font-size:clamp(8px,1.6vw,14px);margin-top:8px;white-space:nowrap}
+ .action{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:7px}.cta{display:block;padding:10px 17px;background:linear-gradient(#fff8df,#eddaa5);border:2px solid #b68a3e;outline:1px solid #fff1bf;outline-offset:2px;color:#172039;font-weight:800;font-size:clamp(11px,2vw,20px);line-height:1.2;white-space:nowrap;clip-path:polygon(5% 0,95% 0,100% 50%,95% 100%,5% 100%,0 50%)}.platform{font-size:12px;letter-spacing:.1em;color:#ffedbe;text-shadow:0 1px 3px #000}
+ .genshin-banner.skyscraper{width:160px;height:600px;aspect-ratio:auto;border-radius:4px}.skyscraper .art{object-position:51% center}.skyscraper .shade{background:linear-gradient(180deg,#080d19e8 0%,#080d1966 22%,transparent 38%,transparent 60%,#080d1977 77%,#080d19ed 100%)}.skyscraper .title{left:0;right:0;top:26px;transform:none}.skyscraper .title strong{font-size:49px}.skyscraper .title>span{font-size:12px;margin-top:12px}.skyscraper .action{left:8px;right:8px;top:auto;bottom:26px;transform:none;gap:15px}.skyscraper .cta{font-size:17px;padding:12px 10px;width:100%;text-align:center;box-sizing:border-box}.skyscraper .platform{font-size:12px}
+ @media(max-width:500px){.genshin-banner:not(.skyscraper) .title>span{display:none}.genshin-banner:not(.skyscraper) .cta{padding:7px 10px}.genshin-banner:not(.skyscraper) .platform{font-size:9px}.genshin-banner:not(.skyscraper) .action{gap:4px}}
+</style>

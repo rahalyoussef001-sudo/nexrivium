@@ -1,4 +1,5 @@
 ---
+import { playLink } from '../lib/play-links';
 import { env } from 'cloudflare:workers';
 import { isGameAvailable, loadAfboosterOffers, normalizeCountry } from '../lib/offer-geo';
 
@@ -36,7 +37,7 @@ const defaultGames: GameItem[] = [
     platform: "Windows · Steam",
     rating: "4.9",
     starsCount: 5,
-    playUrl: "/go/nte?placement=trending_card",
+    playUrl: "/nte/play?placement=trending_card",
     reviewUrl: "/reviews/neverness-to-everness",
     offerId: "20227"
   },
@@ -48,12 +49,12 @@ const defaultGames: GameItem[] = [
     poster: "/assets/endfield_bg.webp",
     video: "https://web-static.hg-cdn.com/upload/video/20260710/b37e139e9494bd716410c7fa8a7f39ca.mp4",
     excerpt: "Manage complex production hubs and control real-time squad attacks across Talos-II in this sci-fi RPG expansion by Hypergryph.",
-    platform: "Windows PC",
+    platform: "Windows · GRYPHLINK",
     rating: "4.6",
     starsCount: 5,
-    playUrl: "/go/arknights-endfield?placement=trending_card",
+    playUrl: "/arknights-endfield/play?placement=trending_card",
     reviewUrl: "/reviews/arknights-endfield",
-    offerId: "20116"
+    offerId: "20331"
   },
   {
     id: "once-human",
@@ -62,10 +63,10 @@ const defaultGames: GameItem[] = [
     badge: "Live Season",
     poster: "/assets/once_human_bg.webp",
     excerpt: "Build bases, craft high-tier gear, and fight Stardust monsters in this post-apocalyptic cosmic open-world survival game by Starry Studio.",
-    platform: "Windows · Steam",
+    platform: "Windows · GRYPHLINK",
     rating: "4.7",
     starsCount: 5,
-    playUrl: "/go/once-human?placement=trending_card",
+    playUrl: "/once-human/play?placement=trending_card",
     reviewUrl: "/reviews/once-human",
     offerId: "20112"
   },
@@ -80,7 +81,7 @@ const defaultGames: GameItem[] = [
     platform: "Windows PC",
     rating: "4.9",
     starsCount: 5,
-    playUrl: "/go/where-winds-meet?placement=trending_card",
+    playUrl: "/where-winds-meet/play?placement=trending_card",
     reviewUrl: "/reviews/where-winds-meet",
     offerId: "20109"
   },
@@ -95,7 +96,7 @@ const defaultGames: GameItem[] = [
     platform: "Windows · Steam",
     rating: "4.9",
     starsCount: 5,
-    playUrl: "/go/war-thunder?placement=trending_card",
+    playUrl: "/war-thunder/play?placement=trending_card",
     offerId: "20259"
   },
   {
@@ -108,7 +109,7 @@ const defaultGames: GameItem[] = [
     platform: "Windows PC",
     rating: "4.8",
     starsCount: 5,
-    playUrl: "/go/world-of-tanks-heat?placement=trending_card",
+    playUrl: "/world-of-tanks-heat/play?placement=trending_card",
     offerId: "20260"
   },
   {
@@ -121,7 +122,7 @@ const defaultGames: GameItem[] = [
     platform: "Windows PC",
     rating: "4.6",
     starsCount: 4,
-    playUrl: "/go/raid-shadow-legends?placement=trending_card",
+    playUrl: "/raid-shadow-legends/play?placement=trending_card",
     reviewUrl: "/reviews/raid-shadow-legends",
     offerId: "20243"
   },
@@ -135,7 +136,7 @@ const defaultGames: GameItem[] = [
     platform: "Windows PC",
     rating: "4.8",
     starsCount: 5,
-    playUrl: "/go/enlisted?placement=trending_card",
+    playUrl: "/enlisted/play?placement=trending_card",
     offerId: "20258"
   }
 ];
@@ -148,9 +149,10 @@ const {
 const db = (env as any).DB as D1Database | undefined;
 const country = normalizeCountry(Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX');
 const offers = await loadAfboosterOffers(db);
+const normalizedGames = games.map((game) => ({ ...game, playUrl: playLink(game.playUrl, game.id) }));
 const visibleGames = /^[A-Z]{2}$/.test(country) && country !== 'XX'
-  ? games.filter((game) => isGameAvailable(offers, game.id, country))
-  : games;
+  ? normalizedGames.filter((game) => isGameAvailable(offers, game.id, country))
+  : normalizedGames;
 ---
 
 <section class="trending-games-section" id="trending-now" aria-label="Trending PC Games">
@@ -258,8 +260,8 @@ const visibleGames = /^[A-Z]{2}$/.test(country) && country !== 'XX'
               <a
                 href={game.playUrl}
                 class="btn-hud btn-hud-play"
-                target={game.playUrl.startsWith('/go/') || game.playUrl.startsWith('http') ? '_blank' : undefined}
-                rel={game.playUrl.startsWith('/go/') || game.playUrl.startsWith('http') ? 'noopener sponsored' : undefined}
+                target={/^\/[a-z0-9-]+\/play(?:[?#]|$)/.test(game.playUrl) || game.playUrl.startsWith('http') ? '_blank' : undefined}
+                rel={/^\/[a-z0-9-]+\/play(?:[?#]|$)/.test(game.playUrl) || game.playUrl.startsWith('http') ? 'noopener sponsored' : undefined}
                 data-tracking-slug={game.id}
                 data-game-name={game.name}
                 data-placement="trending_card"

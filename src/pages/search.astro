@@ -24,7 +24,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
           <input type="search" name="q" value={q} placeholder="Search articles…" aria-label="Search articles" autofocus />
           <button class="btn btn-primary" type="submit">Search</button>
         </form>
-        {q && <p class="h-desc" style="margin-top:12px">{results.length} result{results.length === 1 ? '' : 's'} for “{q}”.</p>}
+        {q && <p class="h-desc" data-search-result-count={results.length} style="margin-top:12px">{results.length} result{results.length === 1 ? '' : 's'} for “{q}”.</p>}
       </div>
 
       <div class="listing-layout">
@@ -43,7 +43,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
             <div class="section-head" style="margin-bottom:14px"><h2 style="font-size:var(--fs-lg)">Trending</h2></div>
             <div class="trending">
               {trend.map((a: any, i: number) => (
-                <a class="tr-item" href={`/${a.catSlug}/${a.slug}`} style={`color:inherit;${i === trend.length - 1 ? 'border:none' : ''}`}>
+                <a class="tr-item" href={a.url || `/${a.catSlug}/${a.slug}`} style={`color:inherit;${i === trend.length - 1 ? 'border:none' : ''}`}>
                   <span class="rank">{i + 1}</span><div><h4>{a.title}</h4><div class="t-meta">{a.catName.toUpperCase()}</div></div>
                 </a>
               ))}

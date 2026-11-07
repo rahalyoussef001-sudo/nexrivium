@@ -1,0 +1,49 @@
+---
+import {env} from 'cloudflare:workers';
+import {loadAfboosterOffers,selectOffer} from '../lib/offer-geo';
+import {discoveryManifest,gamePlayTarget} from '../lib/discovery-games';
+const offers=await loadAfboosterOffers((env as any).DB);
+const country=Astro.request.headers.get('cf-ipcountry')||(Astro.request as any).cf?.country||'XX';
+const videos=[
+ {slug:'neverness-to-everness',video:'https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4',poster:'/assets/nte_bg.webp',genre:'OPEN WORLD ARPG',text:'An action RPG in a supernatural city. Discover the game on video and prepare for your first PC launch.'},
+ {slug:'once-human',video:'https://oh.fp.ps.easebar.com/file/6a4f4b0ef630f5f355c45829fJXzCWHE03',poster:'/assets/once_human_bg.webp',genre:'SURVIVAL SANDBOX',text:'Explore a survival world, prepare your equipment and choose your group’s server.'},
+ {slug:'where-winds-meet',video:'https://yysls-build-na.fp.ps.easebar.com/file/68f9e743aa64b1cb56a24497Kikt7VqB03',poster:'/assets/where_winds_meet_bg.webp',genre:'WUXIA ACTION RPG',text:'Discover this wuxia action RPG on video and find out how to play on PC.'}
+].map(s=>{const game=discoveryManifest.find(g=>g.slug===s.slug)!;const offer=selectOffer(offers,s.slug,country);return {...s,game,play:gamePlayTarget(game,offer,'hero_spotlight')};});
+---
+<h1 class="v3-sr-only">Nexrivium — PC games, guides and news</h1>
+<section class="home-hero" aria-label="Featured games" aria-roledescription="carousel" data-v3-hero>
+  {videos.map((s,i)=><div class="v3-hero-slide" hidden={i!==0} data-hero-slide>
+    <img class="v3-hero-poster" src={s.poster} alt="" fetchpriority={i===0?'high':'auto'} loading={i===0?'eager':'lazy'} width="1920" height="1080" />
+    <video class="v3-hero-video" autoplay={i===0} muted loop playsinline preload={i===0?'auto':'none'} poster={s.poster} data-video-src={s.video} src={i===0?s.video:undefined}></video>
+    <div class="hero-copy"><span class="eyebrow">{s.genre} · WINDOWS PC</span><h2 class="v3-hero-title">{s.game.name}</h2><p>{s.text}</p>
+      <div class="hero-actions">
+        <a class="game-button" href={s.play.href} data-tracking-slug={s.play.trackingSlug} data-offer-id={s.play.offerId} data-game-name={s.game.name} data-placement="hero_spotlight" rel={s.play.rel} target="_blank">PLAY FREE</a>
+        <a class="pill" href={s.game.articleUrl||`/search?q=${encodeURIComponent(s.game.name)}`}>Explore the game →</a>
+      </div>
+    </div>
+  </div>)}
+  <div class="hero-controls"><button class="pill" type="button" data-hero-pause aria-pressed="false" aria-label="Pause carousel">Ⅱ</button></div>
+  <div class="v3-hero-dots">{videos.map((s,i)=><button type="button" data-hero-dot aria-label={s.game.name} aria-pressed={i===0}></button>)}</div>
+</section>
+<script>
+ const hero=document.querySelector<HTMLElement>('[data-v3-hero]');
+ if(hero){
+  const slides=[...hero.querySelectorAll<HTMLElement>('[data-hero-slide]')];
+  const dots=[...hero.querySelectorAll<HTMLButtonElement>('[data-hero-dot]')];
+  const pause=hero.querySelector<HTMLButtonElement>('[data-hero-pause]')!;
+  let index=0,paused=false;
+  function show(next:number){
+   index=next;
+   slides.forEach((s,i)=>{s.hidden=i!==index;const v=s.querySelector('video')!;if(i===index){if(!v.getAttribute('src'))v.src=v.dataset.videoSrc!;v.muted=true;void v.play().catch(()=>{});}else v.pause();});
+   dots.forEach((d,i)=>d.setAttribute('aria-pressed',String(i===index)));
+  }
+  dots.forEach((d,i)=>d.addEventListener('click',()=>show(i)));
+  pause.addEventListener('click',()=>{paused=!paused;pause.setAttribute('aria-pressed',String(paused));pause.setAttribute('aria-label',paused?'Reprendre le carrousel':'Pause carousel');pause.textContent=paused?'▶':'Ⅱ';const v=slides[index].querySelector('video')!;if(paused)v.pause();else void v.play().catch(()=>{});});
+  // Start automatic rotation after the reader's first interaction so later
+  // slides do not replace the initial largest content during page loading.
+  let rotationStarted=false;
+  const startRotation=()=>{if(rotationStarted)return;rotationStarted=true;setInterval(()=>{if(!paused&&!document.hidden&&!hero.matches(':focus-within'))show((index+1)%slides.length);},7000);};
+  for(const event of ['pointerdown','keydown','scroll'])window.addEventListener(event,startRotation,{once:true,passive:true});
+  document.addEventListener('visibilitychange',()=>{const v=slides[index].querySelector('video')!;if(document.hidden)v.pause();else if(!paused)void v.play().catch(()=>{});});
+ }
+</script>

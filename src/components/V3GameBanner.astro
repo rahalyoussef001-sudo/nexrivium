@@ -1,0 +1,40 @@
+---
+import {env} from 'cloudflare:workers';
+import {canonicalOfferSlug, loadAfboosterOffers, selectOffer, offerPlatform} from '../lib/offer-geo';
+import {discoveryManifest,gamePlayTarget} from '../lib/discovery-games';
+import {gameCreative,homepagePromotionGame} from '../lib/game-creatives';
+interface Props { gameSlug?: string; placement?: string; vertical?: boolean; pageSlug?: string; home?: boolean }
+const {gameSlug = '', placement='leaderboard', vertical=false, pageSlug='', home=false}=Astro.props;
+const slug=canonicalOfferSlug(home?homepagePromotionGame:gameSlug);
+const game=discoveryManifest.find(g=>g.slug===slug);
+const creative=gameCreative(slug,vertical?'vertical':'horizontal');
+const offers=await loadAfboosterOffers((env as any).DB);
+const country=Astro.request.headers.get('cf-ipcountry')||(Astro.request as any).cf?.country||'XX';
+const offer=selectOffer(offers,slug,country);
+const id=offer?String(offer.offerId||offer.id):'';
+const language=Astro.url.pathname.split('/')[1];
+const adLabels:Record<string,string>={fr:'Publicité',de:'Werbung',it:'Pubblicità',pl:'Reklama',ja:'広告',ko:'광고','zh-tw':'廣告'};
+const adLabel=adLabels[language]||(home?'Publicité':'Advertisement');
+const play=game?gamePlayTarget(game,offer,`banner_${placement}`):undefined;
+const href=offer?`/${slug}/play?${new URLSearchParams({offer:id,placement:`banner_${placement}`,ref_page:pageSlug||Astro.url.pathname})}`:play?.href;
+---
+{game && play && <aside class:list={['v3-banner-slot', {'home-ad':home}]} dir="ltr" aria-label={adLabel} data-banner-placement={placement}>
+  <small>{adLabel}</small>
+  <a href={href} class:list={['v3-creative',vertical?'v3-creative--vertical':'v3-creative--horizontal',{'v3-creative--artwork':!!creative}]} data-creative-game={slug} data-format={vertical?'160x600':'728x146'} data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={game.name} data-placement={`banner_${placement}`} target="_blank" rel={play.rel} aria-label={`PLAY FREE — ${game.name}`}>
+    {creative || game.image ? <img class="v3-creative-art" src={creative || game.image} alt={game.name} width={creative?(vertical?600:1456):728} height={creative?(vertical?1800:485):410} loading="lazy" /> : <span class="game-art-placeholder">{game.name}</span>}
+    {!creative && <span class="v3-creative-copy" lang="en"><strong>{game.name}</strong><span>{offerPlatform(id)==='windows_mac'?'Windows & Mac':'Windows PC'} · Free-to-play</span></span>}
+    <span class="game-button">PLAY FREE</span>
+  </a>
+</aside>}
+<style is:inline>
+ .v3-site .v3-creative--artwork{position:relative;display:block!important;overflow:hidden;background:#003b43}
+ .v3-site .v3-creative--artwork::before,.v3-site .v3-creative--artwork::after{display:none!important}
+ .v3-site .v3-creative--artwork .v3-creative-art{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover;opacity:1!important;filter:none!important;transform:none!important}
+ .v3-site .v3-creative--artwork.v3-creative--horizontal{aspect-ratio:3/1!important;height:auto!important;min-height:0!important}
+ .v3-site .v3-creative--artwork.v3-creative--vertical{aspect-ratio:1/3!important;height:auto!important;min-height:0!important}
+ .v3-site .v3-creative--artwork .game-button{position:absolute!important;top:auto!important;margin:0!important;transform:none!important;z-index:2;box-shadow:0 4px 24px #002c43a0}
+ .v3-site .v3-creative--artwork.v3-creative--horizontal .game-button{left:7%;bottom:14%;right:auto;font-size:clamp(11px,1.8vw,18px)!important;min-width:0!important;padding:10px 24px!important}
+ .v3-site .v3-creative--artwork.v3-creative--vertical .game-button{left:10%;right:10%;bottom:6%;width:80%!important;min-width:0!important;padding:12px 6px!important}
+ @media(max-width:480px){.v3-site .v3-creative--artwork.v3-creative--horizontal .game-button{padding:7px 12px!important;bottom:10%}}
+</style>
+

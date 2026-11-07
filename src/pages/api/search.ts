@@ -30,7 +30,7 @@ export const GET: APIRoute = async ({ request }) => {
       catName: r.catName,
       reading_time: r.reading_time || 5,
       rating: r.rating || null,
-      url: `/${r.catSlug}/${r.slug}`
+      url: r.url || `/${r.catSlug}/${r.slug}`
     }));
 
     return new Response(JSON.stringify({ results }), {

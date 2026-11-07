@@ -1,0 +1,38 @@
+---
+import { env } from 'cloudflare:workers';
+import { loadAfboosterOffers } from '../lib/offer-geo';
+import { catalogGames } from '../lib/discovery-games';
+const offers = await loadAfboosterOffers((env as any).DB);
+const country = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX';
+const games = catalogGames(offers, country);
+const first = games[0];
+---
+{first && <section class="home-section" aria-labelledby="trending-title">
+  <div class="home-section-head"><h2 id="trending-title">Discover games</h2><span>{games.length} PC games</span></div>
+  <div class="coverflow-carousel-wrap" id="trending-coverflow" role="region" aria-roledescription="carousel" aria-label="Discover games">
+    <div class="coverflow-stage" tabindex="0" aria-label="Choose a game with the arrow keys">
+      <div class="coverflow-track">
+        {games.map((game, index) => <div class="coverflow-card" data-index={index} data-game={game.slug} data-title={game.name} data-genre={game.category} data-href={game.articleUrl || `/search?q=${encodeURIComponent(game.name)}`} data-play={game.play.href} data-offer={game.play.offerId}>
+          <div class="coverflow-card-inner">
+            {game.image ? <img src={game.image} alt={game.name} loading={index < 3 ? 'eager' : 'lazy'} width="600" height="800" /> : <div class="game-art-placeholder"><span>{game.name}</span></div>}
+            <div class="coverflow-card-overlay"></div><span class="coverflow-badge">{game.name}</span>
+          </div>
+        </div>)}
+      </div>
+    </div>
+    <div class="coverflow-nav-bar">
+      <button type="button" class="coverflow-arrow prev" id="cf-prev" aria-label="Previous game">‹</button>
+      <div class="coverflow-caption" id="cf-caption">
+        <span class="coverflow-caption-genre" id="cf-genre" lang="en">{first.category}</span>
+        <h3 class="coverflow-caption-title" id="cf-title">{first.name}</h3>
+        <div class="coverflow-caption-actions">
+          <a href={first.articleUrl || `/search?q=${encodeURIComponent(first.name)}`} class="game-btn primary" id="cf-action-guide"><span>Explore the game</span><span aria-hidden="true">→</span></a>
+          <a href={first.play.href} class="game-btn primary" id="cf-action-play" data-offer-id={first.play.offerId} data-tracking-slug={first.play.trackingSlug} data-game-name={first.name} data-placement="discovery_carousel" rel={first.play.rel} target="_blank"><span>PLAY FREE</span></a>
+        </div>
+      </div>
+      <button type="button" class="coverflow-arrow next" id="cf-next" aria-label="Next game">›</button>
+    </div>
+    <div class="discovery-controls"><button id="cf-pause" type="button" aria-pressed="false" aria-label="Pause carousel">Pause</button></div>
+  </div>
+</section>}
+<script>import '../scripts/discovery-carousel.js';</script>
