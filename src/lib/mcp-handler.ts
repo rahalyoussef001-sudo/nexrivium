@@ -2,7 +2,8 @@
 import { constantTimeEqual, encodeStoredApiKey } from './server/security';
 import { marked } from 'marked';
 import { sanitizeEditorialHtml } from './util';
-import { normalizeAfboosterTrackingUrl } from './offer-geo';
+import { normalizeAfboosterTrackingUrl, preserveOwnerTrafficApprovals } from './offer-geo';
+import { editorialRoute } from './editorial-route';
 
 export interface Env {
   DB: D1Database;
@@ -145,6 +146,10 @@ export const MCP_TOOLS = [
         tier: { type: 'string', description: 'Rang de tier list (S, A, B, C)' },
         verdict: { type: 'string', description: 'Verdict éditorial' },
         draft: { type: 'boolean', description: 'Si vrai, enregistré comme brouillon non public' }
+        ,language: { type: 'string', description: 'Langue BCP47 ; avec route_path, crée une version localisée D1' }
+        ,route_path: { type: 'string', description: 'URL locale /langue/catégorie/slug ; doit correspondre au contenu' }
+        ,translation_group: { type: 'string', description: 'Identifiant commun des versions traduites' }
+        ,offer_id: { type: 'string', description: 'Identifiant exact de l’offre associée' }
       },
       required: ['title', 'slug', 'category_slug', 'body_md']
     }
@@ -342,6 +347,36 @@ export const MCP_TOOLS = [
         limit: { type: 'number', minimum: 1, maximum: 500, default: 50 }
       }
     }
+  },
+  {
+    name: 'get_afbooster_conversions',
+    description: 'Lire les conversions enregistrées chez AFBooster avec filtres de date, offre, statut, pays.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        date_preset: { type: 'string', enum: ['today', 'yesterday', 'last_7_days', 'last_30_days', 'this_month', 'last_month', 'all_time'] },
+        date_from: { type: 'string', description: 'Date de début YYYY-MM-DD' },
+        date_to: { type: 'string', description: 'Date de fin YYYY-MM-DD' },
+        offer_id: { type: 'number', description: 'Identifiant de l’offre AFBooster' },
+        status: { type: 'string', enum: ['approved', 'pending', 'rejected'] },
+        country: { type: 'string', description: 'Code pays ISO' },
+        limit: { type: 'number', minimum: 1, maximum: 500, default: 50 }
+      }
+    }
+  },
+  {
+    name: 'get_afbooster_stats',
+    description: 'Consulter les statistiques agrégées AFBooster (clics, conversions, gains/earnings, CR, EPC).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        date_preset: { type: 'string', enum: ['today', 'yesterday', 'last_7_days', 'last_30_days', 'this_month', 'last_month', 'all_time'] },
+        date_from: { type: 'string', description: 'Date de début YYYY-MM-DD' },
+        date_to: { type: 'string', description: 'Date de fin YYYY-MM-DD' },
+        offer_id: { type: 'number', description: 'Identifiant de l’offre AFBooster' },
+        group_by: { type: 'string', enum: ['day', 'offer', 'country'] }
+      }
+    }
   }
 ];
 
@@ -429,7 +464,7 @@ export async function executeMcpTool(
       const includeDrafts = Boolean(args.includeDrafts);
 
       let sql = `
-        SELECT a.id, a.slug, a.title, a.dek, a.reading_time, a.published_at, a.rating, a.tier, a.draft, a.views,
+        SELECT a.id, a.slug, a.route_path, a.language, a.translation_group, a.offer_id, a.title, a.dek, a.reading_time, a.published_at, a.rating, a.tier, a.draft, a.views,
                c.slug AS catSlug, c.name AS catName, au.name AS authorName
         FROM articles a
         JOIN categories c ON c.id = a.category_id
@@ -455,6 +490,9 @@ export async function executeMcpTool(
 
     case 'create_article': {
       const { title, slug, category_slug, dek, body_md, cover, cover_alt, game_slug, author_id, rating, tier, verdict, draft } = args;
+      const language=String(args.language||'en').toLowerCase();
+      const route=args.route_path ? editorialRoute(language,String(category_slug),String(slug),String(args.route_path)) : null;
+      const storedSlug=route?`${slug}--${language}`:slug;
 
       const catRow = await db.prepare('SELECT id FROM categories WHERE slug = ?').bind(category_slug).first();
       if (!catRow) throw new Error(`Catégorie invalide: "${category_slug}"`);
@@ -474,12 +512,12 @@ export async function executeMcpTool(
       const res = await db.prepare(`
         INSERT INTO articles (
           title, slug, category_id, dek, body_md, body_html, cover, cover_alt, game_id, author_id,
-          reading_time, rating, tier, verdict, draft, published_at, updated_at
-        ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?16)
+          reading_time, rating, tier, verdict, draft, published_at, updated_at, language, route_path, translation_group, offer_id, article_template
+        ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?16, ?17, ?18, ?19, ?20, ?21)
       `).bind(
-        title, slug, categoryId, dek || null, body_md, bodyHtml, cover || null, cover_alt || null,
+        title, storedSlug, categoryId, dek || null, body_md, bodyHtml, cover || null, cover_alt || null,
         gameId, author_id || 1, readingTime, rating || null, tier || null, verdict || null,
-        draft ? 1 : 0, now
+        draft ? 1 : 0, now, language, route, args.translation_group || null, args.offer_id || null, route?'campaign':'article'
       ).run();
 
       return {
@@ -691,7 +729,13 @@ export async function executeMcpTool(
         const parsed = JSON.parse(data.result.content[0].text);
         rawOffers = parsed.data?.offers || parsed.offers || [];
       }
-      const formatted = rawOffers.map((o: any) => ({
+      const previousRow = await db.prepare("SELECT value FROM site_settings WHERE key = 'afbooster_gaming_offers'").first<{ value: string }>();
+      let previousOffers: any[] = [];
+      try {
+        const previousCatalog = previousRow?.value ? JSON.parse(previousRow.value) : null;
+        if (Array.isArray(previousCatalog?.offers)) previousOffers = previousCatalog.offers;
+      } catch { /* A malformed cache must not prevent a catalog refresh. */ }
+      const formatted = preserveOwnerTrafficApprovals(rawOffers.map((o: any) => ({
         id: o.id,
         offerId: String(o.id),
         name: o.name,
@@ -713,7 +757,7 @@ export async function executeMcpTool(
         dailyCap: o.daily_cap || 0,
         assignedAt: o.assigned_at || '',
         trafficConflict: (o.allowed_traffic || []).some((item: string) => (o.restricted_traffic || []).map((v: string) => v.toLowerCase()).includes(String(item).toLowerCase()))
-      }));
+      })), previousOffers);
       const now = new Date().toISOString();
       await db.prepare(`
         INSERT INTO site_settings (key, value, updated_at)
@@ -766,6 +810,54 @@ export async function executeMcpTool(
       if (payload?.error) throw new Error(payload.error.message || 'AFBooster MCP get_clicks failed');
       const text = payload?.result?.content?.find((item: any) => item.type === 'text')?.text;
       if (!text) return { clicks: [], raw: payload?.result || null };
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { raw: text };
+      }
+    }
+
+    case 'get_afbooster_conversions': {
+      const token = env.AFBOOSTER_TOKEN;
+      if (!token) throw new Error('AFBOOSTER_TOKEN secret is not configured on Cloudflare Workers');
+      const allowedKeys = ['date_preset', 'date_from', 'date_to', 'offer_id', 'status', 'country', 'limit'];
+      const forwardedArgs = Object.fromEntries(
+        Object.entries(args || {}).filter(([key, value]) => allowedKeys.includes(key) && value !== undefined && value !== null && value !== '')
+      );
+      const response = await fetch('https://api.afbooster.com/mcp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ jsonrpc: '2.0', id: crypto.randomUUID(), method: 'tools/call', params: { name: 'get_conversions', arguments: forwardedArgs } })
+      });
+      if (!response.ok) throw new Error(`AFBooster MCP returned HTTP ${response.status}`);
+      const payload: any = await response.json();
+      if (payload?.error) throw new Error(payload.error.message || 'AFBooster MCP get_conversions failed');
+      const text = payload?.result?.content?.find((item: any) => item.type === 'text')?.text;
+      if (!text) return { conversions: [], raw: payload?.result || null };
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { raw: text };
+      }
+    }
+
+    case 'get_afbooster_stats': {
+      const token = env.AFBOOSTER_TOKEN;
+      if (!token) throw new Error('AFBOOSTER_TOKEN secret is not configured on Cloudflare Workers');
+      const allowedKeys = ['date_preset', 'date_from', 'date_to', 'offer_id', 'group_by'];
+      const forwardedArgs = Object.fromEntries(
+        Object.entries(args || {}).filter(([key, value]) => allowedKeys.includes(key) && value !== undefined && value !== null && value !== '')
+      );
+      const response = await fetch('https://api.afbooster.com/mcp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ jsonrpc: '2.0', id: crypto.randomUUID(), method: 'tools/call', params: { name: 'get_stats', arguments: forwardedArgs } })
+      });
+      if (!response.ok) throw new Error(`AFBooster MCP returned HTTP ${response.status}`);
+      const payload: any = await response.json();
+      if (payload?.error) throw new Error(payload.error.message || 'AFBooster MCP get_stats failed');
+      const text = payload?.result?.content?.find((item: any) => item.type === 'text')?.text;
+      if (!text) return { stats: [], raw: payload?.result || null };
       try {
         return JSON.parse(text);
       } catch {

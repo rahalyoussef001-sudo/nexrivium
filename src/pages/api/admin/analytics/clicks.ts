@@ -30,6 +30,22 @@ export const OPTIONS: APIRoute = async ({ request }) => {
   return new Response(null, { status: 204, headers: getCorsHeaders(request) });
 };
 
+// Exclude declared crawlers and marked diagnostics, including historical rows.
+// This is a conservative filter, not proof that every remaining request is human.
+const clickFilter = (alias = '') => {
+  const prefix = alias ? `${alias}.` : '';
+  return `COALESCE(${prefix}is_bot, 0) = 0
+    AND lower(COALESCE(${prefix}user_agent, '')) NOT GLOB '*bot*'
+    AND lower(COALESCE(${prefix}user_agent, '')) NOT GLOB '*spider*'
+    AND lower(COALESCE(${prefix}user_agent, '')) NOT GLOB '*crawler*'
+    AND lower(COALESCE(${prefix}user_agent, '')) NOT GLOB '*scanner*'
+    AND lower(COALESCE(${prefix}user_agent, '')) NOT GLOB '*meta-externalagent*'
+    AND lower(COALESCE(${prefix}user_agent, '')) NOT GLOB '*meta-externalfetcher*'
+    AND lower(COALESCE(${prefix}user_agent, '')) NOT GLOB '*googleother*'
+    AND lower(COALESCE(${prefix}user_agent, '')) NOT GLOB '*tracking-diagnostic*'
+    AND COALESCE(${prefix}placement, '') NOT LIKE 'tracking_diagnostic_%'`;
+};
+
 export const GET: APIRoute = async ({ request }) => {
   const corsHeaders = getCorsHeaders(request);
 
@@ -51,29 +67,35 @@ export const GET: APIRoute = async ({ request }) => {
   try {
     const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
-    // 1. Total clicks
+    // 1. Total clicks (humains vs bots)
     const totalClicksRow = await db
-      .prepare('SELECT COUNT(*) as count FROM click_logs')
+      .prepare(`SELECT COUNT(*) as count FROM click_logs WHERE ${clickFilter()}`)
       .first<{ count: number }>();
     const totalClicks = totalClicksRow?.count || 0;
 
+    const totalBotsRow = await db
+      .prepare("SELECT COUNT(*) as count FROM click_logs WHERE is_bot = 1")
+      .first<{ count: number }>();
+    const totalBots = totalBotsRow?.count || 0;
+    const totalRawClicks = totalClicks + totalBots;
+
     // 2. Clicks last 24h
     const clicks24hRow = await db
-      .prepare('SELECT COUNT(*) as count FROM click_logs WHERE created_at >= ?')
+      .prepare(`SELECT COUNT(*) as count FROM click_logs WHERE created_at >= ? AND ${clickFilter()}`)
       .bind(oneDayAgo)
       .first<{ count: number }>();
     const clicks24h = clicks24hRow?.count || 0;
 
-    // 3. Total conversions & revenue
+    // 3. Total conversions & revenue (strictly Nexrivium source: click_id LIKE 'nx_%')
     const conversionsAggRow = await db
-      .prepare("SELECT COUNT(*) as total_conv, SUM(CAST(payout AS REAL)) as total_rev FROM conversions WHERE status = 'approved'")
+      .prepare("SELECT COUNT(*) as total_conv, SUM(CAST(payout AS REAL)) as total_rev FROM conversions WHERE status IN ('approved', 'approve') AND click_id LIKE 'nx_%'")
       .first<{ total_conv: number; total_rev: number }>();
     const totalConversions = conversionsAggRow?.total_conv || 0;
     const totalRevenue = conversionsAggRow?.total_rev || 0;
 
-    // 4. Conversions last 24h
+    // 4. Conversions last 24h (strictly Nexrivium source)
     const conv24hRow = await db
-      .prepare("SELECT COUNT(*) as conv_24h, SUM(CAST(payout AS REAL)) as rev_24h FROM conversions WHERE status = 'approved' AND created_at >= ?")
+      .prepare("SELECT COUNT(*) as conv_24h, SUM(CAST(payout AS REAL)) as rev_24h FROM conversions WHERE status IN ('approved', 'approve') AND click_id LIKE 'nx_%' AND created_at >= ?")
       .bind(oneDayAgo)
       .first<{ conv_24h: number; rev_24h: number }>();
     const conversions24h = conv24hRow?.conv_24h || 0;
@@ -85,32 +107,75 @@ export const GET: APIRoute = async ({ request }) => {
     // 6. Recent Clicks (latest 50)
     const recentClicksRes = await db
       .prepare(`
-        SELECT click_id, link_slug, source_page, placement, country, converted, created_at
+        SELECT click_id, link_slug, source_page, placement, country, converted, COALESCE(is_bot, 0) as is_bot, created_at
         FROM click_logs
+        WHERE ${clickFilter()}
         ORDER BY id DESC
         LIMIT 50
       `)
       .all();
     const recentClicks = recentClicksRes.results || [];
 
-    // 7. Recent Conversions (latest 50)
+    // 7. Recent Conversions (latest 50, sorted by date descending, strictly Nexrivium source)
     const recentConversionsRes = await db
       .prepare(`
-        SELECT id, click_id, offer_id, transaction_id, payout, currency, status, country, created_at
+        SELECT id, click_id, offer_id, transaction_id, payout, currency, status, country, raw_payload, created_at
         FROM conversions
-        ORDER BY id DESC
+        WHERE click_id LIKE 'nx_%'
+        ORDER BY created_at DESC, id DESC
         LIMIT 50
       `)
       .all();
-    const recentConversions = recentConversionsRes.results || [];
+    const KNOWN_OFFERS: Record<string, string> = {
+      '20246': 'Neverness to Everness (Steam Edition)',
+      '20227': 'Neverness to Everness (Official Client)',
+      '20333': 'Arknights: Endfield (Steam)',
+      '20331': 'Arknights: Endfield (Windows)',
+      '20330': 'Raid: Shadow Legends (CPI)',
+      '20109': 'Where Winds Meet',
+      '20256': 'Ragnarok Online: World Journey',
+      '20244': 'Raid: Shadow Legends',
+      '20110': 'Project Entropy',
+      '20237': 'Star Trek Fleet Command',
+      '20235': 'Rise of Kingdoms',
+      '20112': 'Once Human',
+      '20116': 'Tiles Survive',
+      '20259': 'War Thunder',
+      '20260': 'World of Tanks HEAT',
+      'nte': 'Neverness to Everness'
+    };
+
+    const recentConversions = (recentConversionsRes.results || []).map((c: any) => {
+      let offerName = KNOWN_OFFERS[String(c.offer_id)] || c.offer_id;
+      if (c.raw_payload) {
+        try {
+          const payload = typeof c.raw_payload === 'string' ? JSON.parse(c.raw_payload) : c.raw_payload;
+          if (payload?.offer_name && isNaN(Number(payload.offer_name))) {
+            offerName = payload.offer_name;
+          }
+        } catch {}
+      }
+      return {
+        id: c.id,
+        click_id: c.click_id,
+        offer_id: c.offer_id,
+        offer_name: offerName,
+        transaction_id: c.transaction_id,
+        payout: c.payout,
+        currency: c.currency,
+        status: c.status,
+        country: c.country,
+        created_at: c.created_at,
+      };
+    });
 
     const statusBreakdownRes = await db
-      .prepare('SELECT status, COUNT(*) as count FROM conversions GROUP BY status')
+      .prepare("SELECT status, COUNT(*) as count FROM conversions WHERE click_id LIKE 'nx_%' GROUP BY status")
       .all();
     const conversionStatusBreakdown = statusBreakdownRes.results || [];
 
     const revenueByCurrencyRes = await db
-      .prepare("SELECT currency, COUNT(*) as conversions, SUM(CAST(payout AS REAL)) as revenue FROM conversions WHERE status = 'approved' GROUP BY currency ORDER BY revenue DESC")
+      .prepare("SELECT currency, COUNT(*) as conversions, SUM(CAST(payout AS REAL)) as revenue FROM conversions WHERE status IN ('approved', 'approve') AND click_id LIKE 'nx_%' GROUP BY currency ORDER BY revenue DESC")
       .all();
     const revenueByCurrency = revenueByCurrencyRes.results || [];
 
@@ -125,8 +190,9 @@ export const GET: APIRoute = async ({ request }) => {
         FROM click_logs c
         LEFT JOIN (
           SELECT click_id, SUM(CAST(payout AS REAL)) AS revenue
-          FROM conversions WHERE status = 'approved' GROUP BY click_id
+          FROM conversions WHERE status IN ('approved', 'approve') AND click_id LIKE 'nx_%' GROUP BY click_id
         ) conv ON c.click_id = conv.click_id
+        WHERE ${clickFilter("c")}
         GROUP BY c.link_slug
         ORDER BY clicks DESC
         LIMIT 20
@@ -142,6 +208,7 @@ export const GET: APIRoute = async ({ request }) => {
           COUNT(id) as clicks,
           SUM(converted) as conversions
         FROM click_logs
+        WHERE ${clickFilter()}
         GROUP BY country
         ORDER BY clicks DESC
         LIMIT 15
@@ -153,6 +220,8 @@ export const GET: APIRoute = async ({ request }) => {
       success: true,
       stats: {
         totalClicks,
+        totalBots,
+        totalRawClicks,
         clicks24h,
         totalConversions,
         conversions24h,

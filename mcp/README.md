@@ -7,13 +7,12 @@ Nexrivium intègre un serveur MCP natif déployé directement sur **Cloudflare W
 ## 🌐 Endpoints Cloudflare Déployés
 
 - **Direct JSON-RPC 2.0 (Recommandé)** : `POST https://nexrivium.com/api/mcp`
-- **Server-Sent Events (SSE)** : `GET https://nexrivium.com/api/mcp/sse`
-- **SSE Message Dispatch** : `POST https://nexrivium.com/api/mcp/messages`
+- Les anciens endpoints SSE `/api/mcp/sse` et `/api/mcp/messages` renvoient HTTP 410. Utilisez JSON-RPC direct ou le bridge stdio ci-dessous ; le transport SSE incomplet a été retiré.
 
 ### Authentification
 Toutes les requêtes d'écriture et d'appel d'outils doivent inclure le token d'accès :
 - Header : `Authorization: Bearer <VOTRE_TOKEN_ADMIN_OU_CLE_MCP>` ou `X-MCP-Key: <VOTRE_TOKEN_ADMIN_OU_CLE_MCP>`
-- Ou paramètre URL : `?token=<VOTRE_TOKEN_ADMIN_OU_CLE_MCP>`
+- Les tokens dans l'URL ne sont pas acceptés. Utilisez les en-têtes.
 
 ---
 

@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- Admin State & Defaults ---
   const defaultOffers = [
     { id: 'neverness-to-everness', name: 'Neverness to Everness', category: 'rpg', platforms: 'Windows · Steam', rating: '★★★★★ 4.9', link: 'https://afb.nexrivium.com/5J0D/2J2B7/?source=nxrv', offerId: '20227', img: 'assets/nte_bg.png', video: 'https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4', excerpt: 'Explore anomaly disruptions and lead street-racing crews inside Hesperia City, a giant supernatural neon metropolis in Hotta\'s next epic.', reviewText: 'Neverness to Everness (NTE) is Hotta Studio\'s highly anticipated supernatural open-world urban Action RPG.', reviewLink: 'articles/neverness-to-everness.html', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'CA', 'ALL'] },
-    { id: 'arknights-endfield', name: 'Arknights: Endfield', category: 'rpg', platforms: 'Windows PC', rating: '★★★★☆ 4.6', link: 'https://afb.nexrivium.com/5J0D/2J1A6/?source=nxrv', offerId: '20116', img: 'assets/endfield_bg.png', video: 'https://web-static.hg-cdn.com/upload/video/20260710/b37e139e9494bd716410c7fa8a7f39ca.mp4', excerpt: 'Manage complex production hubs and control real-time squad attacks across Talos-II in this sci-fi RPG expansion by Hypergryph.', reviewText: 'Arknights: Endfield is a futuristic real-time action-strategy RPG.', reviewLink: 'articles/arknights-endfield.html', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'JP', 'KR', 'ALL'] },
+    { id: 'arknights-endfield', name: 'Arknights: Endfield', category: 'rpg', platforms: 'Windows PC', rating: '★★★★☆ 4.6', link: 'https://afb.nexrivium.com/5J0D/2J3C1/?source=nxrv', offerId: '20331', img: 'assets/endfield_bg.png', video: 'https://web-static.hg-cdn.com/upload/video/20260710/b37e139e9494bd716410c7fa8a7f39ca.mp4', excerpt: 'Manage complex production hubs and control real-time squad attacks across Talos-II in this sci-fi RPG expansion by Hypergryph.', reviewText: 'Arknights: Endfield is a futuristic real-time action-strategy RPG.', reviewLink: 'articles/arknights-endfield.html', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'JP', 'KR', 'ALL'] },
     { id: 'once-human', name: 'Once Human', category: 'survival', platforms: 'Windows · Steam', rating: '★★★★☆ 4.7', link: 'https://afb.nexrivium.com/5J0D/2J1A2/?source=nxrv', offerId: '20112', img: 'assets/once_human_bg.png', video: 'https://oh.fp.ps.easebar.com/file/6a4f4b0ef630f5f355c45829fJXzCWHE03', excerpt: 'Build bases, craft high-tier gear, and fight Stardust monsters in this post-apocalyptic open-world survival game by Starry Studio.', reviewText: 'Once Human is a multiplayer open-world survival game set in a strange, post-apocalyptic future.', reviewLink: 'articles/once-human.html', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'CA', 'AU', 'ALL'] },
     { id: 'where-winds-meet', name: 'Where Winds Meet', category: 'rpg', platforms: 'Windows PC', rating: '★★★★☆ 4.5', link: 'https://afb.nexrivium.com/5J0D/2J1J9/?source=nxrv', offerId: '20109', img: 'assets/where_winds_meet_bg.png', video: '', excerpt: 'Forge your destiny in a dynastic Chinese setting. Customize martial arts styles, practice medicine, or construct custom bridges.', reviewText: 'Where Winds Meet is an epic open-world action-adventure RPG.', reviewLink: 'articles/where-winds-meet.html', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'ALL'] },
     { id: 'war-thunder', name: 'War Thunder', category: 'strategy', platforms: 'Windows · Mac', rating: '★★★★★ 4.9', link: 'https://afb.nexrivium.com/5J0D/2J2E9/?source=nxrv', offerId: '20259', img: 'assets/war_thunder_bg.png', video: '', excerpt: 'Command combined-arms military aircraft, tanks, and naval warships in intense realistic historical battlefields.', reviewText: 'War Thunder is the premier combat vehicle simulator on PC.', reviewLink: 'articles/war-thunder.html', featured: true, geos: ['FR', 'US', 'DE', 'GB', 'CA', 'ALL'] },
@@ -91,6 +91,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (adminLayout) adminLayout.classList.remove('blurred');
         if (typeof window.loadDesignSettings === 'function') window.loadDesignSettings();
         if (typeof window.loadMcpKeys === 'function') window.loadMcpKeys();
+        if (typeof window.loadTrackingData === 'function') window.loadTrackingData();
+        if (typeof window.loadAnalyticsData === 'function') window.loadAnalyticsData();
       } else {
         sessionStorage.removeItem('nx_admin_logged_in');
         sessionStorage.removeItem('nx_admin_token');
@@ -138,6 +140,8 @@ document.addEventListener('DOMContentLoaded', () => {
           showToast('Console Unlocked Successfully');
           if (typeof window.loadDesignSettings === 'function') window.loadDesignSettings();
           if (typeof window.loadMcpKeys === 'function') window.loadMcpKeys();
+          if (typeof window.loadTrackingData === 'function') window.loadTrackingData();
+          if (typeof window.loadAnalyticsData === 'function') window.loadAnalyticsData();
         } else {
           if (errorMsg) errorMsg.textContent = data.error || 'Invalid administrator password!';
           if (passwordInput) {
@@ -213,36 +217,47 @@ document.addEventListener('DOMContentLoaded', () => {
     switchAdminTab(initialTab);
   }
 
-  // --- CONVERSION LOGS DISPLAY ---
+  // --- REAL-TIME AFBOOSTER CONVERSION LOGS DISPLAY ---
   const logList = document.getElementById('conversion-logs');
-  const mockLogs = [
-    { user: 'Guest_108', game: 'Neverness to Everness', revenue: '$5.50', time: '2 mins ago' },
-    { user: 'Alpha_440', game: 'Once Human', revenue: '$4.20', time: '12 mins ago' },
-    { user: 'WuxiaFan', game: 'Where Winds Meet', revenue: '$6.00', time: '40 mins ago' },
-    { user: 'GuildMaster', game: 'Raid: Shadow Legends', revenue: '$8.50', time: '1 hour ago' },
-    { user: 'ExplorerX', game: 'Arknights: Endfield', revenue: '$4.50', time: '3 hours ago' }
-  ];
 
-  function renderLogs() {
+  window.renderLiveConversionLogs = function(conversions) {
     if (!logList) return;
-    logList.innerHTML = '';
-    mockLogs.forEach(l => {
-      const item = document.createElement('div');
-      item.className = 'log-item';
-      item.innerHTML = `
-        <div class="log-info">
-          <h5>${l.game}</h5>
-          <p>User IP: ${l.user} · Synced</p>
-        </div>
-        <div class="log-meta">
-          <span class="log-price">${l.revenue}</span>
-          <span class="log-time">${l.time}</span>
+    if (!conversions || conversions.length === 0) {
+      logList.innerHTML = '<div style="padding:16px; text-align:center; color:var(--text-muted); font-size:12px;">No conversions logged yet. Click "Sync Network" above to refresh.</div>';
+      return;
+    }
+    logList.innerHTML = conversions.slice(0, 8).map(c => {
+      const dt = new Date(c.created_at);
+      const now = Date.now();
+      const diffMs = Math.max(0, now - dt.getTime());
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMins / 60);
+      const diffDays = Math.floor(diffHours / 24);
+      let timeStr = `${diffMins}m ago`;
+      if (diffDays > 0) timeStr = `${diffDays}d ago`;
+      else if (diffHours > 0) timeStr = `${diffHours}h ago`;
+      else if (diffMins <= 0) timeStr = 'Just now';
+
+      const game = c.offer_name || c.offer_id || 'Neverness to Everness';
+      const country = c.country || 'JP';
+      const payout = Number(c.payout || 0).toFixed(2);
+      const curr = c.currency || 'USD';
+      const tx = c.transaction_id || c.id;
+
+      return `
+        <div class="log-item">
+          <div class="log-info">
+            <h5>${escapeHtml(game)}</h5>
+            <p>Geo: <strong style="color:#fff;">${escapeHtml(country)}</strong> · Postback #${escapeHtml(String(tx))} · <span style="color:var(--accent-emerald);">AFBooster Verified</span></p>
+          </div>
+          <div class="log-meta">
+            <span class="log-price" style="color:var(--accent-emerald); font-weight:700;">+${payout} ${escapeHtml(curr)}</span>
+            <span class="log-time">${escapeHtml(timeStr)}</span>
+          </div>
         </div>
       `;
-      logList.appendChild(item);
-    });
-  }
-  renderLogs();
+    }).join('');
+  };
 
   // --- AFBOOSTER MCP REAL-TIME SYNC ENGINE ---
   const syncNetworkBtn = document.getElementById('sync-network-btn');
@@ -275,6 +290,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (offersAfbStatus) offersAfbStatus.textContent = 'AFBooster MCP Sync in progress...';
 
     try {
+      // 1. Sync Conversions to D1
+      let syncResult = null;
+      try {
+        const sRes = await fetch('/api/admin/afbooster/sync', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + getAdminToken()
+          }
+        });
+        if (sRes.ok) syncResult = await sRes.json();
+      } catch (e) {
+        console.warn('Conversions sync warning:', e);
+      }
+
+      // 2. Sync Gaming Offers
       const res = await fetch('/api/admin/afbooster/offers', {
         method: 'POST',
         headers: {
@@ -315,7 +346,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (offersAfbStatus) offersAfbStatus.textContent = 'AFBooster MCP Connected';
 
-        showToast(data.message || `${enriched.length} campaigns synchronized successfully.`);
+        if (typeof window.loadTrackingData === 'function') {
+          await window.loadTrackingData();
+        }
+        if (typeof window.loadAnalyticsData === 'function') {
+          await window.loadAnalyticsData();
+        }
+        const syncMsg = syncResult?.syncedCount !== undefined
+          ? `✓ Synced: ${syncResult.syncedCount} new conversions, ${enriched.length} campaigns active.`
+          : (data.message || `${enriched.length} campaigns synchronized successfully.`);
+        showToast(syncMsg);
       } else {
         showToast(data.error || 'Error synchronizing with AFBooster MCP');
       }
@@ -409,7 +449,7 @@ document.addEventListener('DOMContentLoaded', () => {
       offersTableBody.innerHTML = `
         <tr>
           <td colspan="9" style="text-align:center; padding:30px; color:var(--text-muted);">
-            No campaigns match the selected filters (GEO: ${selectedGeo}, Status: ${selectedStatus}).
+            No campaigns match the selected filters (GEO: ${escapeHtml(selectedGeo)}, Status: ${escapeHtml(selectedStatus)}).
           </td>
         </tr>
       `;
@@ -418,9 +458,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     filtered.forEach(o => {
       const tr = document.createElement('tr');
-      const imgStyle = o.img ? `background-image: url('${o.img}');` : `background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));`;
+      const imageUrl = nxAdminSecurity.safeUrl(o.img);
+      const imgStyle = imageUrl ? escapeHtml(`background-image: url(${JSON.stringify(imageUrl)});`) : 'background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));';
       const isPaused = o.status === 'paused';
-      const trackingUrl = o.trackingLink || o.link || 'https://afb.nexrivium.com/?source=nxrv';
+      const trackingUrl = escapeHtml(nxAdminSecurity.safeUrl(o.trackingLink || o.link || 'https://afb.nexrivium.com/?source=nxrv'));
 
       let payoutDisplay = o.payoutFormatted;
       if (!payoutDisplay) {
@@ -438,17 +479,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const maxGeosToShow = 4;
       const visibleGeos = geos.slice(0, maxGeosToShow);
       visibleGeos.forEach(g => {
-        geosHtml += `<span style="font-size:10.5px; background:rgba(0,240,255,0.1); border:1px solid rgba(0,240,255,0.25); color:var(--accent-cyan); padding:2px 5px; border-radius:4px; font-weight:700; margin-right:3px; display:inline-block; margin-bottom:2px;">${g}</span>`;
+        geosHtml += `<span style="font-size:10.5px; background:rgba(0,240,255,0.1); border:1px solid rgba(0,240,255,0.25); color:var(--accent-cyan); padding:2px 5px; border-radius:4px; font-weight:700; margin-right:3px; display:inline-block; margin-bottom:2px;">${escapeHtml(g)}</span>`;
       });
       if (geos.length > maxGeosToShow) {
-        geosHtml += `<span style="font-size:10px; color:var(--text-muted); cursor:help;" title="${geos.join(', ')}">+${geos.length - maxGeosToShow}</span>`;
+        geosHtml += `<span style="font-size:10px; color:var(--text-muted); cursor:help;" title="${escapeHtml(geos.join(', '))}">+${geos.length - maxGeosToShow}</span>`;
       }
 
       tr.innerHTML = `
         <td><div class="search-result-thumb" style="${imgStyle}"></div></td>
         <td>
-          <div style="font-weight:700; color:var(--text-main); font-size:13px;">${o.gameTitle || o.name}</div>
-          <small style="color:var(--text-muted); font-size:11px; display:block; max-width:220px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;" title="${o.name}">${o.name}</small>
+          <div style="font-weight:700; color:var(--text-main); font-size:13px;">${escapeHtml(o.gameTitle || o.name)}</div>
+          <small style="color:var(--text-muted); font-size:11px; display:block; max-width:220px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;" title="${escapeHtml(o.name)}">${escapeHtml(o.name)}</small>
         </td>
         <td>
           ${isPaused
@@ -457,11 +498,11 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         </td>
         <td>
-          <span class="game-badge badge-rpg" style="position:static; font-size:10px;">${(o.conversionFlow || 'CPP').toUpperCase()}</span>
+          <span class="game-badge badge-rpg" style="position:static; font-size:10px;">${escapeHtml((o.conversionFlow || 'CPP').toUpperCase())}</span>
         </td>
         <td style="max-width:180px;">${geosHtml}</td>
         <td>
-          <span style="font-weight:700; color:#00f0ff; font-size:13px; cursor:help;" title="${payoutTooltip}">${payoutDisplay}</span>
+          <span style="font-weight:700; color:#00f0ff; font-size:13px; cursor:help;" title="${escapeHtml(payoutTooltip)}">${escapeHtml(payoutDisplay)}</span>
         </td>
         <td>
           <div style="display:flex; align-items:center; gap:5px;">
@@ -470,11 +511,11 @@ document.addEventListener('DOMContentLoaded', () => {
             <a href="${trackingUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost action-btn-sm" title="Test Link" style="padding:4px 7px; font-size:11px;">🔗</a>
           </div>
         </td>
-        <td style="font-family:monospace; font-weight:600; font-size:12px; color:var(--text-muted);">#${o.offerId || o.id}</td>
+        <td style="font-family:monospace; font-weight:600; font-size:12px; color:var(--text-muted);">#${escapeHtml(o.offerId || o.id)}</td>
         <td>
           <div class="action-btn-group">
-            <button class="action-btn edit-offer-btn" data-id="${o.id}">Edit</button>
-            <button class="action-btn delete-offer-btn" data-id="${o.id}">Delete</button>
+            <button class="action-btn edit-offer-btn" data-id="${escapeHtml(o.id)}">Edit</button>
+            <button class="action-btn delete-offer-btn" data-id="${escapeHtml(o.id)}">Delete</button>
           </div>
         </td>
       `;
@@ -619,8 +660,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         listCheckboxes += `
           <label class="permission-checkbox-label">
-            <input type="checkbox" data-user="${userObj.username}" data-game-id="${game.id}" ${checked} ${disabled}>
-            ${game.name}
+            <input type="checkbox" data-user="${escapeHtml(userObj.username)}" data-game-id="${escapeHtml(game.id)}" ${checked} ${disabled}>
+            ${escapeHtml(game.name)}
           </label>
         `;
       });
@@ -628,10 +669,10 @@ document.addEventListener('DOMContentLoaded', () => {
       card.innerHTML = `
         <div class="reviewer-header">
           <div>
-            <span class="reviewer-name">${userObj.username}</span>
-            <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Role: ${userObj.role}</p>
+            <span class="reviewer-name">${escapeHtml(userObj.username)}</span>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Role: ${escapeHtml(userObj.role)}</p>
           </div>
-          <span class="reviewer-role">${userObj.role}</span>
+          <span class="reviewer-role">${escapeHtml(userObj.role)}</span>
         </div>
         <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px; font-weight:600;">Campaign Access Permissions:</p>
         <div class="permissions-checkbox-list">
@@ -850,56 +891,56 @@ document.addEventListener('DOMContentLoaded', () => {
 
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid #1c2333; padding-bottom:8px;">
-          <h4 style="color:var(--accent-cyan); font-family:monospace; margin:0; font-size:14px;">[SLIDE 0${idx + 1}] ${slide.title.replace(/<[^>]*>/g, '')}</h4>
-          <span style="font-size:11px; background:#03a9f41a; color:var(--accent-cyan); padding:3px 8px; border-radius:2px; font-family:monospace;">${slide.genre || 'Action RPG'}</span>
+          <h4 style="color:var(--accent-cyan); font-family:monospace; margin:0; font-size:14px;">[SLIDE 0${idx + 1}] ${escapeHtml(slide.title.replace(/<[^>]*>/g, ''))}</h4>
+          <span style="font-size:11px; background:#03a9f41a; color:var(--accent-cyan); padding:3px 8px; border-radius:2px; font-family:monospace;">${escapeHtml(slide.genre || 'Action RPG')}</span>
         </div>
 
         <div class="form-control-row">
           <div class="form-group" style="flex:2;">
             <label>Titre de la Slide</label>
-            <input type="text" class="form-control slide-field-title" data-idx="${idx}" value="${slide.title || ''}">
+            <input type="text" class="form-control slide-field-title" data-idx="${idx}" value="${escapeHtml(slide.title || '')}">
           </div>
           <div class="form-group" style="flex:1;">
             <label>Genre / Catégorie</label>
-            <input type="text" class="form-control slide-field-genre" data-idx="${idx}" value="${slide.genre || ''}">
+            <input type="text" class="form-control slide-field-genre" data-idx="${idx}" value="${escapeHtml(slide.genre || '')}">
           </div>
         </div>
 
         <div class="form-group">
           <label>Accroche / Tagline</label>
-          <input type="text" class="form-control slide-field-tagline" data-idx="${idx}" value="${slide.tagline || ''}">
+          <input type="text" class="form-control slide-field-tagline" data-idx="${idx}" value="${escapeHtml(slide.tagline || '')}">
         </div>
 
         <div class="form-control-row">
           <div class="form-group">
             <label>URL Vidéo (MP4 Stream)</label>
-            <input type="url" class="form-control slide-field-videourl" data-idx="${idx}" value="${slide.videoUrl || ''}">
+            <input type="url" class="form-control slide-field-videourl" data-idx="${idx}" value="${escapeHtml(slide.videoUrl || '')}">
           </div>
           <div class="form-group">
             <label>URL Poster (WebP / PNG)</label>
-            <input type="text" class="form-control slide-field-posterurl" data-idx="${idx}" value="${slide.posterUrl || ''}">
+            <input type="text" class="form-control slide-field-posterurl" data-idx="${idx}" value="${escapeHtml(slide.posterUrl || '')}">
           </div>
         </div>
 
         <div class="form-control-row">
           <div class="form-group">
             <label>Lien Bouton Jouer / Play CTA</label>
-            <input type="url" class="form-control slide-field-playurl" data-idx="${idx}" value="${slide.playUrl || ''}">
+            <input type="url" class="form-control slide-field-playurl" data-idx="${idx}" value="${escapeHtml(slide.playUrl || '')}">
           </div>
           <div class="form-group">
             <label>Lien Bouton Review / Guide</label>
-            <input type="text" class="form-control slide-field-reviewurl" data-idx="${idx}" value="${slide.reviewUrl || ''}">
+            <input type="text" class="form-control slide-field-reviewurl" data-idx="${idx}" value="${escapeHtml(slide.reviewUrl || '')}">
           </div>
         </div>
 
         <div class="form-control-row">
           <div class="form-group">
             <label>Texte de la Pillule / Beacon</label>
-            <input type="text" class="form-control slide-field-pilltext" data-idx="${idx}" value="${slide.pillText || ''}">
+            <input type="text" class="form-control slide-field-pilltext" data-idx="${idx}" value="${escapeHtml(slide.pillText || '')}">
           </div>
           <div class="form-group">
             <label>Badge Statut (ex: Available Now)</label>
-            <input type="text" class="form-control slide-field-badgetext" data-idx="${idx}" value="${slide.badgeText || ''}">
+            <input type="text" class="form-control slide-field-badgetext" data-idx="${idx}" value="${escapeHtml(slide.badgeText || '')}">
           </div>
         </div>
       `;
@@ -1317,6 +1358,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (ovRev) ovRev.innerHTML = `$${(s.totalRevenue || 0).toFixed(2)} <span>+$${(s.revenue24h || 0).toFixed(2)}</span>`;
         const ovCr = document.getElementById('stat-conversion');
         if (ovCr) ovCr.textContent = `${(s.crPercent || 0).toFixed(2)}%`;
+        const ovCamp = document.getElementById('stat-campaigns');
+        if (ovCamp) {
+          const offs = safeGetJSON('Nexrivium_offers', defaultOffers);
+          ovCamp.textContent = offs?.length || 8;
+        }
+        if (afboosterStatusText) {
+          afboosterStatusText.innerHTML = `Live Network: <strong style="color:var(--accent-emerald);">${s.totalConversions || 0} convs</strong> ($${(s.totalRevenue || 0).toFixed(2)})`;
+        }
+        if (typeof window.renderLiveConversionLogs === 'function') {
+          window.renderLiveConversionLogs(data.recentConversions);
+        }
 
         // Render Recent Clicks Table
         if (trackingClicksTbody) {
@@ -1330,7 +1382,7 @@ document.addEventListener('DOMContentLoaded', () => {
               return `
                 <tr>
                   <td style="font-family:var(--font-mono, monospace); font-size:11px; color:var(--text-muted);">${timeStr}</td>
-                  <td><span class="badge badge-cyan" style="font-size:11px;">/go/${escapeHtml(c.link_slug)}</span></td>
+                  <td><span class="badge badge-cyan" style="font-size:11px;">/${escapeHtml(c.link_slug)}/play</span></td>
                   <td><span style="font-weight:700; color:#fff;">${escapeHtml(c.country || 'XX')}</span></td>
                   <td style="color:var(--text-muted); font-size:11px;">${escapeHtml(c.placement || 'direct')}</td>
                   <td>${isConv ? '<span class="badge badge-emerald" style="font-size:10px;">✓ Converted</span>' : '<span class="badge badge-muted" style="font-size:10px;">Click</span>'}</td>
@@ -1338,7 +1390,7 @@ document.addEventListener('DOMContentLoaded', () => {
               `;
             }).join('');
           } else {
-            trackingClicksTbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">No outbound clicks recorded yet. Test by opening <a href="/go/nte" target="_blank" style="color:var(--accent-cyan);">/go/nte</a>!</td></tr>';
+            trackingClicksTbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">No outbound clicks recorded yet. Test by opening <a href="/nte/play" target="_blank" style="color:var(--accent-cyan);">/nte/play</a>!</td></tr>';
           }
         }
 
@@ -1354,9 +1406,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 <tr>
                   <td style="font-family:var(--font-mono, monospace); font-size:11px; color:var(--text-muted);">${timeStr}</td>
                   <td style="font-family:var(--font-mono, monospace); font-size:11px;" title="${escapeHtml(c.click_id)}">${escapeHtml(shortClickId)}</td>
-                  <td><strong style="color:#fff;">${escapeHtml(c.offer_id || 'nte')}</strong></td>
+                  <td><strong style="color:#fff;" title="${escapeHtml(c.offer_id || '')}">${escapeHtml(c.offer_name || c.offer_id || 'nte')}</strong></td>
                   <td><span style="color:var(--accent-emerald); font-weight:700;">+$${Number(c.payout || 0).toFixed(2)} ${escapeHtml(c.currency || 'USD')}</span></td>
-                  <td><span class="badge ${c.status === 'approved' ? 'badge-emerald' : (c.status === 'pending' ? 'badge-amber' : 'badge-red')}" style="font-size:10px;">${escapeHtml(c.status || 'approved')}</span></td>
+                  <td><span class="badge ${c.status === 'approved' || c.status === 'approve' ? 'badge-emerald' : (c.status === 'pending' ? 'badge-amber' : 'badge-red')}" style="font-size:10px;">${escapeHtml(c.status || 'approved')}</span></td>
                 </tr>
               `;
             }).join('');
@@ -1377,13 +1429,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (trackingLinksTbody) {
           if (links.length > 0) {
             trackingLinksTbody.innerHTML = links.map(l => {
-              const fullGoUrl = `https://nexrivium.com/go/${l.slug}`;
+              const fullGoUrl = `https://nexrivium.com/${l.slug}/play`;
               const isActive = l.active === 1 || l.active === true;
               return `
                 <tr>
                   <td>
                     <div style="display:flex; align-items:center; gap:6px;">
-                      <a href="/go/${escapeHtml(l.slug)}" target="_blank" style="color:var(--accent-cyan); font-family:var(--font-mono, monospace); font-size:12px; font-weight:700;">/go/${escapeHtml(l.slug)} ↗</a>
+                      <a href="/${escapeHtml(l.slug)}/play" target="_blank" style="color:var(--accent-cyan); font-family:var(--font-mono, monospace); font-size:12px; font-weight:700;">/${escapeHtml(l.slug)}/play ↗</a>
                       <button class="btn-copy-go-link" data-url="${escapeHtml(fullGoUrl)}" title="Copy Link" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:12px;">📋</button>
                     </div>
                   </td>
@@ -1479,7 +1531,7 @@ document.addEventListener('DOMContentLoaded', () => {
         simClickIdInput.value = window._latestClickId;
         showToast('✓ Latest Click ID inserted');
       } else {
-        showToast('No recent clicks found. Open a /go/ link first!');
+        showToast('No recent clicks found. Open a game /play link first!');
       }
     });
   }
@@ -1579,7 +1631,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const data = await res.json();
         if (res.ok && data.success) {
-          showToast(`✓ Route /go/${slug} deployed & active on edge!`);
+          showToast(`✓ Route /${slug}/play deployed & active on edge!`);
           closeLinkModal();
           window.loadTrackingData();
         } else {
@@ -1613,7 +1665,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (delBtn) {
       const id = delBtn.getAttribute('data-id');
       const slug = delBtn.getAttribute('data-slug');
-      if (!confirm(`Are you sure you want to permanently delete redirect route /go/${slug}?`)) return;
+      if (!confirm(`Are you sure you want to permanently delete redirect route /${slug}/play?`)) return;
 
       try {
         const res = await fetch(`/api/admin/links?id=${id}`, {
@@ -1732,7 +1784,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (descEl) descEl.textContent = activePop.description || 'Download the official PC client now and claim exclusive pre-registration rewards.';
         if (btnEl) {
           btnEl.textContent = activePop.cta_text || 'PLAY FREE NOW ↗';
-          btnEl.href = `/go/${activePop.tracking_slug || 'nte'}?placement=sim_popup`;
+          btnEl.href = `/${activePop.tracking_slug || 'nte'}/play?placement=sim_popup`;
         }
       }
       if (simPopupModal) simPopupModal.classList.add('active');
@@ -1823,14 +1875,14 @@ document.addEventListener('DOMContentLoaded', () => {
         <tr>
           <td>
             <div style="width:64px; height:36px; border-radius:3px; overflow:hidden; border:1px solid #1f2736; background:#040508; display:flex; align-items:center; justify-content:center;">
-              <img src="${escapeHtml(thumbUrl)}" class="admin-table-thumb" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='inline';">
+              <img src="${escapeHtml(nxAdminSecurity.safeUrl(thumbUrl))}" class="admin-table-thumb" style="width:100%; height:100%; object-fit:cover;" onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='inline';">
               <span style="display:none; font-size:14px;">🎮</span>
             </div>
           </td>
           <td>
             <strong style="color:var(--text-primary); font-size:13px;">${escapeHtml(c.name || c.title || 'Campaign')}</strong>
             <div style="font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--accent-cyan); margin-top:2px;">
-              Route: /go/${escapeHtml(c.tracking_slug || 'nte')}
+              Route: /${escapeHtml(c.tracking_slug || 'nte')}/play
             </div>
           </td>
           <td>${formatBadge}</td>
@@ -2173,7 +2225,7 @@ document.addEventListener('DOMContentLoaded', () => {
         pagesTbody.innerHTML = pages.map(p => `
           <tr>
             <td style="font-family:'JetBrains Mono', monospace; font-size:12px;">
-              <a href="${escapeHtml(p.path)}" target="_blank" style="color:var(--accent-cyan); text-decoration:none;">
+              <a href="${escapeHtml(nxAdminSecurity.safeUrl(p.path))}" target="_blank" style="color:var(--accent-cyan); text-decoration:none;">
                 ${escapeHtml(p.path)} ↗
               </a>
             </td>

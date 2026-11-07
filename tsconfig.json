@@ -9,6 +9,8 @@
     "dist",
     "archive",
     "scratch",
+    "tmp",
+    "audits",
     "graphify-out"
   ]
 }

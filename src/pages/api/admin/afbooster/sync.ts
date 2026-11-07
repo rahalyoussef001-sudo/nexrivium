@@ -1,0 +1,182 @@
+import type { APIRoute } from 'astro';
+import { env } from 'cloudflare:workers';
+import { verifyAdminRequest } from '../../../../lib/server/security';
+
+export const prerender = false;
+
+function getCorsHeaders(req: Request) {
+  const origin = req.headers.get('origin') || '';
+  const allowedOrigins = [
+    'https://nexrivium.com',
+    'https://www.nexrivium.com',
+    'http://localhost:4321',
+    'http://localhost:8787',
+    'http://127.0.0.1:4321',
+    'http://127.0.0.1:8787'
+  ];
+  const allowOrigin = (allowedOrigins.includes(origin) || origin.endsWith('.nexrivium.com'))
+    ? origin
+    : 'https://nexrivium.com';
+
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Token, X-MCP-Key',
+    'Vary': 'Origin'
+  };
+}
+
+export const OPTIONS: APIRoute = async ({ request }) => {
+  return new Response(null, { status: 204, headers: getCorsHeaders(request) });
+};
+
+export const POST: APIRoute = async ({ request }) => {
+  return handleSync(request);
+};
+
+export const GET: APIRoute = async ({ request }) => {
+  return handleSync(request);
+};
+
+async function handleSync(request: Request) {
+  const corsHeaders = getCorsHeaders(request);
+
+  if (!await verifyAdminRequest(request, env as any)) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json', ...corsHeaders }
+    });
+  }
+
+  const db = (env as any).DB as D1Database | undefined;
+  const afbToken = (env as any).AFBOOSTER_TOKEN;
+
+  if (!db) {
+    return new Response(JSON.stringify({ error: 'Database unavailable' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json', ...corsHeaders }
+    });
+  }
+
+  if (!afbToken) {
+    return new Response(JSON.stringify({ error: 'AFBOOSTER_TOKEN secret not configured on server' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json', ...corsHeaders }
+    });
+  }
+
+  try {
+    // 1. Fetch recent conversions from AFBooster MCP tool
+    const mcpRes = await fetch('https://api.afbooster.com/mcp', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${afbToken}`
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: Date.now(),
+        method: 'tools/call',
+        params: {
+          name: 'get_conversions',
+          arguments: { limit: 100 }
+        }
+      })
+    });
+
+    if (!mcpRes.ok) {
+      throw new Error(`AFBooster API HTTP ${mcpRes.status}`);
+    }
+
+    const mcpJson = await mcpRes.json() as any;
+    let convList: any[] = [];
+    if (mcpJson.result?.content?.[0]?.text) {
+      try {
+        const parsed = JSON.parse(mcpJson.result.content[0].text);
+        convList = parsed.data?.conversions || parsed.conversions || [];
+      } catch {}
+    } else if (mcpJson.result?.data?.conversions) {
+      convList = mcpJson.result.data.conversions;
+    }
+
+    // 2. Fetch existing transaction IDs from D1
+    const existingRows = await db
+      .prepare('SELECT transaction_id FROM conversions WHERE transaction_id IS NOT NULL')
+      .all<{ transaction_id: string }>();
+    const existingTxIds = new Set((existingRows.results || []).map(r => String(r.transaction_id)));
+
+    let insertedCount = 0;
+    const statements: D1PreparedStatement[] = [];
+
+    for (const c of convList) {
+      // ONLY sync conversions originating from Nexrivium (source=nxrv or sub1 with nx_c_)
+      const isNxrv = (c.sub1 && (c.sub1.startsWith('nx_c_') || c.sub1.includes('nxrv'))) || c.sub2 === 'nxrv' || c.sub3 === 'nxrv';
+      if (!isNxrv) continue;
+
+      const txId = String(c.id);
+      if (existingTxIds.has(txId)) continue;
+
+      const clickId = (c.sub1 && c.sub1.trim()) || `nx_c_${c.click_id || c.id}`;
+      const offerId = String(c.offer_id || '');
+      const payout = Number(c.payout || 0).toFixed(2);
+      const currency = c.currency || 'USD';
+      const status = c.status === 'approve' ? 'approved' : (c.status || 'approved');
+      const country = c.country_code || 'US';
+      const createdAt = c.conversed_at
+        ? new Date(c.conversed_at.replace(' ', 'T') + 'Z').toISOString()
+        : new Date().toISOString();
+      const rawPayload = JSON.stringify({
+        afbooster_id: c.id,
+        offer_name: c.offer_name,
+        clicked_at: c.clicked_at,
+        adv_payout: c.adv_payout
+      });
+
+      statements.push(
+        db.prepare(
+          'INSERT INTO conversions (click_id, offer_id, transaction_id, payout, currency, status, country, raw_payload, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        ).bind(clickId, offerId, txId, payout, currency, status, country, rawPayload, createdAt)
+      );
+
+      // If click exists in click_logs, update converted = 1
+      if (c.sub1 && c.sub1.startsWith('nx_c_')) {
+        statements.push(
+          db.prepare('UPDATE click_logs SET converted = 1 WHERE click_id = ?').bind(c.sub1.trim())
+        );
+      }
+
+      existingTxIds.add(txId);
+      insertedCount++;
+    }
+
+    if (statements.length > 0) {
+      // Execute in batches of 50
+      for (let i = 0; i < statements.length; i += 50) {
+        const batch = statements.slice(i, i + 50);
+        await db.batch(batch);
+      }
+    }
+
+    // 3. Query updated totals for Nexrivium source
+    const agg = await db
+      .prepare("SELECT COUNT(*) as total_conv, SUM(CAST(payout AS REAL)) as total_rev FROM conversions WHERE status IN ('approved', 'approve') AND click_id LIKE 'nx_%'")
+      .first<{ total_conv: number; total_rev: number }>();
+
+    return new Response(JSON.stringify({
+      success: true,
+      syncedCount: insertedCount,
+      totalConversions: agg?.total_conv || 0,
+      totalRevenue: Number((agg?.total_rev || 0).toFixed(2)),
+      lastSyncedAt: new Date().toISOString()
+    }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json', ...corsHeaders }
+    });
+
+  } catch (err: any) {
+    return new Response(JSON.stringify({ error: err.message || 'Sync failed' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json', ...corsHeaders }
+    });
+  }
+}

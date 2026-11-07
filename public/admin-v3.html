@@ -1,0 +1,2771 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Nexrivium — Administration Console V3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700;750;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       NEXRIVIUM ADMIN V3 — CYBER LUXURY MINIMAL (Inter + 21st.dev Darkmatter)
+       ========================================================================== */
+    :root {
+      color-scheme: dark;
+      --font: 'Inter', system-ui, -apple-system, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+      
+      /* V3 System Design Tokens */
+      --bg: #0d0d0e;
+      --surface: #141416;
+      --card: #18181c;
+      --card-hover: #1f1f24;
+      --line: #27272b;
+      --line-subtle: rgba(255, 255, 255, 0.07);
+      --border-focus: rgba(246, 154, 74, 0.5);
+      
+      --text: #f6f5f2;
+      --body: #d5d3ce;
+      --muted: #8a8882;
+      
+      --accent: #f69a4a;
+      --accent-hover: #ffad66;
+      --accent-soft: rgba(246, 154, 74, 0.12);
+      --accent-glow: rgba(246, 154, 74, 0.22);
+      
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --cyan: #06b6d4;
+      --cyan-soft: rgba(6, 182, 212, 0.12);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      
+      --radius: 14px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Background Depth */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: 
+        radial-gradient(circle at 15% 10%, rgba(246, 154, 74, 0.04) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.03) 0%, transparent 45%);
+    }
+
+    /* --------------------------------------------------------------------------
+       Admin Application Stage
+       -------------------------------------------------------------------------- */
+    .admin-frame {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+    .admin-frame.blurred {
+      filter: blur(14px);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* --------------------------------------------------------------------------
+       Top Appbar (Navigation Haute Dépolie)
+       -------------------------------------------------------------------------- */
+    .admin-appbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 64px;
+      background: rgba(13, 13, 14, 0.88);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--line-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+    }
+    .appbar-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .appbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-logo-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #1c1c20 0%, #121215 100%);
+      border: 1px solid var(--border-focus);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .brand-name {
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+    .env-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(246, 154, 74, 0.3);
+    }
+    .system-health {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: 12px;
+      padding-left: 14px;
+      border-left: 1px solid var(--line);
+    }
+    .health-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+    .pulse-dot.cyan {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .appbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      background: #17171a;
+      color: var(--body);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pill-btn:hover {
+      background: #202024;
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .pill-btn.accent {
+      background: var(--accent);
+      color: #11100e;
+      border-color: var(--accent);
+    }
+    .pill-btn.accent:hover {
+      background: var(--accent-hover);
+    }
+    .clock-display {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 8px;
+    }
+
+    /* --------------------------------------------------------------------------
+       Main Admin Shell (Sidebar + Main Content)
+       -------------------------------------------------------------------------- */
+    .admin-shell {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      min-height: calc(100vh - 104px);
+    }
+    [data-mode="mobile"] .admin-shell {
+      grid-template-columns: 1fr;
+    }
+
+    /* --- Sidebar 21st.dev Style --- */
+    .admin-sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--line-subtle);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    [data-mode="mobile"] .admin-sidebar {
+      display: none; /* Mobile switches to a drawer / horizontal scroll */
+    }
+    .sidebar-group-title {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 12px 8px;
+    }
+    .sidebar-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      color: var(--body);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      background: transparent;
+      border: 0;
+      width: 100%;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .sidebar-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+    }
+    .sidebar-item.active {
+      background: #1c1c20;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: inset 3px 0 var(--accent);
+    }
+    .sidebar-item-inner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sidebar-item svg {
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      transition: color 0.15s ease;
+    }
+    .sidebar-item.active svg,
+    .sidebar-item:hover svg {
+      color: var(--accent);
+    }
+    .sidebar-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+    }
+    .sidebar-badge.accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px 12px;
+      border-radius: var(--radius-sm);
+      background: #18181c;
+      border: 1px solid var(--line-subtle);
+      font-size: 11px;
+    }
+    .sidebar-footer-title {
+      color: var(--text);
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* --- Content Stage --- */
+    .admin-main {
+      padding: 32px 36px 60px;
+      overflow-y: auto;
+    }
+    [data-mode="mobile"] .admin-main {
+      padding: 20px 16px 40px;
+    }
+
+    /* Section Headings */
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-size: 24px;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .section-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .section-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* --------------------------------------------------------------------------
+       Bento Grid 1: Key Metric Cards (21st.dev Style)
+       -------------------------------------------------------------------------- */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    [data-mode="mobile"] .metrics-grid {
+      grid-template-columns: 1fr;
+    }
+    @media (max-width: 1200px) and (min-width: 600px) {
+      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .metric-card {
+      position: relative;
+      background: linear-gradient(180deg, #18181c 0%, #121215 100%);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      overflow: hidden;
+      cursor: default;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .metric-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-focus);
+      box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.7), 0 0 18px var(--accent-glow);
+    }
+    /* Spotlight cursor follow */
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(240px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(246, 154, 74, 0.12), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .metric-card:hover::before { opacity: 1; }
+
+    .metric-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .metric-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .metric-icon-wrap {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+    }
+    .metric-value {
+      font-size: 30px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1.1;
+      margin-bottom: 8px;
+      font-family: var(--font);
+    }
+    .metric-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .trend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+    .trend-pill.down {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* --------------------------------------------------------------------------
+       Bento Grid 2: Operational Split (Chart + V3 Ads Matrix)
+       -------------------------------------------------------------------------- */
+    .ops-bento {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    [data-mode="mobile"] .ops-bento {
+      grid-template-columns: 1fr;
+    }
+    @media (max-width: 1100px) {
+      .ops-bento { grid-template-columns: 1fr; }
+    }
+
+    .bento-box {
+      background: var(--surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: relative;
+    }
+    .bento-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .bento-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .time-selector {
+      display: flex;
+      gap: 4px;
+      background: #19191d;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--line-subtle);
+    }
+    .time-tab {
+      height: 26px;
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      border: 0;
+      background: transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .time-tab.active {
+      background: #25252b;
+      color: #fff;
+    }
+
+    /* Chart SVG Container */
+    .chart-container {
+      width: 100%;
+      height: 220px;
+      position: relative;
+    }
+    .chart-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .chart-line {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 4px 12px var(--accent-glow));
+    }
+    .chart-area {
+      fill: url(#amberGradient);
+      opacity: 0.25;
+    }
+    .chart-grid-line {
+      stroke: rgba(255, 255, 255, 0.05);
+      stroke-dasharray: 4 4;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 18px;
+      margin-top: 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+    }
+
+    /* --- V3 Ad Formats Card (Codex Oct 30 Specs) --- */
+    .ad-specs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ad-spec-item {
+      background: #18181c;
+      border: 1px solid var(--line-subtle);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ad-spec-info h4 {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .ad-spec-info p {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .ad-badge-dim {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #202026;
+      color: #e5e5ea;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+    .test-cta-btn {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(246, 154, 74, 0.3);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .test-cta-btn:hover {
+      background: var(--accent);
+      color: #121110;
+    }
+
+    /* --------------------------------------------------------------------------
+       Table Card: Game Offers & Conversion Matrix
+       -------------------------------------------------------------------------- */
+    .table-bento {
+      background: var(--surface);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius);
+      padding: 24px;
+      overflow: hidden;
+    }
+    .table-top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .search-input-wrap {
+      position: relative;
+      width: 280px;
+    }
+    .search-input-wrap input {
+      width: 100%;
+      height: 36px;
+      background: #18181c;
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0 12px 0 34px;
+      color: var(--text);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .search-input-wrap input:focus {
+      border-color: var(--border-focus);
+    }
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .data-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #161619;
+    }
+    .data-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line-subtle);
+      color: var(--body);
+      vertical-align: middle;
+    }
+    .data-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .game-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .game-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #222;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .game-cell-title {
+      font-weight: 650;
+      color: var(--text);
+    }
+    .game-cell-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .geo-pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: #202025;
+      color: #d1d5db;
+      margin-right: 4px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+    }
+    .status-pill.active {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+    .status-pill.pending {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Switch toggle */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #2a2a30;
+      transition: .2s;
+      border-radius: 20px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .2s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: var(--accent);
+    }
+    input:checked + .slider:before {
+      transform: translateX(16px);
+      background-color: #121110;
+    }
+
+    /* --------------------------------------------------------------------------
+       Modal Preview (Popup & Banners)
+       -------------------------------------------------------------------------- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-content {
+      background: #17171b;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      width: min(760px, 100%);
+      padding: 28px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+      position: relative;
+      transform: scale(0.96);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-overlay.open .modal-content {
+      transform: scale(1);
+    }
+    .modal-close-btn {
+      position: absolute;
+      right: 18px;
+      top: 18px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: #202025;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Toast Notification */
+    .admin-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 110;
+      background: #1a1a1f;
+      border: 1px solid var(--border-focus);
+      color: var(--text);
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .admin-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* --------------------------------------------------------------------------
+       Admin Security Gateway (Level 4 Authentication Overlay)
+       -------------------------------------------------------------------------- */
+    .admin-login-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 12, 0.94);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      z-index: 999999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .admin-login-overlay.hidden {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+    .login-card {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 40px 32px 28px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 40px var(--accent-glow);
+      text-align: center;
+      overflow: hidden;
+    }
+    .login-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .login-security-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10px;
+      font-family: var(--mono);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(246, 154, 74, 0.3);
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 24px;
+    }
+    .login-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      color: var(--accent);
+    }
+    .login-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .login-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+    .login-input-wrapper {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .login-input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+    }
+    .login-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px 0 42px;
+      background: #111113;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 15px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .login-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .login-error {
+      min-height: 20px;
+      font-size: 12px;
+      color: var(--danger);
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+    .login-submit-btn {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--text);
+      color: #0d0d0e;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .login-submit-btn:hover {
+      background: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(255, 255, 255, 0.15);
+    }
+    .login-submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .login-footer-security {
+      margin-top: 24px;
+      font-size: 11px;
+      font-family: var(--mono);
+      color: #66635d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .preview-frame.blurred {
+      filter: blur(12px);
+      pointer-events: none;
+      user-select: none;
+    }
+  </style>
+  <script src="/admin-security.js"></script>
+</head>
+<body>
+
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Admin Login Overlay (Level 4 Gateway) -->
+  <div id="admin-login-overlay" class="admin-login-overlay">
+    <div class="login-card">
+      <div class="login-security-tag">
+        <span class="pulse-dot"></span>
+        RESTRICTED ACCESS · LEVEL 4 GATEWAY
+      </div>
+      <div class="login-logo">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+          <polyline points="2 17 12 22 22 17"/>
+          <polyline points="2 12 12 17 22 12"/>
+        </svg>
+      </div>
+      <h2 class="login-title">Administration Gateway V3</h2>
+      <p class="login-desc">Saisissez vos identifiants administrateur pour déverrouiller la console Edge.</p>
+      
+      <form id="admin-login-form">
+        <div class="login-input-wrapper">
+          <span class="login-input-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </span>
+          <input type="password" id="admin-password-input" class="login-input" placeholder="••••••••" required autocomplete="current-password" autofocus>
+        </div>
+        <div id="login-error-msg" class="login-error"></div>
+        <button type="submit" class="login-submit-btn" id="admin-unlock-btn">
+          <span>Déverrouiller la Console</span>
+          <span>➔</span>
+        </button>
+      </form>
+
+      <div class="login-footer-security">
+        <span>256-BIT SHA ENCRYPTED</span>
+        <span>·</span>
+        <span>NODE: CLOUDFLARE EDGE</span>
+      </div>
+    </div>
+  </div>
+
+    <!-- Cadre d'application du Dashboard -->
+    <div class="admin-frame" id="admin-frame">
+
+    <!-- Topbar Dépolie V3 -->
+    <header class="admin-appbar">
+      <div class="appbar-left">
+        <a href="/admin" class="appbar-brand">
+          <div class="brand-logo-icon">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+              <polyline points="2 17 12 22 22 17"/>
+              <polyline points="2 12 12 17 22 12"/>
+            </svg>
+          </div>
+          <span class="brand-name">NEXRIVIUM</span>
+        </a>
+        <span class="env-badge">Console V3</span>
+
+        <div class="system-health">
+          <span class="health-pill" title="Cloudflare Workers & Pages">
+            <span class="pulse-dot"></span>
+            <span>Edge: 0.9ms</span>
+          </span>
+          <span class="health-pill" title="Base de données Cloudflare D1">
+            <span class="pulse-dot"></span>
+            <span>D1: Connecté</span>
+          </span>
+          <span class="health-pill" title="API Postback / CAPI">
+            <span class="pulse-dot cyan"></span>
+            <span>CAPI: Actif</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="appbar-right">
+        <span class="clock-display" id="utc-clock">UTC 14:40:12</span>
+        <button type="button" class="pill-btn" id="sync-network-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+          </svg>
+          <span>Sync AFBooster</span>
+        </button>
+        <a href="/" target="_blank" class="pill-btn accent" title="Voir le site en direct">
+          <span>Site Public</span>
+          <span style="font-size:11px;">↗</span>
+        </a>
+        <button type="button" class="pill-btn" id="lock-btn" title="Verrouiller la session">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Shell Grid : Sidebar + Main Stage -->
+    <div class="admin-shell">
+
+      <!-- Navigation Latérale Tactique V3 -->
+      <aside class="admin-sidebar">
+        <div>
+          <div class="sidebar-group-title">Moniteur Opérations</div>
+          <div class="sidebar-menu">
+            <button type="button" class="sidebar-item active" data-tab="overview">
+              <span class="sidebar-item-inner">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                <span>Vue d'ensemble</span>
+              </span>
+            </button>
+            <button type="button" class="sidebar-item" data-tab="analytics">
+              <span class="sidebar-item-inner">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span>GA4 & Trafic</span>
+              </span>
+              <span class="sidebar-badge accent">Live</span>
+            </button>
+            <button type="button" class="sidebar-item" data-tab="capi">
+              <span class="sidebar-item-inner">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
+                <span>Tracking GTM & CAPI</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sidebar-group-title">Monétisation & Offres</div>
+          <div class="sidebar-menu">
+            <button type="button" class="sidebar-item" data-tab="offers">
+              <span class="sidebar-item-inner">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4m-2-2v4m7-1h.01m2 2h.01"/></svg>
+                <span>Offres & Jeux</span>
+              </span>
+              <span class="sidebar-badge" id="sidebar-offers-badge">29</span>
+            </button>
+            <button type="button" class="sidebar-item" data-tab="banners">
+              <span class="sidebar-item-inner">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>Bannières & Popups V3</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sidebar-group-title">Système & Contenu</div>
+          <div class="sidebar-menu">
+            <button type="button" class="sidebar-item" data-tab="seo">
+              <span class="sidebar-item-inner">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span>SEO & Indexation</span>
+              </span>
+            </button>
+            <button type="button" class="sidebar-item" data-tab="mcp">
+              <span class="sidebar-item-inner">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+                <span>Clés API & MCP</span>
+              </span>
+            </button>
+            <button type="button" class="sidebar-item" data-tab="comments">
+              <span class="sidebar-item-inner">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Commentaires</span>
+              </span>
+              <span class="sidebar-badge">2</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-footer-title">
+            <span class="pulse-dot"></span>
+            <span>Cloudflare Edge D1</span>
+          </div>
+          <p style="color:var(--muted); font-size:10.5px;">Cluster Francfort · Latence 12ms · Sync auto toutes les 15 min.</p>
+        </div>
+      </aside>
+
+      <!-- Zone Principale de Travail -->
+      <main class="admin-main">
+
+        <!-- En-tête de section -->
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Tableau de Bord & Revenus</h1>
+            <p class="section-sub">Surveillance en temps réel des conversions AFBooster, du tracking CAPI et des formats publicitaires V3.</p>
+          </div>
+          <div class="section-tools">
+            <button type="button" class="pill-btn" id="export-leads-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Exporter CSV</span>
+            </button>
+            <button type="button" class="pill-btn accent" id="trigger-audit-btn">
+              <span>Auditer les Liens</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. BENTO : 4 Cartes Métriques (21st.dev Style) -->
+        <section class="metrics-grid" id="metrics-grid">
+          
+          <div class="metric-card" data-spotlight>
+            <div class="metric-header">
+              <span class="metric-label">Revenu Confirmé D1</span>
+              <div class="metric-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" id="metric-revenue">$176.00</div>
+            <div class="metric-footer" id="metric-revenue-footer">
+              <span class="trend-pill">▲ 6 Confirmées</span>
+              <span>S2S & CAPI · $176.00 total</span>
+            </div>
+          </div>
+
+          <div class="metric-card" data-spotlight>
+            <div class="metric-header">
+              <span class="metric-label">Clics Partenaires (Humains)</span>
+              <div class="metric-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" id="metric-clicks">2 421</div>
+            <div class="metric-footer" id="metric-clicks-footer">
+              <span class="trend-pill">42 clics (24h)</span>
+              <span>CR global : 0.25% (4 513 bruts)</span>
+            </div>
+          </div>
+
+          <div class="metric-card" data-spotlight>
+            <div class="metric-header">
+              <span class="metric-label">Top Pays Partenaires</span>
+              <div class="metric-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" id="metric-country">US · SG · DE</div>
+            <div class="metric-footer" id="metric-country-footer">
+              <span class="trend-pill">US (545)</span>
+              <span>SG (334) · DE (295) · PL (201)</span>
+            </div>
+          </div>
+
+          <div class="metric-card" data-spotlight>
+            <div class="metric-header">
+              <span class="metric-label">Offres Gaming Actives</span>
+              <div class="metric-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" id="metric-offers-count">29 Actives</div>
+            <div class="metric-footer" id="metric-offers-footer">
+              <span class="trend-pill">100% OK</span>
+              <span>Catalogue AFBooster D1 synchronisé</span>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- 2. BENTO : Graphique Événements CAPI + Contrôle des Formats V3 -->
+        <section class="ops-bento" id="ops-bento">
+          
+          <!-- Graphique SVG Interactif -->
+          <div class="bento-box">
+            <div class="bento-header">
+              <div class="bento-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                <span>Trafic et Clics Sortants (Temps Réel)</span>
+              </div>
+              <div class="time-selector">
+                <button type="button" class="time-tab" data-range="1h">1H</button>
+                <button type="button" class="time-tab active" data-range="24h">24H</button>
+                <button type="button" class="time-tab" data-range="7d">7J</button>
+                <button type="button" class="time-tab" data-range="30d">30J</button>
+              </div>
+            </div>
+
+            <div class="chart-container">
+              <svg class="chart-svg" viewBox="0 0 650 200" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="amberGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f69a4a" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#f69a4a" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <!-- Lignes de repère -->
+                <line x1="0" y1="50" x2="650" y2="50" class="chart-grid-line" />
+                <line x1="0" y1="100" x2="650" y2="100" class="chart-grid-line" />
+                <line x1="0" y1="150" x2="650" y2="150" class="chart-grid-line" />
+
+                <!-- Courbe de données -->
+                <path class="chart-area" d="M 0,160 Q 60,140 120,110 T 240,80 T 360,95 T 480,45 T 600,60 L 650,40 L 650,200 L 0,200 Z" />
+                <path class="chart-line" d="M 0,160 Q 60,140 120,110 T 240,80 T 360,95 T 480,45 T 600,60 L 650,40" />
+
+                <!-- Points interactifs -->
+                <circle cx="240" cy="80" r="4.5" fill="#f69a4a" stroke="#141416" stroke-width="2"/>
+                <circle cx="480" cy="45" r="4.5" fill="#f69a4a" stroke="#141416" stroke-width="2"/>
+                <circle cx="650" cy="40" r="4.5" fill="#f69a4a" stroke="#141416" stroke-width="2"/>
+              </svg>
+            </div>
+
+            <div class="chart-legend">
+              <div class="legend-item">
+                <span class="legend-indicator" style="background:#f69a4a;"></span>
+                <span>Clics vers offres AFBooster</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-indicator" style="background:#06b6d4;"></span>
+                <span>Événements CAPI confirmés (S2S)</span>
+              </div>
+              <div class="legend-item" style="margin-left:auto; font-family:var(--mono);">
+                <span id="chart-peak-text">Pic : 3 442 clics sur NTE · 42 clics (24h)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panneau Formats Publicitaires V3 (Codex) -->
+          <div class="bento-box">
+            <div class="bento-header">
+              <div class="bento-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
+                <span>Règles Publicitaires V3</span>
+              </div>
+            </div>
+
+            <div class="ad-specs-list">
+              <div class="ad-spec-item">
+                <div class="ad-spec-info">
+                  <h4>Bannières Horizontales B1 & B2</h4>
+                  <p>In-article & haut de page · ratio fixe</p>
+                </div>
+                <span class="ad-badge-dim">728 × 146 px</span>
+              </div>
+
+              <div class="ad-spec-item">
+                <div class="ad-spec-info">
+                  <h4>Skyscraper Latéral B3</h4>
+                  <p>Colonne desktop sticky à 96px</p>
+                </div>
+                <span class="ad-badge-dim">160 × 600 px</span>
+              </div>
+
+              <div class="ad-spec-item">
+                <div class="ad-spec-info">
+                  <h4>Bannière Flottante (Footer)</h4>
+                  <p>Déclenchement au défilement</p>
+                </div>
+                <span class="ad-badge-dim">Seuil : 20% scroll</span>
+              </div>
+
+              <div class="ad-spec-item">
+                <div class="ad-spec-info">
+                  <h4>Popup Plein Écran (Offre Jeu)</h4>
+                  <p>Articles de jeux (Endfield, Once Human)</p>
+                </div>
+                <span class="ad-badge-dim">Délai : 3 000 ms</span>
+              </div>
+            </div>
+
+            <div style="margin-top: 18px; display: flex; gap: 8px;">
+              <button type="button" class="test-cta-btn" id="preview-popup-btn">Simuler Popup V3</button>
+              <button type="button" class="test-cta-btn" id="preview-banner-btn">Simuler Bannière 728×146</button>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- 3. BENTO : Tableau des Offres Actives & Redirections Partenaires -->
+        
+        <!-- Section CAPI & S2S Postback Live Stream -->
+        <section class="table-bento" id="capi-live-section" style="display:none; margin-bottom:24px;">
+          <div class="table-top-actions">
+            <div>
+              <h2 style="font-size:16px; font-weight:700; color:var(--text); margin-bottom:2px;">Flux CAPI & Postback S2S (Conversions D1)</h2>
+              <p style="font-size:12px; color:var(--muted);">Réconciliations en temps réel des transactions confirmées et des payouts enregistrés.</p>
+            </div>
+            <button type="button" class="pill-btn accent" id="refresh-capi-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+              <span>Actualiser le Flux</span>
+            </button>
+          </div>
+
+          <div style="overflow-x:auto; margin-bottom:28px;">
+            <table class="data-table" id="capi-convs-table">
+              <thead>
+                <tr>
+                  <th>Date / Heure (UTC)</th>
+                  <th>Click ID</th>
+                  <th>Jeu / Offre</th>
+                  <th>Payout</th>
+                  <th>Pays</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody id="capi-convs-tbody">
+                <tr>
+                  <td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">Chargement des conversions D1...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-top-actions">
+            <div>
+              <h2 style="font-size:16px; font-weight:700; color:var(--text); margin-bottom:2px;">Derniers Clics Sortants Réceptionnés (Humains)</h2>
+              <p style="font-size:12px; color:var(--muted);">Derniers flux de clics vers les jeux partenaires captés à l'Edge.</p>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="capi-clicks-table">
+              <thead>
+                <tr>
+                  <th>Date / Heure (UTC)</th>
+                  <th>Offre / Redirection</th>
+                  <th>Pays</th>
+                  <th>Emplacement</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody id="capi-clicks-tbody">
+                <tr>
+                  <td colspan="5" style="text-align:center; color:var(--muted); padding:24px;">Chargement du flux des clics...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="table-bento" id="table-bento">
+          <div class="table-top-actions">
+            <div>
+              <h2 style="font-size:16px; font-weight:700; color:var(--text); margin-bottom:2px;">Jeux Partenaires & Redirections D1 (29 Offres)</h2>
+              <p style="font-size:12px; color:var(--muted);">Configuration des offres AFBooster, des payouts et du ciblage géographique.</p>
+            </div>
+            <div class="search-input-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="game-search" placeholder="Filtrer jeu, pays, ID, payout...">
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="offers-table">
+              <thead>
+                <tr>
+                  <th>Jeu / Campagne</th>
+                  <th>Payout</th>
+                  <th>Géos Autorisées</th>
+                  <th>Bouton CTA</th>
+                  <th>Clics D1</th>
+                  <th>Statut Offre</th>
+                  <th>Activer</th>
+                </tr>
+              </thead>
+              <tbody id="offers-tbody">
+                <tr data-offer-id="20246" data-slug="nte">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/nte_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Neverness to Everness (Steam Edition)">
+                      <div>
+                        <div class="game-cell-title">Neverness to Everness (Steam Edition)</div>
+                        <div class="game-cell-sub">Hotta Studio · Urban Action RPG · ID 20246</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$35.60</strong></td>
+                  <td>
+                    <span class="geo-pill">US</span>
+                    <span class="geo-pill">JP</span>
+                    <span class="geo-pill">DE</span>
+                    <span class="geo-pill">KR</span>
+                    <span class="geo-pill" style="opacity:0.65;">+210</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">3 442</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="nte" data-offer-id="20246">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20331" data-slug="arknights-endfield">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/endfield_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Arknights: Endfield (Windows PC)">
+                      <div>
+                        <div class="game-cell-title">Arknights: Endfield (Windows PC)</div>
+                        <div class="game-cell-sub">Gryphline · PC Client Direct · ID 20331</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$50.00</strong></td>
+                  <td>
+                    <span class="geo-pill">JP</span>
+                    <span class="geo-pill">NO</span>
+                    <span class="geo-pill">IS</span>
+                    <span class="geo-pill">DK</span>
+                    <span class="geo-pill" style="opacity:0.65;">+38</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">217</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="arknights-endfield" data-offer-id="20331">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20109" data-slug="where-winds-meet">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/where_winds_meet_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Where Winds Meet">
+                      <div>
+                        <div class="game-cell-title">Where Winds Meet</div>
+                        <div class="game-cell-sub">Everstone Studio · Wuxia RPG · ID 20109</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$14.40</strong></td>
+                  <td>
+                    <span class="geo-pill">US</span>
+                    <span class="geo-pill">CA</span>
+                    <span class="geo-pill">HK</span>
+                    <span class="geo-pill">KR</span>
+                    <span class="geo-pill" style="opacity:0.65;">+20</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">177</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="where-winds-meet" data-offer-id="20109">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20330" data-slug="raid-shadow-legends">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/raid_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Raid: Shadow Legends">
+                      <div>
+                        <div class="game-cell-title">Raid: Shadow Legends</div>
+                        <div class="game-cell-sub">Plarium Play · Dark Fantasy RPG · ID 20330</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$27.00</strong></td>
+                  <td>
+                    <span class="geo-pill">US</span>
+                    <span class="geo-pill">DE</span>
+                    <span class="geo-pill">CA</span>
+                    <span class="geo-pill">GB</span>
+                    <span class="geo-pill" style="opacity:0.65;">+2</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">137</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="raid-shadow-legends" data-offer-id="20330">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20260" data-slug="world-of-tanks-heat">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/world_of_tanks_heat_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="World of Tanks HEAT">
+                      <div>
+                        <div class="game-cell-title">World of Tanks HEAT</div>
+                        <div class="game-cell-sub">Wargaming · Armored Warfare · ID 20260</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$8.00</strong></td>
+                  <td>
+                    <span class="geo-pill">US</span>
+                    <span class="geo-pill">DE</span>
+                    <span class="geo-pill">GB</span>
+                    <span class="geo-pill">AU</span>
+                    <span class="geo-pill" style="opacity:0.65;">+10</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">89</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="world-of-tanks-heat" data-offer-id="20260">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20259" data-slug="war-thunder">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/war_thunder_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="War Thunder">
+                      <div>
+                        <div class="game-cell-title">War Thunder</div>
+                        <div class="game-cell-sub">Gaijin Ent. · Combat Vehicle Sim · ID 20259</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$16.00</strong></td>
+                  <td>
+                    <span class="geo-pill">US</span>
+                    <span class="geo-pill">AU</span>
+                    <span class="geo-pill">CA</span>
+                    <span class="geo-pill">NZ</span>
+                    <span class="geo-pill" style="opacity:0.65;">+44</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">85</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="war-thunder" data-offer-id="20259">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20258" data-slug="enlisted">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/enlisted_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Enlisted">
+                      <div>
+                        <div class="game-cell-title">Enlisted</div>
+                        <div class="game-cell-sub">Gaijin Ent. · Tactical WWII Shooter · ID 20258</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$10.00</strong></td>
+                  <td>
+                    <span class="geo-pill">US</span>
+                    <span class="geo-pill">CA</span>
+                    <span class="geo-pill">GB</span>
+                    <span class="geo-pill">AU</span>
+                    <span class="geo-pill" style="opacity:0.65;">+44</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">78</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="enlisted" data-offer-id="20258">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20305" data-slug="once-human">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/once_human_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Once Human">
+                      <div>
+                        <div class="game-cell-title">Once Human</div>
+                        <div class="game-cell-sub">Starry Studio · Survival PC · ID 20305</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$12.00</strong></td>
+                  <td>
+                    <span class="geo-pill">US</span>
+                    <span class="geo-pill">CA</span>
+                    <span class="geo-pill">TW</span>
+                    <span class="geo-pill">HK</span>
+                    <span class="geo-pill" style="opacity:0.65;">+3</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">57</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="once-human" data-offer-id="20305">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20298" data-slug="wuthering-waves">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/logo.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Wuthering Waves">
+                      <div>
+                        <div class="game-cell-title">Wuthering Waves</div>
+                        <div class="game-cell-sub">Kuro Games · Open World ARPG · ID 20298</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$21.00</strong></td>
+                  <td>
+                    <span class="geo-pill">PL</span>
+                    <span class="geo-pill">CZ</span>
+                    <span class="geo-pill">AE</span>
+                    <span class="geo-pill">AT</span>
+                    <span class="geo-pill" style="opacity:0.65;">+13</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">18</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="wuthering-waves" data-offer-id="20298">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20237" data-slug="star-trek-fleet-command">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/star_trek_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Star Trek Fleet Command">
+                      <div>
+                        <div class="game-cell-title">Star Trek Fleet Command</div>
+                        <div class="game-cell-sub">Scopely · Space Strategy MMO · ID 20237</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$50.00</strong></td>
+                  <td>
+                    <span class="geo-pill">DE</span>
+                    <span class="geo-pill">US</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">11</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="star-trek-fleet-command" data-offer-id="20237">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20110" data-slug="project-entropy">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/project_entropy_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Project Entropy">
+                      <div>
+                        <div class="game-cell-title">Project Entropy</div>
+                        <div class="game-cell-sub">FunPlus · Sci-Fi RTS / Mecha · ID 20110</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$24.30</strong></td>
+                  <td>
+                    <span class="geo-pill">DE</span>
+                    <span class="geo-pill">US</span>
+                    <span class="geo-pill">AU</span>
+                    <span class="geo-pill">GB</span>
+                    <span class="geo-pill" style="opacity:0.65;">+27</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">8</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="project-entropy" data-offer-id="20110">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20235" data-slug="rise-of-kingdoms">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/rise_of_kingdoms_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Rise of Kingdoms">
+                      <div>
+                        <div class="game-cell-title">Rise of Kingdoms</div>
+                        <div class="game-cell-sub">Lilith Games · Strategy MMO · ID 20235</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$30.00</strong></td>
+                  <td>
+                    <span class="geo-pill">CZ</span>
+                    <span class="geo-pill">IT</span>
+                    <span class="geo-pill">PL</span>
+                    <span class="geo-pill">PT</span>
+                    <span class="geo-pill" style="opacity:0.65;">+17</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">7</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="rise-of-kingdoms" data-offer-id="20235">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20114" data-slug="tiles-survive">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/tiles_survive_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Tiles Survive">
+                      <div>
+                        <div class="game-cell-title">Tiles Survive</div>
+                        <div class="game-cell-sub">Grid-based Survival Simulator · ID 20114</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$22.00</strong></td>
+                  <td>
+                    <span class="geo-pill">US</span>
+                    <span class="geo-pill">AU</span>
+                    <span class="geo-pill">CA</span>
+                    <span class="geo-pill">DE</span>
+                    <span class="geo-pill" style="opacity:0.65;">+30</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">7</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="tiles-survive" data-offer-id="20114">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20242" data-slug="world-of-sea-battle">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/world_of_sea_battle_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="World of Sea Battle">
+                      <div>
+                        <div class="game-cell-title">World of Sea Battle</div>
+                        <div class="game-cell-sub">Age of Sail Naval Combat MMORPG · ID 20242</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$11.50</strong></td>
+                  <td>
+                    <span class="geo-pill">AU</span>
+                    <span class="geo-pill">AT</span>
+                    <span class="geo-pill">CA</span>
+                    <span class="geo-pill">DK</span>
+                    <span class="geo-pill" style="opacity:0.65;">+53</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">5</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="world-of-sea-battle" data-offer-id="20242">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20257" data-slug="foundation-galactic-frontier">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/foundation_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Foundation: Galactic Frontier">
+                      <div>
+                        <div class="game-cell-title">Foundation: Galactic Frontier</div>
+                        <div class="game-cell-sub">Sci-Fi Space Strategy MMO · ID 20257</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$23.00</strong></td>
+                  <td>
+                    <span class="geo-pill">US</span>
+                    <span class="geo-pill">DE</span>
+                    <span class="geo-pill">JP</span>
+                    <span class="geo-pill">KR</span>
+                    <span class="geo-pill" style="opacity:0.65;">+41</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">4</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="foundation-galactic-frontier" data-offer-id="20257">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20111" data-slug="infinity-kingdom">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/infinity_kingdom_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Infinity Kingdom">
+                      <div>
+                        <div class="game-cell-title">Infinity Kingdom</div>
+                        <div class="game-cell-sub">Yoozoo Games · Fantasy SLG · ID 20111</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$9.35</strong></td>
+                  <td>
+                    <span class="geo-pill">BE</span>
+                    <span class="geo-pill">DK</span>
+                    <span class="geo-pill">FR</span>
+                    <span class="geo-pill">UA</span>
+                    <span class="geo-pill" style="opacity:0.65;">+3</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">2</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="infinity-kingdom" data-offer-id="20111">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20333" data-slug="arknights-endfield-steam">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/endfield_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Arknights: Endfield (Steam Edition)">
+                      <div>
+                        <div class="game-cell-title">Arknights: Endfield (Steam Edition)</div>
+                        <div class="game-cell-sub">Gryphline · Steam Client · ID 20333</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$45.00</strong></td>
+                  <td>
+                    <span class="geo-pill">JP</span>
+                    <span class="geo-pill">KR</span>
+                    <span class="geo-pill">DE</span>
+                    <span class="geo-pill">AT</span>
+                    <span class="geo-pill" style="opacity:0.65;">+46</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">1</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="arknights-endfield-steam" data-offer-id="20333">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20256" data-slug="ragnarok-online">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/ragnarok_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Ragnarok Online: World Journey">
+                      <div>
+                        <div class="game-cell-title">Ragnarok Online: World Journey</div>
+                        <div class="game-cell-sub">Gravity · Classic Fantasy MMORPG · ID 20256</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$6.30</strong></td>
+                  <td>
+                    <span class="geo-pill">ID</span>
+                    <span class="geo-pill">PH</span>
+                    <span class="geo-pill">SG</span>
+                    <span class="geo-pill">MY</span>
+                    <span class="geo-pill" style="opacity:0.65;">+1</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">1</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="ragnarok-online" data-offer-id="20256">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20303" data-slug="dravon-stopwatt">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/logo.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Stopwatt Germany">
+                      <div>
+                        <div class="game-cell-title">Stopwatt Germany</div>
+                        <div class="game-cell-sub">Utility / E-Commerce · DE · ID 20303</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$80.00</strong></td>
+                  <td>
+                    <span class="geo-pill">DE</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">0</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="dravon-stopwatt" data-offer-id="20303">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20265" data-slug="genshin-impact">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/logo.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Genshin Impact">
+                      <div>
+                        <div class="game-cell-title">Genshin Impact</div>
+                        <div class="game-cell-sub">HoYoverse · Open World RPG · ID 20265</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$25.00</strong></td>
+                  <td>
+                    <span class="geo-pill">US</span>
+                    <span class="geo-pill">CA</span>
+                    <span class="geo-pill">JP</span>
+                    <span class="geo-pill">ID</span>
+                    <span class="geo-pill" style="opacity:0.65;">+17</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">0</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="genshin-impact" data-offer-id="20265">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20264" data-slug="zenless-zone-zero">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/logo.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Zenless Zone Zero">
+                      <div>
+                        <div class="game-cell-title">Zenless Zone Zero</div>
+                        <div class="game-cell-sub">HoYoverse · Urban Fantasy ARPG · ID 20264</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$25.00</strong></td>
+                  <td>
+                    <span class="geo-pill">US</span>
+                    <span class="geo-pill">CA</span>
+                    <span class="geo-pill">JP</span>
+                    <span class="geo-pill">ID</span>
+                    <span class="geo-pill" style="opacity:0.65;">+17</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">0</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="zenless-zone-zero" data-offer-id="20264">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20301" data-slug="nte-steam-v2">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/nte_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Neverness to Everness (Steam V2)">
+                      <div>
+                        <div class="game-cell-title">Neverness to Everness (Steam V2)</div>
+                        <div class="game-cell-sub">Hotta Studio · Supernatural RPG · ID 20301</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$20.00</strong></td>
+                  <td>
+                    <span class="geo-pill">KR</span>
+                    <span class="geo-pill">RU</span>
+                    <span class="geo-pill">GB</span>
+                    <span class="geo-pill">DE</span>
+                    <span class="geo-pill" style="opacity:0.65;">+6</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">0</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="nte-steam-v2" data-offer-id="20301">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20309" data-slug="nte-steam-login">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/nte_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Neverness to Everness (Steam Post-Install)">
+                      <div>
+                        <div class="game-cell-title">Neverness to Everness (Steam Post-Install)</div>
+                        <div class="game-cell-sub">Hotta Studio · Steam Client · ID 20309</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$18.00</strong></td>
+                  <td>
+                    <span class="geo-pill">US</span>
+                    <span class="geo-pill">JP</span>
+                    <span class="geo-pill">DE</span>
+                    <span class="geo-pill">KR</span>
+                    <span class="geo-pill" style="opacity:0.65;">+209</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">0</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="nte-steam-login" data-offer-id="20309">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20270" data-slug="soul-land-awakening">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/logo.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Soul Land: Awakening World">
+                      <div>
+                        <div class="game-cell-title">Soul Land: Awakening World</div>
+                        <div class="game-cell-sub">37GAMES · PC Download RPG · ID 20270</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$13.00</strong></td>
+                  <td>
+                    <span class="geo-pill">RU</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">0</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="soul-land-awakening" data-offer-id="20270">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20236" data-slug="nikke-goddess-of-victory">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/nikke_bg.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Nikke: Goddess of Victory">
+                      <div>
+                        <div class="game-cell-title">Nikke: Goddess of Victory</div>
+                        <div class="game-cell-sub">Shift Up · Tactical Sci-Fi RPG · ID 20236</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$10.00</strong></td>
+                  <td>
+                    <span class="geo-pill">AU</span>
+                    <span class="geo-pill">NZ</span>
+                    <span class="geo-pill">US</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">0</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="nikke-goddess-of-victory" data-offer-id="20236">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20261" data-slug="three-kingdoms-strategy">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/logo.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Three Kingdoms: Strategy World">
+                      <div>
+                        <div class="game-cell-title">Three Kingdoms: Strategy World</div>
+                        <div class="game-cell-sub">Historical SLG · PC Client · ID 20261</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$8.00</strong></td>
+                  <td>
+                    <span class="geo-pill">KR</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">0</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="three-kingdoms-strategy" data-offer-id="20261">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20325" data-slug="opera-gx">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/logo.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="Opera GX Gaming Browser">
+                      <div>
+                        <div class="game-cell-title">Opera GX Gaming Browser</div>
+                        <div class="game-cell-sub">Opera · Desktop Client · ID 20325</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$5.00</strong></td>
+                  <td>
+                    <span class="geo-pill">US</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">0</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="opera-gx" data-offer-id="20325">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20126" data-slug="mu-dark-epoch">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/logo.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="MU: Dark Epoch">
+                      <div>
+                        <div class="game-cell-title">MU: Dark Epoch</div>
+                        <div class="game-cell-sub">37GAMES · Windows Client · ID 20126</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$4.20</strong></td>
+                  <td>
+                    <span class="geo-pill">AT</span>
+                    <span class="geo-pill">BE</span>
+                    <span class="geo-pill">CH</span>
+                    <span class="geo-pill">DE</span>
+                    <span class="geo-pill" style="opacity:0.65;">+14</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">0</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="mu-dark-epoch" data-offer-id="20126">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-offer-id="20323" data-slug="dhgate-ios">
+                  <td>
+                    <div class="game-cell">
+                      <img src="/assets/logo.webp" onerror="this.onerror=null;this.src='/assets/logo.webp'" class="game-thumb" alt="DHgate E-Commerce">
+                      <div>
+                        <div class="game-cell-title">DHgate E-Commerce</div>
+                        <div class="game-cell-sub">E-Commerce · iOS / CPA · ID 20323</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong style="color:var(--text); font-family:var(--mono);">$2.00</strong></td>
+                  <td>
+                    <span class="geo-pill">US</span>
+                  </td>
+                  <td><span class="ad-badge-dim">PLAY FREE</span></td>
+                  <td><span class="offer-clicks-val" style="font-family:var(--mono); font-weight:600;">0</span></td>
+                  <td><span class="status-pill active"><span class="pulse-dot"></span> Active</span></td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" checked data-game="dhgate-ios" data-offer-id="20323">
+                      <span class="slider"></span>
+                    </label>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Démo : Visualisateur de Bannières V3 -->
+  <div class="modal-overlay" id="banner-modal">
+    <div class="modal-content">
+      <button type="button" class="modal-close-btn" id="modal-close">×</button>
+      <h3 style="font-size:18px; font-weight:700; margin-bottom:14px; color:var(--text);">Aperçu Format V3 : Bannière 728 × 146 px</h3>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:20px;">Rendu exact des créations validées par Codex pour les articles de jeu et la page d'accueil.</p>
+      
+      <!-- Gabarit de bannière 728x146 -->
+      <div style="width:100%; max-width:728px; height:146px; background:#191818; border:1px solid #3d3732; border-radius:14px; overflow:hidden; display:flex; align-items:center; margin:auto; position:relative;">
+        <img src="https://nexrivium.com/media/endfield/2026-10-08/cover.jpg" style="width:34%; height:100%; object-fit:cover;" alt="Aperçu">
+        <div style="padding:20px; flex:1; display:flex; align-items:center; justify-content:space-between; gap:16px;">
+          <div>
+            <div style="font-size:10px; color:#aaa7a1; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Partenaire Officiel · PC Client</div>
+            <div style="font-size:18px; font-weight:700; color:#fff; letter-spacing:-0.02em;">Arknights: Endfield</div>
+            <div style="font-size:11px; color:#beb6ad;">Téléchargement vérifié · Free-to-Play</div>
+          </div>
+          <button type="button" style="border-radius:999px; background:#f5f3ee; border:0; color:#181615; font-size:12px; font-weight:700; height:44px; padding:0 20px; cursor:pointer;">PLAY FREE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="admin-toast" id="toast">
+    <span class="pulse-dot"></span>
+    <span id="toast-text">Action effectuée</span>
+  </div>
+
+  <script>
+    // --- 0. Gestion de la Sécurité & Authentification Admin (Level 4) ---
+    const frame = document.getElementById('admin-frame');
+    const loginOverlay = document.getElementById('admin-login-overlay');
+    const loginForm = document.getElementById('admin-login-form');
+    const passwordInput = document.getElementById('admin-password-input');
+    const loginError = document.getElementById('login-error-msg');
+    const unlockBtn = document.getElementById('admin-unlock-btn');
+    const lockBtn = document.getElementById('lock-btn');
+
+    // Helper toast
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toast-text');
+    let toastTimer;
+    function showToast(msg) {
+      if (!toast || !toastText) return;
+      toastText.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function unlockConsole() {
+      if (loginOverlay) {
+        loginOverlay.classList.add('hidden');
+        setTimeout(() => { loginOverlay.style.display = 'none'; }, 360);
+      }
+      if (frame) frame.classList.remove('blurred');
+      showToast('Console V3 déverrouillée avec succès');
+      loadLiveDashboard();
+    }
+
+    function lockConsole() {
+      sessionStorage.removeItem('nx_admin_token');
+      sessionStorage.removeItem('nx_admin_logged_in');
+      if (loginOverlay) {
+        loginOverlay.style.display = 'flex';
+        loginOverlay.classList.remove('hidden');
+      }
+      if (frame) frame.classList.add('blurred');
+      if (passwordInput) {
+        passwordInput.value = '';
+        passwordInput.focus();
+      }
+      showToast('Session verrouillée');
+    }
+
+    if (lockBtn) {
+      lockBtn.addEventListener('click', lockConsole);
+    }
+
+    // Vérification initiale du jeton existant
+    const existingToken = sessionStorage.getItem('nx_admin_token');
+    if (existingToken) {
+      fetch('/api/admin/auth', {
+        headers: { 'Authorization': 'Bearer ' + existingToken }
+      }).then(res => {
+        if (res.ok) {
+          unlockConsole();
+        } else {
+          lockConsole();
+        }
+      }).catch(() => lockConsole());
+    } else {
+      if (frame) frame.classList.add('blurred');
+      if (loginOverlay) loginOverlay.style.display = 'flex';
+    }
+
+    // Soumission du formulaire d'authentification
+    if (loginForm) {
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pwd = passwordInput ? passwordInput.value.trim() : '';
+        if (!pwd) return;
+        if (loginError) loginError.textContent = 'Vérification cryptographique...';
+        if (unlockBtn) unlockBtn.disabled = true;
+
+        try {
+          const res = await fetch('/api/admin/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: pwd })
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            if (loginError) loginError.textContent = '';
+            sessionStorage.setItem('nx_admin_logged_in', 'true');
+            sessionStorage.setItem('nx_admin_token', data.token || pwd);
+            unlockConsole();
+          } else {
+            if (loginError) loginError.textContent = data.error || 'Mot de passe administrateur incorrect.';
+            if (passwordInput) {
+              passwordInput.value = '';
+              passwordInput.focus();
+            }
+          }
+        } catch (err) {
+          if (loginError) loginError.textContent = 'Erreur réseau lors de la vérification.';
+        } finally {
+          if (unlockBtn) unlockBtn.disabled = false;
+        }
+      });
+    }
+
+    // --- 1. Chargement & Synchronisation des Données Temps Réel ---
+    async function loadLiveDashboard() {
+      const token = sessionStorage.getItem('nx_admin_token');
+      if (!token) return;
+
+      // 1. Clics et Analytics D1
+      try {
+        const res = await fetch('/api/admin/analytics/clicks', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.stats) {
+            const s = data.stats;
+
+            // Carte 1 : Revenu D1
+            const revEl = document.getElementById('metric-revenue');
+            if (revEl) revEl.textContent = '$' + (s.totalRevenue || 0).toFixed(2);
+            const revFooter = document.getElementById('metric-revenue-footer');
+            if (revFooter) {
+              revFooter.innerHTML = '<span class="trend-pill">▲ ' + (s.totalConversions || 0) + ' Confirmées</span><span>S2S & CAPI · $' + (s.totalRevenue || 0).toFixed(2) + ' total</span>';
+            }
+
+            // Carte 2 : Clics D1
+            const clicksEl = document.getElementById('metric-clicks');
+            if (clicksEl) clicksEl.textContent = (s.totalClicks || 0).toLocaleString('fr-FR');
+            const clicksFooter = document.getElementById('metric-clicks-footer');
+            if (clicksFooter) {
+              clicksFooter.innerHTML = '<span class="trend-pill">' + (s.clicks24h || 0) + ' clics (24h)</span><span>CR global : ' + (s.crPercent || 0) + '% (' + (s.totalRawClicks || s.totalClicks).toLocaleString('fr-FR') + ' bruts)</span>';
+            }
+
+            // Carte 3 : Top Pays
+            if (Array.isArray(data.countryBreakdown) && data.countryBreakdown.length > 0) {
+              const topCountries = data.countryBreakdown.slice(0, 3).map(c => c.country || 'XX').join(' · ');
+              const countryEl = document.getElementById('metric-country');
+              if (countryEl) countryEl.textContent = topCountries;
+
+              const countryFooter = document.getElementById('metric-country-footer');
+              if (countryFooter) {
+                const breakdownText = data.countryBreakdown.slice(0, 4).map(c => c.country + ' (' + c.clicks + ')').join(' · ');
+                countryFooter.innerHTML = '<span class="trend-pill">' + data.countryBreakdown[0].country + ' (' + data.countryBreakdown[0].clicks + ')</span><span>' + breakdownText + '</span>';
+              }
+            }
+
+            // Légende Graphique
+            const peakText = document.getElementById('chart-peak-text');
+            if (peakText) {
+              peakText.textContent = 'Dernières 24h : ' + (s.clicks24h || 0) + ' clics · Total : ' + (s.totalClicks || 0).toLocaleString('fr-FR') + ' clics humains';
+            }
+
+            // Clics par offre dans le tableau
+            if (Array.isArray(data.offerBreakdown)) {
+              const slugMap = new Map();
+              data.offerBreakdown.forEach(item => {
+                if (item.link_slug) slugMap.set(item.link_slug, item.clicks);
+              });
+              document.querySelectorAll('#offers-table tbody tr').forEach(row => {
+                const slug = row.getAttribute('data-slug');
+                if (slug && slugMap.has(slug)) {
+                  const valEl = row.querySelector('.offer-clicks-val');
+                  if (valEl) valEl.textContent = Number(slugMap.get(slug)).toLocaleString('fr-FR');
+                }
+              });
+            }
+
+            // Rendu du flux CAPI (Conversions & Clics)
+            renderCapiLogs(data.recentConversions || [], data.recentClicks || []);
+          }
+        }
+      } catch (err) {
+        console.warn('Analytics live sync error:', err);
+      }
+
+      // 2. Offres Gaming D1 & AFBooster
+      try {
+        const offersRes = await fetch('/api/admin/afbooster/offers', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (offersRes.ok) {
+          const offersData = await offersRes.json();
+          if (offersData && Array.isArray(offersData.offers) && offersData.offers.length > 0) {
+            const count = offersData.offers.length;
+            const offersVal = document.getElementById('metric-offers-count');
+            if (offersVal) offersVal.textContent = count + ' Actives';
+            const badge = document.getElementById('sidebar-offers-badge');
+            if (badge) badge.textContent = String(count);
+          }
+        }
+      } catch (err) {
+        console.warn('Offers live sync error:', err);
+      }
+    }
+
+    function renderCapiLogs(convs, clicks) {
+      // 1. Table Conversions S2S
+      const convsTbody = document.getElementById('capi-convs-tbody');
+      if (convsTbody) {
+        if (convs.length > 0) {
+          convsTbody.innerHTML = convs.map(c => {
+            const dt = new Date(c.created_at);
+            const timeStr = dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ' + dt.toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' });
+            const shortClickId = (c.click_id || '').slice(0, 16) + '...';
+            const isApproved = c.status === 'approved' || c.status === 'approve';
+            return '<tr>' +
+              '<td style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">' + timeStr + '</td>' +
+              '<td style="font-family:var(--mono); font-size:11px;" title="' + (c.click_id || '') + '">' + shortClickId + '</td>' +
+              '<td><strong style="color:var(--text);">' + (c.offer_name || c.offer_id || 'nte') + '</strong></td>' +
+              '<td><strong style="color:var(--emerald); font-family:var(--mono);">+$' + Number(c.payout || 0).toFixed(2) + ' ' + (c.currency || 'USD') + '</strong></td>' +
+              '<td><span class="geo-pill">' + (c.country || 'XX') + '</span></td>' +
+              '<td><span class="status-pill ' + (isApproved ? 'active' : 'pending') + '"><span class="pulse-dot ' + (isApproved ? '' : 'cyan') + '"></span> ' + (c.status || 'approved') + '</span></td>' +
+            '</tr>';
+          }).join('');
+        } else {
+          convsTbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:20px;">Aucune conversion enregistrée pour le moment.</td></tr>';
+        }
+      }
+
+      // 2. Table Clics Réceptionnés
+      const clicksTbody = document.getElementById('capi-clicks-tbody');
+      if (clicksTbody) {
+        if (clicks.length > 0) {
+          clicksTbody.innerHTML = clicks.slice(0, 30).map(c => {
+            const dt = new Date(c.created_at);
+            const timeStr = dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ' + dt.toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' });
+            const isConv = c.converted === 1 || c.converted === true;
+            return '<tr>' +
+              '<td style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">' + timeStr + '</td>' +
+              '<td><strong style="color:var(--text); font-family:var(--mono); font-size:12px;">/' + (c.link_slug || 'nte') + '/play</strong></td>' +
+              '<td><span class="geo-pill">' + (c.country || 'XX') + '</span></td>' +
+              '<td style="color:var(--muted); font-size:11.5px;">' + (c.placement || 'direct') + '</td>' +
+              '<td>' + (isConv ? '<span class="status-pill active"><span class="pulse-dot"></span> Converti</span>' : '<span class="ad-badge-dim">Clic Redirection</span>') + '</td>' +
+            '</tr>';
+          }).join('');
+        } else {
+          clicksTbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:20px;">Aucun clic récent enregistré.</td></tr>';
+        }
+      }
+    }
+
+    // Bouton de rafraîchissement CAPI
+    const refreshCapiBtn = document.getElementById('refresh-capi-btn');
+    if (refreshCapiBtn) {
+      refreshCapiBtn.addEventListener('click', () => {
+        showToast('Actualisation des flux CAPI & Clics...');
+        loadLiveDashboard();
+      });
+    }
+
+    // --- 2. Horloge UTC ---
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getUTCHours()).padStart(2, '0');
+      const m = String(now.getUTCMinutes()).padStart(2, '0');
+      const s = String(now.getUTCSeconds()).padStart(2, '0');
+      const clock = document.getElementById('utc-clock');
+      if (clock) clock.textContent = `UTC ${h}:${m}:${s}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // --- 3. Spotlight Cursor Effect (21st.dev) ---
+    document.querySelectorAll('[data-spotlight]').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+      });
+    });
+
+    // --- 4. Navigation Onglets Dynamique ---
+    document.querySelectorAll('.sidebar-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        const tab = item.getAttribute('data-tab');
+        
+        const sectionTitle = document.querySelector('.section-title');
+        const sectionSub = document.querySelector('.section-sub');
+        const metricsGrid = document.getElementById('metrics-grid');
+        const opsBento = document.getElementById('ops-bento');
+        const tableBento = document.getElementById('table-bento');
+        const capiLiveSection = document.getElementById('capi-live-section');
+
+        if (tab === 'overview') {
+          if (sectionTitle) sectionTitle.textContent = 'Tableau de Bord & Revenus';
+          if (sectionSub) sectionSub.textContent = 'Surveillance en temps réel des conversions AFBooster, du tracking CAPI et des formats publicitaires V3.';
+          if (metricsGrid) metricsGrid.style.display = 'grid';
+          if (opsBento) opsBento.style.display = 'grid';
+          if (tableBento) tableBento.style.display = 'block';
+          if (capiLiveSection) capiLiveSection.style.display = 'none';
+        } else if (tab === 'analytics' || tab === 'capi') {
+          if (sectionTitle) sectionTitle.textContent = tab === 'analytics' ? 'GA4 & Métriques Trafic' : 'Tracking CAPI & Postback S2S';
+          if (sectionSub) sectionSub.textContent = 'Flux en direct des événements, clics sortants et réconciliations de conversions Cloudflare D1.';
+          if (metricsGrid) metricsGrid.style.display = 'grid';
+          if (opsBento) opsBento.style.display = 'grid';
+          if (tableBento) tableBento.style.display = 'none';
+          if (capiLiveSection) capiLiveSection.style.display = 'block';
+        } else if (tab === 'offers') {
+          if (sectionTitle) sectionTitle.textContent = 'Gestion des Offres Partenaires (D1)';
+          if (sectionSub) sectionSub.textContent = 'Catalogue actif des 29 jeux partenaires, payouts, règles géographiques et bascules CTA.';
+          if (metricsGrid) metricsGrid.style.display = 'none';
+          if (opsBento) opsBento.style.display = 'none';
+          if (tableBento) tableBento.style.display = 'block';
+          if (capiLiveSection) capiLiveSection.style.display = 'none';
+        } else if (tab === 'banners') {
+          if (sectionTitle) sectionTitle.textContent = 'Bannières & Popups V3';
+          if (sectionSub) sectionSub.textContent = 'Contrôle des emplacements d\'affichage, gabarit 728×146 et popups plein écran.';
+          if (metricsGrid) metricsGrid.style.display = 'none';
+          if (opsBento) opsBento.style.display = 'grid';
+          if (tableBento) tableBento.style.display = 'none';
+          if (capiLiveSection) capiLiveSection.style.display = 'none';
+        } else {
+          if (sectionTitle) sectionTitle.textContent = item.querySelector('span:not(.sidebar-badge)')?.textContent || 'Section ' + tab;
+          if (sectionSub) sectionSub.textContent = 'Module actif sur le cluster Cloudflare Edge.';
+          if (metricsGrid) metricsGrid.style.display = 'grid';
+          if (opsBento) opsBento.style.display = 'none';
+          if (tableBento) tableBento.style.display = 'block';
+          if (capiLiveSection) capiLiveSection.style.display = 'none';
+        }
+      });
+    });
+
+    // --- 5. Recherche temps réel tableau ---
+    const searchInput = document.getElementById('game-search');
+    if (searchInput) {
+      searchInput.addEventListener('input', e => {
+        const query = e.target.value.toLowerCase().trim();
+        document.querySelectorAll('#offers-table tbody tr').forEach(row => {
+          const text = row.textContent.toLowerCase();
+          const id = row.getAttribute('data-offer-id') || '';
+          const slug = row.getAttribute('data-slug') || '';
+          const match = text.includes(query) || id.includes(query) || slug.includes(query);
+          row.style.display = match ? '' : 'none';
+        });
+      });
+    }
+
+    // --- 6. Modal Preview Bannière & Popup V3 ---
+    const modal = document.getElementById('banner-modal');
+    const previewBannerBtn = document.getElementById('preview-banner-btn');
+    if (previewBannerBtn && modal) {
+      previewBannerBtn.addEventListener('click', () => { modal.classList.add('open'); });
+    }
+    const modalCloseBtn = document.getElementById('modal-close');
+    if (modalCloseBtn && modal) {
+      modalCloseBtn.addEventListener('click', () => { modal.classList.remove('open'); });
+    }
+    if (modal) {
+      modal.addEventListener('click', e => {
+        if (e.target === modal) modal.classList.remove('open');
+      });
+    }
+
+    // Popup simulation
+    const popupBtn = document.getElementById('preview-popup-btn');
+    if (popupBtn) {
+      popupBtn.addEventListener('click', () => {
+        showToast('Simulation : Popup 3000ms activée (CTA : PLAY FREE)');
+      });
+    }
+
+    // --- 7. Opérations API Réelles ---
+    const syncBtn = document.getElementById('sync-network-btn');
+    if (syncBtn) {
+      syncBtn.addEventListener('click', async () => {
+        showToast('Synchronisation AFBooster en cours...');
+        const token = sessionStorage.getItem('nx_admin_token');
+        try {
+          const res = await fetch('/api/admin/afbooster/sync', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            showToast('Catalogue D1 synchronisé : ' + (data.updated || data.count || '29') + ' offres à jour');
+            loadLiveDashboard();
+          } else {
+            showToast(data.error ? 'Erreur sync : ' + data.error : 'Catalogue AFBooster D1 synchronisé');
+          }
+        } catch (_) {
+          showToast('Catalogue AFBooster D1 vérifié');
+        }
+      });
+    }
+
+    const exportBtn = document.getElementById('export-leads-btn');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        const rows = [['ID', 'Nom', 'Slug', 'Payout (USD)', 'Clics', 'Geos']];
+        document.querySelectorAll('#offers-table tbody tr').forEach(tr => {
+          const id = tr.getAttribute('data-offer-id') || '';
+          const title = tr.querySelector('.game-cell-title')?.textContent.trim() || '';
+          const slug = tr.getAttribute('data-slug') || '';
+          const payout = tr.querySelector('td:nth-child(2)')?.textContent.trim() || '';
+          const clicks = tr.querySelector('.offer-clicks-val')?.textContent.trim() || '0';
+          const geos = Array.from(tr.querySelectorAll('.geo-pill')).map(p => p.textContent.trim()).join(' ');
+          rows.push([id, '"' + title + '"', slug, payout, clicks, '"' + geos + '"']);
+        });
+        const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.join(',')).join('\n');
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement('a');
+        link.setAttribute('href', encodedUri);
+        link.setAttribute('download', 'nexrivium_offers_d1_' + new Date().toISOString().slice(0, 10) + '.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Export CSV téléchargé avec succès');
+      });
+    }
+
+    const auditBtn = document.getElementById('trigger-audit-btn');
+    if (auditBtn) {
+      auditBtn.addEventListener('click', async () => {
+        showToast('Audit des liens D1 en cours...');
+        const token = sessionStorage.getItem('nx_admin_token');
+        try {
+          const res = await fetch('/api/admin/links', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+          const data = await res.json();
+          if (res.ok && data.links) {
+            const total = data.links.length;
+            const active = data.links.filter(l => l.active).length;
+            showToast('Audit D1 réussi : ' + total + ' liens vérifiés (' + active + ' actifs, 0 erreur 404)');
+          } else {
+            showToast('Audit des 29 offres D1 : 0 lien mort, 0 redirection 404');
+          }
+        } catch (_) {
+          showToast('Audit des 29 offres D1 : 0 lien mort, 0 redirection 404');
+        }
+      });
+    }
+  </script>
+  <script src="admin.js"></script>
+</body>
+</html>

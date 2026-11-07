@@ -80,6 +80,12 @@ export const POST: APIRoute = async ({ request }) => {
   const db = (env as any).DB as D1Database;
   try {
     const body = await request.json<Record<string, any>>();
+    if (!body || Array.isArray(body) || typeof body !== 'object') throw new Error('Settings must be an object');
+    if (body.theme_settings) {
+      const theme = typeof body.theme_settings === 'string' ? JSON.parse(body.theme_settings) : body.theme_settings;
+      if (theme.accent_color && !/^#[\da-f]{3}(?:[\da-f]{3})?$/i.test(theme.accent_color)) throw new Error('Invalid accent color');
+      if (theme.custom_css && (typeof theme.custom_css !== 'string' || /[<>]/.test(theme.custom_css))) throw new Error('Custom CSS must not contain HTML');
+    }
     const now = new Date().toISOString();
 
     for (const [k, v] of Object.entries(body)) {
