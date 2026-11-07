@@ -1,6 +1,6 @@
 {
   "exportFormatVersion": 2,
-  "exportTime": "2026-09-07 00:00:00",
+  "exportTime": "2026-10-07 15:48:00",
   "containerVersion": {
     "path": "accounts/0/containers/0/versions/0",
     "accountId": "0",
@@ -221,7 +221,8 @@
         ],
         "firingTriggerId": [
           "101"
-        ]
+        ],
+        "paused": true
       },
       {
         "accountId": "0",
@@ -234,7 +235,7 @@
           {
             "type": "TEMPLATE",
             "key": "html",
-            "value": "<script type=\"text/javascript\">\n    (function(c,l,a,r,i,t,y){\n        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};\n        t=l.createElement(r);t.async=1;t.src=\"https://www.clarity.ms/tag/\"+i;\n        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);\n    })(window, document, \"clarity\", \"script\", \"{{Clarity Project ID}}\");\n</script>"
+            "value": "<script>\n(function () {\n var started = false;\n function granted() { try { return localStorage.getItem(\"rp-consent\") === \"granted\"; } catch(e) { return false; } }\n function start() { if (started || !granted()) return; started = true; window.__nxOptionalLoaded = true;\n\n    (function(c,l,a,r,i,t,y){\n        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};\n        t=l.createElement(r);t.async=1;t.src=\"https://www.clarity.ms/tag/\"+i;\n        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);\n    })(window, document, \"clarity\", \"script\", \"{{Clarity Project ID}}\");\n\n }\n if (!window.__nxConsentReloadListener) {\n   window.__nxConsentReloadListener = true;\n   window.addEventListener(\"rp-consent-updated\", function () { if (!granted() && window.__nxOptionalLoaded) window.location.reload(); });\n }\n window.addEventListener(\"rp-consent-updated\", start);\n start();\n})();\n</script>"
           },
           {
             "type": "BOOLEAN",
@@ -257,7 +258,7 @@
           {
             "type": "TEMPLATE",
             "key": "html",
-            "value": "<script type=\"text/javascript\">\n    if (typeof window.clarity === 'function') {\n        window.clarity('event', 'go2offer');\n        window.clarity('set', 'offer_name', '{{dlv - offer_name}}');\n        window.clarity('set', 'offer_slug', '{{dlv - offer_slug}}');\n        window.clarity('set', 'placement', '{{dlv - placement}}');\n    }\n</script>"
+            "value": "<script>\n(function(){\ntry { if (localStorage.getItem(\"rp-consent\") !== \"granted\") return; } catch(e) { return; }\n\n    if (typeof window.clarity === 'function') {\n        window.clarity('event', 'go2offer');\n        window.clarity('set', 'offer_name', '{{dlv - offer_name}}');\n        window.clarity('set', 'offer_slug', '{{dlv - offer_slug}}');\n        window.clarity('set', 'placement', '{{dlv - placement}}');\n    }\n\n})();\n</script>"
           },
           {
             "type": "BOOLEAN",
@@ -280,7 +281,7 @@
           {
             "type": "TEMPLATE",
             "key": "html",
-            "value": "<script>\n!function(f,b,e,v,n,t,s)\n{if(f.fbq)return;n=f.fbq=function(){n.callMethod?\nn.callMethod.apply(n,arguments):n.queue.push(arguments)};\nif(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';\nn.queue=[];t=b.createElement(e);t.async=!0;\nt.src=v;s=b.getElementsByTagName(e)[0];\ns.parentNode.insertBefore(t,s)}(window, document,'script',\n'https://connect.facebook.net/en_US/fbevents.js');\nfbq('init', '{{Meta Pixel ID}}');\nfbq('track', 'PageView');\n</script>\n<noscript><img height=\"1\" width=\"1\" style=\"display:none\"\nsrc=\"https://www.facebook.com/tr?id={{Meta Pixel ID}}&ev=PageView&noscript=1\"\n/></noscript>"
+            "value": "<script>\n(function () {\n var started = false;\n function granted() {\n   try {\n     var c = localStorage.getItem(\"rp-consent\");\n     if (c === \"denied\") return false;\n     if (c === \"granted\") return true;\n     return document.cookie.indexOf(\"rp-consent=denied\") === -1;\n   } catch(e) { return true; }\n }\n function start() {\n   if (started || !granted()) return;\n   started = true;\n   window.__nxOptionalLoaded = true;\n\n!function(f,b,e,v,n,t,s)\n{if(f.fbq)return;n=f.fbq=function(){n.callMethod?\nn.callMethod.apply(n,arguments):n.queue.push(arguments)};\nif(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';\nn.queue=[];t=b.createElement(e);t.async=!0;\nt.src=v;s=b.getElementsByTagName(e)[0];\ns.parentNode.insertBefore(t,s)}(window, document,'script',\n'https://connect.facebook.net/en_US/fbevents.js');\nfbq('init', '{{Meta Pixel ID}}');\nfbq('track', 'PageView');\n\n }\n if (!window.__nxConsentReloadListener) {\n   window.__nxConsentReloadListener = true;\n   window.addEventListener(\"rp-consent-updated\", function () {\n     if (!granted() && window.__nxOptionalLoaded) window.location.reload();\n   });\n }\n window.addEventListener(\"rp-consent-updated\", start);\n start();\n})();\n</script>"
           },
           {
             "type": "BOOLEAN",
@@ -303,7 +304,7 @@
           {
             "type": "TEMPLATE",
             "key": "html",
-            "value": "<script>\nif (typeof fbq === 'function') {\n  fbq('trackCustom', 'go2offer', {\n    content_name: '{{dlv - offer_name}}',\n    offer_id: '{{dlv - offer_id}}',\n    offer_slug: '{{dlv - offer_slug}}',\n    offer_url: '{{dlv - offer_url}}',\n    placement: '{{dlv - placement}}',\n    page_path: '{{dlv - page_path}}'\n  });\n}\n</script>"
+            "value": "<script>\n(function(){\ntry {\n  var c = localStorage.getItem(\"rp-consent\");\n  if (c === \"denied\") return;\n  if (c !== \"granted\" && document.cookie.indexOf(\"rp-consent=denied\") !== -1) return;\n} catch(e) { return; }\n\nvar eid = '{{dlv - event_id}}';\nwindow.__sentMetaEvents = window.__sentMetaEvents || {};\nif (eid && window.__sentMetaEvents[eid]) return;\nif (eid) window.__sentMetaEvents[eid] = true;\n\nif (typeof fbq === 'function') {\n  var opts = eid ? { eventID: eid } : {};\n  fbq('trackCustom', 'go2offer', {\n    content_name: '{{dlv - offer_name}}',\n    offer_id: '{{dlv - offer_id}}',\n    offer_slug: '{{dlv - offer_slug}}',\n    offer_url: '{{dlv - offer_url}}',\n    placement: '{{dlv - placement}}',\n    page_path: '{{dlv - page_path}}',\n    device_os: '{{dlv - device_os}}'\n  }, opts);\n}\n})();\n</script>"
           },
           {
             "type": "BOOLEAN",
@@ -312,7 +313,8 @@
           }
         ],
         "firingTriggerId": [
-          "101"
+          "101",
+          "102"
         ]
       },
       {
@@ -326,7 +328,7 @@
           {
             "type": "TEMPLATE",
             "key": "html",
-            "value": "<script type=\"text/javascript\">\n    (function() {\n        var d = document, w = window;\n        w.MgSensorData = w.MgSensorData || [];\n        w.MgSensorData.push({\n            cid: {{MGID Client ID}},\n            project: \"a.mgid.com\"\n        });\n        var l = \"a.mgid.com\";\n        var n = d.getElementsByTagName(\"script\")[0];\n        var s = d.createElement(\"script\");\n        s.type = \"text/javascript\";\n        s.async = true;\n        var dt = !Date.now ? new Date().valueOf() : Date.now();\n        s.src = \"https://\" + l + \"/mgsensor.js?d=\" + dt;\n        n.parentNode.insertBefore(s, n);\n    })();\n</script>"
+            "value": "<script>\n(function () {\n var started = false;\n function granted() { try { return localStorage.getItem(\"rp-consent\") === \"granted\"; } catch(e) { return false; } }\n function start() { if (started || !granted()) return; started = true; window.__nxOptionalLoaded = true;\n\n    (function() {\n        var d = document, w = window;\n        w.MgSensorData = w.MgSensorData || [];\n        w.MgSensorData.push({\n            cid: {{MGID Client ID}},\n            project: \"a.mgid.com\"\n        });\n        var l = \"a.mgid.com\";\n        var n = d.getElementsByTagName(\"script\")[0];\n        var s = d.createElement(\"script\");\n        s.type = \"text/javascript\";\n        s.async = true;\n        var dt = !Date.now ? new Date().valueOf() : Date.now();\n        s.src = \"https://\" + l + \"/mgsensor.js?d=\" + dt;\n        n.parentNode.insertBefore(s, n);\n    })();\n\n }\n if (!window.__nxConsentReloadListener) {\n   window.__nxConsentReloadListener = true;\n   window.addEventListener(\"rp-consent-updated\", function () { if (!granted() && window.__nxOptionalLoaded) window.location.reload(); });\n }\n window.addEventListener(\"rp-consent-updated\", start);\n start();\n})();\n</script>"
           },
           {
             "type": "BOOLEAN",
@@ -349,7 +351,7 @@
           {
             "type": "TEMPLATE",
             "key": "html",
-            "value": "<script type=\"text/javascript\">\n    window.MgSensorInvoke = window.MgSensorInvoke || [];\n    window.MgSensorInvoke.push([\"go2offer\"]);\n    window.MgSensorData = window.MgSensorData || [];\n    window.MgSensorData.push({\n        cid: {{MGID Client ID}},\n        action: \"go2offer\"\n    });\n</script>"
+            "value": "<script>\n(function () {\n  try { if (localStorage.getItem(\"rp-consent\") !== \"granted\") return; } catch (e) { return; }\n  window._mgq = window._mgq || [];\n  window._mgq.push([\"MgSensorInvoke\", \"go2offer\"]);\n})();\n</script>"
           },
           {
             "type": "BOOLEAN",
@@ -389,6 +391,30 @@
                 "type": "TEMPLATE",
                 "key": "arg1",
                 "value": "go2offer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "accountId": "0",
+        "containerId": "0",
+        "triggerId": "102",
+        "name": "Custom Event - go2offer_all",
+        "type": "CUSTOM_EVENT",
+        "customEventFilter": [
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{_event}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "go2offer_all"
               }
             ]
           }

@@ -1,117 +1,54 @@
 {
-  "syncedAt": "2026-09-26T18:06:09.369Z",
-  "total": 27,
+  "syncedAt": "2026-10-31T13:30:18.258Z",
+  "total": 29,
   "offers": [
     {
-      "id": 20244,
-      "name": "ARENA BREAKOUT INFINITE - WIN ONLY - CPP",
+      "id": 20331,
+      "name": "Arknights: Endfield >> Desktop WIN ONLY>> Require prelander for this offer ✅",
       "status": "unknown",
       "geos": [
-        "US",
-        "AU",
-        "DE",
-        "CA",
-        "GB",
-        "NZ",
         "JP",
-        "SG",
-        "FR",
-        "RU",
+        "NO",
+        "IS",
+        "DK",
+        "SE",
+        "NL",
+        "FI",
+        "IE",
+        "CZ",
+        "HU",
         "PL",
-        "UA",
-        "TR",
-        "TH",
+        "RO",
+        "BG",
+        "SK",
+        "SI",
         "ES",
-        "BR",
-        "PH",
-        "WW"
-      ],
-      "payouts": [
-        {
-          "countries": [
-            "US",
-            "AU"
-          ],
-          "payout": 9
-        },
-        {
-          "countries": [
-            "DE",
-            "CA",
-            "GB"
-          ],
-          "payout": 8
-        },
-        {
-          "countries": [
-            "NZ"
-          ],
-          "payout": 7
-        },
-        {
-          "countries": [
-            "JP",
-            "SG"
-          ],
-          "payout": 5
-        },
-        {
-          "countries": [
-            "FR",
-            "RU",
-            "PL",
-            "UA"
-          ],
-          "payout": 4
-        },
-        {
-          "countries": [
-            "TR",
-            "TH",
-            "ES"
-          ],
-          "payout": 2.5
-        },
-        {
-          "countries": [
-            "BR",
-            "PH"
-          ],
-          "payout": 1.5
-        },
-        {
-          "countries": [
-            "WW"
-          ],
-          "payout": 2.5
-        }
-      ],
-      "payout": 9,
-      "currency": "USD",
-      "conversionFlow": "CPP",
-      "allowedTraffic": [
-        "Social Media",
-        "Search/SEO",
-        "PPC/SEM",
-        "Native Ads",
-        "Push Notifications",
-        "Pop/Popunder",
-        "Email Marketing",
-        "Display/Banner",
-        "Content/Blog",
-        "Video",
-        "Influencer",
-        "Contextual"
-      ],
-      "restrictedTraffic": [],
-      "previewUrl": "https://www.gamazi.com/cmp/559HM1H/2B99NW3/"
-    },
-    {
-      "id": 20116,
-      "name": "Arknights: Endfield >> Desktop WIN ONLY",
-      "status": "unknown",
-      "geos": [
-        "JP"
+        "IT",
+        "PT",
+        "GR",
+        "LU",
+        "HR",
+        "CY",
+        "EE",
+        "LV",
+        "LT",
+        "MC",
+        "VA",
+        "AU",
+        "NZ",
+        "GB",
+        "FR",
+        "BE",
+        "DE",
+        "AT",
+        "CH",
+        "HK",
+        "MO",
+        "TW",
+        "US",
+        "CA",
+        "SG",
+        "RU"
       ],
       "payouts": [
         {
@@ -119,11 +56,280 @@
             "JP"
           ],
           "payout": 50
+        },
+        {
+          "countries": [
+            "NO",
+            "IS",
+            "DK",
+            "SE",
+            "NL",
+            "FI",
+            "IE",
+            "CZ",
+            "HU",
+            "PL",
+            "RO",
+            "BG",
+            "SK",
+            "SI",
+            "ES",
+            "IT",
+            "PT",
+            "GR",
+            "LU",
+            "HR",
+            "CY",
+            "EE",
+            "LV",
+            "LT",
+            "MC",
+            "VA"
+          ],
+          "payout": 27
+        },
+        {
+          "countries": [
+            "AU",
+            "NZ",
+            "GB",
+            "FR",
+            "BE"
+          ],
+          "payout": 18
+        },
+        {
+          "countries": [
+            "DE",
+            "AT",
+            "CH"
+          ],
+          "payout": 30.5
+        },
+        {
+          "countries": [
+            "HK",
+            "MO",
+            "TW"
+          ],
+          "payout": 28.5
+        },
+        {
+          "countries": [
+            "US",
+            "CA"
+          ],
+          "payout": 31
+        },
+        {
+          "countries": [
+            "SG"
+          ],
+          "payout": 7
+        },
+        {
+          "countries": [
+            "RU"
+          ],
+          "payout": 5.5
         }
       ],
       "payout": 50,
       "currency": "USD",
       "conversionFlow": "CPP",
+      "allowedTraffic": [
+        "Display/Banner",
+        "Native Ads",
+        "Social Media"
+      ],
+      "restrictedTraffic": [
+        "VPN",
+        "Data center ISP",
+        "Bots",
+        "Email Marketing",
+        "Incentive",
+        "Brand Bidding",
+        "Adult",
+        "Illegal Websites"
+      ],
+      "previewUrl": ""
+    },
+    {
+      "id": 20333,
+      "name": "Arknights: Endfield Steam >> Desktop WIN ONLY",
+      "status": "unknown",
+      "geos": [
+        "JP",
+        "KR",
+        "DE",
+        "AT",
+        "CH",
+        "HK",
+        "TW",
+        "MO",
+        "AU",
+        "NZ",
+        "GB",
+        "FR",
+        "BE",
+        "NO",
+        "IS",
+        "DK",
+        "SE",
+        "NL",
+        "FI",
+        "IE",
+        "CZ",
+        "HU",
+        "PL",
+        "RO",
+        "BG",
+        "SK",
+        "SI",
+        "ES",
+        "IT",
+        "PT",
+        "GR",
+        "LU",
+        "HR",
+        "CY",
+        "EE",
+        "LV",
+        "LT",
+        "MC",
+        "VA",
+        "SG",
+        "MY",
+        "ID",
+        "TH",
+        "PH",
+        "BN",
+        "MM",
+        "KH",
+        "LA",
+        "TL",
+        "VN"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "JP"
+          ],
+          "payout": 45
+        },
+        {
+          "countries": [
+            "KR",
+            "DE",
+            "AT",
+            "CH"
+          ],
+          "payout": 36
+        },
+        {
+          "countries": [
+            "HK",
+            "TW",
+            "MO"
+          ],
+          "payout": 31.5
+        },
+        {
+          "countries": [
+            "AU",
+            "NZ",
+            "GB",
+            "FR",
+            "BE"
+          ],
+          "payout": 27
+        },
+        {
+          "countries": [
+            "NO",
+            "IS",
+            "DK",
+            "SE",
+            "NL",
+            "FI",
+            "IE",
+            "CZ",
+            "HU",
+            "PL",
+            "RO",
+            "BG",
+            "SK",
+            "SI",
+            "ES",
+            "IT",
+            "PT",
+            "GR",
+            "LU",
+            "HR",
+            "CY",
+            "EE",
+            "LV",
+            "LT",
+            "MC",
+            "VA"
+          ],
+          "payout": 22.5
+        },
+        {
+          "countries": [
+            "SG",
+            "MY",
+            "ID",
+            "TH",
+            "PH",
+            "BN",
+            "MM",
+            "KH",
+            "LA",
+            "TL",
+            "VN"
+          ],
+          "payout": 10
+        }
+      ],
+      "payout": 45,
+      "currency": "USD",
+      "conversionFlow": "CPP",
+      "allowedTraffic": [
+        "Display/Banner",
+        "Native Ads",
+        "Social Media"
+      ],
+      "restrictedTraffic": [
+        "VPN",
+        "Data center ISP",
+        "Bots",
+        "Email Marketing",
+        "Incentive",
+        "Brand Bidding",
+        "Adult",
+        "Illegal Websites"
+      ],
+      "previewUrl": ""
+    },
+    {
+      "id": 20323,
+      "name": "DHgate iOS/CPA",
+      "status": "unknown",
+      "geos": [
+        "US"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 2
+        }
+      ],
+      "payout": 2,
+      "currency": "USD",
+      "conversionFlow": "CPA",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -131,28 +337,16 @@
         "Native Ads",
         "Push Notifications",
         "Pop/Popunder",
-        "Email Marketing",
         "Display/Banner",
         "Content/Blog",
         "Video"
       ],
-      "restrictedTraffic": [
-        "Social Media",
-        "Search/SEO",
-        "PPC/SEM",
-        "Native Ads",
-        "Push Notifications",
-        "Pop/Popunder",
-        "Email Marketing",
-        "Display/Banner",
-        "Content/Blog",
-        "Video"
-      ],
+      "restrictedTraffic": [],
       "previewUrl": ""
     },
     {
       "id": 20303,
-      "name": "DE - STOPWATT - Ecomm",
+      "name": "Dravon - DE - Stopwatt [Default] [Ecomm]",
       "status": "unknown",
       "geos": [
         "DE"
@@ -320,21 +514,21 @@
       "currency": "EUR",
       "conversionFlow": "CPP",
       "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
         "Native Ads",
         "Push Notifications",
         "Pop/Popunder",
+        "Email Marketing",
         "Display/Banner",
         "Content/Blog",
         "Video",
         "Influencer",
-        "Email Marketing"
+        "Contextual"
       ],
-      "restrictedTraffic": [
-        "Social Media",
-        "Search/SEO",
-        "PPC/SEM"
-      ],
-      "previewUrl": "https://www.gamazi.com/cmp/559HM1H/HN7SG7/"
+      "restrictedTraffic": [],
+      "previewUrl": "https://broevo.com/cmp/559HM1H/HN7SG7/"
     },
     {
       "id": 20257,
@@ -466,21 +660,21 @@
       "currency": "USD",
       "conversionFlow": "CPI",
       "allowedTraffic": [
-        "Social Media",
-        "Search/SEO",
-        "PPC/SEM",
-        "Native Ads",
-        "Push Notifications",
-        "Pop/Popunder",
         "Display/Banner",
-        "Content/Blog",
-        "Video",
-        "Influencer"
+        "Native Ads",
+        "Social Media"
       ],
       "restrictedTraffic": [
-        "Email Marketing"
+        "VPN",
+        "Data center ISP",
+        "Bots",
+        "Email Marketing",
+        "Incentive",
+        "Brand Bidding",
+        "Adult",
+        "Illegal Websites"
       ],
-      "previewUrl": "https://www.gamazi.com/cmp/559HM1H/2BNHQ28/"
+      "previewUrl": "https://broevo.com/cmp/559HM1H/2BNHQ28/"
     },
     {
       "id": 20265,
@@ -598,7 +792,9 @@
         "Email Marketing",
         "Display/Banner",
         "Content/Blog",
-        "Video"
+        "Video",
+        "Influencer",
+        "Contextual"
       ],
       "restrictedTraffic": [],
       "previewUrl": ""
@@ -624,127 +820,35 @@
         "SE",
         "RU",
         "US",
-        "CA"
+        "CA",
+        "BR"
       ],
       "payouts": [
         {
           "countries": [
-            "AT",
-            "BE",
-            "CH",
-            "DE",
-            "GB"
+            "BR"
           ],
-          "payout": 12
-        },
-        {
-          "countries": [
-            "DK",
-            "FI",
-            "FR",
-            "IE",
-            "IT",
-            "LU",
-            "NL",
-            "NO",
-            "SE"
-          ],
-          "payout": 9
-        },
-        {
-          "countries": [
-            "RU"
-          ],
-          "payout": 5
-        },
-        {
-          "countries": [
-            "US",
-            "CA"
-          ],
-          "payout": 14
+          "payout": 4.2
         }
       ],
-      "payout": 14,
+      "payout": 4.2,
       "currency": "USD",
       "conversionFlow": "CPI",
       "allowedTraffic": [
-        "Social Media",
-        "Search/SEO",
-        "PPC/SEM",
-        "Native Ads",
-        "Push Notifications",
-        "Pop/Popunder",
-        "Email Marketing",
         "Display/Banner",
-        "Content/Blog",
+        "Native Ads",
+        "Search (Generic)",
+        "Social Media",
         "Video"
       ],
       "restrictedTraffic": [
-        "Social Media",
-        "Search/SEO",
-        "PPC/SEM",
-        "Native Ads",
-        "Push Notifications",
-        "Pop/Popunder",
-        "Email Marketing",
-        "Display/Banner",
-        "Content/Blog"
+        "Adult",
+        "Incentive",
+        "Fraud",
+        "VPN",
+        "Data center ISP"
       ],
-      "previewUrl": "https://www.gamazi.com/cmp/559HM1H/2PTB16R/"
-    },
-    {
-      "id": 20305,
-      "name": "Mech Arena - WIN and MAC",
-      "status": "unknown",
-      "geos": [
-        "US",
-        "GB",
-        "CA",
-        "DE",
-        "AT",
-        "CH",
-        "FR",
-        "KR"
-      ],
-      "payouts": [
-        {
-          "countries": [
-            "US",
-            "UK",
-            "CA",
-            "DE",
-            "AT",
-            "CH"
-          ],
-          "payout": 24
-        },
-        {
-          "countries": [
-            "FR"
-          ],
-          "payout": 13.6
-        },
-        {
-          "countries": [
-            "KR"
-          ],
-          "payout": 20
-        }
-      ],
-      "payout": 24,
-      "currency": "USD",
-      "conversionFlow": "CPP",
-      "allowedTraffic": [
-        "Social Media",
-        "Search/SEO",
-        "PPC/SEM",
-        "Native Ads",
-        "Push Notifications",
-        "Pop/Popunder"
-      ],
-      "restrictedTraffic": [],
-      "previewUrl": ""
+      "previewUrl": "https://broevo.com/cmp/559HM1H/2PTB16R/"
     },
     {
       "id": 20246,
@@ -977,13 +1081,15 @@
           "countries": [
             "JP"
           ],
-          "payout": 31.5
+          "payout": 35.6
         },
         {
           "countries": [
-            "DE"
+            "DE",
+            "AT",
+            "CH"
           ],
-          "payout": 13.5
+          "payout": 20
         },
         {
           "countries": [
@@ -993,18 +1099,32 @@
         },
         {
           "countries": [
-            "AT",
-            "CH"
-          ],
-          "payout": 12
-        },
-        {
-          "countries": [
-            "CZ",
+            "NO",
+            "IS",
+            "DK",
             "SE",
-            "NL"
+            "NL",
+            "FI",
+            "IE",
+            "CZ",
+            "HU",
+            "PL",
+            "BG",
+            "SI",
+            "ES",
+            "IT",
+            "PT",
+            "GR",
+            "LU",
+            "HR",
+            "CY",
+            "EE",
+            "LV",
+            "LT",
+            "MC",
+            "VA"
           ],
-          "payout": 6.4
+          "payout": 9
         },
         {
           "countries": [
@@ -1019,21 +1139,24 @@
           "payout": 2.4
         }
       ],
-      "payout": 31.5,
+      "payout": 35.6,
       "currency": "USD",
       "conversionFlow": "CPP",
       "allowedTraffic": [
-        "Social Media",
-        "Search/SEO",
-        "PPC/SEM",
-        "Native Ads",
-        "Push Notifications",
-        "Pop/Popunder",
-        "Email Marketing",
         "Display/Banner",
-        "Content/Blog"
+        "Native Ads",
+        "Social Media"
       ],
-      "restrictedTraffic": [],
+      "restrictedTraffic": [
+        "VPN",
+        "Data center ISP",
+        "Bots",
+        "Email Marketing",
+        "Incentive",
+        "Brand Bidding",
+        "Adult",
+        "Illegal Websites"
+      ],
       "previewUrl": ""
     },
     {
@@ -1478,23 +1601,64 @@
             "ZW"
           ],
           "payout": 2
+        },
+        {
+          "countries": [
+            "NO",
+            "IS",
+            "DK",
+            "SE",
+            "IE",
+            "CZ",
+            "HU",
+            "PL",
+            "BG",
+            "SI",
+            "IT",
+            "PT",
+            "GR",
+            "LU",
+            "HR",
+            "CY",
+            "EE",
+            "LV",
+            "LT",
+            "MC",
+            "VA"
+          ],
+          "payout": 9
+        },
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 14
+        },
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 14
         }
       ],
       "payout": 18,
       "currency": "USD",
       "conversionFlow": "CPP",
       "allowedTraffic": [
-        "Social Media",
-        "Search/SEO",
-        "PPC/SEM",
-        "Native Ads",
-        "Push Notifications",
-        "Pop/Popunder",
-        "Email Marketing",
         "Display/Banner",
-        "Content/Blog"
+        "Native Ads",
+        "Social Media"
       ],
-      "restrictedTraffic": [],
+      "restrictedTraffic": [
+        "VPN",
+        "Data center ISP",
+        "Bots",
+        "Email Marketing",
+        "Incentive",
+        "Brand Bidding",
+        "Adult",
+        "Illegal Websites"
+      ],
       "previewUrl": ""
     },
     {
@@ -1549,17 +1713,20 @@
       "currency": "USD",
       "conversionFlow": "CPP",
       "allowedTraffic": [
-        "Social Media",
-        "Search/SEO",
-        "PPC/SEM",
-        "Native Ads",
-        "Push Notifications",
-        "Pop/Popunder",
-        "Email Marketing",
         "Display/Banner",
-        "Content/Blog"
+        "Native Ads",
+        "Social Media"
       ],
-      "restrictedTraffic": [],
+      "restrictedTraffic": [
+        "VPN",
+        "Data center ISP",
+        "Bots",
+        "Email Marketing",
+        "Incentive",
+        "Brand Bidding",
+        "Adult",
+        "Illegal Websites"
+      ],
       "previewUrl": ""
     },
     {
@@ -1585,9 +1752,124 @@
       "currency": "USD",
       "conversionFlow": "CPI",
       "allowedTraffic": [
+        "Display/Banner",
+        "Native Ads",
+        "Push Notifications",
+        "Social Media",
+        "Video",
+        "Redirect traffic"
+      ],
+      "restrictedTraffic": [
+        "Adult",
+        "Incentive",
+        "Fraud",
+        "VPN",
+        "Pop/Popunder",
+        "Sub-affiliate networks",
+        "Data center ISP"
+      ],
+      "previewUrl": ""
+    },
+    {
+      "id": 20305,
+      "name": "Once Human- WIN",
+      "status": "unknown",
+      "geos": [
+        "US",
+        "CA",
+        "TW",
+        "HK",
+        "MO",
+        "KR",
+        "JP"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 7
+        },
+        {
+          "countries": [
+            "CA"
+          ],
+          "payout": 7
+        },
+        {
+          "countries": [
+            "TW",
+            "HK",
+            "MO"
+          ],
+          "payout": 12
+        },
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 11
+        },
+        {
+          "countries": [
+            "CA"
+          ],
+          "payout": 8
+        },
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 9
+        },
+        {
+          "countries": [
+            "JP"
+          ],
+          "payout": 7
+        }
+      ],
+      "payout": 12,
+      "currency": "USD",
+      "conversionFlow": "CPP",
+      "allowedTraffic": [
         "Social Media",
         "Search/SEO",
         "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    },
+    {
+      "id": 20325,
+      "name": "Opera GX - US - CPI - WEB _Desktop WIN ONLY",
+      "status": "unknown",
+      "geos": [
+        "US"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 5
+        }
+      ],
+      "payout": 5,
+      "currency": "USD",
+      "conversionFlow": "CPI",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
         "Native Ads",
         "Push Notifications",
         "Pop/Popunder",
@@ -1641,14 +1923,14 @@
             "US",
             "DE"
           ],
-          "payout": 25
+          "payout": 24.3
         },
         {
           "countries": [
             "AU",
             "GB"
           ],
-          "payout": 20
+          "payout": 19.8
         },
         {
           "countries": [
@@ -1709,22 +1991,24 @@
           "payout": 17.5
         }
       ],
-      "payout": 25,
+      "payout": 24.3,
       "currency": "USD",
       "conversionFlow": "CPI",
       "allowedTraffic": [
-        "Social Media",
-        "Search/SEO",
-        "PPC/SEM",
-        "Native Ads",
-        "Push Notifications",
-        "Pop/Popunder",
-        "Email Marketing",
         "Display/Banner",
-        "Content/Blog",
-        "Video"
+        "Native Ads",
+        "Social Media"
       ],
-      "restrictedTraffic": [],
+      "restrictedTraffic": [
+        "VPN",
+        "Data center ISP",
+        "Bots",
+        "Email Marketing",
+        "Incentive",
+        "Brand Bidding",
+        "Adult",
+        "Illegal Websites"
+      ],
       "previewUrl": ""
     },
     {
@@ -1739,26 +2023,6 @@
         "TH"
       ],
       "payouts": [
-        {
-          "countries": [
-            "TH"
-          ],
-          "payout": 4.5
-        },
-        {
-          "countries": [
-            "SG",
-            "MY"
-          ],
-          "payout": 4.5
-        },
-        {
-          "countries": [
-            "PH",
-            "ID"
-          ],
-          "payout": 3
-        },
         {
           "countries": [
             "PH"
@@ -1782,66 +2046,57 @@
       "currency": "USD",
       "conversionFlow": "CPI",
       "allowedTraffic": [
-        "Social Media",
-        "Search/SEO",
-        "PPC/SEM",
-        "Native Ads",
-        "Push Notifications",
-        "Pop/Popunder",
-        "Email Marketing",
         "Display/Banner",
-        "Content/Blog",
-        "Video",
-        "Influencer",
-        "Contextual"
+        "Native Ads",
+        "Search (Generic)",
+        "Social Media",
+        "Video"
       ],
-      "restrictedTraffic": [],
+      "restrictedTraffic": [
+        "Adult",
+        "Incentive",
+        "Fraud",
+        "VPN",
+        "Data center ISP"
+      ],
       "previewUrl": ""
     },
     {
-      "id": 20243,
+      "id": 20330,
       "name": "Raid: Shadow Legends - WIN ONLY - CPI",
       "status": "unknown",
       "geos": [
         "US",
         "DE",
-        "KR",
-        "JP",
         "CA",
-        "AU",
-        "NZ",
         "GB",
-        "IE",
-        "TW"
+        "JP",
+        "KR"
       ],
       "payouts": [
         {
           "countries": [
             "US"
           ],
-          "payout": 30
+          "payout": 27
         },
         {
           "countries": [
             "DE",
-            "KR",
-            "JP",
             "CA",
-            "AU",
-            "NZ",
-            "GB",
-            "IE"
+            "GB"
           ],
           "payout": 25
         },
         {
           "countries": [
-            "TW"
+            "JP",
+            "KR"
           ],
-          "payout": 20
+          "payout": 22
         }
       ],
-      "payout": 30,
+      "payout": 27,
       "currency": "USD",
       "conversionFlow": "CPI",
       "allowedTraffic": [
@@ -1855,11 +2110,10 @@
         "Display/Banner",
         "Content/Blog",
         "Video",
-        "Influencer",
-        "Contextual"
+        "Influencer"
       ],
       "restrictedTraffic": [],
-      "previewUrl": "https://raidshadowlegends.com/"
+      "previewUrl": ""
     },
     {
       "id": 20235,
@@ -1948,7 +2202,10 @@
         "Pop/Popunder",
         "Email Marketing",
         "Display/Banner",
-        "Content/Blog"
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
       ],
       "restrictedTraffic": [],
       "previewUrl": ""
@@ -1986,7 +2243,7 @@
         "Contextual"
       ],
       "restrictedTraffic": [],
-      "previewUrl": "https://www.gamazi.com/8K1FW4X/MDSRHRW/"
+      "previewUrl": "https://broevo.com/8K1FW4X/MDSRHRW/"
     },
     {
       "id": 20237,
@@ -2017,7 +2274,10 @@
         "Pop/Popunder",
         "Email Marketing",
         "Display/Banner",
-        "Content/Blog"
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
       ],
       "restrictedTraffic": [],
       "previewUrl": ""
@@ -2055,7 +2315,7 @@
         "Contextual"
       ],
       "restrictedTraffic": [],
-      "previewUrl": "https://www.gamazi.com/8K1FW4X/MBHJ17C/"
+      "previewUrl": "https://broevo.com/8K1FW4X/MBHJ17C/"
     },
     {
       "id": 20114,
@@ -2095,8 +2355,7 @@
         "MO",
         "IS",
         "LU",
-        "HR",
-        "IL"
+        "HR"
       ],
       "payouts": [
         {
@@ -2126,16 +2385,13 @@
         },
         {
           "countries": [
-            "IE",
             "AT",
             "IS",
             "BE",
             "DK",
-            "FI",
             "NL",
             "LU",
             "NO",
-            "SE",
             "SG",
             "NZ",
             "FR"
@@ -2153,29 +2409,31 @@
             "PL",
             "RU",
             "HR",
-            "PT",
             "UA",
-            "IT",
-            "IL"
+            "IT"
           ],
           "payout": 7
         }
       ],
       "payout": 22,
       "currency": "USD",
-      "conversionFlow": "CPI",
+      "conversionFlow": "CPP",
       "allowedTraffic": [
-        "Social Media",
-        "Search/SEO",
-        "PPC/SEM",
-        "Native Ads",
-        "Push Notifications",
-        "Pop/Popunder",
-        "Email Marketing",
         "Display/Banner",
-        "Content/Blog"
+        "Native Ads",
+        "Social Media"
       ],
-      "restrictedTraffic": [],
+      "restrictedTraffic": [
+        "VPN",
+        "Data center ISP",
+        "Bots",
+        "Email Marketing",
+        "Incentive",
+        "Brand Bidding",
+        "Adult",
+        "Illegal Websites",
+        "Pop/Popunder without prelander"
+      ],
       "previewUrl": "https://tilesurvivegame.com/"
     },
     {
@@ -2307,13 +2565,21 @@
       "currency": "EUR",
       "conversionFlow": "CPP",
       "allowedTraffic": [
-        "Display/Banner",
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
         "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
         "Video",
-        "Pop/Popunder"
+        "Influencer",
+        "Contextual"
       ],
       "restrictedTraffic": [],
-      "previewUrl": "https://www.gamazi.com/cmp/559HM1H/JQ58TC/"
+      "previewUrl": "https://broevo.com/cmp/559HM1H/JQ58TC/"
     },
     {
       "id": 20109,
@@ -2331,82 +2597,33 @@
         "TH",
         "VN",
         "JP",
-        "MO",
         "NO",
         "SE",
-        "DK",
-        "AU",
-        "AT",
-        "CH",
-        "SG",
-        "NZ",
-        "DE",
         "ID",
-        "GB"
+        "DK",
+        "MO",
+        "GB",
+        "AU",
+        "NZ",
+        "SG",
+        "AT",
+        "NL",
+        "CH",
+        "DE"
       ],
       "payouts": [
         {
           "countries": [
             "JP"
           ],
-          "payout": 12
-        },
-        {
-          "countries": [
-            "HK",
-            "TW"
-          ],
-          "payout": 10
-        },
-        {
-          "countries": [
-            "KR"
-          ],
-          "payout": 9.6
-        },
-        {
-          "countries": [
-            "VN"
-          ],
-          "payout": 2.5
-        },
-        {
-          "countries": [
-            "MO"
-          ],
-          "payout": 8.8
+          "payout": 14.4
         },
         {
           "countries": [
             "NO",
-            "SE",
-            "DK"
+            "SE"
           ],
           "payout": 8.8
-        },
-        {
-          "countries": [
-            "AU",
-            "CA",
-            "AT",
-            "CH",
-            "SG",
-            "NZ",
-            "DE"
-          ],
-          "payout": 7.2
-        },
-        {
-          "countries": [
-            "TH"
-          ],
-          "payout": 4.4
-        },
-        {
-          "countries": [
-            "MY"
-          ],
-          "payout": 3.2
         },
         {
           "countries": [
@@ -2416,19 +2633,35 @@
         },
         {
           "countries": [
-            "GB",
-            "DE",
-            "AU",
-            "NZ",
-            "SG"
+            "CA"
           ],
-          "payout": 6
+          "payout": 8.8
         },
         {
           "countries": [
-            "US"
+            "DK"
           ],
-          "payout": 8
+          "payout": 9.3
+        },
+        {
+          "countries": [
+            "TW",
+            "HK",
+            "MO"
+          ],
+          "payout": 12
+        },
+        {
+          "countries": [
+            "GB",
+            "AU",
+            "NZ",
+            "SG",
+            "AT",
+            "NL",
+            "CH"
+          ],
+          "payout": 7
         },
         {
           "countries": [
@@ -2438,14 +2671,36 @@
         },
         {
           "countries": [
-            "TW",
-            "HK",
-            "MO"
+            "US"
           ],
           "payout": 12
+        },
+        {
+          "countries": [
+            "DE"
+          ],
+          "payout": 7
+        },
+        {
+          "countries": [
+            "TH"
+          ],
+          "payout": 4.5
+        },
+        {
+          "countries": [
+            "VN"
+          ],
+          "payout": 4
+        },
+        {
+          "countries": [
+            "MY"
+          ],
+          "payout": 4
         }
       ],
-      "payout": 12,
+      "payout": 14.4,
       "currency": "USD",
       "conversionFlow": "CPI",
       "allowedTraffic": [
@@ -2457,7 +2712,10 @@
         "Pop/Popunder",
         "Email Marketing",
         "Display/Banner",
-        "Content/Blog"
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
       ],
       "restrictedTraffic": [],
       "previewUrl": ""
@@ -2547,7 +2805,7 @@
             "GB",
             "US"
           ],
-          "payout": 13.9
+          "payout": 11.5
         },
         {
           "countries": [
@@ -2558,7 +2816,7 @@
             "PR",
             "TW"
           ],
-          "payout": 9
+          "payout": 7
         },
         {
           "countries": [
@@ -2570,7 +2828,7 @@
             "SK",
             "SI"
           ],
-          "payout": 5
+          "payout": 3.9
         },
         {
           "countries": [
@@ -2582,20 +2840,20 @@
             "RO",
             "ES"
           ],
-          "payout": 3.8
+          "payout": 2.9
         },
         {
           "countries": [
             "RU"
           ],
-          "payout": 2.6
+          "payout": 2.3
         },
         {
           "countries": [
             "RS",
             "ZA"
           ],
-          "payout": 2.5
+          "payout": 1.9
         },
         {
           "countries": [
@@ -2603,7 +2861,7 @@
             "BG",
             "TR"
           ],
-          "payout": 1.9
+          "payout": 1.48
         },
         {
           "countries": [
@@ -2615,17 +2873,22 @@
             "MD",
             "TJ",
             "TM",
-            "UZ",
+            "UZ"
+          ],
+          "payout": 0.9
+        },
+        {
+          "countries": [
             "AR",
             "BR",
             "EG",
             "UA"
           ],
-          "payout": 1.2
+          "payout": 0.9
         }
       ],
-      "payout": 13.9,
-      "currency": "USD",
+      "payout": 11.5,
+      "currency": "EUR",
       "conversionFlow": "CPI",
       "allowedTraffic": [
         "Social Media",
@@ -2710,20 +2973,20 @@
       "conversionFlow": "CPA",
       "allowedTraffic": [
         "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
         "Native Ads",
         "Push Notifications",
         "Pop/Popunder",
+        "Email Marketing",
         "Display/Banner",
         "Content/Blog",
         "Video",
-        "Influencer"
+        "Influencer",
+        "Contextual"
       ],
-      "restrictedTraffic": [
-        "Search/SEO",
-        "PPC/SEM",
-        "Email Marketing"
-      ],
-      "previewUrl": "https://www.gamazi.com/cmp/559HM1H/2LTS53N/"
+      "restrictedTraffic": [],
+      "previewUrl": "https://broevo.com/cmp/559HM1H/2LTS53N/"
     },
     {
       "id": 20298,
@@ -2857,7 +3120,7 @@
         "Contextual"
       ],
       "restrictedTraffic": [],
-      "previewUrl": "https://www.gamazi.com/cmp/559HM1H/23HTWCH/"
+      "previewUrl": "https://broevo.com/cmp/559HM1H/23HTWCH/"
     },
     {
       "id": 20264,

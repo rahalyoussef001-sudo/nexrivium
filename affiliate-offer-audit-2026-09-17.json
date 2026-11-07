@@ -1,26 +1,143 @@
 {
-  "lastSynced": "2026-09-06T23:58:18.725Z",
-  "count": 23,
+  "lastSynced": "2026-10-19T11:58:38.386Z",
+  "count": 29,
   "offers": [
     {
-      "id": 20116,
-      "name": "Arknights: Endfield >> Desktop WIN ONLY",
+      "id": 20331,
+      "name": "Arknights: Endfield >> Desktop WIN ONLY>> Require prelander for this offer ✅",
       "gameTitle": "Arknights: Endfield",
-      "conversionFlow": "CPP",
+      "conversionFlow": "CPI",
       "currency": "USD",
-      "payout": 50,
+      "payout": 40,
       "geos": [
-        "JP"
+        "JP",
+        "NO",
+        "IS",
+        "DK",
+        "SE",
+        "NL",
+        "FI",
+        "IE",
+        "CZ",
+        "HU",
+        "PL",
+        "RO",
+        "BG",
+        "SK",
+        "SI",
+        "ES",
+        "IT",
+        "PT",
+        "GR",
+        "LU",
+        "HR",
+        "CY",
+        "EE",
+        "LV",
+        "LT",
+        "MC",
+        "VA",
+        "AU",
+        "NZ",
+        "GB",
+        "FR",
+        "BE",
+        "DE",
+        "AT",
+        "CH",
+        "HK",
+        "MO",
+        "TW",
+        "US",
+        "CA",
+        "SG",
+        "RU"
       ],
       "payouts": [
         {
           "countries": [
             "JP"
           ],
-          "payout": 50
+          "payout": 40
+        },
+        {
+          "countries": [
+            "NO",
+            "IS",
+            "DK",
+            "SE",
+            "NL",
+            "FI",
+            "IE",
+            "CZ",
+            "HU",
+            "PL",
+            "RO",
+            "BG",
+            "SK",
+            "SI",
+            "ES",
+            "IT",
+            "PT",
+            "GR",
+            "LU",
+            "HR",
+            "CY",
+            "EE",
+            "LV",
+            "LT",
+            "MC",
+            "VA"
+          ],
+          "payout": 27
+        },
+        {
+          "countries": [
+            "AU",
+            "NZ",
+            "GB",
+            "FR",
+            "BE"
+          ],
+          "payout": 18
+        },
+        {
+          "countries": [
+            "DE",
+            "AT",
+            "CH"
+          ],
+          "payout": 30.5
+        },
+        {
+          "countries": [
+            "HK",
+            "MO",
+            "TW"
+          ],
+          "payout": 28.5
+        },
+        {
+          "countries": [
+            "US",
+            "CA"
+          ],
+          "payout": 31
+        },
+        {
+          "countries": [
+            "SG"
+          ],
+          "payout": 7
+        },
+        {
+          "countries": [
+            "RU"
+          ],
+          "payout": 5.5
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -33,20 +150,67 @@
         "Content/Blog",
         "Video"
       ],
-      "restrictedTraffic": [
+      "restrictedTraffic": [],
+      "dailyCap": 0,
+      "description": "Arknights: Endfield est un RPG tactique / action-stratégie en 3D, spin-off de l'univers Arknights, où tu diriges une équipe d'opérateurs sur une planète inconnue. Tu explores, construis et optimises ta base tout en enchaînant des combats dynamiques et des missions scénarisées. Entre gestion, exploration et affrontements, le jeu mise sur une progression profonde, des persos variés et un monde sci-fi mystérieux.\n\nConversion:\nPaid action occurs after the user installs and registers the game.\n\n\nDownload Creative Materials here:\nhttps://drive.google.com/drive/folders/1r1jJ2KuFH5JFrhegqqPKh667vRfLK3oG?usp=drive_link\n\nRestrictions:\nNo VPN\nNo data center ISP\nNo Bot Traffic\nNo Email Traffic\nNo Incent Traffic\nNo Brand Bidding\nNo Illegal Websites\nNo Pop/Popunder"
+    },
+    {
+      "id": 20323,
+      "name": "DHgate iOS/CPA",
+      "gameTitle": "DHgate iOS/CPA",
+      "conversionFlow": "CPA",
+      "currency": "USD",
+      "payout": 2,
+      "geos": [
+        "US"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 2
+        }
+      ],
+      "status": "unknown",
+      "allowedTraffic": [
         "Social Media",
         "Search/SEO",
         "PPC/SEM",
         "Native Ads",
         "Push Notifications",
         "Pop/Popunder",
-        "Email Marketing",
         "Display/Banner",
         "Content/Blog",
         "Video"
       ],
+      "restrictedTraffic": [],
       "dailyCap": 0,
-      "description": "Arknights: Endfield est un RPG tactique / action-stratégie en 3D, spin-off de l'univers Arknights, où tu diriges une équipe d'opérateurs sur une planète inconnue. Tu explores, construis et optimises ta base tout en enchaînant des combats dynamiques et des missions scénarisées. Entre gestion, exploration et affrontements, le jeu mise sur une progression profonde, des persos variés et un monde sci-fi mystérieux.\n\nConversion:\nPaid action occurs after the user installs and registers the game.\n\n\nDownload Creative Materials here:\nhttps://drive.google.com/drive/folders/1r1jJ2KuFH5JFrhegqqPKh667vRfLK3oG?usp=drive_link\n\nRestrictions:\nNo VPN\nNo data center ISP\nNo Bot Traffic\nNo Email Traffic\nNo Incent Traffic\nNo Brand Bidding\nNo Illegal Websites"
+      "description": "Paid action occurs after the user installs and open"
+    },
+    {
+      "id": 20303,
+      "name": "Dravon - DE - Stopwatt [Default] [Ecomm]",
+      "gameTitle": "Dravon - DE - Stopwatt [Default] [Ecomm]",
+      "conversionFlow": "CPS",
+      "currency": "USD",
+      "payout": 80,
+      "geos": [
+        "DE"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "DE"
+          ],
+          "payout": 80
+        }
+      ],
+      "status": "unknown",
+      "allowedTraffic": [],
+      "restrictedTraffic": [],
+      "dailyCap": 0,
+      "description": "Allowed Geo's: DE Only\nThis is an energy saving device to reduce electricity usage for consumers."
     },
     {
       "id": 20258,
@@ -195,22 +359,22 @@
           "payout": 0.2
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
         "Native Ads",
         "Push Notifications",
         "Pop/Popunder",
+        "Email Marketing",
         "Display/Banner",
         "Content/Blog",
         "Video",
         "Influencer",
-        "Email Marketing"
+        "Contextual"
       ],
-      "restrictedTraffic": [
-        "Social Media",
-        "Search/SEO",
-        "PPC/SEM"
-      ],
+      "restrictedTraffic": [],
       "dailyCap": 0,
       "description": "Conversion: User downloads the client, launches the game and uses his new account to log in to the game for the first time (CPP payout trigger). Restrictions: only official creatives allowed; all custom creatives need approval; no adult, no incent, no fraud traffic, no SEM/SEA, no social, no brand bidding. Traffic not following the restrictions will not be paid. Creative materials: https://drive.google.com/drive/u/0/folders/1CYHgMkjtItjZXSKGdImbi0pfvceZq5zt"
     },
@@ -343,7 +507,7 @@
           "payout": 5
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -351,14 +515,14 @@
         "Native Ads",
         "Push Notifications",
         "Pop/Popunder",
+        "Email Marketing",
         "Display/Banner",
         "Content/Blog",
         "Video",
-        "Influencer"
+        "Influencer",
+        "Contextual"
       ],
-      "restrictedTraffic": [
-        "Email Marketing"
-      ],
+      "restrictedTraffic": [],
       "dailyCap": 0,
       "description": "Conversion: Paid action occurs after the user installs and opens the game. Restrictions: No VPN, no data center ISP, no bot traffic, no email traffic, no incent traffic, no brand bidding, no adult traffic, no illegal websites. Creative materials: https://drive.google.com/drive/u/3/folders/1vZnGGuLecLkTdkvl_LBtwcVbpncMp_Ig"
     },
@@ -420,7 +584,7 @@
           "payout": 1.75
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -470,7 +634,7 @@
           "payout": 8.5
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -481,7 +645,9 @@
         "Email Marketing",
         "Display/Banner",
         "Content/Blog",
-        "Video"
+        "Video",
+        "Influencer",
+        "Contextual"
       ],
       "restrictedTraffic": [],
       "dailyCap": 0,
@@ -493,7 +659,7 @@
       "gameTitle": "MU: Dark Epoch",
       "conversionFlow": "CPI",
       "currency": "USD",
-      "payout": 14,
+      "payout": 15.8,
       "geos": [
         "AT",
         "BE",
@@ -550,9 +716,15 @@
             "CA"
           ],
           "payout": 14
+        },
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 15.8
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -563,9 +735,58 @@
         "Email Marketing",
         "Display/Banner",
         "Content/Blog",
-        "Video"
+        "Video",
+        "Influencer",
+        "Contextual"
       ],
-      "restrictedTraffic": [
+      "restrictedTraffic": [],
+      "dailyCap": 0,
+      "description": "Paid action occurs on first login.\n\nSoft KPI:\nDay0 ROI 5%; Day7 ROI 13%; D2RR 30%.\n\nDownload Creative Materials here:\nhttps://drive.google.com/drive/folders/13LEU2Tz0zI0ZJtpDC_Yy9x-uM3CTxbU1?usp=drive_link"
+    },
+    {
+      "id": 20305,
+      "name": "Mech Arena - WIN and MAC",
+      "gameTitle": "Mech Arena - WIN and MAC",
+      "conversionFlow": "CPP",
+      "currency": "USD",
+      "payout": 24,
+      "geos": [
+        "US",
+        "GB",
+        "CA",
+        "DE",
+        "AT",
+        "CH",
+        "FR",
+        "KR"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US",
+            "UK",
+            "CA",
+            "DE",
+            "AT",
+            "CH"
+          ],
+          "payout": 24
+        },
+        {
+          "countries": [
+            "FR"
+          ],
+          "payout": 13.6
+        },
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 20
+        }
+      ],
+      "status": "unknown",
+      "allowedTraffic": [
         "Social Media",
         "Search/SEO",
         "PPC/SEM",
@@ -574,10 +795,14 @@
         "Pop/Popunder",
         "Email Marketing",
         "Display/Banner",
-        "Content/Blog"
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
       ],
+      "restrictedTraffic": [],
       "dailyCap": 0,
-      "description": "Paid action occurs on first login.\n\nSoft KPI:\nDay0 ROI 5%; Day7 ROI 13%; D2RR 30%.\n\nDownload Creative Materials here:\nhttps://drive.google.com/drive/folders/13LEU2Tz0zI0ZJtpDC_Yy9x-uM3CTxbU1?usp=drive_link"
+      "description": ""
     },
     {
       "id": 20246,
@@ -585,7 +810,318 @@
       "gameTitle": "NTE",
       "conversionFlow": "CPP",
       "currency": "USD",
-      "payout": 31.5,
+      "payout": 32,
+      "geos": [
+        "AD",
+        "AE",
+        "AG",
+        "AI",
+        "AL",
+        "AM",
+        "AO",
+        "AR",
+        "AS",
+        "AT",
+        "AU",
+        "AW",
+        "AZ",
+        "BA",
+        "BB",
+        "BF",
+        "BG",
+        "BH",
+        "BI",
+        "BJ",
+        "BM",
+        "BN",
+        "BO",
+        "BR",
+        "BS",
+        "BT",
+        "BW",
+        "BY",
+        "BZ",
+        "CA",
+        "CD",
+        "CF",
+        "CG",
+        "CH",
+        "CI",
+        "CL",
+        "CM",
+        "CO",
+        "CR",
+        "CU",
+        "CV",
+        "CW",
+        "CY",
+        "CZ",
+        "DE",
+        "DJ",
+        "DK",
+        "DM",
+        "DO",
+        "DZ",
+        "EC",
+        "EE",
+        "EG",
+        "ER",
+        "ES",
+        "ET",
+        "FI",
+        "FJ",
+        "FM",
+        "FR",
+        "GA",
+        "GB",
+        "GD",
+        "GE",
+        "GF",
+        "GG",
+        "GH",
+        "GI",
+        "GL",
+        "GM",
+        "GN",
+        "GP",
+        "GQ",
+        "GR",
+        "GT",
+        "GU",
+        "GW",
+        "GY",
+        "HN",
+        "HR",
+        "HT",
+        "HU",
+        "ID",
+        "IE",
+        "IL",
+        "IM",
+        "IQ",
+        "IR",
+        "IS",
+        "IT",
+        "JE",
+        "JM",
+        "JO",
+        "JP",
+        "KE",
+        "KG",
+        "KH",
+        "KI",
+        "KM",
+        "KN",
+        "KP",
+        "KR",
+        "KW",
+        "KY",
+        "KZ",
+        "LA",
+        "LB",
+        "LC",
+        "LI",
+        "LK",
+        "LR",
+        "LS",
+        "LT",
+        "LU",
+        "LV",
+        "LY",
+        "MA",
+        "MC",
+        "MD",
+        "ME",
+        "MG",
+        "MH",
+        "MK",
+        "ML",
+        "MM",
+        "MN",
+        "MQ",
+        "MR",
+        "MS",
+        "MT",
+        "MU",
+        "MV",
+        "MW",
+        "MX",
+        "MY",
+        "MZ",
+        "NA",
+        "NC",
+        "NE",
+        "NG",
+        "NI",
+        "NL",
+        "NO",
+        "NP",
+        "NR",
+        "NZ",
+        "OM",
+        "PA",
+        "PE",
+        "PF",
+        "PG",
+        "PH",
+        "PK",
+        "PL",
+        "PR",
+        "PS",
+        "PT",
+        "PW",
+        "PY",
+        "QA",
+        "RE",
+        "RO",
+        "RS",
+        "RU",
+        "RW",
+        "SA",
+        "SB",
+        "SC",
+        "SD",
+        "SE",
+        "SG",
+        "SI",
+        "SK",
+        "SL",
+        "SM",
+        "SN",
+        "SO",
+        "SR",
+        "SS",
+        "ST",
+        "SV",
+        "SX",
+        "SY",
+        "SZ",
+        "TC",
+        "TD",
+        "TG",
+        "TJ",
+        "TL",
+        "TM",
+        "TN",
+        "TO",
+        "TR",
+        "TT",
+        "TV",
+        "TZ",
+        "UA",
+        "UG",
+        "US",
+        "UY",
+        "UZ",
+        "VA",
+        "VC",
+        "VE",
+        "VG",
+        "VI",
+        "VU",
+        "WS",
+        "YE",
+        "YT",
+        "ZA",
+        "ZM",
+        "ZW",
+        "WW"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 22.5
+        },
+        {
+          "countries": [
+            "JP"
+          ],
+          "payout": 32
+        },
+        {
+          "countries": [
+            "DE",
+            "AT",
+            "CH"
+          ],
+          "payout": 20
+        },
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 24
+        },
+        {
+          "countries": [
+            "NO",
+            "IS",
+            "DK",
+            "SE",
+            "NL",
+            "FI",
+            "IE",
+            "CZ",
+            "HU",
+            "PL",
+            "BG",
+            "SI",
+            "ES",
+            "IT",
+            "PT",
+            "GR",
+            "LU",
+            "HR",
+            "CY",
+            "EE",
+            "LV",
+            "LT",
+            "MC",
+            "VA"
+          ],
+          "payout": 9
+        },
+        {
+          "countries": [
+            "RU"
+          ],
+          "payout": 5.6
+        },
+        {
+          "countries": [
+            "WW"
+          ],
+          "payout": 2.4
+        }
+      ],
+      "status": "unknown",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
+      ],
+      "restrictedTraffic": [],
+      "dailyCap": 0,
+      "description": "Creatives: https://www.dropbox.com/scl/fo/nz30e7ofulvvdnpfv3jxr/AJrUmlOWvna-YCRyzyFLwGc?rlkey=jgjwi5ge3qjj9g29ab9f8m3x6&st=9yyk4ldp&dl=0\n\nDuplicated Steam CPP variant. WW payout excludes TH, IN, BD, BE, AF, VN, CN, TW, HK, MO."
+    },
+    {
+      "id": 20309,
+      "name": "NTE - STEAM login after install",
+      "gameTitle": "NTE - STEAM login after install",
+      "conversionFlow": "CPP",
+      "currency": "USD",
+      "payout": 18,
       "geos": [
         "AD",
         "AE",
@@ -804,39 +1340,24 @@
       "payouts": [
         {
           "countries": [
-            "US"
-          ],
-          "payout": 22.5
-        },
-        {
-          "countries": [
             "JP"
           ],
-          "payout": 31.5
+          "payout": 18
         },
         {
           "countries": [
-            "KR"
-          ],
-          "payout": 27
-        },
-        {
-          "countries": [
+            "US",
+            "DE",
+            "KR",
             "AT",
+            "CH",
             "GB",
             "CA",
             "AU",
             "NZ",
             "DK",
             "SG",
-            "CH",
             "FR",
-            "DE"
-          ],
-          "payout": 12
-        },
-        {
-          "countries": [
             "NO",
             "IS",
             "SE",
@@ -846,7 +1367,6 @@
             "CZ",
             "HU",
             "PL",
-            "RO",
             "BG",
             "SK",
             "SI",
@@ -861,346 +1381,90 @@
             "LV",
             "LT",
             "MC",
-            "VA"
-          ],
-          "payout": 7.2
-        },
-        {
-          "countries": [
-            "PH",
-            "UA",
-            "CL",
-            "PE",
-            "BY",
-            "KZ",
-            "IR",
-            "IL",
-            "KG",
-            "MD",
-            "RS",
-            "QA",
-            "SA",
-            "KW",
-            "OM",
-            "AE"
-          ],
-          "payout": 4.05
-        },
-        {
-          "countries": [
-            "RU"
-          ],
-          "payout": 4.8
-        }
-      ],
-      "status": "active",
-      "allowedTraffic": [
-        "Social Media",
-        "Search/SEO",
-        "PPC/SEM",
-        "Native Ads",
-        "Push Notifications",
-        "Pop/Popunder",
-        "Email Marketing",
-        "Display/Banner",
-        "Content/Blog"
-      ],
-      "restrictedTraffic": [],
-      "dailyCap": 0,
-      "description": "Creatives: https://www.dropbox.com/scl/fo/nz30e7ofulvvdnpfv3jxr/AJrUmlOWvna-YCRyzyFLwGc?rlkey=jgjwi5ge3qjj9g29ab9f8m3x6&st=9yyk4ldp&dl=0\n\nDuplicated Steam CPP variant. WW payout excludes TH, IN, BD, BE, AF, VN, CN, TW, HK, MO."
-    },
-    {
-      "id": 20227,
-      "name": "Neverness to Everness >> Desktop WIN ONLY - CPP Non-Steam version",
-      "gameTitle": "Neverness to Everness",
-      "conversionFlow": "CPP",
-      "currency": "USD",
-      "payout": 40,
-      "geos": [
-        "AU",
-        "CA",
-        "CH",
-        "DE",
-        "DK",
-        "FR",
-        "GB",
-        "JP",
-        "KR",
-        "NZ",
-        "RU",
-        "SG",
-        "US"
-      ],
-      "payouts": [
-        {
-          "countries": [
-            "JP"
-          ],
-          "payout": 40
-        },
-        {
-          "countries": [
             "RU",
-            "MX"
-          ],
-          "payout": 7.5
-        },
-        {
-          "countries": [
-            "NO"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "IS"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "SE"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "FI"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "IE"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "CZ"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "HU"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "PL"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "RO"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "BG"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "SK"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "SI"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "ES"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "IT"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "PT"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "GR"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "LU"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "HR"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "CY"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "EE"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "LV"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "LT"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "MC"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "VA"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "TR"
-          ],
-          "payout": 10
-        },
-        {
-          "countries": [
-            "AT"
-          ],
-          "payout": 11
-        },
-        {
-          "countries": [
-            "DE"
-          ],
-          "payout": 22
-        },
-        {
-          "countries": [
-            "CH"
-          ],
-          "payout": 18
-        },
-        {
-          "countries": [
-            "US"
-          ],
-          "payout": 32
-        },
-        {
-          "countries": [
-            "AU"
-          ],
-          "payout": 22
-        },
-        {
-          "countries": [
-            "NZ"
-          ],
-          "payout": 22
-        },
-        {
-          "countries": [
-            "GB"
-          ],
-          "payout": 22
-        },
-        {
-          "countries": [
-            "FR",
-            "SG",
-            "DK"
-          ],
-          "payout": 22
-        },
-        {
-          "countries": [
             "AL",
             "DZ",
+            "AS",
             "AD",
             "AO",
+            "AI",
             "AG",
+            "AR",
             "AM",
+            "AW",
             "AZ",
             "BS",
             "BH",
             "BB",
+            "BY",
             "BZ",
             "BJ",
+            "BM",
             "BT",
+            "BO",
             "BA",
             "BW",
+            "BR",
             "BN",
             "BF",
             "BI",
             "CV",
             "KH",
             "CM",
+            "KY",
             "CF",
             "TD",
             "CL",
+            "CO",
             "KM",
             "CG",
             "CD",
+            "CR",
+            "CI",
+            "CU",
+            "CW",
             "DJ",
             "DM",
             "DO",
+            "EC",
             "EG",
+            "SV",
             "GQ",
             "ER",
             "SZ",
             "ET",
             "FJ",
+            "GF",
+            "PF",
             "GA",
             "GM",
             "GE",
             "GH",
+            "GI",
+            "GL",
             "GD",
+            "GP",
+            "GU",
+            "GT",
+            "GG",
             "GN",
             "GW",
             "GY",
             "HT",
+            "HN",
             "ID",
+            "IR",
             "IQ",
-            "CI",
+            "IM",
+            "IL",
             "JM",
+            "JE",
             "JO",
             "KZ",
             "KE",
             "KI",
-            "XK",
+            "KP",
+            "KW",
             "KG",
             "LA",
             "LB",
@@ -1215,17 +1479,23 @@
             "ML",
             "MT",
             "MH",
+            "MQ",
             "MR",
             "MU",
+            "YT",
+            "MX",
             "FM",
+            "MD",
             "MN",
             "ME",
+            "MS",
             "MA",
             "MZ",
             "MM",
             "NA",
             "NR",
             "NP",
+            "NC",
             "NI",
             "NE",
             "NG",
@@ -1234,8 +1504,15 @@
             "PK",
             "PW",
             "PS",
+            "PA",
             "PG",
+            "PY",
+            "PE",
+            "PH",
+            "PR",
             "QA",
+            "RE",
+            "RO",
             "RW",
             "KN",
             "LC",
@@ -1245,23 +1522,28 @@
             "ST",
             "SA",
             "SN",
+            "RS",
             "SC",
             "SL",
+            "SX",
             "SB",
             "SO",
+            "ZA",
             "SS",
             "LK",
             "SD",
             "SR",
+            "SY",
             "TJ",
             "TZ",
-            "TH",
             "TL",
             "TG",
             "TO",
             "TT",
             "TN",
+            "TR",
             "TM",
+            "TC",
             "TV",
             "UG",
             "UA",
@@ -1269,14 +1551,56 @@
             "UY",
             "UZ",
             "VU",
+            "VA",
+            "VE",
+            "VG",
+            "VI",
             "YE",
             "ZM",
             "ZW"
           ],
-          "payout": 5
+          "payout": 2
+        },
+        {
+          "countries": [
+            "NO",
+            "IS",
+            "DK",
+            "SE",
+            "IE",
+            "CZ",
+            "HU",
+            "PL",
+            "BG",
+            "SI",
+            "IT",
+            "PT",
+            "GR",
+            "LU",
+            "HR",
+            "CY",
+            "EE",
+            "LV",
+            "LT",
+            "MC",
+            "VA"
+          ],
+          "payout": 9
+        },
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 14
+        },
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 14
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -1286,7 +1610,80 @@
         "Pop/Popunder",
         "Email Marketing",
         "Display/Banner",
-        "Content/Blog"
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
+      ],
+      "restrictedTraffic": [],
+      "dailyCap": 0,
+      "description": "Creatives: https://www.dropbox.com/scl/fo/nz30e7ofulvvdnpfv3jxr/AJrUmlOWvna-YCRyzyFLwGc?rlkey=jgjwi5ge3qjj9g29ab9f8m3x6&st=9yyk4ldp&dl=0\n\nDuplicated Steam CPP variant. WW payout excludes TH, IN, BD, BE, AF, VN, CN, TW, HK, MO."
+    },
+    {
+      "id": 20301,
+      "name": "NTE _2_- CPP — Windows uniquement — Steam",
+      "gameTitle": "NTE _2_",
+      "conversionFlow": "CPP",
+      "currency": "USD",
+      "payout": 20,
+      "geos": [
+        "KR",
+        "RU",
+        "GB",
+        "DE",
+        "FR",
+        "ES",
+        "IT",
+        "CH",
+        "AT",
+        "WW"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 20
+        },
+        {
+          "countries": [
+            "RU"
+          ],
+          "payout": 3.2
+        },
+        {
+          "countries": [
+            "GB",
+            "DE",
+            "FR",
+            "ES",
+            "IT",
+            "CH",
+            "AT"
+          ],
+          "payout": 9.6
+        },
+        {
+          "countries": [
+            "WW"
+          ],
+          "payout": 2.4
+        }
+      ],
+      "status": "unknown",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
       ],
       "restrictedTraffic": [],
       "dailyCap": 0,
@@ -1314,7 +1711,7 @@
           "payout": 10
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -1324,11 +1721,47 @@
         "Pop/Popunder",
         "Email Marketing",
         "Display/Banner",
-        "Content/Blog"
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
       ],
       "restrictedTraffic": [],
       "dailyCap": 15,
       "description": "Conversion: Paid action occurs after a role create in the game. Cap: 15/day pour commencer. Creative materials: https://drive.google.com/drive/u/0/folders/1_bzMMAKI6LvMX6MWfs_pPmlv4FMfEk7Y"
+    },
+    {
+      "id": 20325,
+      "name": "Opera GX - US - CPI - WEB _Desktop WIN ONLY",
+      "gameTitle": "Opera GX - US",
+      "conversionFlow": "CPI",
+      "currency": "USD",
+      "payout": 5,
+      "geos": [
+        "US"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 5
+        }
+      ],
+      "status": "unknown",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog"
+      ],
+      "restrictedTraffic": [],
+      "dailyCap": 0,
+      "description": "Opera GX browser utility campaign.\\n\\nConversion:\\nPaid action occurs after the user installs and opens the browser.\\n\\nDownload Creative Materials here:\\nhttps://drive.google.com/drive/u/3/folders/1RpkjbLsOG44nZ23JXOZBbCwn3a2AfJdN\\n\\nAllowed Countries:\\nAvailable in the configured payout countries.\\n\\nRestrictions:\\nNo VPN\\nNo data center ISP\\nNo Bot Traffic\\nNo Email Traffic\\nNo Incent Traffic\\nNo Brand Bidding\\nNo Adult\\nNo Illegal Websites\\n\\nTraffic not following the restrictions will not be paid."
     },
     {
       "id": 20110,
@@ -1336,7 +1769,7 @@
       "gameTitle": "Project Entropy",
       "conversionFlow": "CPI",
       "currency": "USD",
-      "payout": 25,
+      "payout": 24.3,
       "geos": [
         "AT",
         "AU",
@@ -1376,14 +1809,14 @@
             "US",
             "DE"
           ],
-          "payout": 25
+          "payout": 24.3
         },
         {
           "countries": [
             "AU",
             "GB"
           ],
-          "payout": 20
+          "payout": 19.8
         },
         {
           "countries": [
@@ -1444,7 +1877,7 @@
           "payout": 17.5
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -1455,7 +1888,9 @@
         "Email Marketing",
         "Display/Banner",
         "Content/Blog",
-        "Video"
+        "Video",
+        "Influencer",
+        "Contextual"
       ],
       "restrictedTraffic": [],
       "dailyCap": 0,
@@ -1467,7 +1902,7 @@
       "gameTitle": "Ragnarok Online STEAM: World Journey",
       "conversionFlow": "CPI",
       "currency": "USD",
-      "payout": 4.5,
+      "payout": 6.3,
       "geos": [
         "ID",
         "MY",
@@ -1478,39 +1913,24 @@
       "payouts": [
         {
           "countries": [
-            "TH"
-          ],
-          "payout": 4.5
-        },
-        {
-          "countries": [
-            "SG",
-            "MY"
-          ],
-          "payout": 4.5
-        },
-        {
-          "countries": [
-            "PH",
-            "ID"
-          ],
-          "payout": 3
-        },
-        {
-          "countries": [
-            "ID",
             "PH"
           ],
-          "payout": 3.2
+          "payout": 3.83
         },
         {
           "countries": [
             "TH"
           ],
-          "payout": 4.8
+          "payout": 6.3
+        },
+        {
+          "countries": [
+            "ID"
+          ],
+          "payout": 3.6
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -1535,7 +1955,7 @@
       "gameTitle": "Raid: Shadow Legends",
       "conversionFlow": "CPI",
       "currency": "USD",
-      "payout": 30,
+      "payout": 28,
       "geos": [
         "AU",
         "CA",
@@ -1553,7 +1973,7 @@
           "countries": [
             "US"
           ],
-          "payout": 30
+          "payout": 28
         },
         {
           "countries": [
@@ -1575,7 +1995,7 @@
           "payout": 20
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -1589,6 +2009,62 @@
         "Video",
         "Influencer",
         "Contextual"
+      ],
+      "restrictedTraffic": [],
+      "dailyCap": 0,
+      "description": "Raid: Shadow Legends is a dark fantasy RPG where players collect champions, build teams, and battle through campaign, dungeon, arena, and clan boss modes. Conversion: paid action follows the PWN campaign rules. Creative materials: https://drive.google.com/drive/u/1/folders/1C17KkyJB3v_KbjmBp_4jEs-eUuH9M94O"
+    },
+    {
+      "id": 20330,
+      "name": "Raid: Shadow Legends - WIN ONLY - CPI",
+      "gameTitle": "Raid: Shadow Legends",
+      "conversionFlow": "CPI",
+      "currency": "USD",
+      "payout": 30,
+      "geos": [
+        "US",
+        "DE",
+        "CA",
+        "GB",
+        "JP",
+        "KR"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 30
+        },
+        {
+          "countries": [
+            "DE",
+            "CA",
+            "GB"
+          ],
+          "payout": 28
+        },
+        {
+          "countries": [
+            "JP",
+            "KR"
+          ],
+          "payout": 25
+        }
+      ],
+      "status": "unknown",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer"
       ],
       "restrictedTraffic": [],
       "dailyCap": 0,
@@ -1672,7 +2148,7 @@
           "payout": 30
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -1682,7 +2158,10 @@
         "Pop/Popunder",
         "Email Marketing",
         "Display/Banner",
-        "Content/Blog"
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
       ],
       "restrictedTraffic": [],
       "dailyCap": 15,
@@ -1706,7 +2185,7 @@
           "payout": 13
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -1724,43 +2203,6 @@
       "restrictedTraffic": [],
       "dailyCap": 0,
       "description": "Soul Land: Awakening World - Windows PC download campaign.\n\nConversion:\nPaid action occurs on first login.\n\nSoft KPI:\nDay0 ROI 5%; Day7 ROI 13%; D2RR 30%.\n\nDownload Creative Materials here:\nhttps://drive.google.com/drive/folders/1yi_rrV-udG7dQXuLR791cVUbbx2-QTK5?usp=drive_link"
-    },
-    {
-      "id": 20269,
-      "name": "Soul Land: Awakening World - RU - WIN ONLY - STEAM - CPI",
-      "gameTitle": "Soul Land: Awakening World - RU",
-      "conversionFlow": "CPI",
-      "currency": "USD",
-      "payout": 13,
-      "geos": [
-        "RU"
-      ],
-      "payouts": [
-        {
-          "countries": [
-            "RU"
-          ],
-          "payout": 13
-        }
-      ],
-      "status": "active",
-      "allowedTraffic": [
-        "Social Media",
-        "Search/SEO",
-        "PPC/SEM",
-        "Native Ads",
-        "Push Notifications",
-        "Pop/Popunder",
-        "Email Marketing",
-        "Display/Banner",
-        "Content/Blog",
-        "Video",
-        "Influencer",
-        "Contextual"
-      ],
-      "restrictedTraffic": [],
-      "dailyCap": 0,
-      "description": "Soul Land: Awakening World - Windows Steam campaign.\n\nConversion:\nPaid action occurs on first login.\n\nSoft KPI:\nDay0 ROI 5%; Day7 ROI 13%; D2RR 30%.\n\nDownload Creative Materials here:\nhttps://drive.google.com/drive/folders/1yi_rrV-udG7dQXuLR791cVUbbx2-QTK5?usp=drive_link"
     },
     {
       "id": 20237,
@@ -1782,7 +2224,7 @@
           "payout": 50
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -1792,7 +2234,10 @@
         "Pop/Popunder",
         "Email Marketing",
         "Display/Banner",
-        "Content/Blog"
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
       ],
       "restrictedTraffic": [],
       "dailyCap": 15,
@@ -1816,7 +2261,7 @@
           "payout": 8
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -1872,7 +2317,11 @@
         "TR",
         "TW",
         "UA",
-        "US"
+        "US",
+        "MO",
+        "IS",
+        "LU",
+        "HR"
       ],
       "payouts": [
         {
@@ -1896,25 +2345,22 @@
             "GB",
             "TW",
             "HK",
-            "MO",
-            "FR"
+            "MO"
           ],
           "payout": 16
         },
         {
           "countries": [
-            "IE",
             "AT",
             "IS",
             "BE",
             "DK",
-            "FI",
             "NL",
             "LU",
             "NO",
-            "SE",
             "SG",
-            "NZ"
+            "NZ",
+            "FR"
           ],
           "payout": 13
         },
@@ -1929,15 +2375,13 @@
             "PL",
             "RU",
             "HR",
-            "PT",
             "UA",
-            "IT",
-            "IL"
+            "IT"
           ],
           "payout": 7
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -1947,7 +2391,10 @@
         "Pop/Popunder",
         "Email Marketing",
         "Display/Banner",
-        "Content/Blog"
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
       ],
       "restrictedTraffic": [],
       "dailyCap": 0,
@@ -2081,12 +2528,20 @@
           "payout": 2.4
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
-        "Display/Banner",
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
         "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
         "Video",
-        "Pop/Popunder"
+        "Influencer",
+        "Contextual"
       ],
       "restrictedTraffic": [],
       "dailyCap": 0,
@@ -2098,7 +2553,7 @@
       "gameTitle": "Where Winds Meet",
       "conversionFlow": "CPI",
       "currency": "USD",
-      "payout": 14,
+      "payout": 14.4,
       "geos": [
         "CA",
         "HK",
@@ -2109,77 +2564,35 @@
         "TW",
         "UA",
         "US",
-        "VN"
+        "VN",
+        "JP",
+        "NO",
+        "SE",
+        "ID",
+        "DK",
+        "MO",
+        "GB",
+        "AU",
+        "NZ",
+        "SG",
+        "AT",
+        "NL",
+        "CH",
+        "DE"
       ],
       "payouts": [
         {
           "countries": [
-            "US"
-          ],
-          "payout": 5.6
-        },
-        {
-          "countries": [
             "JP"
           ],
-          "payout": 12
-        },
-        {
-          "countries": [
-            "HK",
-            "TW"
-          ],
-          "payout": 14
-        },
-        {
-          "countries": [
-            "KR"
-          ],
-          "payout": 9.6
-        },
-        {
-          "countries": [
-            "VN"
-          ],
-          "payout": 2.5
-        },
-        {
-          "countries": [
-            "MO"
-          ],
-          "payout": 8.8
+          "payout": 14.4
         },
         {
           "countries": [
             "NO",
-            "SE",
-            "DK"
+            "SE"
           ],
           "payout": 8.8
-        },
-        {
-          "countries": [
-            "AU",
-            "CA",
-            "AT",
-            "CH",
-            "SG",
-            "NZ",
-            "DE"
-          ],
-          "payout": 7.2
-        },
-        {
-          "countries": [
-            "TH"
-          ],
-          "payout": 4.4
-        },
-        {
-          "countries": [
-            "MY"
-          ],
-          "payout": 3.2
         },
         {
           "countries": [
@@ -2189,19 +2602,35 @@
         },
         {
           "countries": [
-            "GB",
-            "DE",
-            "AU",
-            "NZ",
-            "SG"
+            "CA"
           ],
-          "payout": 6
+          "payout": 8.8
         },
         {
           "countries": [
-            "US"
+            "DK"
           ],
-          "payout": 8
+          "payout": 9.3
+        },
+        {
+          "countries": [
+            "TW",
+            "HK",
+            "MO"
+          ],
+          "payout": 12
+        },
+        {
+          "countries": [
+            "GB",
+            "AU",
+            "NZ",
+            "SG",
+            "AT",
+            "NL",
+            "CH"
+          ],
+          "payout": 7
         },
         {
           "countries": [
@@ -2211,14 +2640,36 @@
         },
         {
           "countries": [
-            "TW",
-            "HK",
-            "MO"
+            "US"
           ],
           "payout": 12
+        },
+        {
+          "countries": [
+            "DE"
+          ],
+          "payout": 7
+        },
+        {
+          "countries": [
+            "TH"
+          ],
+          "payout": 4.5
+        },
+        {
+          "countries": [
+            "VN"
+          ],
+          "payout": 4
+        },
+        {
+          "countries": [
+            "MY"
+          ],
+          "payout": 4
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -2228,7 +2679,10 @@
         "Pop/Popunder",
         "Email Marketing",
         "Display/Banner",
-        "Content/Blog"
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
       ],
       "restrictedTraffic": [],
       "dailyCap": 0,
@@ -2242,7 +2696,63 @@
       "currency": "USD",
       "payout": 13.9,
       "geos": [
-        "ALL"
+        "AU",
+        "AT",
+        "CA",
+        "DK",
+        "FI",
+        "FR",
+        "DE",
+        "HK",
+        "JP",
+        "LU",
+        "NL",
+        "NZ",
+        "NO",
+        "KR",
+        "SE",
+        "CH",
+        "GB",
+        "US",
+        "BE",
+        "IE",
+        "IL",
+        "MC",
+        "PR",
+        "TW",
+        "CZ",
+        "EE",
+        "GR",
+        "HU",
+        "IT",
+        "SK",
+        "SI",
+        "HR",
+        "LV",
+        "LT",
+        "PL",
+        "PT",
+        "RO",
+        "ES",
+        "RU",
+        "RS",
+        "ZA",
+        "BA",
+        "BG",
+        "TR",
+        "AM",
+        "AZ",
+        "BY",
+        "KZ",
+        "KG",
+        "MD",
+        "TJ",
+        "TM",
+        "UZ",
+        "AR",
+        "BR",
+        "EG",
+        "UA"
       ],
       "payouts": [
         {
@@ -2343,7 +2853,7 @@
           "payout": 1.2
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
@@ -2426,24 +2936,160 @@
           "payout": 0.8
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
         "Native Ads",
         "Push Notifications",
         "Pop/Popunder",
+        "Email Marketing",
         "Display/Banner",
         "Content/Blog",
         "Video",
-        "Influencer"
+        "Influencer",
+        "Contextual"
       ],
-      "restrictedTraffic": [
-        "Search/SEO",
-        "PPC/SEM",
-        "Email Marketing"
-      ],
+      "restrictedTraffic": [],
       "dailyCap": 0,
       "description": "Conversion: free registration in World of Tanks: HEAT. The offer works on CPA. Restrictions: no fraudulent traffic, no search engines traffic, no rebrokering, no autoredirect, no doorways without intermediate pages, no brand bidding, no email traffic, no adult, no file sharing sites. Creative materials: https://drive.google.com/drive/u/0/folders/1tITCjvzzqnUU1hbw5ckr6hGV_brPL4QK"
+    },
+    {
+      "id": 20298,
+      "name": "Wuthering Waves - WIN ONLY - CPP",
+      "gameTitle": "Wuthering Waves",
+      "conversionFlow": "CPP",
+      "currency": "USD",
+      "payout": 21,
+      "geos": [
+        "AE",
+        "AT",
+        "AU",
+        "CA",
+        "CH",
+        "CZ",
+        "DE",
+        "GB",
+        "JP",
+        "KR",
+        "PL",
+        "PT",
+        "SG",
+        "SK",
+        "TR",
+        "US",
+        "WW"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US",
+            "SG",
+            "DE",
+            "CA",
+            "AU",
+            "GB",
+            "CH"
+          ],
+          "payout": 16.1
+        },
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 17.8
+        },
+        {
+          "countries": [
+            "JP"
+          ],
+          "payout": 18.7
+        },
+        {
+          "countries": [
+            "PL",
+            "CZ",
+            "AE",
+            "AT",
+            "PT",
+            "TR",
+            "SK"
+          ],
+          "payout": 5.9
+        },
+        {
+          "countries": [
+            "WW"
+          ],
+          "payout": 2.9
+        },
+        {
+          "countries": [
+            "PL",
+            "CZ",
+            "AE",
+            "AT",
+            "PT",
+            "TR",
+            "SK"
+          ],
+          "payout": 5
+        },
+        {
+          "countries": [
+            "CA",
+            "AU",
+            "GB",
+            "CH"
+          ],
+          "payout": 15
+        },
+        {
+          "countries": [
+            "JP"
+          ],
+          "payout": 21
+        },
+        {
+          "countries": [
+            "KR"
+          ],
+          "payout": 21
+        },
+        {
+          "countries": [
+            "US",
+            "SG",
+            "DE"
+          ],
+          "payout": 15
+        },
+        {
+          "countries": [
+            "WW"
+          ],
+          "payout": 2.5
+        }
+      ],
+      "status": "unknown",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog",
+        "Video",
+        "Influencer",
+        "Contextual"
+      ],
+      "restrictedTraffic": [],
+      "dailyCap": 15,
+      "description": "Wuthering Waves Impact is a Windows-only gaming campaign.\n\nConversion:\nPaid action occurs after the user installs and opens the game."
     },
     {
       "id": 20264,
@@ -2523,7 +3169,7 @@
           "payout": 10
         }
       ],
-      "status": "active",
+      "status": "unknown",
       "allowedTraffic": [
         "Social Media",
         "Search/SEO",
