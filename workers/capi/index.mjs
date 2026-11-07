@@ -1,9 +1,9 @@
-const offerIds = { nte: 'neverness-to-everness', mech: 'mech-arena' };
+const offerIds = { nte: 'neverness-to-everness', mech: 'mech-arena', endfield: 'arknights-endfield' };
 function countryOf(request) {
   const country = request.cf?.country;
   return typeof country === 'string' && /^[A-Z]{2}$/.test(country) && !['XX','T1'].includes(country) ? country : 'UNKNOWN';
 }
-const games = { nte: 'Neverness to Everness', mech: 'Mech Arena' };
+const games = { nte: 'Neverness to Everness', mech: 'Mech Arena', endfield: 'Arknights: Endfield' };
 
 async function boundedJson(request) {
   const reader = request.body?.getReader();
@@ -48,7 +48,7 @@ export default {
       source = new URL(body.event_source_url);
       if (source.origin !== origin || source.username || source.password ||
           !Object.hasOwn(games, body.game) || body.event_name !== 'go2offer' ||
-          typeof body.event_id !== 'string' || !/^(nte|mech)-[a-zA-Z0-9-]{8,100}$/.test(body.event_id) ||
+          typeof body.event_id !== 'string' || !/^(nte|mech|endfield)-[a-zA-Z0-9-]{8,100}$/.test(body.event_id) ||
           !body.event_id.startsWith(body.game + '-') ||
           !Number.isInteger(body.event_time) || Math.abs(Date.now()/1000 - body.event_time) > 600) throw new Error('invalid');
       if (body.test_event_code && body.test_event_code !== env.TEST_EVENT_CODE) throw new Error('test');

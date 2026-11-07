@@ -162,7 +162,7 @@ async function handlePostback(request: Request) {
     }
 
     // 2. Record conversion in conversions table (ON CONFLICT DO UPDATE if txId is provided)
-    await db
+    const conversion = db
       .prepare(`
         INSERT INTO conversions (click_id, offer_id, transaction_id, payout, currency, status, country, raw_payload, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -171,14 +171,13 @@ async function handlePostback(request: Request) {
           status = excluded.status,
           raw_payload = excluded.raw_payload
       `)
-      .bind(clickId, offerId, txId, payout, currency, status, country, rawPayload.slice(0, 1000), now)
-      .run();
+      .bind(clickId, offerId, txId, payout, currency, status, country, rawPayload.slice(0, 1000), now);
 
-    // 3. Only approved events count as conversions. Reversals clear the flag.
-    await db
-      .prepare('UPDATE click_logs SET converted = ? WHERE click_id = ?')
-      .bind(status === 'approved' ? 1 : 0, clickId)
-      .run();
+    // D1 batch is atomic; another approved transaction keeps the click converted.
+    const aggregate = db.prepare(`UPDATE click_logs SET converted = EXISTS (
+      SELECT 1 FROM conversions WHERE conversions.click_id = click_logs.click_id AND status = 'approved'
+    ) WHERE click_id = ?`).bind(clickId);
+    await db.batch([conversion, aggregate]);
 
     return new Response(JSON.stringify({
       success: true,

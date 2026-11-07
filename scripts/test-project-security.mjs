@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { DatabaseSync } from 'node:sqlite';
+import vm from 'node:vm';
+import ts from 'typescript';
+import { build } from 'esbuild';
+
+const require = createRequire(import.meta.url);
+async function load(file, env) {
+  const result = await build({entryPoints:[file], bundle:true, write:false, format:'cjs', platform:'node',
+    plugins:[{name:'test-cloudflare', setup(b) {
+      b.onResolve({filter:/^cloudflare:workers$/}, () => ({path:'env',namespace:'test'}));
+      b.onLoad({filter:/.*/,namespace:'test'}, () => ({contents:'export const env = globalThis.__auditTestEnv;',loader:'js'}));
+    }}]});
+  const exports = {};
+  const module = {exports};
+  globalThis.__auditTestEnv = env;
+  new Function('exports', 'module', 'require', result.outputFiles[0].text)(exports, module, require);
+  delete globalThis.__auditTestEnv;
+  return module.exports;
+}
+
+const {sanitizeEditorialHtml, normalizeArticleHtml} = await load('src/lib/util.ts');
+for (const input of [
+  '<a href="jav&#x61;script:alert(1)">click</a>',
+  '<a href="java&#10;script:alert(1)">click</a>',
+  '<img src="x" onerror="alert(1)">',
+  '<svg><a xlink:href="javascript:alert(1)">x</a></svg>',
+  '<a href="data:text/html,<script>alert(1)</script>">x</a>',
+]) {
+  const output = sanitizeEditorialHtml(input);
+  assert.ok(!/javascript:|onerror=|xlink:href|<svg|data:text\/html/i.test(output), output);
+}
+assert.equal(sanitizeEditorialHtml('<script>alert(1)</script><p>Safe</p>'), '<p>Safe</p>');
+assert.ok(normalizeArticleHtml('<pre><code>&lt;p onclick="alert(1)"&gt;text&lt;/p&gt;</code></pre>').includes('text'));
+assert.ok(!normalizeArticleHtml('<pre><code>&lt;p onclick="alert(1)"&gt;text&lt;/p&gt;</code></pre>').includes('onclick='));
+const editorial = sanitizeEditorialHtml('<h2 id="guide">Guide</h2><table><tr><th colspan="2">PC</th></tr></table><img src="/media/cover.webp" alt="Game"><video controls src="/media/demo.mp4"></video><a href="/nte/play" data-offer-id="20246" rel="sponsored">Play</a>');
+for (const fragment of ['id="guide"','colspan="2"','src="/media/cover.webp"','src="/media/demo.mp4"','data-offer-id="20246"','rel="sponsored"']) assert.ok(editorial.includes(fragment), fragment);
+
+const {secureResponse} = await load('src/lib/server/response-security.ts');
+for (const path of ['/', '/api/admin/auth', '/api/mcp', '/api/postback/afbooster']) {
+  const response = secureResponse(new Response('ok',{headers:{'Content-Type':'text/html'}}),new URL('https://nexrivium.com'+path));
+  assert.equal(response.headers.get('X-Content-Type-Options'),'nosniff');
+  assert.equal(response.headers.get('X-Frame-Options'),'SAMEORIGIN');
+  assert.ok(response.headers.get('Content-Security-Policy').includes("object-src 'none'"));
+  if (path !== '/') assert.equal(response.headers.get('Cache-Control'),'private, no-store');
+  assert.equal(await response.text(),'ok');
+}
+const redirect = secureResponse(Response.redirect('https://nexrivium.com/admin.html',301),new URL('https://nexrivium.com/admin'));
+assert.equal(redirect.status,301);
+assert.equal(redirect.headers.get('Location'),'https://nexrivium.com/admin.html');
+const svgPolicy = "default-src 'none'; style-src 'unsafe-inline'";
+const svgResponse = secureResponse(new Response('<svg/>', {headers: {
+  'Content-Type':'image/svg+xml', 'Content-Security-Policy':svgPolicy, 'X-Frame-Options':'DENY'
+}}), new URL('https://nexrivium.com/media/test.svg'));
+assert.equal(svgResponse.headers.get('X-Frame-Options'),'DENY');
+assert.ok(svgResponse.headers.get('Content-Security-Policy').startsWith(svgPolicy + ','));
+
+// Exercise the actual search renderer: hostile metadata must remain DOM data.
+const searchSource = readFileSync('src/components/SearchModal.astro','utf8');
+const searchFunctions = searchSource.slice(searchSource.indexOf('    function renderResults()'), searchSource.lastIndexOf('  })();'));
+function element(tag) {
+  return {tag, children:[], appendChild(child){this.children.push(child)}, append(...children){this.children.push(...children)},
+    replaceChildren(...children){this.children=children},
+    set innerHTML(_value){throw new Error('Search must not parse metadata as HTML')}};
+}
+const searchResults=element('results');
+const hostileText='<img src=x onerror=alert(1)>';
+const searchContext={URL, document:{createElement:element,createDocumentFragment:()=>element('fragment')},
+  window:{location:{origin:'https://nexrivium.com'}}, resultsContainer:searchResults,
+  selectedIndex:0,currentCategory:'all',noResults:{},queryDisplay:{},input:{value:'test'},
+  currentResults:[{slug:'bad" onclick="alert(1)',catSlug:'guides',catName:hostileText,title:hostileText,
+    dek:hostileText,reading_time:hostileText,cover:'javascript:alert(1)'}]};
+vm.createContext(searchContext);
+vm.runInContext(searchFunctions+'; renderResults();',searchContext);
+const searchLink=searchResults.children[0].children[0];
+assert.equal(searchLink.children[0].src,'/assets/logo.png');
+assert.equal(searchLink.href,'/guides/'+encodeURIComponent(searchContext.currentResults[0].slug));
+assert.equal(searchLink.children[1].children[0].children[0].textContent,hostileText);
+assert.equal(searchLink.children[1].children[1].textContent,hostileText);
+assert.equal(searchLink.children[1].children[2].textContent,hostileText);
+assert.equal(vm.runInContext("safeCoverUrl('https://user:pass@example.com/a.png')",searchContext),'/assets/logo.png');
+assert.equal(vm.runInContext("safeCoverUrl('/media/cover.webp')",searchContext),'https://nexrivium.com/media/cover.webp');
+
+// Exercise the actual admin render function with hostile partner fields.
+const context = {URL};
+vm.createContext(context);
+vm.runInContext(readFileSync('public/admin-security.js','utf8'),context);
+const {safeUrl,escapeHtml} = context.nxAdminSecurity;
+assert.equal(safeUrl('javascript:alert(1)'), '');
+assert.equal(safeUrl('data:text/html,test'), '');
+assert.equal(safeUrl('https://user:pass@example.com'), '');
+assert.equal(safeUrl('/nte/play'), 'https://nexrivium.com/nte/play');
+assert.equal(escapeHtml('"<img onerror=x>'), '&quot;&lt;img onerror=x&gt;');
+const adminSource = readFileSync('public/admin.js','utf8');
+const ast = ts.createSourceFile('admin.js',adminSource,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
+let render;
+function visit(n) { if (ts.isFunctionDeclaration(n) && n.name?.text==='renderOffersTable') render=n.getText(ast); ts.forEachChild(n,visit); }
+visit(ast);
+const rows=[];
+Object.assign(context,{
+  escapeHtml, offersTableBody:{innerHTML:'',appendChild:r=>rows.push(r),querySelectorAll:()=>[]},
+  safeGetJSON:()=>[{id:'1" onclick="alert(1)',name:'<img src=x onerror=alert(1)>',gameTitle:'<svg onload=alert(1)>',trackingLink:'javascript:alert(1)',img:'javascript:alert(1)',geos:['<svg onload=x>'],currency:'USD',payout:1}],
+  defaultOffers:[], filterOfferGeo:null,filterOfferStatus:null,afboosterStatsPill:null,
+  document:{getElementById:()=>null,createElement:()=>({})},
+});
+vm.runInContext(render+'; renderOffersTable();',context);
+assert.equal(rows.length,1);
+assert.ok(rows[0].innerHTML.includes('&lt;img'));
+assert.ok(!rows[0].innerHTML.includes('<svg'));
+assert.ok(!rows[0].innerHTML.includes('href="javascript:'));
+assert.ok(!rows[0].innerHTML.includes('" onclick="'));
+assert.ok(readFileSync('public/admin.html','utf8').indexOf('/admin-security.js') < readFileSync('public/admin.html','utf8').indexOf('src="admin.js"'));
+
+// Real SQLite implements a small D1 adapter: test aggregation and batch rollback.
+const sqlite=new DatabaseSync(':memory:');
+sqlite.exec(`CREATE TABLE click_logs(click_id TEXT PRIMARY KEY, link_slug TEXT, country TEXT, source_page TEXT, placement TEXT, converted INTEGER DEFAULT 0);
+CREATE TABLE conversions(click_id TEXT, offer_id TEXT, transaction_id TEXT UNIQUE, payout TEXT, currency TEXT, status TEXT, country TEXT, raw_payload TEXT, created_at TEXT);
+INSERT INTO click_logs(click_id,link_slug) VALUES('click-a','nte');`);
+let failAggregate=false;
+const db={prepare(sql){return {sql,values:[],bind(...values){this.values=values;return this},async first(){return sqlite.prepare(sql).get(...this.values)},async run(){
+  if(failAggregate && sql.startsWith('UPDATE click_logs')) throw new Error('simulated aggregate failure');
+  return sqlite.prepare(sql).run(...this.values);
+}}},async batch(statements){sqlite.exec('BEGIN');try{const results=[];for(const stmt of statements) results.push(await stmt.run());sqlite.exec('COMMIT');return results;}catch(error){sqlite.exec('ROLLBACK');throw error}}};
+const {GET}=await load('src/pages/api/postback/afbooster.ts',{DB:db,POSTBACK_SECRET:'test-only'});
+const postback=async(tx,status)=>GET({request:new Request('https://nexrivium.com/api/postback/afbooster?click_id=click-a&tx_id='+tx+'&status='+status+'&payout=1',{headers:{'x-postback-key':'test-only'}})});
+assert.equal((await postback('A','approved')).status,200);
+assert.equal((await postback('B','rejected')).status,200);
+assert.equal(sqlite.prepare('SELECT converted FROM click_logs').get().converted,1);
+assert.equal((await postback('A','cancelled')).status,200);
+assert.equal(sqlite.prepare('SELECT converted FROM click_logs').get().converted,0);
+assert.equal((await postback('B','approved')).status,200);
+assert.equal(sqlite.prepare('SELECT converted FROM click_logs').get().converted,1);
+failAggregate=true;
+assert.equal((await postback('C','approved')).status,500);
+assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM conversions WHERE transaction_id='C'").get().n,0);
+assert.equal(sqlite.prepare('SELECT converted FROM click_logs').get().converted,1);
+sqlite.close();
+
+for (const path of ['src/pages/api/mcp/sse.ts','src/pages/api/mcp/messages.ts']) {
+  const {ALL}=await load(path);
+  const response=ALL();
+  assert.equal(response.status,410);
+  assert.equal((await response.json()).endpoint,'/api/mcp');
+}
+console.log('PASS: editorial XSS, formatting, SSR headers, admin partner rendering, conversion aggregation/rollback, retired SSE');

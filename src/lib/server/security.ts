@@ -68,9 +68,12 @@ export function getBearerToken(request: Request): string {
 
 export async function verifyAdminRequest(request: Request, runtimeEnv: Record<string, unknown>): Promise<boolean> {
   const sessionSecret = String(runtimeEnv.ADMIN_SESSION_SECRET || runtimeEnv.ADMIN_PASSWORD || '');
-  if (!sessionSecret) return false;
-  const token = getBearerToken(request) || request.headers.get('x-admin-token') || '';
-  return !!token && verifyAdminSession(token, sessionSecret);
+  const token = getBearerToken(request) || request.headers.get('x-admin-token') || request.headers.get('x-mcp-key') || '';
+  if (!token) return false;
+  if (sessionSecret && (await verifyAdminSession(token, sessionSecret))) return true;
+  const masterKey = String(runtimeEnv.MCP_API_KEY || runtimeEnv.ADMIN_PASSWORD || '');
+  if (masterKey && (await constantTimeEqual(token, masterKey))) return true;
+  return false;
 }
 
 export async function encodeStoredApiKey(rawKey: string): Promise<string> {

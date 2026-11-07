@@ -1,17 +1,62 @@
 import { defineMiddleware } from 'astro:middleware';
 import { commercialRel, isCommercialLink } from './lib/commercial-links';
+import { secureResponse } from './lib/server/response-security';
+import { env } from 'cloudflare:workers';
+import { loadAfboosterOffers, selectOffer } from './lib/offer-geo';
+import { decodeHTMLAttribute } from 'entities';
+import {visitorLanguage,regionalArticleRedirect,regionalInterface} from './lib/regional-editions';
 
-// Stream the public HTML so stored content and component links are qualified
-// before crawlers receive them, without buffering pages or relying on JavaScript.
+// Fast bot filter: Block malicious/unauthorized scrapers and zero-UA bots immediately to save CPU and Worker limits
 export const onRequest = defineMiddleware(async (context, next) => {
-  const response = await next();
-  if (context.url.pathname.startsWith('/api/') || context.url.pathname.startsWith('/admin')
+  const url = context.url;
+  const userAgent = context.request.headers.get('user-agent')?.trim() || '';
+
+  // 1. Block requests with empty User-Agent (vulnerability scanners / scrapers) except S2S postbacks
+  if (!userAgent && !url.pathname.startsWith('/api/postback/')) {
+    return new Response('Access denied: User-Agent header is required.', { status: 403 });
+  }
+
+  // 2. Block aggressive scrapers that burn quota without respecting robots.txt
+  if (/bytespider|ccbot|mj12bot|dotbot|petalbot/i.test(userAgent)) {
+    return new Response('Access denied: Automated scraper blocked.', {
+      status: 403,
+      headers: { 'Cache-Control': 'public, max-age=86400' }
+    });
+  }
+
+  const country = (context.request.headers.get('cf-ipcountry') || (context.request as any).cf?.country || 'XX').toUpperCase();
+  const language=visitorLanguage(country);
+  if(!url.pathname.startsWith('/api/')&&!url.pathname.startsWith('/admin')){
+    const redirect=await regionalArticleRedirect(context.request,(env as any).DB,language);
+    if(redirect)return redirect;
+  }
+  const rawResponse=await next();
+  const response = secureResponse(url.pathname.startsWith('/api/')||url.pathname.startsWith('/admin') ? rawResponse : regionalInterface(rawResponse,language,url.pathname==='/'), url);
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')
       || !response.headers.get('content-type')?.includes('text/html') || !response.body) {
     return response;
   }
+
+  // HTML includes country-dependent offers and regional consent; assets retain their own cache.
+  response.headers.set('Cache-Control', 'private, no-store');
+  const offers = await loadAfboosterOffers((env as any).DB);
+
+  // Stream the public HTML and qualify commercial links with rel="sponsored nofollow"
   return new HTMLRewriter().on('a[href]', {
     element(element) {
-      if (isCommercialLink(element.getAttribute('href') || '', context.url.href)
+      const href = element.getAttribute('href') || '';
+      let destination: URL;
+      try { destination = new URL(decodeHTMLAttribute(href), url); } catch { return; }
+      const play = destination.origin === url.origin && destination.pathname.match(/^\/([a-z0-9-]+)\/play\/?$/);
+      if (play) {
+        const offer = selectOffer(offers, play[1], country, destination.searchParams.get('offer'));
+        if (!offer) { element.remove(); return; }
+        const id = String(offer.offerId || offer.id);
+        destination.searchParams.set('offer', id);
+        element.setAttribute('href', destination.pathname + destination.search);
+        element.setAttribute('data-offer-id', id);
+      }
+      if (isCommercialLink(element.getAttribute('href') || '', url.href)
           || element.hasAttribute('data-offer-id') || element.hasAttribute('data-tracking-slug')) {
         element.setAttribute('rel', commercialRel(element.getAttribute('rel')));
       }

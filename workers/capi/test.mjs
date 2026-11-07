@@ -10,7 +10,7 @@ assert.equal((await worker.fetch(request({...sample,event_name:'Purchase'}),env)
 assert.equal((await worker.fetch(request({...sample,event_source_url:'https://evil.test'}),env)).status,400);
 assert.equal((await worker.fetch(request({...sample,event_id:'mech-12345678'}),env)).status,400);
 assert.equal((await worker.fetch(request({...sample,extra:'x'.repeat(5000)}),env)).status,400);
-for(const game of ['nte','mech']) {
+for(const game of ['nte','mech','endfield']) {
  const r=await worker.fetch(request({...sample,game,event_id:game+'-12345678'}),env);
  assert.equal(r.status,200);assert.equal(sent.data[0].event_id,game+'-12345678');assert.equal(sent.data[0].user_data.client_ip_address,'192.0.2.1');assert.ok(!sent.data[0].event_source_url.includes('?'));assert.ok(!sent.test_event_code);
 }
@@ -28,4 +28,4 @@ const contextResponse=await worker.fetch(contextRequest,env);
 assert.equal((await contextResponse.json()).geo_country,'KR');
 assert.equal(contextResponse.headers.get('Cache-Control'),'no-store');
 globalThis.fetch=async()=>Response.json({error:{code:190}},{status:400});assert.equal((await worker.fetch(request(),env)).status,502);
-console.log('PASS: origins, payload limits, validation, both games, Meta mapping, test mode, upstream rejection');
+console.log('PASS: origins, payload limits, validation, three games, Meta mapping, test mode, upstream rejection');

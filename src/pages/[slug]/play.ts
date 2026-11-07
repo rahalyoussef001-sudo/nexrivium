@@ -1,6 +1,8 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { AFBOOSTER_SOURCE_ID, isOfferAvailable, loadAfboosterOffers, normalizeAfboosterTrackingUrl, offersForSlug } from '../../lib/offer-geo';
+import { AFBOOSTER_SOURCE_ID, isOfferAvailable, loadAfboosterOffers, normalizeAfboosterTrackingUrl, offersForSlug, selectOffer, offerPlatform } from '../../lib/offer-geo';
+import { isKnownAutomatedVisitor } from '../../lib/automated-visitor';
+import { attributionConsent, advertisingConsent } from '../../lib/consent-policy';
 
 export const prerender = false;
 
@@ -91,6 +93,14 @@ async function sendMetaCapiLead(params: {
 }
 
 export const GET: APIRoute = async ({ params, request, locals }) => {
+  // Crawlers and speculative navigation must never create partner clicks.
+  const purpose = [request.headers.get('purpose'), request.headers.get('sec-purpose'), request.headers.get('x-purpose')].filter(Boolean).join(' ');
+  if (request.method === 'HEAD' || /prefetch|prerender/i.test(purpose) || isKnownAutomatedVisitor(request)) {
+    return new Response(null, { status: 204, headers: {
+      'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow',
+      'Vary': 'User-Agent, Purpose, Sec-Purpose, X-Purpose',
+    } });
+  }
   const rawSlug = String(params.slug || '').toLowerCase().trim();
   // Strip any trailing slashes or subpaths
   const slug = rawSlug.split('/')[0];
@@ -103,13 +113,32 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
   }
 
   const db = (env as any).DB as D1Database | undefined;
-  const country = request.headers.get('cf-ipcountry') || (request as any).cf?.country || 'XX';
+  const country = (request.headers.get('cf-ipcountry') || (request as any).cf?.country || 'XX').toUpperCase();
   const catalogOffers = await loadAfboosterOffers(db);
   const matchingOffers = offersForSlug(catalogOffers, slug);
-  const availableOffers = matchingOffers.filter((offer) => isOfferAvailable(offer, country));
+  const rawRequestedOfferId = new URL(request.url).searchParams.get('offer');
+  // Existing bookmarks and article links continue to use the replacement offer.
+  const requestedOfferId = slug === 'arknights-endfield' && (rawRequestedOfferId === '20116' || rawRequestedOfferId === '20333')
+    ? '20331' : rawRequestedOfferId;
+  const selectedOffer = selectOffer(catalogOffers, slug, country, requestedOfferId);
+  const availableOffers = selectedOffer ? [selectedOffer] : [];
+  if (requestedOfferId && availableOffers.length === 0) {
+    return new Response('This game offer is not available in your country.', {
+      status: 451,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'private, no-store', 'Vary': 'CF-IPCountry' }
+    });
+  }
   let destinationUrl = '';
   let linkTitle = slug;
   let explicitlyDisabled = false;
+  const ua = request.headers.get('user-agent') || '';
+  const mobile = /android|iphone|ipad|ipod/i.test(ua);
+  const selectedPlatform = selectedOffer && offerPlatform(String(selectedOffer.offerId || selectedOffer.id));
+  if (selectedOffer && (mobile || /macintosh|mac os x/i.test(ua) && selectedPlatform !== 'windows_mac')) {
+    return new Response('This offer requires a compatible desktop computer. You can continue reading the guide on this device.', {
+      status: 422, headers: {'Content-Type':'text/plain; charset=utf-8','Cache-Control':'private, no-store'}
+    });
+  }
 
   // 1. Check D1 tracking_links table
   if (db) {
@@ -175,8 +204,13 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
         headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'private, no-store', 'Vary': 'CF-IPCountry' }
       });
     }
-    const liveDestination = availableOffers.find((offer: any) => offer.trackingLink)?.trackingLink;
-    if (liveDestination) destinationUrl = liveDestination;
+    const currentMatchesAvailable = availableOffers.find((offer: any) =>
+      offer.trackingLink && destinationUrl.includes(new URL(offer.trackingLink).pathname)
+    );
+    if (!currentMatchesAvailable) {
+      const liveDestination = availableOffers.find((offer: any) => offer.trackingLink)?.trackingLink;
+      if (liveDestination) destinationUrl = liveDestination;
+    }
   }
 
   // 4. Default fallback if unknown slug
@@ -193,7 +227,9 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
   // Generate unique click ID: nx_c_{timestamp_base36}_{uuid}
   const timestamp = Date.now().toString(36);
   const randomSuffix = crypto.randomUUID().replace(/-/g, '').slice(0, 10);
-  const clickId = `nx_c_${timestamp}_${randomSuffix}`;
+  const requestedClickId = new URL(request.url).searchParams.get('nx_click_id') || '';
+  const clickId = /^nx_c_[a-z0-9]{8,12}_[a-f0-9]{10,32}$/.test(requestedClickId)
+    ? requestedClickId : `nx_c_${timestamp}_${randomSuffix}`;
 
   // Capture context headers from Cloudflare
   const userAgent = (request.headers.get('user-agent') || '').slice(0, 300);
@@ -203,45 +239,103 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
 
   const reqUrl = new URL(request.url);
   const placement = reqUrl.searchParams.get('placement') || reqUrl.searchParams.get('source') || 'direct';
-  const sourcePage = reqUrl.searchParams.get('ref_page') || referer;
+  let sourcePage = reqUrl.searchParams.get('ref_page') || referer;
   const now = new Date().toISOString();
+  const cookieHeader = request.headers.get('cookie') || '';
+
+  // Regional consent model:
+  // Preserve campaign attribution outside the consent region regardless of
+  // optional tracker choices. In the consent region, require explicit opt-in.
+  // Modèle de consentement :
+  // Le clic sortant vers l'offre partenaire est une action volontaire du visiteur.
+  // Les paramètres d'attribution de campagne (gclid, etc.) sont conservés par défaut
+  // et ne sont purgés que si l'utilisateur a expressément choisi 'denied'.
+  const hasAttributionConsent = attributionConsent(country, cookieHeader);
+  const hasOptionalAdvertisingConsent = advertisingConsent(cookieHeader);
+
+  // Détection de bot vs humain
+  const isBotVisitor = isKnownAutomatedVisitor(request) || (!requestedClickId && placement === 'direct' && !referer);
+  const isBot = isBotVisitor ? 1 : 0;
+
+  if (!hasAttributionConsent) {
+    // Referrers can carry advertising identifiers even when the offer URL does not.
+    sourcePage = sourcePage.split(/[?#]/)[0];
+  }
   const clickAttribution = {
-    gclid: reqUrl.searchParams.get('gclid') || '',
-    gbraid: reqUrl.searchParams.get('gbraid') || '',
-    wbraid: reqUrl.searchParams.get('wbraid') || '',
-    utmSource: reqUrl.searchParams.get('utm_source') || '',
-    utmMedium: reqUrl.searchParams.get('utm_medium') || '',
-    utmCampaign: reqUrl.searchParams.get('utm_campaign') || '',
+    gclid: hasAttributionConsent ? reqUrl.searchParams.get('gclid') || '' : '',
+    gbraid: hasAttributionConsent ? reqUrl.searchParams.get('gbraid') || '' : '',
+    wbraid: hasAttributionConsent ? reqUrl.searchParams.get('wbraid') || '' : '',
+    utmSource: hasAttributionConsent ? reqUrl.searchParams.get('utm_source') || '' : '',
+    utmMedium: hasAttributionConsent ? reqUrl.searchParams.get('utm_medium') || '' : '',
+    utmCampaign: hasAttributionConsent ? reqUrl.searchParams.get('utm_campaign') || '' : '',
   };
 
-  // Log click in D1 asynchronously (non-blocking for ultra-fast redirect)
-  if (db) {
-    const clickLogPromise = db
-        .prepare(`
-          INSERT INTO click_logs (click_id, link_slug, source_page, placement, country, user_agent, ip_hash, gclid, gbraid, wbraid, utm_source, utm_medium, utm_campaign, converted, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
-        `)
-        .bind(clickId, slug, sourcePage.slice(0, 500), placement.slice(0, 100), country, userAgent, ipHash, clickAttribution.gclid, clickAttribution.gbraid, clickAttribution.wbraid, clickAttribution.utmSource, clickAttribution.utmMedium, clickAttribution.utmCampaign, now)
-        .run()
-        .catch((logErr: unknown) => {
-          console.error(JSON.stringify({ message: 'Failed to record click log', error: String(logErr) }));
-        });
-    locals.cfContext.waitUntil(clickLogPromise);
+  // Anti-Double Click Guard:
+  // Suppress duplicate database writes and duplicate conversion events if
+  // the same IP clicked this exact game within 3.5 seconds.
+  let isDuplicateClick = false;
+  if (db && ipHash) {
+    try {
+      const recentClick = await db.prepare(`
+        SELECT id, created_at FROM click_logs 
+        WHERE ip_hash = ? AND link_slug = ? 
+        ORDER BY id DESC LIMIT 1
+      `).bind(ipHash, slug).first<{ id: number; created_at: string }>();
+
+      if (recentClick?.created_at) {
+        const diffMs = Date.now() - new Date(recentClick.created_at).getTime();
+        if (diffMs >= 0 && diffMs < 3500) {
+          isDuplicateClick = true;
+          console.warn(`[Anti-DoubleClick] Suppressed duplicate click for ${slug} (${diffMs}ms after click #${recentClick.id})`);
+        }
+      }
+    } catch {
+      // Fail open if deduplication check query fails
+    }
+  }
+
+  // Persist before leaving: retry the same ID so a committed-but-interrupted
+  // write cannot create a duplicate on the second attempt.
+  let recorded = false;
+  if (db && !isDuplicateClick) {
+    for (let attempt = 0; attempt < 2 && !recorded; attempt++) {
+      try {
+        const result = await db.prepare(`
+          INSERT OR IGNORE INTO click_logs (click_id, link_slug, source_page, placement, country, user_agent, ip_hash, gclid, gbraid, wbraid, utm_source, utm_medium, utm_campaign, converted, is_bot, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+        `).bind(clickId, slug, sourcePage.slice(0, 500), placement.slice(0, 100), country, userAgent, ipHash, clickAttribution.gclid, clickAttribution.gbraid, clickAttribution.wbraid, clickAttribution.utmSource, clickAttribution.utmMedium, clickAttribution.utmCampaign, isBot, now).run();
+        recorded = result.success === true && result.meta.changes === 1;
+        if (result.success && !recorded) {
+          // A retry of this request is safe; a reused client ID is not.
+          const existing = await db.prepare('SELECT created_at FROM click_logs WHERE click_id = ?').bind(clickId).first<{ created_at: string }>();
+          recorded = existing?.created_at === now;
+          if (!recorded) return new Response('This click has already been processed. Please return to the article and try again.', {
+            status: 409, headers: { 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8' },
+          });
+        }
+      } catch {
+        console.error(JSON.stringify({ message: 'Click persistence failed', attempt: attempt + 1, clickId }));
+      }
+    }
+  }
+  if (!recorded && !isDuplicateClick) {
+    return new Response('The offer could not be opened. Please try again shortly.', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '5' }
+    });
   }
 
   // Extract Meta cookies (_fbp, _fbc) for maximum match rate
-  const cookieHeader = request.headers.get('cookie') || '';
   const fbpMatch = cookieHeader.match(/_fbp=([^;]+)/);
   const fbcMatch = cookieHeader.match(/_fbc=([^;]+)/);
   const fbp = fbpMatch ? fbpMatch[1] : undefined;
   const fbc = fbcMatch ? fbcMatch[1] : undefined;
 
   // Fire Meta Conversions API (CAPI) Server-Side Event asynchronously
-  const metaPixelId = String((env as any).META_PIXEL_ID || '');
+  const metaPixelId = String((env as any).META_PIXEL_ID || '1439478961333044');
   const metaAccessToken = String((env as any).META_CAPI_ACCESS_TOKEN || '');
-  const hasAdvertisingConsent = /(?:^|;\s*)rp-consent=granted(?:;|$)/.test(cookieHeader);
 
-  if (hasAdvertisingConsent && metaPixelId && metaAccessToken) {
+  if (!isDuplicateClick && hasOptionalAdvertisingConsent && metaPixelId && metaAccessToken) {
     locals.cfContext.waitUntil(sendMetaCapiLead({
       pixelId: metaPixelId,
       accessToken: metaAccessToken,
@@ -274,9 +368,15 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
 
   finalTargetUrl.searchParams.set('sub1', clickId);
   finalTargetUrl.searchParams.set('source', AFBOOSTER_SOURCE_ID);
+  if (!hasAttributionConsent) {
+    for (const key of [...finalTargetUrl.searchParams.keys()]) {
+      if (key.startsWith('utm_') || ['fbclid', 'gclid', 'gbraid', 'wbraid', 'mgdid', 'click_id', 'sub2', 'sub3', 'sub4'].includes(key)) finalTargetUrl.searchParams.delete(key);
+    }
+  }
 
   // Preserve campaign parameters. sub1 and source are reserved by Nexrivium.
   for (const [k, v] of reqUrl.searchParams.entries()) {
+    if (!hasAttributionConsent && (k.startsWith('utm_') || ['fbclid', 'gclid', 'gbraid', 'wbraid', 'mgdid', 'click_id', 'sub2', 'sub3', 'sub4'].includes(k))) continue;
     if (k.startsWith('utm_') || k === 'sub2' || k === 'sub3' || k === 'sub4' || k === 'mgdid' || k === 'click_id' || k === 'fbclid' || k === 'gclid' || k === 'gbraid' || k === 'wbraid') {
       finalTargetUrl.searchParams.set(k, v);
     }
