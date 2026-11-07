@@ -1,1 +1,0 @@
-{"nodes": [{"id": "$graphify-root$_site_src_components_adrectangle_astro", "label": "AdRectangle.astro", "file_type": "code", "source_file": "site/src/components/AdRectangle.astro", "source_location": "L1"}], "edges": [], "raw_calls": [], "parse_errors": {"first_error_line": 4, "multiline_error": true}}

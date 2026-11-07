@@ -47,6 +47,7 @@ datetime('now'
 
 # Standalone LP project (not part of Nexrivium blog deployments)
 public/lp/
+workers/endfield-lp/
 archive/legacy-landing-pages-*/
 
 # Heavy Media Files (Streamed via CDN/R2 in Production)
