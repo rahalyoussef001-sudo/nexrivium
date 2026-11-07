@@ -1,0 +1,11 @@
+import {readFile} from 'node:fs/promises';
+import {isGameAvailable} from '../../src/lib/offer-geo.ts';
+const raw=JSON.parse((await readFile('audits/nexrivium/keyword-research/2026-10-07/offer-cache-before-endfield-approval.json','utf8')).replace(/^\uFEFF/,''));
+const catalog=JSON.parse(raw[0].results[0].value);
+const offer=catalog.offers.find(o=>String(o.offerId||o.id)==='20116');
+offer.trafficConflict=false;
+const jp=isGameAvailable([offer],'arknights-endfield','JP');
+const au=isGameAvailable([offer],'arknights-endfield','AU');
+const paused=isGameAvailable([{...offer,status:'paused'}],'arknights-endfield','JP');
+if(!jp||au||paused)throw new Error('Endfield country/status checks failed');
+console.log(JSON.stringify({japanAllowed:jp,australiaBlocked:!au,pausedBlocked:!paused}));

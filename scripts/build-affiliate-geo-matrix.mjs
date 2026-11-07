@@ -1,0 +1,21 @@
+import { readFile, writeFile } from 'node:fs/promises';
+const dir='audits/nexrivium/keyword-research/2026-10-07';
+const catalog=JSON.parse(await readFile('afbooster-live-catalog.json','utf8'));
+const markets=['US','GB','DE','JP','KR','AU'];
+const rows=catalog.offers.map(o=>{
+ const restrictions=(o.restrictedTraffic||[]).map(v=>v.toLowerCase());
+ const conflict=(o.allowedTraffic||[]).some(v=>restrictions.includes(v.toLowerCase()));
+ const seoRestricted=restrictions.some(v=>/seo|search|content|blog/.test(v));
+ return {id:o.id,name:o.name,status:o.status,conflict,seoRestricted,markets:Object.fromEntries(markets.map(m=>[m,o.geos.includes(m)?'explicit':o.geos.includes('WW')?'worldwide_to_confirm':'absent']))};
+});
+await writeFile(`${dir}/afbooster-geo-matrix.json`,JSON.stringify({syncedAt:catalog.syncedAt,rows},null,2));
+let report=`# AFBooster : disponibilité des offres par pays\n\nCatalogue actualisé via MCP : ${catalog.syncedAt}.\n\n« Oui » signifie pays explicitement présent ; cela ne confirme pas le statut actif. Tous les statuts retournés sont « unknown ». Vérifier le statut et les règles de trafic avant promotion. « WW » nécessite confirmation de la couverture du pays.\n\n| Offre | US | UK | DE | JP | KR | AU | Trafic SEO |\n|---|---|---|---|---|---|---|---|\n`;
+for(const r of rows)report+=`| ${r.name} (${r.id}) | ${markets.map(m=>({explicit:'Oui',absent:'Absent',worldwide_to_confirm:'WW à confirmer'}[r.markets[m]])).join(' | ')} | ${r.conflict?'Conflit à résoudre':r.seoRestricted?'Restriction à vérifier':'Pas de restriction SEO remontée'} |\n`;
+report+='\nEndfield : Japon uniquement, conflit de règles de trafic ; aucune promotion retenue. Once Human : absent du catalogue et en pause selon le propriétaire. NTE : choisir une offre précise, une géographie, une plateforme et un objectif de conversion avant promotion. Les volumes SEO mesurent la demande et ne prouvent pas la disponibilité d’une offre.\n\nOrdre de décision : offre disponible dans le pays → statut actif confirmé → trafic SEO autorisé → plateforme et conversion compatibles → recherche de mots-clés → contenu et liens.\n';
+await writeFile(`${dir}/afbooster-geo-matrix.md`,report);
+const path=`${dir}/rapport-gaming.md`;
+let existing=await readFile(path,'utf8');
+existing=existing.replace('3. Exploiter le guide Endfield existant : « arknights endfield pc » affiche 1 600 aux États-Unis, 210 au Royaume-Uni et 170 en Australie. Vérifier son intention de recherche avant de modifier le contenu.','3. Endfield : volumes observés de 1 600 aux États-Unis, 210 au Royaume-Uni et 170 en Australie, mais aucune offre AFBooster dans ces pays. Ces chiffres ne constituent pas une priorité de promotion. L’offre Japon présente un conflit de trafic ; promotion suspendue jusqu’à clarification.');
+existing+='\n## Correction : disponibilité affiliée obligatoire\n\nLes priorités précédentes fondées sur les seuls volumes sont provisoires. Consulter afbooster-geo-matrix.md avant tout contenu destiné à promouvoir un jeu. Les produits hardware nécessitent aussi de valider le programme affilié, le pays et le produit. Aucun statut actif n’est confirmé par le catalogue actuel.\n';
+await writeFile(path,existing);
+console.log(JSON.stringify({offers:rows.length,markets:markets.length,syncedAt:catalog.syncedAt}));

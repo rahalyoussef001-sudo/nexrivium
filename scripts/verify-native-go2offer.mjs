@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+const dir='audits/nexrivium/tracking/native-go2offer/';
+const draft=JSON.parse(readFileSync(dir+'workspace-draft.json','utf8'));
+const before=JSON.parse(readFileSync(dir+'live-before.json','utf8'));
+const action=JSON.parse(readFileSync('scratch/native-go2offer-prepared.json','utf8')).after.results[0].conversionAction;
+assert.equal(action.primaryForGoal,false,'Native action must remain observation-only');
+assert.equal(action.countingType,'ONE_PER_CLICK');
+const native=draft.tags.find(t=>t.name==='Google Ads - go2offer direct (secondary validation)');
+assert.ok(native&&!native.paused);
+const params=Object.fromEntries(native.parameter.map(p=>[p.key,p.value]));
+assert.ok(action.tagSnippets.some(s=>s.eventSnippet.includes(`AW-${params.conversionId}/${params.conversionLabel}`)),'Use the label returned by Ads');
+assert.equal(params.orderId,'{{dlv - click_id}}','Deduplicate using the actual click ID');
+assert.deepEqual(native.firingTriggerId,['8']);
+const block=draft.triggers.find(t=>native.blockingTriggerId.includes(t.triggerId));
+const pattern=block.filter.find(f=>f.type==='matchRegex').parameter.find(p=>p.key==='arg1').value;
+const regex=new RegExp(pattern,'i');
+for(const placement of ['diagnostic_local_no_affiliate','tracking_diagnostic_20261009','DIAGNOSTIC_TEST'])assert.ok(regex.test(placement),'Exclude synthetic clicks');
+for(const placement of ['jp_installation_guide','banner_leaderboard','content_link'])assert.ok(!regex.test(placement),'Keep real CTA placements');
+const ga=draft.tags.find(t=>t.tagId==='13');
+for(const key of ['click_id','event_id']){
+assert.ok(ga.parameter.find(p=>p.key==='eventSettingsTable').list.some(row=>row.map.some(p=>p.key==='parameter'&&p.value===key)&&row.map.some(p=>p.key==='parameterValue'&&p.value===`{{dlv - ${key}}}`)));
+assert.ok(draft.variables.some(v=>v.name===`dlv - ${key}`&&v.type==='v'&&v.parameter.some(p=>p.key==='name'&&p.value===key)));
+}
+const clean=t=>Object.fromEntries(Object.entries(t).filter(([k])=>!['path','fingerprint','tagManagerUrl','workspaceId'].includes(k)));
+for(const old of before.tag.filter(t=>t.tagId!=='13'))assert.deepEqual(clean(draft.tags.find(t=>t.tagId===old.tagId)),clean(old),'Preserve existing tag '+old.name);
+assert.equal(draft.tags.find(t=>t.tagId==='27').paused,true,'Do not activate the legacy placeholder tag');
+assert.equal(draft.liveVersionAfter,'4');
+const result={checkedAt:new Date().toISOString(),passed:true,checks:['secondary action','real Ads label','click ID deduplication','diagnostic exclusion','GA4 correlation IDs','unrelated tags preserved','legacy Ads tag remains paused'],scope:'Configuration and isolated click-handler tests; no partner request or artificial Ads conversion. Browser receipt and attribution still need real traffic.'};
+writeFileSync(dir+'configuration-tests.json',JSON.stringify(result,null,2));
+console.log('PASS: '+result.checks.join(', '));

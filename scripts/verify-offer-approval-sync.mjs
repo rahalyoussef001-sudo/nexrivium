@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const result=await build({entryPoints:['src/lib/offer-geo.ts'],bundle:true,format:'esm',platform:'node',write:false});
+const {preserveOwnerTrafficApprovals,isOfferAvailable}=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));
+const incoming=[{id:20116,offerId:'20116',status:'unknown',trafficConflict:true,geos:['JP'],payout:50},{id:20246,trafficConflict:true,geos:['US']}];
+const previous=[{id:20116,seoApproval:'owner_confirmed_2026-10-07',trafficConflict:false,geos:['US'],payout:40}];
+const offers=preserveOwnerTrafficApprovals(incoming,previous);
+assert.equal(offers[0].trafficConflict,false);assert.equal(offers[0].seoApproval,previous[0].seoApproval);
+assert.deepEqual(offers[0].geos,['JP']);assert.equal(offers[0].payout,50);assert.equal(offers[0].status,'unknown');
+assert.equal(offers[1].trafficConflict,true,'Other offers remain blocked');assert.equal(incoming[0].trafficConflict,true,'Input untouched');
+assert.equal(isOfferAvailable(offers[0],'JP'),true);assert.equal(isOfferAvailable(offers[0],'US'),false);
+assert.equal(isOfferAvailable({...offers[0],status:'paused'},'JP'),false,'Network pause still respected');
+assert.equal(preserveOwnerTrafficApprovals(incoming,[{id:20116,seoApproval:'unconfirmed'}])[0].trafficConflict,true);
+assert.equal(preserveOwnerTrafficApprovals(incoming,[])[0].trafficConflict,true);
+console.log('PASS: approved traffic exception persists through sync; country, payout, network status and other offers remain current. No network.');

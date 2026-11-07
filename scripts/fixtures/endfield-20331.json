@@ -1,0 +1,136 @@
+{
+  "id": 20331,
+  "offerId": "20331",
+  "gameTitle": "Arknights: Endfield",
+  "status": "unknown",
+  "geos": [
+    "JP",
+    "NO",
+    "IS",
+    "DK",
+    "SE",
+    "NL",
+    "FI",
+    "IE",
+    "CZ",
+    "HU",
+    "PL",
+    "RO",
+    "BG",
+    "SK",
+    "SI",
+    "ES",
+    "IT",
+    "PT",
+    "GR",
+    "LU",
+    "HR",
+    "CY",
+    "EE",
+    "LV",
+    "LT",
+    "MC",
+    "VA",
+    "AU",
+    "NZ",
+    "GB",
+    "FR",
+    "BE",
+    "DE",
+    "AT",
+    "CH",
+    "HK",
+    "MO",
+    "TW",
+    "US",
+    "CA",
+    "SG",
+    "RU"
+  ],
+  "payouts": [
+    {
+      "countries": [
+        "JP"
+      ],
+      "payout": 50
+    },
+    {
+      "countries": [
+        "NO",
+        "IS",
+        "DK",
+        "SE",
+        "NL",
+        "FI",
+        "IE",
+        "CZ",
+        "HU",
+        "PL",
+        "RO",
+        "BG",
+        "SK",
+        "SI",
+        "ES",
+        "IT",
+        "PT",
+        "GR",
+        "LU",
+        "HR",
+        "CY",
+        "EE",
+        "LV",
+        "LT",
+        "MC",
+        "VA"
+      ],
+      "payout": 30
+    },
+    {
+      "countries": [
+        "AU",
+        "NZ",
+        "GB",
+        "FR",
+        "BE"
+      ],
+      "payout": 20
+    },
+    {
+      "countries": [
+        "DE",
+        "AT",
+        "CH"
+      ],
+      "payout": 34
+    },
+    {
+      "countries": [
+        "HK",
+        "MO",
+        "TW"
+      ],
+      "payout": 32
+    },
+    {
+      "countries": [
+        "US",
+        "CA"
+      ],
+      "payout": 35
+    },
+    {
+      "countries": [
+        "SG"
+      ],
+      "payout": 9
+    },
+    {
+      "countries": [
+        "RU"
+      ],
+      "payout": 6
+    }
+  ],
+  "trackingLink": "https://afb.nexrivium.com/5J0D/2J3C1/?source=nxrv",
+  "trafficConflict": false
+}

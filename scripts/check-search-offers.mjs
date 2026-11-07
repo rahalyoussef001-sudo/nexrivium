@@ -1,0 +1,12 @@
+import {readFile,writeFile} from 'node:fs/promises';
+const config=await readFile('.dev.vars','utf8');
+const token=config.match(/^\s*MCP_API_KEY\s*=\s*(.*?)\s*$/m)?.[1]?.replace(/^['"]|['"]$/g,'');
+if(!token)throw Error('Missing MCP credential');
+const r=await fetch('https://nexrivium.com/api/mcp',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'get_afbooster_offers',arguments:{}}})});
+if(!r.ok)throw Error(`MCP HTTP ${r.status}`);
+const data=await r.json();
+const catalog=JSON.parse(data.result.content.find(c=>c.type==='text').text);
+const selected=(catalog.offers||[]).filter(o=>['20116','20246'].includes(String(o.id))).map(o=>({id:o.id,name:o.name,geos:o.geos,status:o.status,allowedTraffic:o.allowedTraffic,restrictedTraffic:o.restrictedTraffic}));
+const result={checkedAt:new Date().toISOString(),catalogSyncedAt:catalog.last_synced,offers:selected};
+await writeFile('audits/nexrivium/paid-audit/2026-10-07/search-offer-check.json',JSON.stringify(result,null,2));
+console.log(JSON.stringify(result));

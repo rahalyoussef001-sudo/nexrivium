@@ -1,0 +1,27 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const dir='audits/nexrivium/tag-manager/2026-10-07';
+const names=['mgid-base','meta-base','clarity-base','mgid-event','meta-event','clarity-event'];
+const scripts={};
+for(const name of names){let html=await readFile(`${dir}/${name}-fixed.html`,'utf8');scripts[name]=html.match(/<script[^>]*>([\s\S]*?)<\/script>/i)[1].replaceAll('{{MGID Client ID}}','951203').replace(/\{\{[^}]+\}\}/g,'test-variable');new vm.Script(scripts[name]);}
+let consent='denied',loads=0,reloads=0;
+const listeners=[];
+const context={localStorage:{getItem:()=>consent},location:{reload:()=>reloads++},addEventListener:(name,fn)=>{assert.equal(name,'rp-consent-updated');listeners.push(fn)},document:{createElement:()=>({}),getElementsByTagName:()=>[{parentNode:{insertBefore:()=>loads++}}]},Date};
+context.window=context;
+vm.createContext(context);
+for(const name of names)vm.runInContext(scripts[name],context);
+assert.equal(loads,0);assert.equal(context._mgq,undefined);assert.equal(context.fbq,undefined);assert.equal(context.clarity,undefined);
+consent='granted';for(const fn of listeners)fn();
+assert.equal(loads,3);
+for(const fn of listeners)fn();assert.equal(loads,3);
+for(const name of names.filter(x=>x.endsWith('event')))vm.runInContext(scripts[name],context);
+assert.equal(context._mgq.length,1);assert.equal(context._mgq[0][0],'MgSensorInvoke');assert.equal(context._mgq[0][1],'go2offer');
+assert.equal(context.fbq.queue.filter(x=>x[0]==='trackCustom').length,1);
+assert.equal(context.clarity.q.filter(x=>x[0]==='event').length,1);
+consent='denied';for(const fn of listeners)fn();assert.equal(reloads,1);
+for(const name of names.filter(x=>x.endsWith('event')))vm.runInContext(scripts[name],context);
+assert.equal(context._mgq.length,1);assert.equal(context.fbq.queue.filter(x=>x[0]==='trackCustom').length,1);
+const result={syntax:'6 scripts passed',denied:'no optional provider loaded',accepted:'3 providers loaded once',mgid:'one correct queued event',withdrawn:'one reload; subsequent events blocked',scope:'isolated logic test; not remote platform receipt'};
+await writeFile(`${dir}/consent-logic-checks.json`,JSON.stringify(result,null,2));
+console.log(JSON.stringify(result));
