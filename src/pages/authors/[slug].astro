@@ -2,8 +2,8 @@
 import { env } from 'cloudflare:workers';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { serializeJsonLd } from '../../lib/util';
-const author = await env.DB.prepare('SELECT id, slug, name FROM authors WHERE slug=?')
-  .bind(Astro.params.slug).first<{ id: number; slug: string; name: string }>();
+const author = await env.DB.prepare('SELECT id, slug, name, role, bio FROM authors WHERE slug=?')
+  .bind(Astro.params.slug).first<{ id: number; slug: string; name: string; role: string | null; bio: string | null }>();
 if (!author) return Astro.rewrite('/404');
 const { results: articles } = await env.DB.prepare(
   `SELECT a.title, a.slug, a.route_path, c.slug AS category FROM articles a
@@ -11,15 +11,27 @@ const { results: articles } = await env.DB.prepare(
    WHERE a.author_id=? AND a.draft=0 AND a.noindex=0 ORDER BY a.published_at DESC, a.id DESC`
 ).bind(author.id).all<{ title: string; slug: string; route_path: string | null; category: string }>();
 const url = new URL(`/authors/${encodeURIComponent(author.slug)}`, Astro.site).href;
-const schema = { '@context': 'https://schema.org', '@type': 'ProfilePage', url,
-  mainEntity: { '@type': 'Person', '@id': `${url}#person`, name: author.name, url } };
+const person: Record<string, unknown> = {
+  '@type': 'Person',
+  '@id': `${url}#person`,
+  name: author.name,
+  url,
+  ...(author.role ? { jobTitle: author.role } : {}),
+  ...(author.bio ? { description: author.bio } : {}),
+  worksFor: { '@id': new URL('/#org', Astro.site).href },
+};
+const schema = { '@context': 'https://schema.org', '@type': 'ProfilePage', url, mainEntity: person };
+const description = author.bio
+  ? `${author.name}${author.role ? ` — ${author.role}` : ''}. ${author.bio}`
+  : `Browse PC gaming and hardware articles credited to ${author.name} on Nexrivium, with links to our editorial standards and review methodology.`;
 ---
-<BaseLayout title={`${author.name} — Contributor | Nexrivium`} description={`Browse PC gaming and hardware articles credited to ${author.name} on Nexrivium, with links to our editorial standards and review methodology.`} noindex={articles.length === 0}>
+<BaseLayout title={`${author.name} — Contributor | Nexrivium`} description={description.slice(0, 160)} noindex={articles.length === 0}>
   <div slot="jsonld" set:html={`<script type="application/ld+json">${serializeJsonLd(schema)}</script>`} />
   <div class="article-wrap"><div class="container">
     <main class="prose" style="max-width:800px;margin:0 auto;padding:48px 0">
       <h1>{author.name}</h1>
-      <p>This page collects PC gaming and hardware articles credited to {author.name} at Nexrivium.</p>
+      {author.role && <p><strong>{author.role}</strong></p>}
+      {author.bio ? <p>{author.bio}</p> : <p>This page collects PC gaming and hardware articles credited to {author.name} at Nexrivium.</p>}
       <p>For the scope and evidence of each article, check its sources and <a href="/review-methodology">our review methodology</a>. See also our <a href="/editorial-policy">editorial policy</a>.</p>
       <h2>Published articles</h2>
       <ul>{articles.map(article => <li><a href={article.route_path || `/${article.category}/${article.slug}`}>{article.title}</a></li>)}</ul>

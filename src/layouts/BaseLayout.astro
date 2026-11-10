@@ -2,9 +2,9 @@
 import '../styles/styles-v2.css';
 import '../styles/v3-approved.css';
 import '../styles/v3-production.css';
+import '../styles/ui-system.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import ButtonEffects from '../components/ButtonEffects.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
 import { measurementContext } from '../lib/measurement';
 import { OFFER_PLATFORMS } from '../lib/offer-geo';
@@ -118,11 +118,7 @@ const siteJsonLd = {
         width: 512,
         height: 512,
       },
-      sameAs: [
-        'https://x.com/Nexrivium',
-        'https://youtube.com/@Nexrivium',
-        'https://reddit.com/r/Nexrivium',
-      ],
+      // sameAs omitted until the owner confirms the live brand profiles (SEO audit 2026-11-09).
       description: 'Independent PC gaming discovery portal, hardware benchmarks, and latency intelligence hub.',
       knowsAbout: [
         'PC Gaming',
@@ -139,7 +135,7 @@ const siteJsonLd = {
       url: siteHref,
       name: 'Nexrivium',
       description: 'Discover & Play Premium Desktop PC Games. Hardware benchmarks, tier lists, and verified client access.',
-      inLanguage: 'en-US',
+      inLanguage: lang || 'en',
       publisher: { '@id': `${siteHref}#org` },
       potentialAction: {
         '@type': 'SearchAction',
@@ -196,18 +192,18 @@ const siteJsonLd = {
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@200..900&display=swap"
     />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@200..900&display=swap"
       media="print"
       onload="this.setAttribute('media','all')"
     />
     <noscript>
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@200..900&display=swap"
       />
     </noscript>
 
@@ -625,6 +621,6 @@ const siteJsonLd = {
     <Footer lang={lang} />
     </div>
     <ConsentBanner lang={lang} required={isEUMarket} />
-    <ButtonEffects />
+
   </body>
 </html>

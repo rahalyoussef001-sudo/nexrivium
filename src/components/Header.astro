@@ -1,79 +1,33 @@
 ---
 import SearchModal from './SearchModal.astro';
 import {navigationLabel} from '../lib/navigation-labels';
-interface Props { active?: string; lang?: string }
-const {lang='en'}=Astro.props;
-const french:Record<string,string>={Guides:'Guides',Hardware:'Matériel',Reviews:'Tests et jeux',News:'Actualités',Search:'Recherche',Follow:'Suivre',Menu:'Ouvrir le menu'};
-const t=(key:string)=>lang==='fr'?(french[key]||key):navigationLabel(({Search:'Search articles (Command+K)',Follow:'Follow Updates',Menu:'Main navigation'} as Record<string,string>)[key]||key,lang);
+interface Props {active?: string; lang?: string}
+const {active='',lang='en'}=Astro.props;
+const t=(label:string)=>navigationLabel(label,lang);
+const links=[{href:'/#trending-title',label:'Games',key:'games'},{href:'/guides',label:'Guides',key:'guides'},{href:'/reviews',label:'Reviews',key:'reviews'},{href:'/hardware',label:'Hardware',key:'hardware'}];
 ---
-<header class="site-header header-02" data-slot="header"><div class="header-ambient-radial" aria-hidden="true"></div><div class="header-inner">
-      <a class="brand" href="/" aria-label="Nexrivium, accueil"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="brand-logo-svg" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span><span>NEX<span>RIVIUM</span></span></a>
-      <nav class="dock-container" id="header-dock" aria-label={t('Menu')}>
-  <div class="dock-panel">
-    <a href="/#guides" class="dock-item" data-title={t('Guides')} aria-label={t('Guides')}>
-      <div class="dock-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
-        </svg>
-      </div>
-      <span class="dock-tooltip">{t('Guides')}</span>
-    </a>
-    <a href="/#hardware" class="dock-item" data-title={t('Hardware')} aria-label={t('Hardware')}>
-      <div class="dock-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="3" width="20" height="14" rx="2"/>
-          <line x1="8" y1="21" x2="16" y2="21"/>
-          <line x1="12" y1="17" x2="12" y2="21"/>
-        </svg>
-      </div>
-      <span class="dock-tooltip">{t('Hardware')}</span>
-    </a>
-    <a href="/#trending-title" class="dock-item" data-title={t('Reviews')} aria-label={t('Reviews')}>
-      <div class="dock-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="6" width="20" height="12" rx="2"/>
-          <line x1="6" y1="12" x2="10" y2="12"/>
-          <line x1="8" y1="10" x2="8" y2="14"/>
-          <circle cx="15.5" cy="12" r="1"/>
-          <circle cx="18" cy="10" r="1"/>
-        </svg>
-      </div>
-      <span class="dock-tooltip">{t('Reviews')}</span>
-    </a>
-    <a href="/#news" class="dock-item" data-title={t('News')} aria-label={t('News')}>
-      <div class="dock-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
-          <path d="M18 14h-8"/>
-          <path d="M15 18h-5"/>
-          <path d="M10 6h8v4h-8V6Z"/>
-        </svg>
-      </div>
-      <span class="dock-tooltip">{t('News')}</span>
-    </a>
-    <div class="dock-separator" aria-hidden="true"></div>
-    <button type="button" class="dock-item search-dock-btn search-box" data-title={t('Search')} aria-label={t('Search')}>
-      <div class="dock-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"/>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-      </div>
-      <span class="dock-tooltip">{t('Search')}</span>
-    </button>
+<header class="site-header ui-header" data-slot="header">
+ <div class="header-inner">
+  <a class="brand" href="/" aria-label="Nexrivium, home"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg><span>NEX<em>RIVIUM</em></span></a>
+  <nav class="ui-nav" aria-label={t('Main navigation')}>{links.map(link=><a href={link.href} aria-current={active===link.key?'page':undefined}>{t(link.label)}</a>)}</nav>
+  <div class="ui-header-tools">
+   <button class="ui-search search-box" type="button" aria-label={t('Search articles (Command+K)')}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><span>{t('Search guides and games')}</span><kbd>Ctrl K</kbd></button>
+   <button class="ui-icon ui-menu" type="button" id="ui-menu" aria-label={t('Main navigation')} aria-expanded="false" aria-controls="mobile-drawer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   </div>
-</nav>
-      <div class="header-side"><span class="header-edition">PC gaming, clairement.</span><a href="/#newsletter" class="header-newsletter-btn" id="header-newsletter-btn" aria-label={t('Follow')}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>{t('Follow')}</span></a><button type="button" class="mobile-menu" aria-label={t('Menu')} aria-expanded="false" aria-controls="mobile-drawer" id="mobile-menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
-    </div><nav id="mobile-drawer" class="mobile-drawer" aria-label={t('Menu')} hidden><a href="/#guides">{t('Guides')}</a><a href="/#hardware">{t('Hardware')}</a><a href="/#trending-title">{t('Reviews')}</a><a href="/#news">{t('News')}</a><button type="button" class="search-control search-box">{t('Search')}</button></nav></header>
+ </div>
+ <nav id="mobile-drawer" class="ui-mobile-nav" aria-label={t('Main navigation')} hidden>{links.map(link=><a href={link.href}>{t(link.label)}</a>)}<a href="/news">{t('News')}</a></nav>
+ <div class="ui-read-progress" aria-hidden="true"><i></i></div>
+</header>
 <SearchModal />
 <script>
- const menu=document.getElementById('mobile-drawer')!;
- const trigger=document.querySelector<HTMLButtonElement>('.mobile-menu')!;
- trigger?.addEventListener('click',()=>{menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden));});
- menu?.querySelectorAll('a,button').forEach(e=>e.addEventListener('click',()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false');}));
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.hidden=true;trigger?.setAttribute('aria-expanded','false');}});
- const items=[...document.querySelectorAll<HTMLAnchorElement>('#header-dock a[href]')];
- function update(){let selected:HTMLAnchorElement|undefined;for(const item of items){const id=new URL(item.href).hash.slice(1);const section=document.getElementById(id);if(section){const r=section.getBoundingClientRect();if(r.top<=220&&r.bottom>160)selected=item;}}for(const item of items)item.classList.toggle('is-active',item===selected);}
- window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);update();
+ const menu=document.getElementById('mobile-drawer');
+ const trigger=document.getElementById('ui-menu');
+ function closeMenu(){if(menu)menu.hidden=true;trigger?.setAttribute('aria-expanded','false');}
+ trigger?.addEventListener('click',()=>{if(menu){menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden));}});
+ menu?.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();document.querySelectorAll<HTMLDetailsElement>('.language-switch[open]').forEach(d=>{d.open=false;d.querySelector('summary')?.focus();});}});
+ document.addEventListener('click',e=>{document.querySelectorAll<HTMLDetailsElement>('.language-switch[open]').forEach(d=>{if(e.target instanceof Node&&!d.contains(e.target))d.open=false;});});
+ const progress=document.querySelector<HTMLElement>('.ui-read-progress i');
+ const article=document.querySelector<HTMLElement>('[data-reading-content]');
+ if(article&&progress){const update=()=>{const r=article.getBoundingClientRect();progress.style.transform='scaleX('+Math.min(1,Math.max(0,-r.top/Math.max(1,r.height-innerHeight)))+')';};addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();}
 </script>

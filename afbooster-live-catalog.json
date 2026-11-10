@@ -1,7 +1,62 @@
 {
-  "syncedAt": "2026-10-31T13:30:18.258Z",
-  "total": 29,
+  "syncedAt": "2026-11-07T16:59:34.622Z",
+  "total": 33,
   "offers": [
+    {
+      "id": 20349,
+      "name": "Aniimo Steam - WIN ONLY - CPI",
+      "status": "unknown",
+      "geos": [
+        "DE",
+        "US",
+        "GB",
+        "IE",
+        "CA",
+        "AU",
+        "NZ",
+        "SG"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "DE"
+          ],
+          "payout": 11
+        },
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 13
+        },
+        {
+          "countries": [
+            "GB",
+            "IE",
+            "CA",
+            "AU",
+            "NZ",
+            "SG"
+          ],
+          "payout": 10
+        }
+      ],
+      "payout": 13,
+      "currency": "USD",
+      "conversionFlow": "CPI",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Display/Banner",
+        "Content/Blog"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": "https://www.aniimo.com/en/"
+    },
     {
       "id": 20331,
       "name": "Arknights: Endfield >> Desktop WIN ONLY>> Require prelander for this offer ✅",
@@ -202,7 +257,6 @@
         "MY",
         "ID",
         "TH",
-        "PH",
         "BN",
         "MM",
         "KH",
@@ -281,7 +335,6 @@
             "MY",
             "ID",
             "TH",
-            "PH",
             "BN",
             "MM",
             "KH",
@@ -660,19 +713,18 @@
       "currency": "USD",
       "conversionFlow": "CPI",
       "allowedTraffic": [
-        "Display/Banner",
+        "Social Media",
+        "Search/SEO",
         "Native Ads",
-        "Social Media"
+        "Push Notifications",
+        "Pop/Popunder",
+        "Display/Banner",
+        "Content/Blog"
       ],
       "restrictedTraffic": [
-        "VPN",
-        "Data center ISP",
-        "Bots",
         "Email Marketing",
-        "Incentive",
-        "Brand Bidding",
         "Adult",
-        "Illegal Websites"
+        "Incentive"
       ],
       "previewUrl": "https://broevo.com/cmp/559HM1H/2BNHQ28/"
     },
@@ -2012,6 +2064,44 @@
       "previewUrl": ""
     },
     {
+      "id": 20342,
+      "name": "Pure VPN iOS/US_CA_GB_AU/CPA/FB2",
+      "status": "unknown",
+      "geos": [
+        "AU",
+        "CA",
+        "GB",
+        "US"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US",
+            "CA",
+            "GB",
+            "AU"
+          ],
+          "payout": 5
+        }
+      ],
+      "payout": 5,
+      "currency": "USD",
+      "conversionFlow": "CPA",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": "https://apps.apple.com/app/id594506418"
+    },
+    {
       "id": 20256,
       "name": "Ragnarok Online STEAM: World Journey - WIN ONLY - CPI",
       "status": "unknown",
@@ -2020,9 +2110,64 @@
         "PH",
         "SG",
         "MY",
-        "TH"
+        "TH",
+        "US",
+        "GB",
+        "AU",
+        "AT",
+        "CH",
+        "FR",
+        "BE",
+        "LU",
+        "NL",
+        "DK",
+        "SE",
+        "NO",
+        "FI"
       ],
       "payouts": [
+        {
+          "countries": [
+            "TH",
+            "SG",
+            "MY"
+          ],
+          "payout": 6
+        },
+        {
+          "countries": [
+            "PH"
+          ],
+          "payout": 4
+        },
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 15
+        },
+        {
+          "countries": [
+            "GB",
+            "AU",
+            "AT",
+            "CH"
+          ],
+          "payout": 13
+        },
+        {
+          "countries": [
+            "FR",
+            "BE",
+            "LU",
+            "NL",
+            "DK",
+            "SE",
+            "NO",
+            "FI"
+          ],
+          "payout": 11
+        },
         {
           "countries": [
             "PH"
@@ -2042,22 +2187,23 @@
           "payout": 3.6
         }
       ],
-      "payout": 6.3,
+      "payout": 15,
       "currency": "USD",
       "conversionFlow": "CPI",
       "allowedTraffic": [
-        "Display/Banner",
-        "Native Ads",
-        "Search (Generic)",
         "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Display/Banner",
+        "Content/Blog",
         "Video"
       ],
       "restrictedTraffic": [
         "Adult",
-        "Incentive",
-        "Fraud",
-        "VPN",
-        "Data center ISP"
+        "Incentive"
       ],
       "previewUrl": ""
     },
@@ -2211,6 +2357,35 @@
       "previewUrl": ""
     },
     {
+      "id": 20341,
+      "name": "Sephora web/US/Rev Share AF",
+      "status": "unknown",
+      "geos": [
+        "US"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "US"
+          ],
+          "payout": 1.8
+        }
+      ],
+      "payout": 0,
+      "currency": "USD",
+      "conversionFlow": "RevShare",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "Native Ads",
+        "Push Notifications",
+        "Display/Banner",
+        "Content/Blog"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": "https://www.sephora.com/"
+    },
+    {
       "id": 20270,
       "name": "Soul Land: Awakening World - RU - WIN ONLY - PC DOWNLOAD - CPI",
       "status": "unknown",
@@ -2278,6 +2453,38 @@
         "Video",
         "Influencer",
         "Contextual"
+      ],
+      "restrictedTraffic": [],
+      "previewUrl": ""
+    },
+    {
+      "id": 20351,
+      "name": "TOP GAMES Win Only CPI",
+      "status": "unknown",
+      "geos": [
+        "ALL"
+      ],
+      "payouts": [
+        {
+          "countries": [
+            "ALL"
+          ],
+          "payout": 90
+        }
+      ],
+      "payout": 0,
+      "currency": "USD",
+      "conversionFlow": "RevShare",
+      "allowedTraffic": [
+        "Social Media",
+        "Search/SEO",
+        "PPC/SEM",
+        "Native Ads",
+        "Push Notifications",
+        "Pop/Popunder",
+        "Email Marketing",
+        "Display/Banner",
+        "Content/Blog"
       ],
       "restrictedTraffic": [],
       "previewUrl": ""

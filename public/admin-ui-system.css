@@ -1,0 +1,31 @@
+/* Shared visual language; live admin data and actions keep their existing handlers. */
+:root{--bg:#0d0d0e;--surface:#161617;--card:#161617;--card-hover:#202022;--line:#303033;--line-subtle:#232325;--text:#f6f5f2;--body:#d5d3ce;--muted:#aaa7a1;--accent:#f69a4a;--accent-soft:#2a1f16;--radius:12px;--radius-sm:8px;--font:'Source Sans 3',system-ui,sans-serif;--mono:ui-monospace,Consolas,monospace}
+body{font-size:15px;background:var(--bg)}
+.ambient-glow,.metric-card::before,.bento-box::before{display:none!important}
+.admin-appbar{background:var(--bg);backdrop-filter:none;height:64px;box-shadow:none}
+.brand-logo-icon{background:none;border:0;box-shadow:none;color:var(--accent)}
+.admin-shell{grid-template-columns:232px minmax(0,1fr)}
+.admin-sidebar{position:sticky;top:64px;height:calc(100dvh - 64px);overflow-y:auto;background:var(--bg);padding:20px 12px;gap:16px}
+.sidebar-group-title{color:#8b8882;letter-spacing:.03em;font-size:12px}
+.sidebar-item{border-radius:8px;min-height:40px;font-size:15px;color:var(--body)}
+.sidebar-item.active{color:var(--text);background:var(--raised,#202022);box-shadow:none}
+.sidebar-item.active svg{color:var(--accent)}
+.sidebar-badge{border-radius:4px;font-variant-numeric:tabular-nums}
+.admin-main{padding:24px 32px 72px;overflow:visible;min-width:0}
+.section-title{font-size:28px;letter-spacing:-.02em}
+.metrics-grid{gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.metric-card{background:var(--surface);border:0;border-radius:0;box-shadow:none;padding:20px 24px;transform:none!important}
+.metric-card+.metric-card{border-left:1px solid var(--line)}
+.metric-value{font-size:30px;font-weight:650;font-variant-numeric:tabular-nums}
+.metric-label{color:var(--muted);font-size:14px;letter-spacing:0;text-transform:none}
+.metric-icon-wrap{background:none!important;border:0;box-shadow:none!important;color:var(--muted)}
+.bento-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:none}
+.bento-title{font-size:18px;font-weight:650}
+.bento-box:hover{border-color:var(--line);box-shadow:none}
+.status-pill{border-radius:4px;font-size:12px}
+button,input,select,textarea{font-family:var(--font)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.table-wrapper{overflow-x:auto}
+@media(max-width:1000px){.metrics-grid{grid-template-columns:1fr 1fr}.metric-card:nth-child(odd){border-left:0}.metric-card:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:760px){.admin-shell{grid-template-columns:minmax(0,1fr)}.admin-sidebar{position:static;height:auto;display:block;padding:12px;border-right:0;border-bottom:1px solid var(--line)}.admin-sidebar>div{margin-bottom:8px}.sidebar-menu{display:flex;flex-wrap:wrap;gap:4px}.sidebar-item{width:auto;padding:8px 10px;min-height:40px}.sidebar-group-title,.sidebar-footer{display:none}.admin-main{padding:20px 16px 56px}.admin-appbar{padding-inline:16px}.metric-card{padding:16px}.metric-value{font-size:26px}.appbar-subtitle{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

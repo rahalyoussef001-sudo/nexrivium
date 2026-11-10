@@ -18,7 +18,7 @@ const adLabel=adLabels[language]||(home?'Publicité':'Advertisement');
 const play=game?gamePlayTarget(game,offer,`banner_${placement}`):undefined;
 const href=offer?`/${slug}/play?${new URLSearchParams({offer:id,placement:`banner_${placement}`,ref_page:pageSlug||Astro.url.pathname})}`:play?.href;
 ---
-{game && play && <aside class:list={['v3-banner-slot', {'home-ad':home}]} dir="ltr" aria-label={adLabel} data-banner-placement={placement}>
+{game && play && (!home || offer) && <aside class:list={['v3-banner-slot', {'home-ad':home}]} dir="ltr" aria-label={adLabel} data-banner-placement={placement}>
   <small>{adLabel}</small>
   <a href={href} class:list={['v3-creative',vertical?'v3-creative--vertical':'v3-creative--horizontal',{'v3-creative--artwork':!!creative}]} data-creative-game={slug} data-format={vertical?'160x600':'728x146'} data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={game.name} data-placement={`banner_${placement}`} target="_blank" rel={play.rel} aria-label={`PLAY FREE — ${game.name}`}>
     {creative || game.image ? <img class="v3-creative-art" src={creative || game.image} alt={game.name} width={creative?(vertical?600:1456):728} height={creative?(vertical?1800:485):410} loading="lazy" /> : <span class="game-art-placeholder">{game.name}</span>}
@@ -27,7 +27,16 @@ const href=offer?`/${slug}/play?${new URLSearchParams({offer:id,placement:`banne
   </a>
 </aside>}
 <style is:inline>
- .v3-site .v3-creative--artwork{position:relative;display:block!important;overflow:hidden;background:#003b43}
+ 
+
+
+
+.v3-site :is([data-creative-game="mu-dark-epoch"],[data-popup-game="mu-dark-epoch"]) .game-button.game-button{display:inline-flex!important;background:#15191e!important;color:#fff!important;border:1px solid #bdc4ce!important;border-radius:3px!important;box-shadow:none!important;gap:8px!important;animation:none!important}
+.v3-site :is([data-creative-game="mu-dark-epoch"],[data-popup-game="mu-dark-epoch"]) .game-button.game-button::before{content:""!important;position:static!important;inset:auto!important;display:inline-block!important;width:17px!important;height:17px!important;flex:0 0 17px!important;background:#fff!important;border-radius:0!important;z-index:auto!important;transform:none!important;animation:none!important;opacity:1!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 3h9v8H2zm11 0h9v8h-9zM2 13h9v8H2zm11 0h9v8h-9z'/%3E%3C/svg%3E") center/contain no-repeat!important}
+.v3-site :is([data-creative-game="mu-dark-epoch"],[data-popup-game="mu-dark-epoch"]) .game-button.game-button::after{display:none!important;content:none!important}
+.v3-site .v3-creative--artwork.v3-creative--vertical[data-creative-game="star-trek-fleet-command"]{background:url('/media/creatives/2026-11-08/star-trek-fleet-command/logo-official.webp') center 8%/86% auto no-repeat,radial-gradient(ellipse at 10% 95%,#ce8c2c99,transparent 45%),radial-gradient(ellipse at 95% 45%,#007acbaa,transparent 65%),#030d22!important}
+.v3-site .v3-creative--artwork.v3-creative--vertical[data-creative-game="star-trek-fleet-command"] .v3-creative-art{height:60%!important;inset:22% 0 auto!important;object-fit:cover!important;object-position:65% center!important}
+.v3-site .v3-creative--artwork{position:relative;display:block!important;overflow:hidden;background:#003b43}
  .v3-site .v3-creative--artwork::before,.v3-site .v3-creative--artwork::after{display:none!important}
  .v3-site .v3-creative--artwork .v3-creative-art{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover;opacity:1!important;filter:none!important;transform:none!important}
  .v3-site .v3-creative--artwork.v3-creative--horizontal{aspect-ratio:3/1!important;height:auto!important;min-height:0!important}

@@ -3,50 +3,44 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import V3Hero from '../components/V3Hero.astro';
 import DiscoveryCarousel from '../components/DiscoveryCarousel.astro';
 import V3GameBanner from '../components/V3GameBanner.astro';
-import Newsletter from '../components/Newsletter.astro';
-import {latestLocalizedInCategory,trending} from '../lib/queries';
-import {visitorLanguage} from '../lib/visitor-language';
-import {regionalLabel} from '../lib/regional-editions';
+import {latestLocalizedInCategory,trending,getArticleByRoute} from '../lib/queries';
+import {discoveryManifest} from '../lib/discovery-games';
 import {env} from 'cloudflare:workers';
-import GameVideoPopup from '../components/GameVideoPopup.astro';
-import {homepagePromotionGame} from '../lib/game-creatives';
-import {loadAfboosterOffers,selectOffer} from '../lib/offer-geo';
+import {loadAfboosterOffers,offerVisibilitySlugs} from '../lib/offer-geo';
 const DB=(env as any).DB as D1Database;
-const country=Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX';
-const homeOffer=selectOffer(await loadAfboosterOffers(DB),homepagePromotionGame,country);
-const preferredLanguage=visitorLanguage(Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX');
-const [guides,hardware,news,trend]=await Promise.all([latestLocalizedInCategory(DB,'guides',preferredLanguage,8),latestLocalizedInCategory(DB,'hardware',preferredLanguage,8),latestLocalizedInCategory(DB,'news',preferredLanguage,8),trending(DB,4,preferredLanguage)]);
-const sections=[{id:'guides',title:'Latest guides',items:guides},{id:'hardware',title:'PC hardware and settings',items:hardware},{id:'news',title:'PC news',items:news}];
+const country=Astro.request.headers.get('cf-ipcountry')||(Astro.request as any).cf?.country||'XX';
+const offers=await loadAfboosterOffers(DB);
+const availableGames=offerVisibilitySlugs(offers,country);
+const preferredLanguage='en';
+const categories=[{id:'guides',title:'Guides'},{id:'reviews',title:'Reviews'},{id:'hardware',title:'Hardware'},{id:'news',title:'News'}];
+const [groups,trend,installRows]=await Promise.all([
+ Promise.all(categories.map(c=>latestLocalizedInCategory(DB,c.id,preferredLanguage,6,0,availableGames))),
+ trending(DB,4,preferredLanguage,availableGames),
+ Promise.all(discoveryManifest.filter(g=>g.articleUrl.startsWith('/en/guides/')&&(!availableGames||availableGames.has(g.slug))).map(g=>getArticleByRoute(DB,g.articleUrl))),
+]);
+const articles=groups.flat().sort((a:any,b:any)=>String(b.published_at).localeCompare(String(a.published_at))).slice(0,16) as any[];
+const installGuides=installRows.filter((a):a is Record<string,any>=>!!a&&!a.noindex).slice(0,6);
+const cover=(a:any)=>a.cover||discoveryManifest.find(g=>g.slug===a.gameSlug)?.image;
+const href=(a:any)=>a.url||a.route_path||'/'+a.catSlug+'/'+a.slug;
 Astro.response.headers.set('Cache-Control','private, no-store');
 ---
-<BaseLayout lang={preferredLanguage} title={regionalLabel('Nexrivium — jeux PC, guides et actualités',preferredLanguage)} description={regionalLabel('PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations.',preferredLanguage)} active="">
- <main class="v3-home">
+<BaseLayout lang={preferredLanguage} title="Nexrivium — PC games, guides and news" description="PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations." active="">
+ <main class="ui-home">
   <V3Hero />
-  <div class="home-container">
+  <div class="ui-home-container">
    <DiscoveryCarousel />
-   <div class="v3-home-leaderboard"><V3GameBanner home placement="leaderboard" /></div>
-   <div class="home-layout">
-    <div class="smooth-stack-container">
-     {sections.map(section=><section class="smooth-stack-card" id={section.id}>
-      <div class="section-head-title"><h2>{section.title}</h2><div class="section-scroller-controls"><a href={`/${section.id}`}>View all →</a><button type="button" data-rail-prev aria-label={`Précédent : ${section.title}`}>‹</button><button type="button" data-rail-next aria-label={`Suivant : ${section.title}`}>›</button></div></div>
-      <div class="section-scroller-wrap"><div class="section-scroll-track">
-       {section.items.map((art:any)=><a class="home-card" lang={art.language || 'en'} href={art.url||`/${art.catSlug}/${art.slug}`}>
-        {art.cover&&<img src={art.cover} alt={art.cover_alt||art.title} width="480" height="270" loading="lazy" />}
-        <div><small>{art.catName}</small><h3>{art.title}</h3><p>{art.author||'Nexrivium Editorial'}</p></div>
-       </a>)}
-      </div></div>
-     </section>)}
-    </div>
-    <aside class="home-side">
-     <V3GameBanner home vertical placement="sidebar" />
-     <div class="sidebar-block"><h3>Most read</h3>{trend.map((a:any,i:number)=><a class="rank-item" lang={a.language || 'en'} href={a.url||`/${a.catSlug}/${a.slug}`}><span>{i+1}</span><b>{a.title}</b></a>)}</div>
-    </aside>
-   </div>
-   <Newsletter />
+   <div class="ui-home-leader"><V3GameBanner home placement="leaderboard" /></div>
+   <section class="ui-section" aria-labelledby="ui-latest-title">
+    <div class="ui-section-head"><h2 id="ui-latest-title">Latest</h2><a class="ui-more" href="/guides">All articles →</a></div>
+    <div class="ui-filters" role="group" aria-label="Filter articles"><button type="button" data-category-filter="all" aria-pressed="true">All</button>{categories.map(c=><button id={c.id} type="button" data-category-filter={c.id} aria-pressed="false">{c.title}</button>)}</div>
+    <div class="ui-latest-layout"><div class="ui-latest-grid">{articles.map((a:any)=><a class="ui-article-card" href={href(a)} data-article-category={a.catSlug} lang={a.language||'en'}>{cover(a)&&<img src={cover(a)} alt={a.cover_alt||''} width="600" height="338" loading="lazy"/>}<small>{a.catName}</small><h3>{a.title}</h3><p>{a.author||'Nexrivium Editorial'}</p></a>)}</div><aside class="ui-home-rail"><V3GameBanner home vertical placement="sidebar" /></aside></div>
+   </section>
+   {trend.length>0&&<section class="ui-section" aria-labelledby="ui-most-read"><div class="ui-section-head"><h2 id="ui-most-read">Most read</h2></div><ol class="ui-ranked">{trend.map((a:any,i:number)=><li><a href={href(a)} lang={a.language||'en'}>{cover(a)&&<img src={cover(a)} alt={a.cover_alt||''} width="480" height="300" loading="lazy"/>}<span class="ui-rank">{i+1}</span><b>{a.title}</b></a></li>)}</ol></section>}
+   {installGuides.length>0&&<section class="ui-section" aria-labelledby="ui-install"><div class="ui-section-head"><h2 id="ui-install">Install guides for Windows</h2><a class="ui-more" href="/guides">All guides →</a></div><div class="ui-guide-list">{installGuides.map(a=><a href={href(a)} lang={a.language||'en'}>{cover(a)&&<img src={cover(a)} alt={a.cover_alt||''} width="88" height="66" loading="lazy"/>}<span><b>{a.title}</b><small>{a.gameName||'Windows PC'}</small></span><span aria-hidden="true">→</span></a>)}</div></section>}
   </div>
  </main>
- <GameVideoPopup available={!!homeOffer} game={homepagePromotionGame} language={preferredLanguage} currentPage="/" />
 </BaseLayout>
 <script>
- document.querySelectorAll('.smooth-stack-card').forEach(section=>{const track=section.querySelector<HTMLElement>('.section-scroll-track')!;const prev=section.querySelector<HTMLButtonElement>('[data-rail-prev]')!;const next=section.querySelector<HTMLButtonElement>('[data-rail-next]')!;const update=()=>{prev.disabled=track.scrollLeft<1;next.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-2;};prev.addEventListener('click',()=>track.scrollBy({left:-track.clientWidth*.8,behavior:'smooth'}));next.addEventListener('click',()=>track.scrollBy({left:track.clientWidth*.8,behavior:'smooth'}));track.addEventListener('scroll',update,{passive:true});new ResizeObserver(update).observe(track);update();});
+ const filters=[...document.querySelectorAll<HTMLButtonElement>('[data-category-filter]')];
+ filters.forEach(button=>button.addEventListener('click',()=>{filters.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));document.querySelectorAll<HTMLElement>('[data-article-category]').forEach(card=>{card.hidden=button.dataset.categoryFilter!=='all'&&card.dataset.articleCategory!==button.dataset.categoryFilter;});}));
 </script>

@@ -19,6 +19,10 @@
 		{
 			"pattern": "nexrivium.com",
 			"custom_domain": true
+		},
+		{
+			"pattern": "www.nexrivium.com",
+			"custom_domain": true
 		}
 	],
 	"d1_databases": [

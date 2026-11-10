@@ -21,13 +21,16 @@ export const GET: APIRoute = async (context) => {
   ];
   for (const cat of CATEGORIES) {
     const { results } = await DB.prepare(
-      `SELECT a.slug, a.title, a.dek, c.name AS catName FROM articles a JOIN categories c ON c.id=a.category_id
+      `SELECT a.slug, a.title, a.dek, a.route_path, c.name AS catName, c.slug AS catSlug
+       FROM articles a JOIN categories c ON c.id=a.category_id
        WHERE c.slug=? AND a.draft=0 AND a.noindex=0 ORDER BY a.published_at DESC`
-    ).bind(cat).all<{ slug: string; title: string; dek: string; catName: string }>();
+    ).bind(cat).all<{ slug: string; title: string; dek: string; route_path: string | null; catName: string; catSlug: string }>();
     if (!results.length) continue;
     lines.push(`## ${results[0].catName}`);
     for (const r of results) {
-      lines.push(`- [${r.title}](${site}${cat}/${r.slug})${r.dek ? `: ${r.dek}` : ''}`);
+      const path = r.route_path || `/${r.catSlug}/${r.slug}`;
+      const href = new URL(path, site).href;
+      lines.push(`- [${r.title}](${href})${r.dek ? `: ${r.dek}` : ''}`);
     }
     lines.push('');
   }

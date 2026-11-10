@@ -4,7 +4,7 @@ import ArticleCard from '../../components/ArticleCard.astro';
 import AdLeaderboard from '../../components/AdLeaderboard.astro';
 import AdRectangle from '../../components/AdRectangle.astro';
 import { CATEGORIES, getCategory, latestLocalizedInCategory, countLocalizedInCategory, trending } from '../../lib/queries';
-import {visitorLanguage,regionalLabel} from '../../lib/regional-editions';
+import { loadAfboosterOffers, offerVisibilitySlugs } from '../../lib/offer-geo';
 import { env } from 'cloudflare:workers';
 
 const { category } = Astro.params;
@@ -15,21 +15,32 @@ const cat = await getCategory(DB, category);
 if (!cat) return Astro.rewrite('/404');
 
 const PER = 12;
-const language=visitorLanguage(Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX');
+const country=Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX';
+// Stable English hubs for every client (SEO audit 2026-11-09).
+const language='en';
+const availableGames=offerVisibilitySlugs(await loadAfboosterOffers(DB),country);
 const page = Math.max(1, parseInt(Astro.url.searchParams.get('page') || '1', 10) || 1);
-let total = await countLocalizedInCategory(DB, category,language);
+let total = await countLocalizedInCategory(DB, category,language,availableGames);
 let arts: any[];
-arts = await latestLocalizedInCategory(DB, category, language, PER, (page - 1) * PER) as any[];
+arts = await latestLocalizedInCategory(DB, category, language, PER, (page - 1) * PER, availableGames) as any[];
 const pages = Math.max(1, Math.ceil(total / PER));
-const trend = await trending(DB, 4,language);
+const trend = await trending(DB, 4,language,availableGames);
 const heroCover = (arts[0] as any)?.cover;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 // SEO pagination : canonical auto-référente, noindex,follow au-delà de la page 1 (évite le duplicate/thin)
 const canonical = page > 1
   ? new URL(`/${category}?page=${page}`, Astro.site).href
   : new URL(`/${category}`, Astro.site).href;
+const hubDescriptions: Record<string, string> = {
+  guides: 'PC game install guides, beginner walkthroughs and practical setup advice for Windows gaming.',
+  hardware: 'PC hardware explainers covering GPUs, mice, monitors and performance settings for gaming PCs.',
+  reviews: 'PC game overviews covering combat, systems, progression and first-hour expectations.',
+  news: 'PC gaming industry and tech news with sourced context, not unverified rumor roundups.',
+};
+const hubDescription = hubDescriptions[category] || String(cat.description || '');
+const hubTitle = page > 1 ? `${cat.name} — ${page} — Nexrivium` : `${cat.name} — Nexrivium`;
 ---
-<BaseLayout lang={language} title={page > 1 ? `${regionalLabel(String(cat.name),language)} — ${page} — Nexrivium` : `${regionalLabel(String(cat.name),language)} — Nexrivium`} description={`${regionalLabel(String(cat.name),language)} — ${regionalLabel('PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations.',language)}`} active={category} canonical={canonical} noindex={page > 1}>
+<BaseLayout lang={language} title={hubTitle} description={hubDescription} active={category} canonical={canonical} noindex={page > 1}>
   <div class="blassa-band"><div class="container"><AdLeaderboard currentCategory={category} /></div></div>
 
   <div class="article-wrap">
@@ -39,7 +50,7 @@ const canonical = page > 1
       <div class="hub-header">
         {heroCover ? <img class="bg" src={heroCover} alt={cat.name as string} /> : <div class="bg ph-img ph-3"></div>}
         <span class="badge" style="align-self:flex-start">Category</span>
-        <h1 class="h-title">{regionalLabel(String(cat.name),language)}</h1>
+        <h1 class="h-title">{cat.name}</h1>
         <p class="h-desc">{cat.description}</p>
         <div class="h-stats"><div class="hs"><b>{total}</b><span>Articles</span></div></div>
       </div>

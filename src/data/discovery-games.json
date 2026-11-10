@@ -3,7 +3,7 @@
     "slug": "arknights-endfield",
     "name": "Arknights: Endfield",
     "image": "/media/endfield/2026-10-18/tw/shi-53.webp",
-    "articleUrl": "/reviews/arknights-endfield",
+    "articleUrl": "/en/guides/endfield-pc-installation",
     "category": "PC GAME",
     "officialUrl": "https://endfield.gryphline.com/en-us/"
   },
@@ -27,7 +27,7 @@
     "slug": "genshin-impact",
     "name": "Genshin Impact",
     "image": "/media/genshin/2026-10-11/ja-sidebar-v2.webp",
-    "articleUrl": "/ja/guides/genshin-impact-windows-installation",
+    "articleUrl": "/en/guides/genshin-impact-windows-installation",
     "category": "PC GAME",
     "officialUrl": "https://genshin.hoyoverse.com/en/home"
   },
@@ -40,10 +40,18 @@
     "officialUrl": "https://infinitykingdom.gtarcade.com/"
   },
   {
+    "slug": "aniimo",
+    "name": "Aniimo",
+    "image": "/media/aniimo/2026-11-07/cover.jpg",
+    "articleUrl": "/en/guides/aniimo-steam-windows",
+    "category": "PC GAME",
+    "officialUrl": "https://www.aniimo.com/en/"
+  },
+  {
     "slug": "mu-dark-epoch",
     "name": "MU: Dark Epoch",
-    "image": "",
-    "articleUrl": "",
+    "image": "/media/mu-dark-epoch/2026-11-07/cover.jpg",
+    "articleUrl": "/en/guides/mu-dark-epoch-steam-windows",
     "category": "PC GAME",
     "officialUrl": "https://www.37games.com/official_website/index.html?name=mudeofficial&store=1"
   },
@@ -51,7 +59,7 @@
     "slug": "neverness-to-everness",
     "name": "Neverness to Everness",
     "image": "/media/wp-content/uploads/2026/09/26/neverness-to-everness-cover.webp",
-    "articleUrl": "/reviews/neverness-to-everness",
+    "articleUrl": "/en/guides/nte-steam-windows",
     "category": "PC GAME",
     "officialUrl": "https://nte.perfectworld.com/"
   },
@@ -91,7 +99,7 @@
     "slug": "raid-shadow-legends",
     "name": "Raid: Shadow Legends",
     "image": "/media/seo/2026-11-07/cards/raid-shadow-legends.webp",
-    "articleUrl": "/reviews/raid-shadow-legends",
+    "articleUrl": "/en/guides/raid-shadow-legends-pc",
     "category": "PC GAME",
     "officialUrl": "https://raidshadowlegends.com/"
   },
@@ -107,7 +115,7 @@
     "slug": "soul-land-awakening-world",
     "name": "Soul Land: Awakening World",
     "image": "",
-    "articleUrl": "",
+    "articleUrl": "https://gevents.37games.com/official_slmsea/index.html",
     "category": "PC GAME",
     "officialUrl": "https://gevents.37games.com/official_slmsea/index.html"
   },
@@ -123,7 +131,7 @@
     "slug": "three-kingdoms-strategy-for-the-world",
     "name": "Three Kingdoms: Strategy for the World",
     "image": "",
-    "articleUrl": "",
+    "articleUrl": "https://newslg-kr.biligames.com/",
     "category": "PC GAME",
     "officialUrl": "https://newslg-kr.biligames.com/"
   },
@@ -147,7 +155,7 @@
     "slug": "where-winds-meet",
     "name": "Where Winds Meet",
     "image": "/media/seo/2026-11-07/cards/where-winds-meet.webp",
-    "articleUrl": "/reviews/where-winds-meet",
+    "articleUrl": "/en/guides/where-winds-meet-windows-installation",
     "category": "PC GAME",
     "officialUrl": "https://www.wherewindsmeetgame.com/"
   },
@@ -179,7 +187,7 @@
     "slug": "zenless-zone-zero",
     "name": "Zenless Zone Zero",
     "image": "",
-    "articleUrl": "",
+    "articleUrl": "https://zenless.hoyoverse.com/en-us/",
     "category": "PC GAME",
     "officialUrl": "https://zenless.hoyoverse.com/en-us/"
   }

@@ -10,6 +10,21 @@ import {visitorLanguage,regionalArticleRedirect,regionalInterface} from './lib/r
 export const onRequest = defineMiddleware(async (context, next) => {
   const url = context.url;
   const userAgent = context.request.headers.get('user-agent')?.trim() || '';
+  const host = (context.request.headers.get('host') || url.hostname).split(':')[0].toLowerCase();
+  const forwardedProto = (context.request.headers.get('x-forwarded-proto') || url.protocol.replace(':', '')).toLowerCase();
+
+  // Host and scheme canonicalization before any HTML work (SEO actions 1–2).
+  const localPreview = url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]';
+  if (!localPreview && (host === 'www.nexrivium.com' || forwardedProto === 'http')) {
+    const canonical = new URL(url.href);
+    canonical.protocol = 'https:';
+    canonical.hostname = 'nexrivium.com';
+    canonical.port = '';
+    return new Response(null, {
+      status: 301,
+      headers: { Location: canonical.href, 'Cache-Control': 'public, max-age=86400' },
+    });
+  }
 
   // 1. Block requests with empty User-Agent (vulnerability scanners / scrapers) except S2S postbacks
   if (!userAgent && !url.pathname.startsWith('/api/postback/')) {
@@ -26,12 +41,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const country = (context.request.headers.get('cf-ipcountry') || (context.request as any).cf?.country || 'XX').toUpperCase();
   const language=visitorLanguage(country);
+  // Hub URLs keep a stable English interface for every client (including Googlebot).
+  // Translated article URLs still use the human country 302 below.
+  const hubPath=/^\/(?:(?:guides|hardware|reviews|news)\/?)?$/.test(url.pathname);
+  const interfaceLanguage=hubPath ? 'en' : language;
   if(!url.pathname.startsWith('/api/')&&!url.pathname.startsWith('/admin')){
     const redirect=await regionalArticleRedirect(context.request,(env as any).DB,language);
     if(redirect)return redirect;
   }
   const rawResponse=await next();
-  const response = secureResponse(url.pathname.startsWith('/api/')||url.pathname.startsWith('/admin') ? rawResponse : regionalInterface(rawResponse,language,url.pathname==='/'), url);
+  const response = secureResponse(url.pathname.startsWith('/api/')||url.pathname.startsWith('/admin') ? rawResponse : regionalInterface(rawResponse,interfaceLanguage,hubPath && url.pathname==='/'), url);
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')
       || !response.headers.get('content-type')?.includes('text/html') || !response.body) {
     return response;

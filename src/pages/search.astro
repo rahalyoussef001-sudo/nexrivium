@@ -3,12 +3,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import AdRectangle from '../components/AdRectangle.astro';
 import { searchArticles, trending } from '../lib/queries';
+import { loadAfboosterOffers, offerVisibilitySlugs } from '../lib/offer-geo';
 import { env } from 'cloudflare:workers';
 
 const DB = (env as any).DB as D1Database;
+const country = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX';
+const availableGames = offerVisibilitySlugs(await loadAfboosterOffers(DB), country);
 const q = (Astro.url.searchParams.get('q') || '').trim().slice(0, 80);
-const results = q ? await searchArticles(DB, q) : [];
-const trend = await trending(DB, 4);
+const results = q ? await searchArticles(DB, q, 30, availableGames) : [];
+const trend = await trending(DB, 4, undefined, availableGames);
 Astro.response.headers.set('Cache-Control', 'no-store');
 ---
 <BaseLayout title={q ? `Search: ${q} — Nexrivium` : `Search — Nexrivium`} noindex={true} active="">

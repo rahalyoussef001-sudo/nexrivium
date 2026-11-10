@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { searchArticles } from '../../lib/queries';
+import { loadAfboosterOffers, offerVisibilitySlugs } from '../../lib/offer-geo';
 import { env } from 'cloudflare:workers';
 
 export const GET: APIRoute = async ({ request }) => {
@@ -17,7 +18,9 @@ export const GET: APIRoute = async ({ request }) => {
 
   try {
     const DB = (env as any).DB as D1Database;
-    const rawResults: any[] = await searchArticles(DB, q, 10);
+    const country = request.headers.get('cf-ipcountry') || (request as any).cf?.country || 'XX';
+    const availableGames = offerVisibilitySlugs(await loadAfboosterOffers(DB), country);
+    const rawResults: any[] = await searchArticles(DB, q, 10, availableGames);
     
     // Format results cleanly for live search
     const results = rawResults.map(r => ({

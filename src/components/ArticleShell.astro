@@ -38,6 +38,8 @@ const path = a.route_path || Astro.url.pathname;
 const sections = splitArticleForBanner(html);
 ---
 <main class:list={['page approved-article', {'d1-campaign-article': campaign}]} lang={language} data-reading-content>
+ <div class="article-grid">
+  <div class="reading-column" dir={textDirection}>
  <nav class="breadcrumb" dir={textDirection} aria-label="Breadcrumb"><a href="/">{label[0]}</a><span aria-hidden="true">/</span><a href={`/${a.catSlug}`}>{a.catName || a.catSlug}</a><span aria-hidden="true">/</span><span class="current">{a.gameName || a.title}</span></nav>
  <header class="article-heading" dir={textDirection}>
   <div class="eyebrow"><span>{a.catName || a.catSlug}</span>{a.gameName && <><i aria-hidden="true"></i><span class="quiet">{a.gameName}</span></>}</div>
@@ -45,15 +47,12 @@ const sections = splitArticleForBanner(html);
   {a.dek && <p class="dek">{a.dek}</p>}
   <div class="byline">
    <div class="byline-person"><span class="avatar" aria-hidden="true">{author.slice(0,2).toUpperCase()}</span><div><b>{authorHref ? <a href={authorHref}>{author}</a> : author}</b><small><time datetime={a.updated_at || a.published_at}>{fmtDate(a.updated_at || a.published_at)}</time></small></div></div>
-   <div class="article-details"><span class="reading-time">{estimateReadingMinutes(html)} {label[4]}</span><button class="share" type="button" data-article-share aria-label="Share article">↗</button></div>
+   <div class="article-details"><slot name="languages" /><span class="reading-time">{estimateReadingMinutes(html)} {label[4]}</span><button class="share" type="button" data-article-share aria-label="Share article">↗</button></div>
   </div>
  </header>
- <slot name="languages" />
- <div class="article-grid">
-  <div class="reading-column" dir={textDirection}>
    {(heroHtml || a.cover) && <figure class="hero"><div class="hero-media">{heroHtml ? <Fragment set:html={heroHtml} /> : heroVideo ? <video src={heroVideo} poster={a.cover} controls muted loop playsinline preload="metadata" aria-label={a.gameName || a.title} /> : <img src={a.cover} alt={a.cover_alt || a.title} width="1200" height="675" fetchpriority="high" decoding="async" />}</div>{a.cover_source && !heroHtml && !heroVideo && <figcaption>{a.cover_source}</figcaption>}</figure>}
    <slot name="intro" />
-   {summary && <aside class="quick-answer"><div class="block-label">{label[1]}{a.rating && <span> · {a.rating} / 10</span>}</div><p>{summary}</p></aside>}
+   {summary && summary!==a.dek && <aside class="quick-answer"><div class="block-label">{label[1]}{a.rating && <span> · {a.rating} / 10</span>}</div><p>{summary}</p></aside>}
    {gameSlug && <V3GameBanner gameSlug={gameSlug} placement="B1" pageSlug={path} />}
    {toc.length > 0 && <nav class="toc" aria-label={label[2]}><div class="toc-heading">{label[2]}</div><ol>{toc.map(item => <li><a href={`#${item.id}`}>{item.text}</a></li>)}</ol></nav>}
    <div class="prose article-editorial" data-article-part="first" set:html={sections.before} />
@@ -67,6 +66,7 @@ const sections = splitArticleForBanner(html);
  <slot name="related" />
 </main>
 <script>
+ document.querySelectorAll<HTMLVideoElement>(".approved-article .hero-media video").forEach(video=>{video.removeAttribute("autoplay");video.controls=true;video.preload="metadata";video.pause();});
  const share = document.querySelector<HTMLButtonElement>('[data-article-share]');
  share?.addEventListener('click', async () => {
   try {

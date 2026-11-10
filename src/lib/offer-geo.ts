@@ -45,6 +45,7 @@ const OFFER_GAME_SLUGS: Record<string, string> = {
   '20265': 'genshin-impact',
   '20111': 'infinity-kingdom',
   '20126': 'mu-dark-epoch',
+  '20349': 'aniimo',
   '20305': 'once-human',
   '20246': 'neverness-to-everness',
   '20309': 'neverness-to-everness',
@@ -158,4 +159,23 @@ export function isGameAvailable(offers: Offer[], slug: string, country?: string 
 
 export function availableGameSlugs(offers: Offer[], country?: string | null) {
   return new Set(offers.filter((offer) => isOfferAvailable(offer, country)).map(offerGameSlug).filter(Boolean));
+}
+
+/** Known visitor countries get an offer-gated catalog; unknown/XX keep unfiltered editorial. */
+export function offerVisibilitySlugs(offers: Offer[], country?: string | null) {
+  const geo = normalizeCountry(country);
+  if (!/^[A-Z]{2}$/.test(geo) || geo === 'XX') return null;
+  return availableGameSlugs(offers, geo);
+}
+
+/** Articles without a game stay visible; game articles require an available partner offer. */
+export function articleAllowedForCountry(gameSlug: string | null | undefined, available: Set<string> | null) {
+  if (!available) return true;
+  if (!gameSlug) return true;
+  return available.has(canonicalOfferSlug(gameSlug));
+}
+
+export function filterArticlesForCountry<T extends { gameSlug?: string | null }>(articles: T[], available: Set<string> | null) {
+  if (!available) return articles;
+  return articles.filter((article) => articleAllowedForCountry(article.gameSlug, available));
 }

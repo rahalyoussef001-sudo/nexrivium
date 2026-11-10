@@ -7,6 +7,7 @@ const games: [RegExp, string][] = [
   [/where-winds-meet/, 'where-winds-meet'], [/mech-arena/, 'mech-arena'],
   [/genshin/, 'genshin-impact'], [/raid-shadow-legends/, 'raid-shadow-legends'],
   [/star-trek/, 'star-trek-fleet-command'], [/mu-dark-epoch/, 'mu-dark-epoch'],
+  [/aniimo/, 'aniimo'],
 ];
 
 /** Bounded report dimensions. No query strings, titles or visitor identifiers. */

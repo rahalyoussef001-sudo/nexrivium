@@ -3,8 +3,8 @@ import { env } from 'cloudflare:workers';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import GameVideoPopup from './GameVideoPopup.astro';
 import GameFooterBanner from './GameFooterBanner.astro';
-import { articleAlternates } from '../lib/queries';
-import { loadAfboosterOffers, selectOffer, offerGameSlug } from '../lib/offer-geo';
+import { articleAlternates, relatedArticles } from '../lib/queries';
+import { loadAfboosterOffers, selectOffer, offerGameSlug, offerVisibilitySlugs } from '../lib/offer-geo';
 import { sanitizeEditorialHtml, serializeJsonLd } from '../lib/util';
 import ArticleShell from './ArticleShell.astro';
 import {articlePresentation} from '../lib/article-presentation';
@@ -27,7 +27,29 @@ const offers = await loadAfboosterOffers(DB);
 const offer = article.offer_id ? selectOffer(offers, article.gameSlug || '', country, article.offer_id) || selectOffer(offers, article.gameSlug || '', country) : undefined;
 const available = !!offer;
 const gameSlug = offer ? offerGameSlug(offer) : article.gameSlug || '';
+const related = await relatedArticles(DB, article.id, article.game_id ?? null, 3, offerVisibilitySlugs(offers, country), article.language || 'en', article.category_id ?? null);
+const articleLang = String(article.language || 'en').toLowerCase();
+const relatedHeading = ({
+  en: 'Read next', fr: 'À lire ensuite', de: 'Weiterlesen', es: 'Sigue leyendo', it: 'Continua a leggere',
+  ja: '関連記事', ko: '다음 글', pl: 'Czytaj dalej', pt: 'Leia a seguir', 'zh-tw': '延伸閱讀', 'zh-cn': '延伸阅读',
+} as Record<string, string>)[articleLang] || 'Read next';
+const disclosureCopy = ({
+  en: 'This article contains affiliate links. Nexrivium may receive a commission for qualifying activity. See our <a href="/legal-notice#affiliate">affiliate disclosure</a>.',
+  fr: 'Cet article contient des liens d’affiliation. Nexrivium peut percevoir une commission pour une activité éligible. Consultez notre <a href="/legal-notice#affiliate">mention d’affiliation</a>.',
+  de: 'Dieser Artikel enthält Affiliate-Links. Nexrivium kann für qualifizierende Aktivitäten eine Provision erhalten. Siehe unsere <a href="/legal-notice#affiliate">Affiliate-Hinweis</a>.',
+  es: 'Este artículo contiene enlaces de afiliados. Nexrivium puede recibir una comisión por actividad cualificada. Consulta nuestra <a href="/legal-notice#affiliate">declaración de afiliados</a>.',
+  it: 'Questo articolo contiene link di affiliazione. Nexrivium può ricevere una commissione per attività idonee. Consulta la nostra <a href="/legal-notice#affiliate">informativa di affiliazione</a>.',
+  ja: 'この記事にはアフィリエイトリンクが含まれます。条件を満たす場合、Nexriviumが報酬を受け取ることがあります。<a href="/legal-notice#affiliate">アフィリエイト表記</a>をご確認ください。',
+  ko: '이 글에는 제휴 링크가 포함되어 있습니다. 조건을 충족하면 Nexrivium이 수수료를 받을 수 있습니다. <a href="/legal-notice#affiliate">제휴 고지</a>를 확인하세요.',
+  pl: 'Ten artykuł zawiera linki partnerskie. Nexrivium może otrzymać prowizję za kwalifikującą się aktywność. Zobacz nasze <a href="/legal-notice#affiliate">ujawnienie afiliacji</a>.',
+  pt: 'Este artigo contém links de afiliados. A Nexrivium pode receber uma comissão por atividade elegível. Consulte nossa <a href="/legal-notice#affiliate">divulgação de afiliados</a>.',
+  'zh-tw': '本文包含聯盟行銷連結。符合條件時，Nexrivium 可能獲得佣金。請參閱我們的<a href="/legal-notice#affiliate">聯盟行銷揭露</a>。',
+  'zh-cn': '本文包含联盟营销链接。符合条件时，Nexrivium 可能获得佣金。请参阅我们的<a href="/legal-notice#affiliate">联盟营销披露</a>。',
+} as Record<string, string>)[articleLang] || ({
+  en: 'This article contains affiliate links. Nexrivium may receive a commission for qualifying activity. See our <a href="/legal-notice#affiliate">affiliate disclosure</a>.',
+} as Record<string, string>).en;
 const canonical = new URL(article.route_path, Astro.site).href;
+const siteHref = Astro.site?.href ?? 'https://nexrivium.com/';
 // Replace captured legacy ad markup with the live V3 slots, keeping editorial prose.
 const document = parseDocument(sanitizeEditorialHtml(article.body_html || ''));
 for(const node of findAll(e=>e.type==='tag' && /(?:^|\s)(?:endfield-banner|nte-guide-banner|nte-guide-sidebar|endfield-sidebar|guide-sidebar|desktop-guide-sidebar|star-trek-banner|mech-banner|wwm-banner)(?:\s|$)/.test(e.attribs.class || ''),document.children)) removeElement(node);
@@ -39,9 +61,19 @@ for(const node of findAll(e=>e.type==='tag' && e.name==='a' && !!e.attribs['data
 }
 const {html, toc, heroHtml} = articlePresentation(render(document,{encodeEntities:'utf8'}),article.title,article.dek);
 const popupLanguage=article.language;
-const schema = {'@context':'https://schema.org','@type':'Article',headline:article.title,description:article.meta_description||article.dek,inLanguage:article.language,datePublished:article.published_at,dateModified:article.updated_at||article.published_at,mainEntityOfPage:canonical,author:{'@type':'Organization',name:'Nexrivium Editorial'},publisher:{'@id':new URL('/#org',Astro.site).href}};
+const authorUrl = article.authorSlug ? new URL(`/authors/${encodeURIComponent(article.authorSlug)}`, siteHref).href : undefined;
+const authorNode: Record<string, unknown> = article.authorName
+  ? {
+      '@type': 'Person',
+      name: article.authorName,
+      jobTitle: article.authorRole || undefined,
+      worksFor: { '@id': `${siteHref}#org` },
+      ...(authorUrl ? { '@id': `${authorUrl}#person`, url: authorUrl } : {}),
+    }
+  : { '@type': 'Organization', name: 'Nexrivium Editorial', url: new URL('/editorial-policy', siteHref).href };
+const schema = {'@context':'https://schema.org','@type':'Article',headline:article.title,description:article.meta_description||article.dek,inLanguage:article.language,datePublished:article.published_at,dateModified:article.updated_at||article.published_at,mainEntityOfPage:canonical,author:authorNode,publisher:{'@id':`${siteHref}#org`},...(article.cover?{image:new URL(article.cover,Astro.site).href}:{})};
 const structuredData={'@context':'https://schema.org','@graph':[
- {...schema,image:article.cover?new URL(article.cover,Astro.site).href:undefined,author:{...schema.author,url:new URL('/editorial-policy',Astro.site).href}},
+ schema,
  {'@type':'BreadcrumbList',itemListElement:[
   {'@type':'ListItem',position:1,name:'Nexrivium',item:new URL('/',Astro.site).href},
   {'@type':'ListItem',position:2,name:article.catName||article.catSlug,item:new URL('/'+article.catSlug,Astro.site).href},
@@ -51,11 +83,12 @@ const structuredData={'@context':'https://schema.org','@graph':[
 Astro.response.headers.set('Cache-Control','private, no-store');
 ---
 
-<BaseLayout lang={article.language} title={article.title} description={article.meta_description||article.dek} canonical={canonical} alternates={alternates} image={article.cover} type="article" active={article.catSlug} noindex={!!article.noindex} articlePublished={article.published_at} articleModified={article.updated_at} measurementPageType="article" measurementGameSlug={gameSlug}>
+<BaseLayout lang={article.language} title={article.title} description={article.meta_description||article.dek} canonical={canonical} alternates={alternates} image={article.cover} type="article" active={article.catSlug} noindex={!!article.noindex} articlePublished={article.published_at} articleModified={article.updated_at} author={article.authorName || 'Nexrivium Editorial'} measurementPageType="article" measurementGameSlug={gameSlug}>
  <script slot="jsonld" type="application/ld+json" set:html={serializeJsonLd(structuredData)} />
  <ArticleShell article={article} html={html} toc={toc} heroHtml={heroHtml} gameSlug={gameSlug} language={article.language} campaign>
-  <nav slot="languages" class="article-languages" aria-label="Languages">{variants.map(v => <a href={v.route_path} lang={v.language} hreflang={v.language} aria-current={v.language===article.language?'page':undefined}>{languageLabel(v.language)}</a>)}</nav>
-  {article.offer_id && <p slot="intro" lang="en" class="disclosure">This article contains affiliate links. Nexrivium may receive a commission for qualifying activity. See our <a href="/legal-notice#affiliate">affiliate disclosure</a>.</p>}
+  <details slot="languages" class="language-switch"><summary aria-label={"Language: "+languageLabel(article.language)}>🌐 <span>{languageLabel(article.language)}</span> ▾</summary><nav class="article-languages" aria-label="Languages">{variants.map(v => <a href={v.route_path} lang={v.language} hreflang={v.language} aria-current={v.language===article.language?'page':undefined}>{languageLabel(v.language)}</a>)}</nav></details>
+  {article.offer_id && <p slot="intro" lang={articleLang} class="disclosure" set:html={disclosureCopy} />}
+  {related.length > 0 && <section slot="related" class="related"><h2>{relatedHeading}</h2><div class="related-grid">{related.map((r:any) => <a class="related-card" lang={r.language || article.language} href={r.url || '/'+r.catSlug+'/'+r.slug}>{r.cover && <img src={r.cover} alt={r.cover_alt || r.title} width="480" height="270" loading="lazy" />}<h3>{r.title}</h3></a>)}</div></section>}
  </ArticleShell>
  {gameSlug && <GameVideoPopup available={available} game={gameSlug} language={popupLanguage} currentPage={article.route_path} />}
  {gameSlug && <GameFooterBanner game={gameSlug} lang={popupLanguage} currentSlug={article.route_path} />}
