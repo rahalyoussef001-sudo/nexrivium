@@ -51,8 +51,8 @@ const requiresConsent = Astro.props.required ?? true;
         if (v === 'denied') sessionStorage.removeItem('nx-attribution');
       } catch(e) {}
       document.cookie = 'rp-consent=' + encodeURIComponent(v) + '; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
-      window.dispatchEvent(new CustomEvent('rp-consent-updated', { detail: v }));
       b.style.display = 'none';
+      window.dispatchEvent(new CustomEvent('rp-consent-updated', { detail: v }));
     }
     document.getElementById('cbAccept').addEventListener('click', function(){ set('granted'); });
     document.getElementById('cbDecline').addEventListener('click', function(){ set('denied'); });
