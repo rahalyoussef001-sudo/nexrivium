@@ -8,6 +8,9 @@ if(section){
  section.querySelector('[data-games-prev]').addEventListener('click',()=>move(-1));
  section.querySelector('[data-games-next]').addEventListener('click',()=>move(1));
  pause.addEventListener('click',()=>{paused=!paused;sync();});
+ const controls=[...section.querySelectorAll('.ui-shelf-controls button')];
+ const updateControls=()=>{const fits=shelf.scrollWidth<=shelf.clientWidth+1;controls.forEach(button=>{button.disabled=fits;});};
+ new ResizeObserver(updateControls).observe(shelf);updateControls();
  shelf.addEventListener('keydown',e=>{if(e.target!==shelf)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowRight'?1:-1);}});
  section.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hovered=true;});section.addEventListener('pointerleave',()=>{hovered=false;});
  shelf.addEventListener('pointerdown',()=>{paused=true;sync();});

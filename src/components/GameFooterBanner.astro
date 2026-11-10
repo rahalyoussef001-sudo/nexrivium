@@ -34,14 +34,17 @@ const adLabels:Record<string,string>={fr:'Publicité',de:'Werbung',it:'Pubblicit
   const update=()=>{
    const rect=column?.getBoundingClientRect();
    const progress=rect?Math.max(0,-rect.top)/Math.max(1,rect.height-innerHeight):scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);
-   banner.hidden=dismissed||progress<.2||!!document.querySelector('dialog[open],.consent-modal[open]');
+   const cookieBanner=document.getElementById('cookieBanner');
+   const cookieBannerVisible=!!cookieBanner && cookieBanner.style.display!=='none' && !cookieBanner.hidden && getComputedStyle(cookieBanner).display!=='none';
+   banner.hidden=dismissed||progress<.2||cookieBannerVisible||!!document.querySelector('dialog[open],.consent-modal[open]');
    const width=Math.min(rect?.width||innerWidth-32,innerWidth-32);
    banner.style.width=width+'px';banner.style.left=Math.max(16,Math.min(innerWidth-width-16,rect?.left||16))+'px';
    document.body.classList.toggle('ui-has-footer-offer',!banner.hidden);
   };
   banner.querySelector('button')!.addEventListener('click',()=>{dismissed=true;update();});
   addEventListener('scroll',update,{passive:true});addEventListener('resize',update);
+  addEventListener('rp-consent-updated',update);
   new ResizeObserver(update).observe(document.body);
-  new MutationObserver(update).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});update();
+  new MutationObserver(update).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open','style']});update();
  }
 </script>

@@ -1,4 +1,5 @@
 import {visitorLanguage} from './visitor-language';
+import {decodeHTML} from 'entities';
 // Fixed editorial interface strings; no article translation or external service.
 export const entries=[
  ['Guides récents','Latest guides','Guides récents','Aktuelle Guides','最新ガイド','최신 가이드','最新指南'],
@@ -57,9 +58,12 @@ export const entries=[
  ['Jeu suivant','Next game','Jeu suivant','Nächstes Spiel','次のゲーム','다음 게임','下一款遊戲'],
  ['Mettre le carrousel en pause','Pause carousel','Mettre le carrousel en pause','Karussell pausieren','カルーセルを一時停止','캐러셀 일시 정지','暫停輪播'],
  ['Pause','Pause','Pause','Pause','一時停止','일시 정지','暫停'],
+ ['Games','Games','Jeux','Spiele','ゲーム','게임','遊戲'],
+ ['Search guides and games','Search guides and games','Rechercher un guide ou un jeu','Guides und Spiele suchen','ガイドやゲームを検索','가이드 및 게임 검색','搜尋指南與遊戲'],
 ];
 const column:Record<string,number>={en:1,fr:2,de:3,ja:4,ko:5,'zh-tw':6};
 export function regionalLabel(text:string,language:string){
+ text=decodeHTML(text);
  const trimmed=text.trim();const row=entries.find(entry=>entry.includes(trimmed));
  const count=trimmed.match(/^(\d+)\s+(?:jeux PC|PC games)$/);if(count)return text.replace(trimmed,count[1]+' '+entries[6][column[language]||1]);
  return row ? text.replace(trimmed,row[column[language]||1]) : text;

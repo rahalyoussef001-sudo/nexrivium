@@ -19,7 +19,7 @@ const c = translations[language];
 const cookieUrl = `/cookies?lang=${language}`;
 const requiresConsent = Astro.props.required ?? true;
 ---
-<div class="cookie-banner" id="cookieBanner" lang={language} data-required={String(requiresConsent)} style="position:fixed;left:0;right:0;bottom:0;z-index:70;display:none">
+<div class="cookie-banner" id="cookieBanner" lang={language} data-required={String(requiresConsent)} style="position:fixed;left:0;right:0;bottom:0;z-index:100;display:none">
   <div class="cb-text"><b>{c.title}</b> {c.text} {c.see} <a href={cookieUrl} style="color:var(--volt)">{c.policy}</a>.</div>
   <div class="cb-actions">
     <a class="btn btn-ghost btn-sm" href={cookieUrl}>{c.manage}</a>
