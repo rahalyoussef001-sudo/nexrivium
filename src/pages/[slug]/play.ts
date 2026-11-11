@@ -336,19 +336,22 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
   const metaAccessToken = String((env as any).META_CAPI_ACCESS_TOKEN || '');
 
   if (!isDuplicateClick && hasOptionalAdvertisingConsent && metaPixelId && metaAccessToken) {
-    locals.cfContext.waitUntil(sendMetaCapiLead({
-      pixelId: metaPixelId,
-      accessToken: metaAccessToken,
-      clickId,
-      linkTitle,
-      slug,
-      placement,
-      clientIp,
-      userAgent,
-      sourceUrl: sourcePage || referer,
-      fbp,
-      fbc
-    }));
+    const ctx = (locals as any)?.runtime?.ctx ?? (locals as any)?.cfContext;
+    if (ctx?.waitUntil) {
+      ctx.waitUntil(sendMetaCapiLead({
+        pixelId: metaPixelId,
+        accessToken: metaAccessToken,
+        clickId,
+        linkTitle,
+        slug,
+        placement,
+        clientIp,
+        userAgent,
+        sourceUrl: sourcePage || referer,
+        fbp,
+        fbc
+      }));
+    }
   }
 
   // Canonicalize every AFBooster redirect. AFBooster returns the unique click ID in sub1.

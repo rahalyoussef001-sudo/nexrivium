@@ -1,22 +1,18 @@
-.guide-offer .btn,
-.geo-offer-cta .btn {
+.guide-offer .btn {
   animation: offer-glow 2.8s ease-in-out infinite;
 }
 
 @keyframes offer-glow {
-  0%, 100% { filter: brightness(1) drop-shadow(0 0 2px var(--volt, #03a9f4)); }
-  50% { filter: brightness(1.2) drop-shadow(0 0 10px var(--volt, #03a9f4)); }
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 2px var(--accent, #f69a4a)); }
+  50% { filter: brightness(1.2) drop-shadow(0 0 10px var(--accent, #f69a4a)); }
 }
 
 .guide-offer .btn:hover,
-.guide-offer .btn:focus-visible,
-.geo-offer-cta .btn:hover,
-.geo-offer-cta .btn:focus-visible {
+.guide-offer .btn:focus-visible {
   animation: none;
-  filter: brightness(1.15) drop-shadow(0 0 8px var(--volt, #03a9f4));
+  filter: brightness(1.15) drop-shadow(0 0 8px var(--accent, #f69a4a));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .guide-offer .btn,
-  .geo-offer-cta .btn { animation: none; }
+  .guide-offer .btn { animation: none; }
 }

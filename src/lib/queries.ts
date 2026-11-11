@@ -19,13 +19,6 @@ export async function getCategory(DB: DB, slug: string) {
   return await DB.prepare('SELECT * FROM categories WHERE slug = ?').bind(slug).first();
 }
 
-export async function countByCategory(DB: DB, slug: string) {
-  const row = await DB.prepare(
-    'SELECT COUNT(*) AS n FROM articles a JOIN categories c ON c.id=a.category_id WHERE c.slug=? AND a.draft=0'
-  ).bind(slug).first<{ n: number }>();
-  return row?.n ?? 0;
-}
-
 export async function listByCategory(DB: DB, slug: string, limit = 24, offset = 0) {
   const { results } = await DB.prepare(
     `SELECT ${ARTICLE_CARD_COLS} FROM articles a 
@@ -46,10 +39,6 @@ export async function latest(DB: DB, limit = 8) {
      WHERE a.draft=0 ORDER BY a.published_at DESC, a.id DESC LIMIT ?`
   ).bind(limit).all();
   return results;
-}
-
-export async function latestInCategory(DB: DB, slug: string, limit = 4) {
-  return listByCategory(DB, slug, limit, 0);
 }
 
 /** One card per article family, preferring the reader's published language. */
@@ -120,17 +109,6 @@ export async function trending(DB: DB, limit = 4, language?: string, availableGa
      LEFT JOIN authors au ON au.id=a.author_id
      WHERE a.draft=0${filter.sql} ORDER BY a.views DESC, a.published_at DESC, a.id DESC LIMIT ?1`
   ).bind(limit, ...filter.binds).all();
-  return results;
-}
-
-export async function listGames(DB: DB, limit = 8) {
-  const { results } = await DB.prepare(
-    `SELECT g.slug, g.name,
-            (SELECT cover FROM articles WHERE game_id=g.id AND cover IS NOT NULL ORDER BY id LIMIT 1) AS cover,
-            COUNT(a.id) AS n
-     FROM games g LEFT JOIN articles a ON a.game_id=g.id
-     GROUP BY g.id ORDER BY n DESC, g.name ASC LIMIT ?`
-  ).bind(limit).all();
   return results;
 }
 

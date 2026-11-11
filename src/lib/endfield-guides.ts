@@ -47,7 +47,7 @@ export const endfieldGuides: Record<TranslatedEndfieldLanguage, GuideCopy> = {
   heading:'Explore, fight and build on Talos-II.',
   intro:'This independent Arknights: Endfield guide covers the Windows PC route, from checking your computer to installing the game through GRYPHLINK. Check the current launcher for available storage and account conditions before downloading.',
   benefits:['Explore Talos-II with your operators.','Combine your team’s skills in combat.','Build production lines and develop your base.'],
-  cta:'PLAY FREE ↗',
+  cta:'PLAY FREE',
   disclosure:'Ad / affiliate link: Nexrivium may earn a commission when the offer’s conditions are met. Check the destination’s platform and terms before proceeding.',
   unavailable:'The partner offer is not available in your current region. You can still read this guide and check the official game website.',
   official:'Official game website', video:'Arknights: Endfield gameplay footage', videoCredit:'Footage: GRYPHLINE. This is not a Nexrivium PC performance test.',
