@@ -14,7 +14,7 @@ const offer=selectOffer(offers,slug,country);
 const id=offer?String(offer.offerId||offer.id):'';
 const language=Astro.url.pathname.split('/')[1];
 const adLabels:Record<string,string>={fr:'Publicité',de:'Werbung',it:'Pubblicità',pl:'Reklama',ja:'広告',ko:'광고','zh-tw':'廣告'};
-const adLabel=adLabels[language]||(home?'Publicité':'Advertisement');
+const adLabel=adLabels[language]||'Advertisement';
 const play=game?gamePlayTarget(game,offer,`banner_${placement}`):undefined;
 const href=offer?`/${slug}/play?${new URLSearchParams({offer:id,placement:`banner_${placement}`,ref_page:pageSlug||Astro.url.pathname})}`:play?.href;
 ---

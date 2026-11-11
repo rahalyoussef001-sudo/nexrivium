@@ -65,7 +65,7 @@ export const GET: APIRoute = async ({ request }) => {
     const linksRow = await db.prepare('SELECT slug, title FROM tracking_links WHERE active = 1').all();
 
     // 3. Fetch top articles for targeting dropdown
-    const articlesRow = await db.prepare('SELECT slug, title, category FROM articles LIMIT 50').all().catch(() => ({ results: [] }));
+    const articlesRow = await db.prepare('SELECT a.slug, a.title, c.slug AS category FROM articles a JOIN categories c ON c.id = a.category_id LIMIT 50').all().catch(() => ({ results: [] }));
 
     return new Response(JSON.stringify({
       success: true,

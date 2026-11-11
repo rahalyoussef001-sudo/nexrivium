@@ -12,7 +12,7 @@ import { consentRequired } from '../lib/consent-policy';
 import { env } from 'cloudflare:workers';
 
 const db = (env as any).DB as D1Database | undefined;
-let customAccentColor = '#03A9F4';
+let customAccentColor = '#f69a4a';
 let customCss = '';
 let announcementBar: { active: boolean; text: string; link?: string; glow?: boolean } | null = null;
 let configuredGtmId = (env as any).GTM_ID as string | undefined;
@@ -102,6 +102,8 @@ const pageMeasurement = measurementContext(Astro.url.pathname, {
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site || 'https://nexrivium.com').href;
 const ogImage = image ? new URL(image, Astro.site || 'https://nexrivium.com').href : 'https://nexrivium.com/assets/logo.png';
 const siteHref = Astro.site?.href ?? 'https://nexrivium.com/';
+const tickerLabels: Record<string, string> = { en: 'EXPLORE ↗', fr: 'ACCÉDER ↗', de: 'ENTDECKEN ↗', it: 'ACCEDI ↗', pl: 'PRZEJDŹ ↗', ja: 'アクセス ↗', ko: '자세히 보기 ↗', zh: '前往 ↗' };
+const tickerLabel = tickerLabels[(lang || 'en').toLowerCase().slice(0, 2)] || 'EXPLORE ↗';
 
 // JSON-LD site (Organization + WebSite + SearchAction) — SEO/GEO (Invisible to public)
 const siteJsonLd = {
@@ -176,7 +178,7 @@ const siteJsonLd = {
 
     <!-- Google Search Console & Theme -->
     <meta name="google-site-verification" content="googled8b5437fe023dca5" />
-    <meta name="theme-color" content="#ff9230" />
+    <meta name="theme-color" content="#0d0d0e" />
     <link rel="icon" type="image/svg+xml" href="/favicon-v3.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-v3.png" />
     <link rel="shortcut icon" href="/favicon-v3.ico" />
@@ -236,8 +238,8 @@ const siteJsonLd = {
         width: 7px;
         height: 7px;
         border-radius: 50%;
-        background: var(--accent, #03A9F4);
-        box-shadow: 0 0 8px var(--accent, #03A9F4);
+        background: var(--accent, #f69a4a);
+        box-shadow: 0 0 8px var(--accent, #f69a4a);
         display: inline-block;
         animation: pulseTicker 2s infinite ease-in-out;
       }
@@ -246,7 +248,7 @@ const siteJsonLd = {
         50% { opacity: 0.4; transform: scale(1.3); }
       }
       .ticker-link {
-        color: var(--accent, #03A9F4);
+        color: var(--accent, #f69a4a);
         font-weight: 600;
         text-decoration: none;
         margin-left: 6px;
@@ -610,7 +612,7 @@ const siteJsonLd = {
         <div class="container ticker-flex">
           <span class="ticker-beacon"></span>
           <span class="ticker-text">{announcementBar.text}</span>
-          {announcementBar.link && <a href={announcementBar.link} class="ticker-link">ACCÉDER ↗</a>}
+          {announcementBar.link && <a href={announcementBar.link} class="ticker-link">{tickerLabel}</a>}
         </div>
       </div>
     )}

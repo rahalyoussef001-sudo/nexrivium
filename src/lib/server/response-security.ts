@@ -12,7 +12,7 @@ export function secureResponse(response: Response, url: URL): Response {
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: https: blob:", "media-src 'self' https: blob:",
     "connect-src 'self' https://*.google-analytics.com https://www.googletagmanager.com https://*.googleadservices.com https://*.doubleclick.net https://*.google.com https://pagead2.googlesyndication.com https://*.clarity.ms https://c.bing.com https://*.mgid.com https://www.facebook.com https://api.afbooster.com" + (url.hostname === 'localhost' || url.hostname === '127.0.0.1' ? ' ws: wss:' : ''),
-    "frame-src 'self' https://www.googletagmanager.com https://*.doubleclick.net",
+    "frame-src 'self' https://www.googletagmanager.com https://*.doubleclick.net https://www.youtube.com https://www.youtube-nocookie.com",
   ].join('; ');
   // Multiple CSP policies are enforced together; retain route-specific restrictions.
   if (headers.has('Content-Security-Policy')) headers.append('Content-Security-Policy', defaultCsp);
