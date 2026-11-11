@@ -3,14 +3,14 @@
   "type": "module",
   "version": "0.0.1",
   "engines": {
-    "node": ">=22.12.0 <24"
+    "node": ">=22.12.0"
   },
   "scripts": {
     "predev": "node scripts/check-node.mjs",
     "prebuild": "node scripts/check-node.mjs",
     "precheck": "node scripts/check-node.mjs",
     "pretest": "node scripts/check-node.mjs",
-    "test": "node scripts/test-project-security.mjs && node workers/capi/test.mjs && node scripts/verify-video-ranges.mjs && node scripts/test-site-measurement.mjs && node scripts/test-affiliate-contract.mjs && node scripts/test-affiliate-routing.mjs && node scripts/test-d1-editorial.mjs",
+    "test": "node scripts/test-project-security.mjs && node workers/capi/test.mjs && node scripts/verify-video-ranges.mjs && node scripts/test-site-measurement.mjs && node scripts/test-affiliate-contract.mjs && node scripts/test-affiliate-routing.mjs && node scripts/test-d1-editorial.mjs && node scripts/test-article-presentation.mjs && node scripts/test-browser-language.mjs && node scripts/test-discovery-catalog.mjs && node scripts/test-regional-interface.mjs && node scripts/test-offer-visibility.mjs",
     "test:measurement": "node scripts/test-site-measurement.mjs",
     "dev": "astro dev",
     "build": "astro build",
@@ -26,7 +26,7 @@
     "drizzle-orm": "^0.45.2",
     "sanitize-html": "^2.18.0",
     "vite": "8.2.2",
-    "wrangler": "^4.125.0"
+    "marked": "^18.0.11"
   },
   "allowScripts": {
     "esbuild": true
@@ -43,7 +43,7 @@
     "@types/sanitize-html": "^2.16.2",
     "drizzle-kit": "^0.31.10",
     "esbuild": "^0.28.2",
-    "marked": "^18.0.11",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.125.0"
   }
 }

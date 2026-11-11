@@ -8,7 +8,7 @@ if (!author) return Astro.rewrite('/404');
 const { results: articles } = await env.DB.prepare(
   `SELECT a.title, a.slug, a.route_path, c.slug AS category FROM articles a
    JOIN categories c ON c.id=a.category_id
-   WHERE a.author_id=? AND a.draft=0 AND a.noindex=0 ORDER BY a.published_at DESC, a.id DESC`
+   WHERE a.author_id=? AND a.language='en' AND a.draft=0 AND a.noindex=0 ORDER BY a.published_at DESC, a.id DESC`
 ).bind(author.id).all<{ title: string; slug: string; route_path: string | null; category: string }>();
 const url = new URL(`/authors/${encodeURIComponent(author.slug)}`, Astro.site).href;
 const person: Record<string, unknown> = {
@@ -28,7 +28,7 @@ const description = author.bio
 <BaseLayout title={`${author.name} — Contributor | Nexrivium`} description={description.slice(0, 160)} noindex={articles.length === 0}>
   <div slot="jsonld" set:html={`<script type="application/ld+json">${serializeJsonLd(schema)}</script>`} />
   <div class="article-wrap"><div class="container">
-    <main class="prose" style="max-width:800px;margin:0 auto;padding:48px 0">
+    <main class="prose" style="max-width:var(--read, 820px);margin:0 auto;padding:48px 0">
       <h1>{author.name}</h1>
       {author.role && <p><strong>{author.role}</strong></p>}
       {author.bio ? <p>{author.bio}</p> : <p>This page collects PC gaming and hardware articles credited to {author.name} at Nexrivium.</p>}

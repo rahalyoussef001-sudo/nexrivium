@@ -6,7 +6,7 @@ const offers=await loadAfboosterOffers((env as any).DB);
 const country=Astro.request.headers.get('cf-ipcountry')||(Astro.request as any).cf?.country||'XX';
 const games=catalogGames(offers,country);
 ---
-{games.length>0&&<section class="ui-section ui-games" aria-labelledby="trending-title" id="trending-coverflow">
+{games.length>0&&<section class="ui-section ui-games" aria-labelledby="trending-title" id="trending-shelf">
  <div class="ui-section-head"><h2 id="trending-title">Free-to-play PC games</h2><a href="/reviews" class="ui-more">All games →</a><div class="ui-shelf-controls" role="group" aria-label="Game carousel controls"><button type="button" class="ui-icon" data-games-prev aria-label="Previous games">‹</button><button type="button" class="ui-icon" data-games-pause aria-label="Pause game carousel" aria-pressed="false">Ⅱ</button><button type="button" class="ui-icon" data-games-next aria-label="Next games">›</button></div></div>
  <div class="ui-shelf" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Free-to-play PC games">
  {games.map((game)=><article class="ui-game" data-game={game.slug}>

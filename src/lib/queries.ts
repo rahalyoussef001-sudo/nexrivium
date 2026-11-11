@@ -109,7 +109,7 @@ export async function trending(DB: DB, limit = 4, language?: string, availableGa
       JOIN categories c ON c.id=a.category_id
       LEFT JOIN games g ON g.id=a.game_id
       LEFT JOIN authors au ON au.id=a.author_id
-      ORDER BY choice.family_views DESC,a.id ASC LIMIT ?2`).bind(language,limit,...filter.binds).all();
+      ORDER BY choice.family_views DESC, a.published_at DESC, a.id DESC LIMIT ?2`).bind(language,limit,...filter.binds).all();
     return results;
   }
   const filter = gameVisibilitySql(availableGames, 2);
@@ -118,7 +118,7 @@ export async function trending(DB: DB, limit = 4, language?: string, availableGa
      JOIN categories c ON c.id=a.category_id
      LEFT JOIN games g ON g.id=a.game_id
      LEFT JOIN authors au ON au.id=a.author_id
-     WHERE a.draft=0${filter.sql} ORDER BY a.views DESC, a.id ASC LIMIT ?1`
+     WHERE a.draft=0${filter.sql} ORDER BY a.views DESC, a.published_at DESC, a.id DESC LIMIT ?1`
   ).bind(limit, ...filter.binds).all();
   return results;
 }

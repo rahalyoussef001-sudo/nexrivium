@@ -20,24 +20,22 @@ let configuredGa4Id: string | undefined = undefined;
 
 if (db) {
   try {
-    const themeRow = await db.prepare('SELECT value FROM site_settings WHERE key = "theme_settings"').first<{ value: string }>();
-    if (themeRow) {
-      const parsed = JSON.parse(themeRow.value);
-      if (typeof parsed.accent_color === 'string' && /^#[\da-f]{3}(?:[\da-f]{3})?$/i.test(parsed.accent_color)) customAccentColor = parsed.accent_color;
-      if (typeof parsed.custom_css === 'string' && !/[<>]/.test(parsed.custom_css)) customCss = parsed.custom_css;
-    }
-    const hpRow = await db.prepare('SELECT value FROM site_settings WHERE key = "homepage_config"').first<{ value: string }>();
-    if (hpRow) {
-      const parsedHp = JSON.parse(hpRow.value);
-      if (parsedHp.announcement_bar && parsedHp.announcement_bar.active && parsedHp.announcement_bar.text) {
-        announcementBar = parsedHp.announcement_bar;
+    const settingsRows = await db.prepare('SELECT key, value FROM site_settings WHERE key IN ("theme_settings", "homepage_config", "analytics_settings")').all<{ key: string; value: string }>();
+    for (const row of settingsRows.results || []) {
+      if (row.key === 'theme_settings' && row.value) {
+        const parsed = JSON.parse(row.value);
+        if (typeof parsed.accent_color === 'string' && /^#[\da-f]{3}(?:[\da-f]{3})?$/i.test(parsed.accent_color)) customAccentColor = parsed.accent_color;
+        if (typeof parsed.custom_css === 'string' && !/[<>]/.test(parsed.custom_css)) customCss = parsed.custom_css;
+      } else if (row.key === 'homepage_config' && row.value) {
+        const parsedHp = JSON.parse(row.value);
+        if (parsedHp.announcement_bar && parsedHp.announcement_bar.active && parsedHp.announcement_bar.text) {
+          announcementBar = parsedHp.announcement_bar;
+        }
+      } else if (row.key === 'analytics_settings' && row.value) {
+        const parsedAnalytics = JSON.parse(row.value);
+        if (parsedAnalytics.gtm_id) configuredGtmId = parsedAnalytics.gtm_id;
+        if (parsedAnalytics.ga4_id) configuredGa4Id = parsedAnalytics.ga4_id;
       }
-    }
-    const analyticsRow = await db.prepare('SELECT value FROM site_settings WHERE key = "analytics_settings"').first<{ value: string }>();
-    if (analyticsRow) {
-      const parsedAnalytics = JSON.parse(analyticsRow.value);
-      if (parsedAnalytics.gtm_id) configuredGtmId = parsedAnalytics.gtm_id;
-      if (parsedAnalytics.ga4_id) configuredGa4Id = parsedAnalytics.ga4_id;
     }
   } catch (e) {
     // Fail-safe default
