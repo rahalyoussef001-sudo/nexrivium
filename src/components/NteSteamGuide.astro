@@ -10,6 +10,7 @@ import NteGuideSidebar from './NteGuideSidebar.astro';
 import { env } from 'cloudflare:workers';
 import { isOfferAvailable, loadAfboosterOffers, offersForSlug } from '../lib/offer-geo';
 import { serializeJsonLd } from '../lib/util';
+import { faqPageJsonLd, toIso8601 } from '../lib/seo';
 import { NTE_CAMPAIGN_COUNTRIES, NTE_GUIDE_LANGUAGES, nteAlternates, nteGuideUrl, nteGuides, nteLanguageNames, type NteGuideLanguage } from '../lib/nte-steam-guides';
 interface Props { language: Exclude<NteGuideLanguage, 'ja'> }
 const { language } = Astro.props;
@@ -22,7 +23,9 @@ const url = nteGuideUrl(language);
 const placement = `${language}_steam_guide`;
 const steamLanguage = {en:'english',de:'german',ja:'japanese',ko:'koreana',fr:'french',it:'italian'}[language];
 const steam = `https://store.steampowered.com/app/4508340/NTE_Neverness_to_Everness/?l=${steamLanguage}`;
-const schema = {'@context':'https://schema.org','@type':'Article',headline:c.title,description:c.description,image:'https://nexrivium.com/wp-content/uploads/2026/08/31/nte-review-keyart.webp',inLanguage:language,datePublished:'2026-10-07',dateModified:'2026-10-10',author:{'@type':'Organization',name:'Nexrivium Editorial'},publisher:{'@id':'https://nexrivium.com/#org'},mainEntityOfPage:url};
+const articleSchema = {'@type':'Article',headline:c.title,description:c.description,image:'https://nexrivium.com/wp-content/uploads/2026/08/31/nte-review-keyart.webp',inLanguage:language,datePublished:toIso8601('2026-10-07'),dateModified:toIso8601('2026-10-10'),author:{'@type':'Organization',name:'Nexrivium Editorial'},publisher:{'@id':'https://nexrivium.com/#org'},mainEntityOfPage:url};
+const faqSchema = faqPageJsonLd(c.questions, c.answers);
+const schema = {'@context':'https://schema.org','@graph':[articleSchema, ...(faqSchema ? [{'@type':'FAQPage',mainEntity:faqSchema.mainEntity}] : [])]};
 ---
 <BaseLayout lang={language} title={c.title} description={c.description} canonical={url} image="/wp-content/uploads/2026/08/31/nte-review-keyart.webp" alternates={nteAlternates} type="article" active="guides" articlePublished="2026-10-07" articleModified="2026-10-10" author="Nexrivium Editorial">
  <div slot="jsonld" set:html={`<script type="application/ld+json">${serializeJsonLd(schema)}</script>`} />

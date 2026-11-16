@@ -24,8 +24,13 @@ const installGuides=installRows.filter((a):a is Record<string,any>=>!!a&&!a.noin
 const cover=(a:any)=>a.cover||discoveryManifest.find(g=>g.slug===a.gameSlug)?.image;
 const href=(a:any)=>a.url||a.route_path||'/'+a.catSlug+'/'+a.slug;
 Astro.response.headers.set('Cache-Control','private, no-store');
+// Single English homepage; locale content lives on article URLs, not locale homes.
+const homeAlternates=[
+  {lang:'en',href:new URL('/',Astro.site||'https://nexrivium.com').href},
+  {lang:'x-default',href:new URL('/',Astro.site||'https://nexrivium.com').href},
+];
 ---
-<BaseLayout lang={preferredLanguage} title="Nexrivium — PC games, guides and news" description="PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations." active="" image="/assets/og-default.png">
+<BaseLayout lang={preferredLanguage} title="Nexrivium — PC games, guides and news" description="PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations." active="" image="/assets/og-default.png" alternates={homeAlternates}>
  <main class="ui-home">
   <AffiliateDisclosure lang={preferredLanguage} class="disclosure ui-home-disclosure" />
   <V3Hero />

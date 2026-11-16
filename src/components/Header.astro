@@ -4,7 +4,7 @@ import {navigationLabel} from '../lib/navigation-labels';
 interface Props {active?: string; lang?: string}
 const {active='',lang='en'}=Astro.props;
 const t=(label:string)=>navigationLabel(label,lang);
-const links=[{href:'/#trending-title',label:'Games',key:'games'},{href:'/guides',label:'Guides',key:'guides'},{href:'/reviews',label:'Reviews',key:'reviews'},{href:'/hardware',label:'Hardware',key:'hardware'}];
+const links=[{href:'/games',label:'Games',key:'games'},{href:'/guides',label:'Guides',key:'guides'},{href:'/reviews',label:'Reviews',key:'reviews'},{href:'/hardware',label:'Hardware',key:'hardware'}];
 ---
 <header class="site-header ui-header" data-slot="header">
  <div class="header-inner">

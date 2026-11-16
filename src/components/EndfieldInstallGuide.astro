@@ -11,6 +11,7 @@ import EndfieldLanguagePicker from './EndfieldLanguagePicker.astro';
 import {endfieldGuides, endfieldGuidePath, endfieldGuideUrl, endfieldAlternates, type TranslatedEndfieldLanguage} from '../lib/endfield-guides';
 import {isOfferAvailable, loadAfboosterOffers, offersForSlug} from '../lib/offer-geo';
 import {serializeJsonLd} from '../lib/util';
+import {faqPageJsonLd, toIso8601} from '../lib/seo';
 interface Props { language: TranslatedEndfieldLanguage }
 const {language} = Astro.props;
 const taiwan = language === 'zh-TW';
@@ -29,7 +30,9 @@ const official = `https://endfield.gryphline.com/${c.officialLocale}/`;
 const url = endfieldGuideUrl(language);
 const socialImage = taiwan ? `https://nexrivium.com${twMedia}/shi-53.webp` : 'https://nexrivium.com/media/endfield/2026-10-08/cover.jpg';
 const modified = taiwan ? '2026-10-18' : '2026-10-17';
-const schema = {'@context':'https://schema.org','@type':'Article',headline:c.title,description:c.description,inLanguage:language,image:socialImage,datePublished:'2026-10-17',dateModified:modified,author:{'@type':'Organization',name:'Nexrivium Editorial'},publisher:{'@id':'https://nexrivium.com/#org'},mainEntityOfPage:url};
+const articleSchema = {'@type':'Article',headline:c.title,description:c.description,inLanguage:language,image:socialImage,datePublished:toIso8601('2026-10-17'),dateModified:toIso8601(modified),author:{'@type':'Organization',name:'Nexrivium Editorial'},publisher:{'@id':'https://nexrivium.com/#org'},mainEntityOfPage:url};
+const faqSchema = faqPageJsonLd(c.questions, c.answers);
+const schema = {'@context':'https://schema.org','@graph':[articleSchema, ...(faqSchema ? [{'@type':'FAQPage',mainEntity:faqSchema.mainEntity}] : [])]};
 ---
 <BaseLayout lang={language} title={c.title} description={c.description} canonical={url} alternates={endfieldAlternates} image={taiwan?`${twMedia}/shi-53.webp`:'/media/endfield/2026-10-08/cover.jpg'} type="article" active="guides" articlePublished="2026-10-17" articleModified={modified} author="Nexrivium Editorial">
  <div slot="jsonld" set:html={`<script type="application/ld+json">${serializeJsonLd(schema)}</script>`} />

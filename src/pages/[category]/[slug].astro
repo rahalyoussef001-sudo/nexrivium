@@ -9,6 +9,7 @@ import OfficialVideoEmbed from '../../components/OfficialVideoEmbed.astro';
 import AffiliateDisclosure from '../../components/AffiliateDisclosure.astro';
 import { CATEGORIES, getArticle, relatedArticles, articleAlternates } from '../../lib/queries';
 import { truncateSeoText, parseJsonArray, serializeJsonLd } from '../../lib/util';
+import { hreflangAlternates, toIso8601 } from '../../lib/seo';
 import { env } from 'cloudflare:workers';
 
 const { category, slug } = Astro.params;
@@ -32,9 +33,7 @@ const a: any = await getArticle(DB, category, slug!);
 if (!a) return Astro.rewrite('/404');
 if (a.route_path && a.route_path !== Astro.url.pathname) return Astro.redirect(a.route_path, 301);
 const variants=await articleAlternates(DB,a.translation_group || `article:${a.id}`);
-const alternates=variants.map(v=>({lang:v.language,href:new URL(v.route_path,Astro.site).href}));
-const english=variants.find(v=>v.language==='en');
-if(english)alternates.push({lang:'x-default',href:new URL(english.route_path,Astro.site).href});
+const alternates=hreflangAlternates(variants, Astro.site || 'https://nexrivium.com');
 
 const isReview = a.catSlug === 'reviews';
 const detectedCountry = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country;
@@ -83,8 +82,8 @@ const jsonld = {
       headline: a.title,
       description: seoDescription,
       image: imgAbs,
-      datePublished: a.published_at,
-      dateModified: a.updated_at || a.published_at,
+      datePublished: toIso8601(a.published_at),
+      dateModified: toIso8601(a.updated_at || a.published_at),
       inLanguage: a.language || 'en',
       isAccessibleForFree: true,
       author: authorNode,
@@ -108,7 +107,7 @@ const jsonld = {
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 ---
 
-<BaseLayout lang={a.language || 'en'} alternates={alternates} title={seoTitle} description={seoDescription} active={category} measurementPageType="article" measurementGameSlug={a.gameSlug || undefined} image={a.og_image || a.cover} type="article" noindex={!!a.noindex} articlePublished={a.published_at} articleModified={a.updated_at || a.published_at} author={a.authorName || 'Nexrivium Editorial'}>
+<BaseLayout lang={a.language || 'en'} alternates={alternates} title={seoTitle} description={seoDescription} active={category} measurementPageType="article" measurementGameSlug={a.gameSlug || undefined} image={a.og_image || a.cover} type="article" noindex={!!a.noindex} articlePublished={toIso8601(a.published_at)} articleModified={toIso8601(a.updated_at || a.published_at)} author={a.authorName || 'Nexrivium Editorial'}>
  <script slot="jsonld" type="application/ld+json" set:html={serializeJsonLd(jsonld)} />
  <ArticleShell article={a} html={html} toc={toc} heroHtml={heroHtml} gameSlug={popupGame}>
   {variants.length>1 && <details slot="languages" class="language-switch"><summary aria-label={"Language: "+(new Intl.DisplayNames([a.language||'en'],{type:'language'}).of(a.language||'en')||a.language||'en')}>🌐 <span>{new Intl.DisplayNames([a.language||'en'],{type:'language'}).of(a.language||'en')||a.language||'en'}</span> ▾</summary><nav class="article-languages" aria-label="Languages">{variants.map(v=><a href={v.route_path} lang={v.language} hreflang={v.language} aria-current={v.language===a.language?'page':undefined}>{new Intl.DisplayNames([v.language],{type:'language'}).of(v.language)||v.language}</a>)}</nav></details>}

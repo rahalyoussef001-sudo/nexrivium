@@ -9,6 +9,8 @@ import MechArenaBanner from './MechArenaBanner.astro';
 import { env } from 'cloudflare:workers';
 import { isOfferAvailable, loadAfboosterOffers, offersForSlug } from '../lib/offer-geo';
 import { desktopInstallGuides } from '../lib/desktop-install-guides';
+import { faqPageJsonLd, toIso8601 } from '../lib/seo';
+import { serializeJsonLd } from '../lib/util';
 interface Props { game: keyof typeof desktopInstallGuides }
 const { game } = Astro.props;
 const c = desktopInstallGuides[game];
@@ -16,8 +18,16 @@ const country = Astro.request.headers.get('cf-ipcountry') || (Astro.request as a
 const offers = await loadAfboosterOffers((env as any).DB);
 const available = offersForSlug(offers, game).some(o => String(o.offerId || o.id) === c.offerId && isOfferAvailable(o, country));
 const canonical = `https://nexrivium.com/en/guides/${c.slug}`;
+const faqQuestions = ['Is the game free to start?', 'Can I keep my existing progress?', 'Does this page download the game?'];
+const faqAnswers = [c.free, c.progress, 'No. Use the button to open the available destination, then follow its installation steps. Downloads and game accounts are handled on the destination website and in the launcher.'];
+const faqSchema = faqPageJsonLd(faqQuestions, faqAnswers);
+const schema = {'@context':'https://schema.org','@graph':[
+  {'@type':'Article',headline:c.title,description:c.description,inLanguage:'en',datePublished:toIso8601('2026-10-09'),dateModified:toIso8601('2026-10-10'),author:{'@type':'Organization',name:'Nexrivium Editorial'},publisher:{'@id':'https://nexrivium.com/#org'},mainEntityOfPage:canonical},
+  ...(faqSchema ? [{'@type':'FAQPage',mainEntity:faqSchema.mainEntity}] : []),
+]};
 ---
 <BaseLayout lang="en" title={c.title} description={c.description} canonical={canonical} type="article" active="guides" articlePublished="2026-10-09" articleModified="2026-10-10" author="Nexrivium Editorial">
+  <script slot="jsonld" type="application/ld+json" set:html={serializeJsonLd(schema)} />
   <main class="container desktop-guide with-sidebar">
     <nav aria-label="Breadcrumb"><a href="/">Nexrivium</a> / <a href="/guides">Guides</a> / {c.name}</nav>
     <article>

@@ -176,9 +176,11 @@ export async function relatedArticles(
     ).all();
     return results;
   };
+  const sameCategory = await fetchRelated('category');
+  // Keep Read next topical: hardware stays hardware, guides stay guides.
+  if (sameCategory.length) return sameCategory;
   const sameGame = await fetchRelated('game');
   if (sameGame.length) return sameGame;
-  const sameCategory = await fetchRelated('category');
-  if (sameCategory.length) return sameCategory;
+  if (categoryId != null) return [];
   return fetchRelated('latest');
 }

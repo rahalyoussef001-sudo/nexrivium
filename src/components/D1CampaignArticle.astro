@@ -5,6 +5,7 @@ import OfferSurface from './OfferSurface.astro';
 import { articleAlternates, relatedArticles } from '../lib/queries';
 import { loadAfboosterOffers, selectOffer, offerGameSlug, offerVisibilitySlugs } from '../lib/offer-geo';
 import { sanitizeEditorialHtml, serializeJsonLd } from '../lib/util';
+import { hreflangAlternates, toIso8601 } from '../lib/seo';
 import ArticleShell from './ArticleShell.astro';
 import AffiliateDisclosure from './AffiliateDisclosure.astro';
 import {articlePresentation} from '../lib/article-presentation';
@@ -19,9 +20,7 @@ const languageLabel=(language:string)=>{
   try{return new Intl.DisplayNames([language],{type:'language'}).of(language)||language;}catch{return language;}
 };
 const variants = article.translation_group ? await articleAlternates(DB, article.translation_group) : [];
-const alternates = variants.map(v=>({lang:v.language, href:new URL(v.route_path, Astro.site).href}));
-const defaultVariant = variants.find(v=>v.language==='en');
-if(defaultVariant) alternates.push({lang:'x-default',href:new URL(defaultVariant.route_path,Astro.site).href});
+const alternates = hreflangAlternates(variants, Astro.site || 'https://nexrivium.com');
 const country = (Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX').toUpperCase();
 const offers = await loadAfboosterOffers(DB);
 const offer = (article.offer_id || article.gameSlug) ? selectOffer(offers, article.gameSlug || '', country, article.offer_id) || selectOffer(offers, article.gameSlug || '', country) : undefined;
@@ -56,7 +55,7 @@ const authorNode: Record<string, unknown> = article.authorName
       ...(authorUrl ? { '@id': `${authorUrl}#person`, url: authorUrl } : {}),
     }
   : { '@type': 'Organization', name: 'Nexrivium Editorial', url: new URL('/editorial-policy', siteHref).href };
-const schema = {'@context':'https://schema.org','@type':'Article',headline:article.title,description:article.meta_description||article.dek,inLanguage:article.language,datePublished:article.published_at,dateModified:article.updated_at||article.published_at,mainEntityOfPage:canonical,author:authorNode,publisher:{'@id':`${siteHref}#org`},...(article.cover?{image:new URL(article.cover,Astro.site).href}:{})};
+const schema = {'@context':'https://schema.org','@type':'Article',headline:article.title,description:article.meta_description||article.dek,inLanguage:article.language,datePublished:toIso8601(article.published_at),dateModified:toIso8601(article.updated_at||article.published_at),mainEntityOfPage:canonical,author:authorNode,publisher:{'@id':`${siteHref}#org`},...(article.cover?{image:new URL(article.cover,Astro.site).href}:{})};
 const structuredData={'@context':'https://schema.org','@graph':[
  schema,
  {'@type':'BreadcrumbList',itemListElement:[

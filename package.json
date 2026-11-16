@@ -10,7 +10,7 @@
     "prebuild": "node scripts/check-node.mjs",
     "precheck": "node scripts/check-node.mjs",
     "pretest": "node scripts/check-node.mjs",
-    "test": "node scripts/test-project-security.mjs && node workers/capi/test.mjs && node scripts/verify-video-ranges.mjs && node scripts/test-site-measurement.mjs && node scripts/test-affiliate-contract.mjs && node scripts/test-affiliate-routing.mjs && node scripts/test-d1-editorial.mjs && node scripts/test-article-presentation.mjs && node scripts/test-browser-language.mjs && node scripts/test-discovery-catalog.mjs && node scripts/test-regional-interface.mjs && node scripts/test-offer-visibility.mjs && node scripts/test-offer-surface.mjs",
+    "test": "node scripts/test-project-security.mjs && node workers/capi/test.mjs && node scripts/verify-video-ranges.mjs && node scripts/test-site-measurement.mjs && node scripts/test-affiliate-contract.mjs && node scripts/test-affiliate-routing.mjs && node scripts/test-d1-editorial.mjs && node scripts/test-article-presentation.mjs && node scripts/test-browser-language.mjs && node scripts/test-discovery-catalog.mjs && node scripts/test-regional-interface.mjs && node scripts/test-offer-visibility.mjs && node scripts/test-offer-surface.mjs && node scripts/test-seo-helpers.mjs",
     "test:measurement": "node scripts/test-site-measurement.mjs",
     "dev": "astro dev",
     "build": "astro build",

@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AffiliateDisclosure from '../components/AffiliateDisclosure.astro';
+import { env } from 'cloudflare:workers';
+import { loadAfboosterOffers } from '../lib/offer-geo';
+import { catalogGames } from '../lib/discovery-games';
+
+const DB = (env as any).DB as D1Database;
+const country = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX';
+const games = catalogGames(await loadAfboosterOffers(DB), country);
+const canonical = new URL('/games', Astro.site || 'https://nexrivium.com').href;
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+<BaseLayout lang="en" title="PC games — Nexrivium" description="Free-to-play PC games covered on Nexrivium, with install guides and overviews." active="games" canonical={canonical}>
+  <main class="ui-home">
+    <div class="ui-home-container">
+      <section class="ui-section" aria-labelledby="games-hub-title">
+        <div class="ui-section-head">
+          <h1 id="games-hub-title">PC games</h1>
+          <a class="ui-more" href="/reviews">All reviews →</a>
+        </div>
+        <AffiliateDisclosure lang="en" />
+        <p class="ui-hub-lede">Install guides and overviews for free-to-play Windows titles. Availability can vary by country.</p>
+        {games.length > 0 ? (
+          <div class="ui-latest-grid ui-games-hub">
+            {games.map((game) => (
+              <article class="ui-article-card" data-game={game.slug}>
+                <a href={game.articleUrl || game.officialUrl}>
+                  {game.image && <img src={game.image} alt={game.name} width="600" height="338" loading="lazy" />}
+                  <small>{game.category || 'PC game'}</small>
+                  <h2>{game.name}</h2>
+                  <p>{game.articleUrl ? 'Guide and overview' : 'Official site'}</p>
+                </a>
+                <a class="ui-cta" href={game.play.href} data-tracking-slug={game.play.trackingSlug} data-offer-id={game.play.offerId} data-game-name={game.name} data-placement="games_hub" target="_blank" rel={game.play.rel}>PLAY FREE</a>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p>No partner-available games in your region right now. Browse <a href="/reviews">reviews</a> or <a href="/guides">guides</a>.</p>
+        )}
+      </section>
+    </div>
+  </main>
+</BaseLayout>
+<style>
+  .ui-hub-lede{margin:0 0 28px;max-width:48rem;color:var(--muted);font:450 15px/1.6 var(--font)}
+  .ui-games-hub .ui-cta{display:inline-flex;margin-top:12px}
+  .ui-games-hub h2{font-size:1.05rem;margin:8px 0 4px}
+</style>

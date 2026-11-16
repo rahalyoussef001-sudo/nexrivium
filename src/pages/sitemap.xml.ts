@@ -24,7 +24,7 @@ export const GET: APIRoute = async (context) => {
 
   try {
     const urls: { loc: string; lastmod?: string }[] = [{ loc: site }];
-    for (const path of ['about', 'authors', 'editorial-policy', 'review-methodology', 'legal-notice', 'privacy', 'cookies']) {
+    for (const path of ['about', 'authors', 'editorial-policy', 'review-methodology', 'legal-notice', 'privacy', 'cookies', 'games']) {
       urls.push({ loc: `${site}${path}` });
     }
 
