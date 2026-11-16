@@ -1,0 +1,7 @@
+---
+import { affiliateDisclosureHtml } from '../lib/affiliate-disclosure';
+interface Props { lang?: string; class?: string; }
+const { lang = 'en', class: className = 'disclosure' } = Astro.props;
+const html = affiliateDisclosureHtml(lang);
+---
+<p class={className} lang={lang} set:html={html} />

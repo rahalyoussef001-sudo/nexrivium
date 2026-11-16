@@ -7,7 +7,8 @@ export function gamePlayTarget(game: {slug:string; officialUrl:string}, offer: R
     const id=String(offer.offerId||offer.id);
     return {href:`/${game.slug}/play?${new URLSearchParams({offer:id,placement})}`,offerId:id,trackingSlug:game.slug,rel:'sponsored nofollow noopener'};
   }
-  return {href:game.officialUrl,offerId:undefined,trackingSlug:undefined,rel:'noopener'};
+  // PLAY FREE surfaces are promoted placements even when the destination is the official site.
+  return {href:game.officialUrl,offerId:undefined,trackingSlug:undefined,rel:'sponsored nofollow noopener'};
 }
 
 export function catalogGames(offers: Record<string, any>[], country: string) {

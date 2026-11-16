@@ -1,11 +1,10 @@
 ---
-import GameVideoPopup from './GameVideoPopup.astro';
+import OfferSurface from './OfferSurface.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import GuideOfferCta from './GuideOfferCta.astro';
 import DesktopGameIntro from './DesktopGameIntro.astro';
 import WwmBanner from './WwmBanner.astro';
 import MechArenaBanner from './MechArenaBanner.astro';
-import GameFooterBanner from './GameFooterBanner.astro';
 import { env } from 'cloudflare:workers';
 import { isOfferAvailable, loadAfboosterOffers, offersForSlug } from '../lib/offer-geo';
 import { desktopInstallGuides } from '../lib/desktop-install-guides';
@@ -44,9 +43,9 @@ const canonical = `https://nexrivium.com/en/guides/${c.slug}`;
     {game === 'where-winds-meet' && <aside class="wwm-guide-sidebar"><div class="sidebar-sticky"><WwmBanner available={available} placement="sidebar" pageSlug={c.slug} /></div></aside>}
     {game === 'mech-arena' && <aside class="wwm-guide-sidebar"><div class="sidebar-sticky"><MechArenaBanner available={available} placement="sidebar" pageSlug={c.slug} /></div></aside>}
   </main>
-  {game === 'where-winds-meet' && <GameFooterBanner game="wwm" currentSlug={c.slug} />}
-  {game === 'mech-arena' && <GameFooterBanner game="mech-arena" currentSlug={c.slug} />}
-  <GameVideoPopup available={true} game={game} language="en" />
+  {game === 'where-winds-meet' && <OfferSurface format="footer" game="wwm" currentSlug={c.slug} />}
+  {game === 'mech-arena' && <OfferSurface format="footer" game="mech-arena" currentSlug={c.slug} />}
+  <OfferSurface format="popup" available={true} game={game} language="en" />
 </BaseLayout>
 <style>
   .desktop-guide{max-width:900px;padding-top:32px;padding-bottom:64px;line-height:1.85;overflow-wrap:anywhere}.desktop-guide h1{font-size:clamp(30px,4vw,46px);line-height:1.2;margin:16px 0}.desktop-guide h2{font-size:25px;margin:36px 0 16px}.desktop-guide h3{font-size:19px;margin:24px 0 12px}.desktop-guide p,.desktop-guide li{margin-bottom:14px}.lead{font-size:19px}.muted{color:var(--text-faint);font-size:13px}.eyebrow{color:var(--volt);font-size:12px;letter-spacing:.09em}.contents{display:flex;gap:20px;flex-wrap:wrap;margin:28px 0}.desktop-guide a{color:var(--volt)}footer{margin-top:40px}

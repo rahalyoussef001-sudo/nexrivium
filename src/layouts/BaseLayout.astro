@@ -1,8 +1,6 @@
 ---
-import '../styles/styles-v2.css';
-import '../styles/v3-approved.css';
-import '../styles/v3-production.css';
-import '../styles/ui-system.css';
+import '../styles/tokens.css';
+import '../styles/production.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
@@ -98,7 +96,7 @@ const pageMeasurement = measurementContext(Astro.url.pathname, {
 });
 
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site || 'https://nexrivium.com').href;
-const ogImage = image ? new URL(image, Astro.site || 'https://nexrivium.com').href : 'https://nexrivium.com/assets/logo.png';
+const ogImage = image ? new URL(image, Astro.site || 'https://nexrivium.com').href : 'https://nexrivium.com/assets/og-default.png';
 const siteHref = Astro.site?.href ?? 'https://nexrivium.com/';
 const tickerLabels: Record<string, string> = { en: 'EXPLORE ↗', fr: 'ACCÉDER ↗', de: 'ENTDECKEN ↗', it: 'ACCEDI ↗', pl: 'PRZEJDŹ ↗', ja: 'アクセス ↗', ko: '자세히 보기 ↗', zh: '前往 ↗' };
 const tickerLabel = tickerLabels[(lang || 'en').toLowerCase().slice(0, 2)] || 'EXPLORE ↗';
@@ -114,7 +112,7 @@ const siteJsonLd = {
       url: siteHref,
       logo: {
         '@type': 'ImageObject',
-        url: `${siteHref}assets/logo.png`,
+        url: `${siteHref}assets/logo-square.png`,
         width: 512,
         height: 512,
       },
@@ -134,7 +132,7 @@ const siteJsonLd = {
       '@id': `${siteHref}#website`,
       url: siteHref,
       name: 'Nexrivium',
-      description: 'Discover & Play Premium Desktop PC Games. Hardware benchmarks, tier lists, and verified client access.',
+      description: 'PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations.',
       inLanguage: lang || 'en',
       publisher: { '@id': `${siteHref}#org` },
       potentialAction: {
@@ -298,6 +296,17 @@ const siteJsonLd = {
         if (pageMeasurement.page_type === 'search') {
           setContext('set', { page_location: location.origin + location.pathname, page_title: 'Search — Nexrivium' });
         }
+        function syncClarity() {
+          try {
+            if (typeof window.clarity === 'function' && pageMeasurement) {
+              if (pageMeasurement.page_type) window.clarity('set', 'page_type', pageMeasurement.page_type);
+              if (pageMeasurement.game_slug) window.clarity('set', 'game_slug', pageMeasurement.game_slug);
+              if (pageMeasurement.content_language) window.clarity('set', 'lang', pageMeasurement.content_language);
+            }
+          } catch (_) {}
+        }
+        syncClarity();
+        window.addEventListener('rp-consent-updated', function () { setTimeout(syncClarity, 300); });
       })();
     </script>
     <script is:inline src="/analytics/site.js" defer></script>

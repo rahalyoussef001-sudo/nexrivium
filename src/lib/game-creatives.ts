@@ -1,11 +1,12 @@
 /** Homepage promotion chosen by the owner; article placements always use their own game. */
 export const homepagePromotionGame = 'arknights-endfield';
-type CreativeFormat = 'horizontal' | 'vertical' | 'popup';
+type CreativeFormat = 'horizontal' | 'vertical' | 'popup' | 'hero';
 const gameCreatives:Record<string,Partial<Record<CreativeFormat,string>>>={
   "arknights-endfield": {
     "horizontal": "/media/creatives/2026-11-07/arknights-endfield/horizontal-bright-v1.webp",
     "vertical": "/media/creatives/2026-11-07/arknights-endfield/vertical-bright-v1.webp",
-    "popup": "/media/creatives/2026-11-07/arknights-endfield/popup-bright-v1.webp"
+    "popup": "/media/creatives/2026-11-07/arknights-endfield/popup-bright-v1.webp",
+    "hero": "/media/endfield/2026-10-08/article-hero.mp4"
   },
   "enlisted": {
     "horizontal": "/media/creatives/2026-11-08/enlisted/horizontal-bright-v1.webp",
@@ -20,7 +21,8 @@ const gameCreatives:Record<string,Partial<Record<CreativeFormat,string>>>={
   "neverness-to-everness": {
     "horizontal": "/media/creatives/2026-11-08/neverness-to-everness/horizontal-bright-v1.webp",
     "vertical": "/media/creatives/2026-11-08/neverness-to-everness/vertical-bright-v1.webp",
-    "popup": "/media/creatives/2026-11-08/neverness-to-everness/popup-bright-v1.webp"
+    "popup": "/media/creatives/2026-11-08/neverness-to-everness/popup-bright-v1.webp",
+    "hero": "https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4"
   },
   "raid-shadow-legends": {
     "horizontal": "/media/creatives/2026-11-08/raid-shadow-legends/horizontal-bright-v1.webp",
@@ -40,7 +42,8 @@ const gameCreatives:Record<string,Partial<Record<CreativeFormat,string>>>={
   "where-winds-meet": {
     "horizontal": "/media/creatives/2026-11-08/where-winds-meet/horizontal-bright-v1.webp",
     "vertical": "/media/creatives/2026-11-08/where-winds-meet/vertical-bright-v1.webp",
-    "popup": "/media/creatives/2026-11-08/where-winds-meet/popup-bright-v1.webp"
+    "popup": "/media/creatives/2026-11-08/where-winds-meet/popup-bright-v1.webp",
+    "hero": "https://yysls-build-na.fp.ps.easebar.com/file/68f9e743aa64b1cb56a24497Kikt7VqB03"
   },
   "world-of-sea-battle": {
     "horizontal": "/media/creatives/2026-11-08/world-of-sea-battle/horizontal-bright-v1.webp",
@@ -50,7 +53,8 @@ const gameCreatives:Record<string,Partial<Record<CreativeFormat,string>>>={
   "once-human": {
     "horizontal": "/media/creatives/2026-11-08/once-human/horizontal-bright-v1.webp",
     "vertical": "/media/creatives/2026-11-08/once-human/vertical-bright-v1.webp",
-    "popup": "/media/creatives/2026-11-08/once-human/popup-bright-v1.webp"
+    "popup": "/media/creatives/2026-11-08/once-human/popup-bright-v1.webp",
+    "hero": "https://oh.fp.ps.easebar.com/file/6a4f4b0ef630f5f355c45829fJXzCWHE03"
   },
   "project-entropy": {
     "horizontal": "/media/creatives/2026-11-08/project-entropy/horizontal-bright-v1.webp",

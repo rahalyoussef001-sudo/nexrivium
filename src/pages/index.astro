@@ -2,7 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import V3Hero from '../components/V3Hero.astro';
 import DiscoveryCarousel from '../components/DiscoveryCarousel.astro';
-import V3GameBanner from '../components/V3GameBanner.astro';
+import OfferSurface from '../components/OfferSurface.astro';
+import AffiliateDisclosure from '../components/AffiliateDisclosure.astro';
 import {latestLocalizedInCategory,trending,getArticleByRoute} from '../lib/queries';
 import {discoveryManifest} from '../lib/discovery-games';
 import {env} from 'cloudflare:workers';
@@ -24,19 +25,20 @@ const cover=(a:any)=>a.cover||discoveryManifest.find(g=>g.slug===a.gameSlug)?.im
 const href=(a:any)=>a.url||a.route_path||'/'+a.catSlug+'/'+a.slug;
 Astro.response.headers.set('Cache-Control','private, no-store');
 ---
-<BaseLayout lang={preferredLanguage} title="Nexrivium — PC games, guides and news" description="PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations." active="">
+<BaseLayout lang={preferredLanguage} title="Nexrivium — PC games, guides and news" description="PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations." active="" image="/assets/og-default.png">
  <main class="ui-home">
+  <AffiliateDisclosure lang={preferredLanguage} class="disclosure ui-home-disclosure" />
   <V3Hero />
   <div class="ui-home-container">
    <DiscoveryCarousel />
-   <div class="ui-home-leader"><V3GameBanner home placement="leaderboard" /></div>
+   <div class="ui-home-leader"><OfferSurface format="horizontal" home placement="leaderboard" /></div>
    <section class="ui-section" aria-labelledby="ui-latest-title">
     <div class="ui-section-head"><h2 id="ui-latest-title">Latest</h2><a class="ui-more" href="/guides">All articles →</a></div>
     <div class="ui-filters" role="group" aria-label="Filter articles"><button type="button" data-category-filter="all" aria-pressed="true">All</button>{categories.map(c=><button id={c.id} type="button" data-category-filter={c.id} aria-pressed="false">{c.title}</button>)}</div>
-    <div class="ui-latest-layout"><div class="ui-latest-grid">{articles.map((a:any)=><a class="ui-article-card" href={href(a)} data-article-category={a.catSlug} lang={a.language||'en'}>{cover(a)&&<img src={cover(a)} alt={a.cover_alt||''} width="600" height="338" loading="lazy"/>}<small>{a.catName}</small><h3>{a.title}</h3><p>{a.author||'Nexrivium Editorial'}</p></a>)}</div><aside class="ui-home-rail"><V3GameBanner home vertical placement="sidebar" /></aside></div>
+    <div class="ui-latest-layout"><div class="ui-latest-grid">{articles.map((a:any)=><a class="ui-article-card" href={href(a)} data-article-category={a.catSlug} lang={a.language||'en'}>{cover(a)&&<img src={cover(a)} alt={a.cover_alt||a.title} width="600" height="338" loading="lazy"/>}<small>{a.catName}</small><h3>{a.title}</h3><p>{a.author||'Nexrivium Editorial'}</p></a>)}</div><aside class="ui-home-rail"><OfferSurface format="vertical" home placement="sidebar" /></aside></div>
    </section>
-   {trend.length>0&&<section class="ui-section" aria-labelledby="ui-most-read"><div class="ui-section-head"><h2 id="ui-most-read">Most read</h2></div><ol class="ui-ranked">{trend.map((a:any,i:number)=><li><a href={href(a)} lang={a.language||'en'}>{cover(a)&&<img src={cover(a)} alt={a.cover_alt||''} width="480" height="300" loading="lazy"/>}<span class="ui-rank">{i+1}</span><b>{a.title}</b></a></li>)}</ol></section>}
-   {installGuides.length>0&&<section class="ui-section" aria-labelledby="ui-install"><div class="ui-section-head"><h2 id="ui-install">Install guides for Windows</h2><a class="ui-more" href="/guides">All guides →</a></div><div class="ui-guide-list">{installGuides.map(a=><a href={href(a)} lang={a.language||'en'}>{cover(a)&&<img src={cover(a)} alt={a.cover_alt||''} width="88" height="66" loading="lazy"/>}<span><b>{a.title}</b><small>{a.gameName||'Windows PC'}</small></span><span aria-hidden="true">→</span></a>)}</div></section>}
+   {trend.length>0&&<section class="ui-section" aria-labelledby="ui-most-read"><div class="ui-section-head"><h2 id="ui-most-read">Most read</h2></div><ol class="ui-ranked">{trend.map((a:any,i:number)=><li><a href={href(a)} lang={a.language||'en'}>{cover(a)&&<img src={cover(a)} alt={a.cover_alt||a.title} width="480" height="300" loading="lazy"/>}<span class="ui-rank">{i+1}</span><b>{a.title}</b></a></li>)}</ol></section>}
+   {installGuides.length>0&&<section class="ui-section" aria-labelledby="ui-install"><div class="ui-section-head"><h2 id="ui-install">Install guides for Windows</h2><a class="ui-more" href="/guides">All guides →</a></div><div class="ui-guide-list">{installGuides.map(a=><a href={href(a)} lang={a.language||'en'}>{cover(a)&&<img src={cover(a)} alt={a.cover_alt||a.title} width="88" height="66" loading="lazy"/>}<span><b>{a.title}</b><small>{a.gameName||'Windows PC'}</small></span><span aria-hidden="true">→</span></a>)}</div></section>}
   </div>
  </main>
 </BaseLayout>

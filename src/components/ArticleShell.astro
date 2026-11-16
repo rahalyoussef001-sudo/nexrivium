@@ -1,7 +1,8 @@
 ---
-import V3GameBanner from './V3GameBanner.astro';
+import OfferSurface from './OfferSurface.astro';
 import { estimateReadingMinutes, fmtDate } from '../lib/util';
 import { splitArticleForBanner } from '../lib/article-presentation';
+import { gameCreative } from '../lib/game-creatives';
 interface Props {
   article: Record<string, any>;
   html: string;
@@ -12,13 +13,7 @@ interface Props {
   heroHtml?: string;
 }
 const {article: a, html, toc, gameSlug = '', language = 'en', campaign = false, heroHtml = ''} = Astro.props;
-const heroVideos: Record<string,string> = {
- 'arknights-endfield':'/media/endfield/2026-10-08/article-hero.mp4',
- 'neverness-to-everness':'https://g07.nexrivium.com/NTE/Vid/20227-nte_bgvideo_20260418.mp4',
- 'once-human':'https://oh.fp.ps.easebar.com/file/6a4f4b0ef630f5f355c45829fJXzCWHE03',
- 'where-winds-meet':'https://yysls-build-na.fp.ps.easebar.com/file/68f9e743aa64b1cb56a24497Kikt7VqB03',
-};
-const heroVideo = heroVideos[gameSlug];
+const heroVideo = gameSlug ? gameCreative(gameSlug, 'hero') : undefined;
 const words: Record<string, string[]> = {
  en:['Home','At a glance','Contents','Nexrivium Editorial','min read'],
  fr:['Accueil','En bref','Sommaire','Rédaction Nexrivium','min de lecture'],
@@ -53,15 +48,15 @@ const sections = splitArticleForBanner(html);
    {(heroHtml || a.cover) && <figure class="hero"><div class="hero-media">{heroHtml ? <Fragment set:html={heroHtml} /> : heroVideo ? <video src={heroVideo} poster={a.cover} controls muted loop playsinline preload="metadata" aria-label={a.gameName || a.title} /> : <img src={a.cover} alt={a.cover_alt || a.title} width="1200" height="675" fetchpriority="high" decoding="async" />}</div>{a.cover_source && !heroHtml && !heroVideo && <figcaption>{a.cover_source}</figcaption>}</figure>}
    <slot name="intro" />
    {summary && summary!==a.dek && <aside class="quick-answer"><div class="block-label">{label[1]}{a.rating && <span> · {a.rating} / 10</span>}</div><p>{summary}</p></aside>}
-   {gameSlug && <V3GameBanner gameSlug={gameSlug} placement="B1" pageSlug={path} />}
+   {gameSlug && <OfferSurface format="horizontal" gameSlug={gameSlug} placement="B1" pageSlug={path} />}
    {toc.length > 0 && <nav class="toc" aria-label={label[2]}><div class="toc-heading">{label[2]}</div><ol>{toc.map(item => <li><a href={`#${item.id}`}>{item.text}</a></li>)}</ol></nav>}
    <div class="prose article-editorial" data-article-part="first" set:html={sections.before} />
-   {gameSlug && sections.hasSecondSection && <V3GameBanner gameSlug={gameSlug} placement="B2" pageSlug={path} />}
+   {gameSlug && sections.hasSecondSection && <OfferSurface format="horizontal" gameSlug={gameSlug} placement="B2" pageSlug={path} />}
    {sections.after && <div class="prose article-editorial" data-article-part="remaining" set:html={sections.after} />}
    <slot />
    <section class="author-card"><span class="avatar" aria-hidden="true">{author.slice(0,2).toUpperCase()}</span><div><h2>{authorHref ? <a href={authorHref}>{author}</a> : author}</h2>{a.authorBio && <p>{a.authorBio}</p>}<a href="/review-methodology">Nexrivium — {language === 'fr' ? 'notre méthode éditoriale' : 'editorial methodology'}</a></div></section>
   </div>
-  {gameSlug && <aside class="rail"><div class="rail-sticky"><V3GameBanner gameSlug={gameSlug} vertical placement="B3" pageSlug={path} /></div></aside>}
+  {gameSlug && <aside class="rail"><div class="rail-sticky"><OfferSurface format="vertical" gameSlug={gameSlug} placement="B3" pageSlug={path} /></div></aside>}
  </div>
  <slot name="related" />
 </main>

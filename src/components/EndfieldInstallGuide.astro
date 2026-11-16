@@ -4,8 +4,7 @@ import {env} from 'cloudflare:workers';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EndfieldArticleGallery from './EndfieldArticleGallery.astro';
 import EndfieldBanner from './EndfieldBanner.astro';
-import GameFooterBanner from './GameFooterBanner.astro';
-import GameVideoPopup from './GameVideoPopup.astro';
+import OfferSurface from './OfferSurface.astro';
 import GuideOfferCta from './GuideOfferCta.astro';
 import EndfieldLanguagePicker from './EndfieldLanguagePicker.astro';
 import {endfieldGuides, endfieldGuidePath, endfieldGuideUrl, endfieldAlternates, type TranslatedEndfieldLanguage} from '../lib/endfield-guides';
@@ -72,9 +71,9 @@ const schema = {'@context':'https://schema.org','@type':'Article',headline:c.tit
    <footer class="sources"><h2>{c.sources}</h2><ul><li><a href="https://endfield.gryphline.com/en-us/news/9574" lang="en" target="_blank" rel="noopener">{c.sourceLink} (EN)</a></li><li><a href="https://gryphline.helpshift.com/hc/en/4-arknights-endfield/" lang="en" target="_blank" rel="noopener">{c.support} (EN)</a></li></ul><p>{c.editorialNote}</p></footer>
    </div><aside class="endfield-guide-sidebar"><EndfieldBanner lang={language} placement="sidebar" currentSlug={pageSlug} /></aside></div>
   </article>
-  <GameFooterBanner game="endfield" lang={language} currentSlug={pageSlug} />
+  <OfferSurface format="footer" game="endfield" lang={language} currentSlug={pageSlug} />
  </main>
- <GameVideoPopup available={true} game="endfield" language={language} currentPage={pageSlug} />
+ <OfferSurface format="popup" available={true} game="endfield" language={language} currentPage={pageSlug} />
 </BaseLayout>
 <script>
  const deferred = document.querySelector<HTMLVideoElement>('[data-tw-deferred-video]');

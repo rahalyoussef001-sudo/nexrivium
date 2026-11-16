@@ -1,5 +1,23 @@
 import {visitorLanguage} from './visitor-language';
 import {decodeHTML} from 'entities';
+
+/** Locales that appear as URL prefixes. Unprefixed content URLs are English. */
+const pageLanguages = new Set(['en', 'fr', 'de', 'it', 'pl', 'ja', 'ko', 'zh-tw', 'zh-cn', 'es', 'pt']);
+
+/** Language of the requested page from its path — not from CF-IPCountry. */
+export function pageLanguageFromPath(pathname: string): string {
+  const first = pathname.toLowerCase().split('/').filter(Boolean)[0];
+  if (first && pageLanguages.has(first)) return first;
+  return 'en';
+}
+
+/** Keep the reader's chosen URL; do not country-302 English or locale-prefixed articles. */
+export function keepRequestedArticleLanguage(pathname: string): boolean {
+  const first = pathname.toLowerCase().split('/').filter(Boolean)[0];
+  if (first && pageLanguages.has(first)) return true;
+  return /^\/(?:guides|reviews|news|hardware)\//i.test(pathname);
+}
+
 // Fixed editorial interface strings; no article translation or external service.
 export const entries=[
  ['Guides récents','Latest guides','Guides récents','Aktuelle Guides','最新ガイド','최신 가이드','最新指南'],
@@ -71,6 +89,8 @@ export function regionalLabel(text:string,language:string){
 export async function regionalArticleRedirect(request:Request,db:any,language:string){
  const url=new URL(request.url);
  if(request.method!=='GET'||!db||/bot\b|crawler|spider|google-inspectiontool/i.test(request.headers.get('user-agent')||'')||!/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:guides|reviews|news|hardware)\/.+/.test(url.pathname))return null;
+ // Explicit /en/, unprefixed English canonicals, and other locale-prefixed URLs stay put.
+ if(keepRequestedArticleLanguage(url.pathname))return null;
  const row=await db.prepare(`SELECT COALESCE(b.route_path,'/' || bc.slug || '/' || b.slug) AS route_path
  FROM articles a JOIN categories ac ON ac.id=a.category_id
  JOIN articles b ON COALESCE(b.translation_group,'article:' || b.id)=COALESCE(a.translation_group,'article:' || a.id)

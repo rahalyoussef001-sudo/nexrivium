@@ -13,7 +13,11 @@ preview-*.html
 # Assistant Custom Skills, Rules & Workspace Scratch
 .agents/
 .brain/
+.claude/
 .codex/
+.cursor/
+.mcp.json
+TokenEconomizer/
 scratch/
 scratch_audit.json
 th-rows.json

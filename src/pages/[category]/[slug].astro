@@ -1,12 +1,12 @@
----
+﻿---
 import ArticleShell from '../../components/ArticleShell.astro';
 import {articlePresentation} from '../../lib/article-presentation';
 import {discoveryManifest} from '../../lib/discovery-games';
 import {loadAfboosterOffers,offerVisibilitySlugs,selectOffer} from '../../lib/offer-geo';
-import GameVideoPopup from '../../components/GameVideoPopup.astro';
+import OfferSurface from '../../components/OfferSurface.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import OfficialVideoEmbed from '../../components/OfficialVideoEmbed.astro';
-import GameFooterBanner from '../../components/GameFooterBanner.astro';
+import AffiliateDisclosure from '../../components/AffiliateDisclosure.astro';
 import { CATEGORIES, getArticle, relatedArticles, articleAlternates } from '../../lib/queries';
 import { truncateSeoText, parseJsonArray, serializeJsonLd } from '../../lib/util';
 import { env } from 'cloudflare:workers';
@@ -112,11 +112,11 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
  <script slot="jsonld" type="application/ld+json" set:html={serializeJsonLd(jsonld)} />
  <ArticleShell article={a} html={html} toc={toc} heroHtml={heroHtml} gameSlug={popupGame}>
   {variants.length>1 && <details slot="languages" class="language-switch"><summary aria-label={"Language: "+(new Intl.DisplayNames([a.language||'en'],{type:'language'}).of(a.language||'en')||a.language||'en')}>🌐 <span>{new Intl.DisplayNames([a.language||'en'],{type:'language'}).of(a.language||'en')||a.language||'en'}</span> ▾</summary><nav class="article-languages" aria-label="Languages">{variants.map(v=><a href={v.route_path} lang={v.language} hreflang={v.language} aria-current={v.language===a.language?'page':undefined}>{new Intl.DisplayNames([v.language],{type:'language'}).of(v.language)||v.language}</a>)}</nav></details>}
-  <div slot="intro">{hasPartnerLinks && !hasInlineDisclosure && <p class="disclosure">This article contains partner links. Nexrivium may receive compensation for qualifying activity. <a href="/legal-notice#affiliate">Affiliate disclosure</a>.</p>}</div>
+  <div slot="intro">{hasPartnerLinks && !hasInlineDisclosure && <AffiliateDisclosure lang={a.language || 'en'} />}</div>
   <OfficialVideoEmbed slug={a.slug} />
   {isReview && (pros.length > 0 || cons.length > 0) && <div class="proscons">{pros.length > 0 && <section><h2>Pros</h2><ul>{pros.map(p => <li>{p}</li>)}</ul></section>}{cons.length > 0 && <section><h2>Cons</h2><ul>{cons.map(c => <li>{c}</li>)}</ul></section>}</div>}
   {related.length > 0 && <section slot="related" class="related"><h2>{relatedHeading}</h2><div class="related-grid">{related.map((r:any) => <a class="related-card" lang={r.language || a.language || 'en'} href={r.url || '/'+r.catSlug+'/'+r.slug}>{r.cover && <img src={r.cover} alt={r.cover_alt || r.title} width="480" height="270" loading="lazy" />}<h3>{r.title}</h3></a>)}</div></section>}
  </ArticleShell>
- {popupGame && <GameFooterBanner game={popupGame} currentSlug={Astro.url.pathname} />}
- <GameVideoPopup available={popupAvailable} game={popupGame} language="en" currentPage={a.slug || slug} />
+ {popupGame && <OfferSurface format="footer" game={popupGame} currentSlug={Astro.url.pathname} />}
+ <OfferSurface format="popup" available={popupAvailable} game={popupGame} language="en" currentPage={a.slug || slug} />
 </BaseLayout>

@@ -4,7 +4,7 @@ import { secureResponse } from './lib/server/response-security';
 import { env } from 'cloudflare:workers';
 import { loadAfboosterOffers, selectOffer } from './lib/offer-geo';
 import { decodeHTMLAttribute } from 'entities';
-import {visitorLanguage,regionalArticleRedirect,regionalInterface} from './lib/regional-editions';
+import {visitorLanguage,regionalArticleRedirect,regionalInterface,pageLanguageFromPath} from './lib/regional-editions';
 
 // Fast bot filter: Block malicious/unauthorized scrapers and zero-UA bots immediately to save CPU and Worker limits
 export const onRequest = defineMiddleware(async (context, next) => {
@@ -41,16 +41,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const country = (context.request.headers.get('cf-ipcountry') || (context.request as any).cf?.country || 'XX').toUpperCase();
   const language=visitorLanguage(country);
-  // Hub URLs keep a stable English interface for every client (including Googlebot).
-  // Translated article URLs still use the human country 302 below.
-  const hubPath=/^\/(?:(?:guides|hardware|reviews|news)\/?)?$/.test(url.pathname);
-  const interfaceLanguage=hubPath ? 'en' : language;
+  // Chrome follows the page URL language; country only drives offers / optional legacy redirects.
+  const interfaceLanguage=pageLanguageFromPath(url.pathname);
   if(!url.pathname.startsWith('/api/')&&!url.pathname.startsWith('/admin')){
     const redirect=await regionalArticleRedirect(context.request,(env as any).DB,language);
     if(redirect)return redirect;
   }
   const rawResponse=await next();
-  const response = secureResponse(url.pathname.startsWith('/api/')||url.pathname.startsWith('/admin') ? rawResponse : regionalInterface(rawResponse,interfaceLanguage,hubPath && url.pathname==='/'), url);
+  const response = secureResponse(url.pathname.startsWith('/api/')||url.pathname.startsWith('/admin') ? rawResponse : regionalInterface(rawResponse,interfaceLanguage,url.pathname==='/'), url);
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')
       || !response.headers.get('content-type')?.includes('text/html') || !response.body) {
     return response;

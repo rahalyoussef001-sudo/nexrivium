@@ -1,0 +1,116 @@
+---
+/** Shared offer identity and presentation for every public placement. */
+import { env } from 'cloudflare:workers';
+import { canonicalOfferSlug, loadAfboosterOffers, selectOffer, offerPlatform } from '../lib/offer-geo';
+import { discoveryManifest, gamePlayTarget } from '../lib/discovery-games';
+import { gameCreative, homepagePromotionGame } from '../lib/game-creatives';
+import { isKnownAutomatedVisitor } from '../lib/automated-visitor';
+
+interface Props {
+  format: 'horizontal' | 'vertical' | 'footer' | 'popup' | 'hero-cta';
+  game?: string; gameSlug?: string; placement?: string; pageSlug?: string;
+  home?: boolean; language?: string; lang?: string; available?: boolean;
+  currentPage?: string; currentSlug?: string;
+  offers?: Awaited<ReturnType<typeof loadAfboosterOffers>>;
+}
+const { format, game: gameKey = '', gameSlug = '', placement = 'leaderboard', pageSlug = '',
+  home = false, language = 'en', lang: requestedLang, available = true,
+  currentPage = '', currentSlug = '', offers: suppliedOffers } = Astro.props;
+const aliases: Record<string,string> = {endfield:'arknights-endfield',nte:'neverness-to-everness',wwm:'where-winds-meet','star-trek':'star-trek-fleet-command',genshin:'genshin-impact'};
+const requestedGame = home ? homepagePromotionGame : gameKey || gameSlug;
+const slug = canonicalOfferSlug(aliases[requestedGame] || requestedGame);
+const info = discoveryManifest.find(g => g.slug === slug);
+const entry = info, game = info;
+const country = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX';
+const offers = suppliedOffers ?? await loadAfboosterOffers((env as any).DB);
+const offer = selectOffer(offers, slug, country);
+const id = offer ? String(offer.offerId || offer.id) : '';
+const vertical = format === 'vertical';
+const lang = requestedLang || language;
+const offerPlacement = format === 'popup' ? 'game_popup' : format === 'footer' ? 'banner_footer' : format === 'hero-cta' ? placement : 'banner_' + placement;
+const play = info ? gamePlayTarget(info, offer, offerPlacement) : undefined;
+const refPage = currentPage || currentSlug || pageSlug || Astro.url.pathname;
+const href = format === 'hero-cta' ? play?.href : offer ? '/' + slug + '/play?' + new URLSearchParams({offer:id,placement:offerPlacement,ref_page:refPage}) : play?.href;
+const creative = gameCreative(slug, format === 'popup' ? 'popup' : vertical ? 'vertical' : 'horizontal');
+const adLabels: Record<string,string> = {fr:'Publicité',de:'Werbung',it:'Pubblicità',pl:'Reklama',ja:'広告',ko:'광고','zh-tw':'廣告'};
+const closeLabels: Record<string,string> = {en:'Close advertisement',fr:'Fermer la publicité',de:'Werbung schließen',it:'Chiudi la pubblicità',pl:'Zamknij reklamę',ja:'広告を閉じる',ko:'광고 닫기','zh-tw':'關閉廣告'};
+const adLabel = adLabels[Astro.url.pathname.split('/')[1]] || 'Advertisement';
+const copy: Record<string,string[]> = {en:['Advertisement','Close advertisement','Free to play on PC, with optional purchases.'],fr:['Publicité','Fermer la publicité','Jouez gratuitement sur PC, avec achats optionnels.'],de:['Werbung','Werbung schließen','Kostenlos auf dem PC spielen, mit optionalen Käufen.'],it:['Pubblicità','Chiudi la pubblicità','Gioca gratis su PC, con acquisti facoltativi.'],pl:['Reklama','Zamknij reklamę','Graj za darmo na PC, z opcjonalnymi zakupami.'],ja:['広告','広告を閉じる','PCで基本プレイ無料。ゲーム内課金あり。'],ko:['광고','광고 닫기','PC에서 무료 플레이. 선택적 게임 내 구매가 있습니다.'],'zh-tw':['廣告','關閉廣告','PC 免費遊玩，含可選購買項目。']};
+const text = copy[lang.toLowerCase()] || copy.en;
+const show = format === 'popup' && available && offer && info && !isKnownAutomatedVisitor(Astro.request);
+---
+{format === 'hero-cta' && info && play && <a class="game-button offer-surface" href={href} data-offer-surface="hero-cta" data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={info.name} data-placement={offerPlacement} rel={play.rel} target="_blank">PLAY FREE</a>}
+{(format === 'horizontal' || format === 'vertical') && <>
+{game && play && (!home || offer) && <aside class:list={['offer-surface','v3-banner-slot', {'home-ad':home}]} dir="ltr" aria-label={adLabel} data-offer-surface={format} data-banner-placement={placement}>
+  <small>{adLabel}</small>
+  <a href={href} class:list={['v3-creative',vertical?'v3-creative--vertical':'v3-creative--horizontal',{'v3-creative--artwork':!!creative}]} data-creative-game={slug} data-format={vertical?'160x600':'728x146'} data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={game.name} data-placement={offerPlacement} target="_blank" rel={play.rel} aria-label={`PLAY FREE — ${game.name}`}>
+    {creative || game.image ? <img class="v3-creative-art" src={creative || game.image} alt={game.name} width={creative?(vertical?600:1456):728} height={creative?(vertical?1800:485):410} loading="lazy" /> : <span class="game-art-placeholder">{game.name}</span>}
+    {!creative && <span class="v3-creative-copy" lang="en"><strong>{game.name}</strong><span>{offerPlatform(id)==='windows_mac'?'Windows & Mac':'Windows PC'} · Free-to-play</span></span>}
+    <span class="game-button">PLAY FREE</span>
+  </a>
+</aside>}
+</>}
+{format === 'footer' && <>
+{entry&&play&&<aside class="offer-surface ui-footer-banner" data-offer-surface="footer" data-footer-game={slug} aria-label={adLabels[lang.toLowerCase()]||'Advertisement'} hidden>
+ <a class="ui-footer-link" href={href} target="_blank" rel={play.rel} data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={entry.name} data-placement="banner_footer">
+  <img src={entry.image} alt={entry.name} loading="lazy"/>
+  <span class="ui-footer-copy"><b>{entry.name}</b><small>{adLabels[lang.toLowerCase()]||'Ad'} · Free to play · {offerPlatform(String(offer?.offerId||offer?.id||''))==='windows_mac'?'Windows & Mac':'Windows PC'}</small></span>
+  <span class="ui-cta" aria-hidden="true">▦ PLAY FREE</span>
+ </a>
+ <button class="ui-footer-close ui-icon" type="button" aria-label={closeLabels[lang.toLowerCase()]||closeLabels.en}>×</button>
+</aside>}
+
+</>}
+{show&&<dialog class="offer-surface game-video-popup" aria-labelledby="game-popup-title" data-offer-surface="popup" data-game-video-popup data-popup-game={slug}>
+ <button type="button" class="popup-close" aria-label={text[1]} autofocus>×</button>
+ <a href={href} class="v3-popup-link" data-tracking-slug={slug} data-offer-id={id} data-game-name={info.name} data-placement={offerPlacement} target="_blank" rel="sponsored nofollow noopener">
+  {(creative||info.image)&&<img class:list={['v3-popup-image',{'v3-popup-image--artwork':!!creative}]} src={creative||info.image} alt={info.name} width={creative?1200:840} height={creative?800:420} loading="lazy" />}
+  <div class="v3-popup-copy"><small>{text[0]}</small><h2 id="game-popup-title">{info.name}</h2><p>{text[2]}</p><span class="game-button">PLAY FREE</span></div>
+ </a>
+</dialog>}
+<script>
+ const banner=document.querySelector<HTMLElement>('.ui-footer-banner');
+ if(banner){
+  // Container queries create containing blocks; the viewport owns this overlay.
+  document.body.appendChild(banner);
+  let dismissed=false;
+  const column=document.querySelector<HTMLElement>('.reading-column,.d1-reading,.article-main,[data-reading-content]');
+  const update=()=>{
+   const rect=column?.getBoundingClientRect();
+   const progress=rect?Math.max(0,-rect.top)/Math.max(1,rect.height-innerHeight):scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);
+   const cookieBanner=document.getElementById('cookieBanner');
+   const cookieBannerVisible=!!cookieBanner && cookieBanner.style.display!=='none' && !cookieBanner.hidden && getComputedStyle(cookieBanner).display!=='none';
+   banner.hidden=dismissed||progress<.2||!!document.querySelector('dialog[open],.consent-modal[open]');
+   const cbHeight=cookieBannerVisible?cookieBanner.offsetHeight:0;
+   const bottomOffset=cbHeight>0?(cbHeight+16):16;
+   banner.style.bottom=`max(${bottomOffset}px, calc(${bottomOffset}px + env(safe-area-inset-bottom)))`;
+   const width=Math.min(rect?.width||innerWidth-32,innerWidth-32);
+   banner.style.width=width+'px';banner.style.left=Math.max(16,Math.min(innerWidth-width-16,rect?.left||16))+'px';
+   document.body.classList.toggle('ui-has-footer-offer',!banner.hidden);
+  };
+  banner.querySelector('button')!.addEventListener('click',()=>{dismissed=true;update();});
+  addEventListener('scroll',update,{passive:true});
+  addEventListener('resize',update);
+  const onConsentUpdated=()=>{update();requestAnimationFrame(update);};
+  addEventListener('rp-consent-updated',onConsentUpdated);
+  new ResizeObserver(update).observe(document.body);
+  new MutationObserver(records=>{
+   // update writes the banner's styles/hidden state and the body's offer class.
+   // Observing those writes again would keep the microtask queue running forever.
+   if(records.some(record=>record.target!==document.body&&!banner.contains(record.target)))update();
+  }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open','style','hidden','class']});
+  update();
+ }
+</script>
+<script>
+ const popup=document.querySelector<HTMLDialogElement>('[data-game-video-popup]');
+ if(popup){
+  const key='nxrv-v3-popup:'+location.pathname;let shown=false;
+  try{shown=sessionStorage.getItem(key)==='1';}catch{}
+  const close=()=>popup.close();popup.querySelector('button')!.addEventListener('click',close);
+  popup.addEventListener('click',e=>{if(e.target===popup){const r=popup.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();}});
+  function open(){if(shown)return;if(document.hidden||document.querySelector('dialog[open]')){setTimeout(open,500);return;}shown=true;try{sessionStorage.setItem(key,'1');}catch{}popup!.showModal();}
+  if(!shown)setTimeout(open,3000);
+ }
+</script>
+<style>.popup-close{position:absolute;right:10px;top:10px;z-index:2;width:36px;height:36px;border:1px solid #777;border-radius:50%;background:#151515e8;color:#fff;font-size:24px}.v3-popup-link{display:block;color:inherit;text-decoration:none}.v3-popup-copy small{font-size:11px;color:#aaa}.game-video-popup::backdrop{background:#080707ba}</style>
