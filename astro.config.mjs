@@ -10,7 +10,8 @@ export default {
     imageService: 'passthrough',
   }),
   build: {
-    inlineStylesheets: 'always',
+    // External hashed CSS is cacheable; 'always' was inlining ~200KB into every HTML response.
+    inlineStylesheets: 'auto',
   },
   image: {
     // Images distantes autorisées (avant migration vers /wp-content local)

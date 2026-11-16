@@ -72,7 +72,7 @@ Astro.response.headers.set('Cache-Control','private, no-store');
  <script slot="jsonld" type="application/ld+json" set:html={serializeJsonLd(structuredData)} />
  <ArticleShell article={article} html={html} toc={toc} heroHtml={heroHtml} gameSlug={gameSlug} language={article.language} campaign>
   <details slot="languages" class="language-switch"><summary aria-label={"Language: "+languageLabel(article.language)}>🌐 <span>{languageLabel(article.language)}</span> ▾</summary><nav class="article-languages" aria-label="Languages">{variants.map(v => <a href={v.route_path} lang={v.language} hreflang={v.language} aria-current={v.language===article.language?'page':undefined}>{languageLabel(v.language)}</a>)}</nav></details>
-  {(article.offer_id || gameSlug || offer || available || article.game_id) && <AffiliateDisclosure slot="intro" lang={articleLang} />}
+  {(article.offer_id || gameSlug || offer || available || article.game_id || /afb\.nexi?rivium\.com|rel=["']sponsored|\/[a-z0-9-]+\/play/i.test(article.body_html || '')) && <AffiliateDisclosure slot="intro" lang={articleLang} />}
   {related.length > 0 && <section slot="related" class="related"><h2>{relatedHeading}</h2><div class="related-grid">{related.map((r:any) => <a class="related-card" lang={r.language || article.language} href={r.url || '/'+r.catSlug+'/'+r.slug}>{r.cover && <img src={r.cover} alt={r.cover_alt || r.title} width="480" height="270" loading="lazy" />}<h3>{r.title}</h3></a>)}</div></section>}
  </ArticleShell>
  {gameSlug && <OfferSurface format="popup" available={available} game={gameSlug} language={popupLanguage} currentPage={article.route_path} />}

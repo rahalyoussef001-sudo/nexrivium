@@ -1,5 +1,6 @@
 ---
 import OfferSurface from './OfferSurface.astro';
+import AffiliateDisclosure from './AffiliateDisclosure.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import GuideOfferCta from './GuideOfferCta.astro';
 import DesktopGameIntro from './DesktopGameIntro.astro';
@@ -21,6 +22,7 @@ const canonical = `https://nexrivium.com/en/guides/${c.slug}`;
     <nav aria-label="Breadcrumb"><a href="/">Nexrivium</a> / <a href="/guides">Guides</a> / {c.name}</nav>
     <article>
       <header><p class="eyebrow">{c.platform} · INSTALLATION GUIDE</p><h1>{c.title}</h1></header>
+      <AffiliateDisclosure lang="en" />
       <DesktopGameIntro game={game} available={available} pageSlug={c.slug} placement="en_desktop_guide_intro" />
       {game === 'where-winds-meet' && <WwmBanner available={available} placement="leaderboard" pageSlug={c.slug} />}
       {game === 'mech-arena' && <MechArenaBanner available={available} placement="leaderboard" pageSlug={c.slug} />}

@@ -50,7 +50,7 @@ const popupAvailable = !!popupGame && !!selectOffer(allAfOffers, popupGame, visi
 // Category membership alone is not enough; unrated game pages remain regular articles.
 const hasValidReviewMarkup = isReview && !!a.rating && !!a.gameName && a.slug !== 'review';
 const rawHtml = a.body_html || '';
-const hasPartnerLinks = rawHtml.includes('afb.nexrivium.com') || rawHtml.includes('afb.nexirivium.com') || rawHtml.includes('rel="sponsored"') || isReview || !!a.game_id;
+const hasPartnerLinks = rawHtml.includes('afb.nexrivium.com') || rawHtml.includes('afb.nexirivium.com') || rawHtml.includes('rel="sponsored"') || /\/[a-z0-9-]+\/play/i.test(rawHtml) || isReview || !!a.game_id || !!popupGame;
 const hasInlineDisclosure = /disclosure|partenaire|affiliate/i.test(rawHtml.substring(0, 800));
 const { html, toc, heroHtml } = articlePresentation(rawHtml, a.title, a.dek);
 const pros = parseJsonArray(a.pros);

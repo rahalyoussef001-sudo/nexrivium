@@ -1,5 +1,6 @@
 ---
 import OfferSurface from './OfferSurface.astro';
+import AffiliateDisclosure from './AffiliateDisclosure.astro';
 import CampaignGameIntro from './CampaignGameIntro.astro';
 import GuideOfferCta from './GuideOfferCta.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -29,6 +30,7 @@ const schema = {'@context':'https://schema.org','@type':'Article',headline:c.tit
   <article>
    <nav class="languages" aria-label={c.languages}>{NTE_GUIDE_LANGUAGES.map(lang => <a href={nteGuideUrl(lang)} lang={lang} hreflang={lang} aria-current={lang === language ? 'page' : undefined}>{nteLanguageNames[lang]}</a>)}</nav>
    <header><p class="eyebrow">{c.label}</p><h1>{c.title}</h1></header>
+   <AffiliateDisclosure lang={language} />
    {!campaignLanguage && <NteGuideImage lang={language} />}
    {campaignLanguage ? <CampaignGameIntro game="nte" language={campaignLanguage} available={partnerAvailable} placement={placement} /> : <>
    <p>{c.intro}</p>
