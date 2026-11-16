@@ -2,8 +2,9 @@
 import { env } from 'cloudflare:workers';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { serializeJsonLd } from '../../lib/util';
-const author = await env.DB.prepare('SELECT id, slug, name, role, bio FROM authors WHERE slug=?')
-  .bind(Astro.params.slug).first<{ id: number; slug: string; name: string; role: string | null; bio: string | null }>();
+import { personalAuthorSameAs } from '../../lib/editorial-evidence';
+const author = await env.DB.prepare('SELECT id, slug, name, role, bio, avatar, twitter FROM authors WHERE slug=?')
+  .bind(Astro.params.slug).first<{ id: number; slug: string; name: string; role: string | null; bio: string | null; avatar: string | null; twitter: string | null }>();
 if (!author) return Astro.rewrite('/404');
 const { results: articles } = await env.DB.prepare(
   `SELECT a.title, a.slug, a.route_path, c.slug AS category FROM articles a
@@ -11,6 +12,7 @@ const { results: articles } = await env.DB.prepare(
    WHERE a.author_id=? AND a.language='en' AND a.draft=0 AND a.noindex=0 ORDER BY a.published_at DESC, a.id DESC`
 ).bind(author.id).all<{ title: string; slug: string; route_path: string | null; category: string }>();
 const url = new URL(`/authors/${encodeURIComponent(author.slug)}`, Astro.site).href;
+const sameAs = personalAuthorSameAs(author.twitter);
 const person: Record<string, unknown> = {
   '@type': 'Person',
   '@id': `${url}#person`,
@@ -18,19 +20,30 @@ const person: Record<string, unknown> = {
   url,
   ...(author.role ? { jobTitle: author.role } : {}),
   ...(author.bio ? { description: author.bio } : {}),
+  ...(author.avatar ? { image: new URL(author.avatar, Astro.site).href } : {}),
+  ...(sameAs.length ? { sameAs } : {}),
   worksFor: { '@id': new URL('/#org', Astro.site).href },
+  knowsAbout: ['PC gaming', 'PC hardware', 'live-service games'],
 };
 const schema = { '@context': 'https://schema.org', '@type': 'ProfilePage', url, mainEntity: person };
 const description = author.bio
   ? `${author.name}${author.role ? ` — ${author.role}` : ''}. ${author.bio}`
   : `Browse PC gaming and hardware articles credited to ${author.name} on Nexrivium, with links to our editorial standards and review methodology.`;
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
 ---
 <BaseLayout title={`${author.name} — Contributor | Nexrivium`} description={description.slice(0, 160)} noindex={articles.length === 0}>
   <div slot="jsonld" set:html={`<script type="application/ld+json">${serializeJsonLd(schema)}</script>`} />
   <div class="article-wrap"><div class="container">
-    <main class="prose" style="max-width:var(--read, 820px);margin:0 auto;padding:48px 0">
-      <h1>{author.name}</h1>
-      {author.role && <p><strong>{author.role}</strong></p>}
+    <main class="prose author-profile" style="max-width:var(--read, 820px);margin:0 auto;padding:48px 0">
+      <header class="author-profile-head">
+        {author.avatar
+          ? <img class="author-profile-photo" src={author.avatar} alt={`${author.name} portrait`} width="120" height="120" loading="eager" />
+          : <span class="author-profile-photo author-profile-photo--fallback" aria-hidden="true">{author.name.slice(0, 2).toUpperCase()}</span>}
+        <div>
+          <h1>{author.name}</h1>
+          {author.role && <p class="author-role"><strong>{author.role}</strong></p>}
+        </div>
+      </header>
       {author.bio ? <p>{author.bio}</p> : <p>This page collects PC gaming and hardware articles credited to {author.name} at Nexrivium.</p>}
       <p>For the scope and evidence of each article, check its sources and <a href="/review-methodology">our review methodology</a>. See also our <a href="/editorial-policy">editorial policy</a>.</p>
       <h2>Published articles</h2>
@@ -39,3 +52,9 @@ const description = author.bio
     </main>
   </div></div>
 </BaseLayout>
+<style>
+  .author-profile-head{display:flex;gap:20px;align-items:center;margin-bottom:24px}
+  .author-profile-photo{width:120px;height:120px;border-radius:50%;object-fit:cover;background:var(--surface-2,#1a1d24);flex:none}
+  .author-profile-photo--fallback{display:grid;place-items:center;font:700 28px/1 var(--font);color:var(--muted,#aaa)}
+  .author-role{margin:0;color:var(--muted,#aaa)}
+</style>

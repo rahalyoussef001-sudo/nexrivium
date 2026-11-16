@@ -54,8 +54,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return response;
   }
 
-  // HTML includes country-dependent offers and regional consent; assets retain their own cache.
-  response.headers.set('Cache-Control', 'private, no-store');
+  // GEO-personalized HTML stays private. Static trust pages can be edge-cached.
+  const staticHtml=/^\/(?:about|authors(?:\/[^/]+)?|editorial-policy|review-methodology|legal-notice|privacy|cookies)\/?$/.test(url.pathname);
+  response.headers.set('Cache-Control', staticHtml
+    ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400'
+    : 'private, no-store');
   const offers = await loadAfboosterOffers((env as any).DB);
 
   // Stream the public HTML and qualify commercial links with rel="sponsored nofollow"

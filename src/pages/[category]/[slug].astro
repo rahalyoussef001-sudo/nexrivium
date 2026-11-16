@@ -10,6 +10,7 @@ import AffiliateDisclosure from '../../components/AffiliateDisclosure.astro';
 import { CATEGORIES, getArticle, relatedArticles, articleAlternates } from '../../lib/queries';
 import { truncateSeoText, parseJsonArray, serializeJsonLd } from '../../lib/util';
 import { hreflangAlternates, toIso8601 } from '../../lib/seo';
+import { personalAuthorSameAs } from '../../lib/editorial-evidence';
 import { env } from 'cloudflare:workers';
 
 const { category, slug } = Astro.params;
@@ -70,9 +71,11 @@ const authorNode: Record<string, unknown> = {
   name: a.authorName || 'Nexrivium Editorial',
   jobTitle: a.authorRole || 'Lead Gaming & Hardware Analyst',
   worksFor: { '@id': `${siteHref}#org` },
+  ...(a.authorAvatar ? { image: new URL(a.authorAvatar, Astro.site || 'https://nexrivium.com').href } : {}),
   ...(authorUrl ? { '@id': `${authorUrl}#person`, url: authorUrl } : {}),
 };
-if (a.authorTwitter) authorNode.sameAs = [`https://twitter.com/${String(a.authorTwitter).replace(/^@/, '')}`];
+const authorSameAs = personalAuthorSameAs(a.authorTwitter);
+if (authorSameAs.length) authorNode.sameAs = authorSameAs;
 
 const jsonld = {
   '@context': 'https://schema.org',

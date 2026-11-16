@@ -52,6 +52,7 @@ const authorNode: Record<string, unknown> = article.authorName
       name: article.authorName,
       jobTitle: article.authorRole || undefined,
       worksFor: { '@id': `${siteHref}#org` },
+      ...(article.authorAvatar ? { image: new URL(article.authorAvatar, Astro.site).href } : {}),
       ...(authorUrl ? { '@id': `${authorUrl}#person`, url: authorUrl } : {}),
     }
   : { '@type': 'Organization', name: 'Nexrivium Editorial', url: new URL('/editorial-policy', siteHref).href };

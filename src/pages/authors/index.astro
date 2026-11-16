@@ -2,12 +2,33 @@
 import { env } from 'cloudflare:workers';
 import EditorialLayout from '../../layouts/EditorialLayout.astro';
 const { results: authors } = await env.DB.prepare(
-  `SELECT au.slug, au.name, COUNT(a.id) AS count FROM authors au
+  `SELECT au.slug, au.name, au.role, au.bio, au.avatar, COUNT(a.id) AS count FROM authors au
    JOIN articles a ON a.author_id=au.id WHERE a.draft=0 AND a.noindex=0
    GROUP BY au.id ORDER BY au.name`
-).all<{ slug: string; name: string; count: number }>();
+).all<{ slug: string; name: string; role: string | null; bio: string | null; avatar: string | null; count: number }>();
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
 ---
 <EditorialLayout title="Contributors" description="Browse Nexrivium contributor bylines and their published PC gaming guides, hardware explainers and game coverage.">
   <p>This directory groups published articles by their credited contributor. For the evidence behind a specific claim, consult the article's sources and our <a href="/review-methodology">review methodology</a>.</p>
-  <ul>{authors.map(author => <li><a href={`/authors/${encodeURIComponent(author.slug)}`}>{author.name}</a> — {author.count} published articles</li>)}</ul>
+  <ul class="author-directory">
+    {authors.map(author => (
+      <li class="author-directory-item">
+        {author.avatar
+          ? <img src={author.avatar} alt="" width="56" height="56" loading="lazy" />
+          : <span class="author-directory-fallback" aria-hidden="true">{author.name.slice(0, 2).toUpperCase()}</span>}
+        <div>
+          <a href={`/authors/${encodeURIComponent(author.slug)}`}><strong>{author.name}</strong></a>
+          {author.role && <p>{author.role}</p>}
+          <p>{author.count} published articles</p>
+        </div>
+      </li>
+    ))}
+  </ul>
 </EditorialLayout>
+<style>
+  .author-directory{list-style:none;padding:0;margin:28px 0;display:grid;gap:18px}
+  .author-directory-item{display:flex;gap:14px;align-items:flex-start}
+  .author-directory-item img,.author-directory-fallback{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;background:var(--surface-2,#1a1d24)}
+  .author-directory-fallback{display:grid;place-items:center;font:700 14px/1 var(--font);color:var(--muted,#aaa)}
+  .author-directory-item p{margin:4px 0 0;color:var(--muted,#aaa);font-size:14px}
+</style>

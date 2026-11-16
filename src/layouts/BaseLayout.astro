@@ -551,8 +551,9 @@ const siteJsonLd = {
         // Optional marketing remains separate from Google's restricted Consent Mode measurement.
         var optionalMarketingGranted = false;
         try { optionalMarketingGranted = localStorage.getItem('rp-consent') === 'granted'; } catch(e) {}
-        // 3. Meta Pixel client-side Custom Event
-        if (!hasGtm && eligibleDesktop && optionalMarketingGranted && typeof window.fbq === 'function') {
+        // 3. Meta Pixel custom event — fire whenever fbq exists (GTM-loaded or direct).
+        // eventID matches Conversions API dedupe; do not require !hasGtm.
+        if (eligibleDesktop && optionalMarketingGranted && typeof window.fbq === 'function') {
           try {
             window.fbq('trackCustom', 'go2offer', {
               content_name: offerName,

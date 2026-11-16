@@ -1,6 +1,7 @@
 ---
 import OfferSurface from './OfferSurface.astro';
 import { estimateReadingMinutes, fmtDate } from '../lib/util';
+import { displayCoverSource } from '../lib/editorial-evidence';
 import { splitArticleForBanner } from '../lib/article-presentation';
 import { gameCreative } from '../lib/game-creatives';
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 }
 const {article: a, html, toc, gameSlug = '', language = 'en', campaign = false, heroHtml = ''} = Astro.props;
 const heroVideo = gameSlug ? gameCreative(gameSlug, 'hero') : undefined;
+const coverCredit = displayCoverSource(a.cover_source, html);
 const words: Record<string, string[]> = {
  en:['Home','At a glance','Contents','Nexrivium Editorial','min read'],
  fr:['Accueil','En bref','Sommaire','Rédaction Nexrivium','min de lecture'],
@@ -41,11 +43,11 @@ const sections = splitArticleForBanner(html);
   <h1>{a.title}</h1>
   {a.dek && <p class="dek">{a.dek}</p>}
   <div class="byline">
-   <div class="byline-person"><span class="avatar" aria-hidden="true">{author.slice(0,2).toUpperCase()}</span><div><b>{authorHref ? <a href={authorHref}>{author}</a> : author}</b><small><time datetime={a.updated_at || a.published_at}>{fmtDate(a.updated_at || a.published_at)}</time></small></div></div>
+   <div class="byline-person">{a.authorAvatar ? <img class="avatar" src={a.authorAvatar} alt="" width="40" height="40" loading="lazy" /> : <span class="avatar" aria-hidden="true">{author.slice(0,2).toUpperCase()}</span>}<div><b>{authorHref ? <a href={authorHref}>{author}</a> : author}</b>{a.authorRole && <small class="author-role">{a.authorRole}</small>}<small><time datetime={a.updated_at || a.published_at}>{fmtDate(a.updated_at || a.published_at)}</time></small></div></div>
    <div class="article-details"><slot name="languages" /><span class="reading-time">{estimateReadingMinutes(html)} {label[4]}</span><button class="share" type="button" data-article-share aria-label="Share article">↗</button></div>
   </div>
  </header>
-   {(heroHtml || a.cover) && <figure class="hero"><div class="hero-media">{heroHtml ? <Fragment set:html={heroHtml} /> : heroVideo ? <video src={heroVideo} poster={a.cover} controls muted loop playsinline preload="metadata" aria-label={a.gameName || a.title} /> : <img src={a.cover} alt={a.cover_alt || a.title} width="1200" height="675" fetchpriority="high" decoding="async" />}</div>{a.cover_source && !heroHtml && !heroVideo && <figcaption>{a.cover_source}</figcaption>}</figure>}
+   {(heroHtml || a.cover) && <figure class="hero"><div class="hero-media">{heroHtml ? <Fragment set:html={heroHtml} /> : heroVideo ? <video src={heroVideo} poster={a.cover} controls muted loop playsinline preload="metadata" aria-label={a.gameName || a.title} /> : <img src={a.cover} alt={a.cover_alt || a.title} width="1200" height="675" fetchpriority="high" decoding="async" />}</div>{coverCredit && !heroHtml && !heroVideo && <figcaption>{coverCredit}</figcaption>}</figure>}
    <slot name="intro" />
    {summary && summary!==a.dek && <aside class="quick-answer"><div class="block-label">{label[1]}{a.rating && <span> · {a.rating} / 10</span>}</div><p>{summary}</p></aside>}
    {gameSlug && <OfferSurface format="horizontal" gameSlug={gameSlug} placement="B1" pageSlug={path} />}
@@ -54,7 +56,7 @@ const sections = splitArticleForBanner(html);
    {gameSlug && sections.hasSecondSection && <OfferSurface format="horizontal" gameSlug={gameSlug} placement="B2" pageSlug={path} />}
    {sections.after && <div class="prose article-editorial" data-article-part="remaining" set:html={sections.after} />}
    <slot />
-   <section class="author-card"><span class="avatar" aria-hidden="true">{author.slice(0,2).toUpperCase()}</span><div><h2>{authorHref ? <a href={authorHref}>{author}</a> : author}</h2>{a.authorBio && <p>{a.authorBio}</p>}<a href="/review-methodology">Nexrivium — {language === 'fr' ? 'notre méthode éditoriale' : 'editorial methodology'}</a></div></section>
+   <section class="author-card">{a.authorAvatar ? <img class="avatar" src={a.authorAvatar} alt="" width="48" height="48" loading="lazy" /> : <span class="avatar" aria-hidden="true">{author.slice(0,2).toUpperCase()}</span>}<div><h2>{authorHref ? <a href={authorHref}>{author}</a> : author}</h2>{a.authorRole && <p class="author-role">{a.authorRole}</p>}{a.authorBio && <p>{a.authorBio}</p>}<a href="/review-methodology">Nexrivium — {language === 'fr' ? 'notre méthode éditoriale' : 'editorial methodology'}</a></div></section>
   </div>
   {gameSlug && <aside class="rail"><div class="rail-sticky"><OfferSurface format="vertical" gameSlug={gameSlug} placement="B3" pageSlug={path} /></div></aside>}
  </div>
