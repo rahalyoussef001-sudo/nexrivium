@@ -21,32 +21,28 @@ async function dispatchPostbackConversions(params: {
   clickId: string;
   offerId: string;
   txId: string;
+  affiliateTransactionId: string;
   payout: string;
   currency: string;
-  status: string;
   country: string;
   now: string;
   originalClick: { link_slug: string; country: string; source_page: string; placement: string };
 }) {
-  const { db, clickId, offerId, txId, payout, currency, status, country, now, originalClick } = params;
+  const { db, clickId, offerId, txId, affiliateTransactionId, payout, currency, country, now, originalClick } = params;
   const numericPayout = parseFloat(payout);
-  if (status !== 'approved' && !(status !== 'rejected' && status !== 'cancelled' && numericPayout > 0)) {
-    return;
-  }
 
   const ga4MeasurementId = String((env as any).GA4_MEASUREMENT_ID || '').trim();
   const ga4ApiSecret = String((env as any).GA4_API_SECRET || '').trim();
   const hasGa4 = Boolean(ga4MeasurementId && ga4ApiSecret);
 
-  const gadsCustomerId = String((env as any).GOOGLE_ADS_CUSTOMER_ID || '7903017486').replace(/-/g, '').trim();
-  const gadsDeveloperToken = String((env as any).GOOGLE_ADS_DEVELOPER_TOKEN || '').trim();
+  const gadsCustomerId = String((env as any).GOOGLE_ADS_CUSTOMER_ID || '').replace(/-/g, '').trim();
   const gadsConversionActionId = String((env as any).GOOGLE_ADS_CONVERSION_ACTION_ID || '').trim();
   const gadsAccessToken = String((env as any).GOOGLE_ADS_ACCESS_TOKEN || '').trim();
   const gadsClientId = String((env as any).GOOGLE_ADS_CLIENT_ID || '').trim();
   const gadsClientSecret = String((env as any).GOOGLE_ADS_CLIENT_SECRET || '').trim();
   const gadsRefreshToken = String((env as any).GOOGLE_ADS_REFRESH_TOKEN || '').trim();
   const hasGadsAuth = Boolean(gadsAccessToken || (gadsClientId && gadsClientSecret && gadsRefreshToken));
-  const hasGads = Boolean(gadsCustomerId && gadsDeveloperToken && gadsConversionActionId && hasGadsAuth);
+  const hasGads = Boolean(affiliateTransactionId && gadsCustomerId && gadsConversionActionId && hasGadsAuth);
 
   if (!hasGa4 && !hasGads) {
     return;
@@ -159,11 +155,14 @@ async function dispatchPostbackConversions(params: {
         headers: {
           'Authorization': `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
-          'developer-token': gadsDeveloperToken,
         },
         body: JSON.stringify({
           destinations: [{
             operatingAccount: {
+              accountType: 'GOOGLE_ADS',
+              accountId: gadsCustomerId,
+            },
+            loginAccount: {
               accountType: 'GOOGLE_ADS',
               accountId: gadsCustomerId,
             },
@@ -175,15 +174,13 @@ async function dispatchPostbackConversions(params: {
               ...(gbraid ? { gbraid } : {}),
               ...(wbraid ? { wbraid } : {}),
             },
-            transactionId: txId,
+            // Match IDs already used by the historical AFBooster import.
+            transactionId: `afb_${affiliateTransactionId}`,
             eventTimestamp: now,
-            conversionValue: numericPayout,
+            eventSource: 'WEB',
+            conversionValue: Math.round(numericPayout * 30) / 100,
             currency,
           }],
-          consent: {
-            adUserData: 'CONSENT_GRANTED',
-            adPersonalization: 'CONSENT_GRANTED',
-          },
         }),
       });
       if (!dmRes.ok) {
@@ -273,6 +270,7 @@ async function handlePostback(request: Request, locals?: unknown) {
   clickId = String(clickId).trim();
   payout = String(payout).trim();
   status = String(status).toLowerCase().trim() || 'approved';
+  if (status === 'approve') status = 'approved';
   currency = String(currency).toUpperCase().trim();
 
   if (!clickId) {
@@ -284,7 +282,8 @@ async function handlePostback(request: Request, locals?: unknown) {
       headers: { 'Content-Type': 'application/json', ...corsHeaders }
     });
   }
-  txId = txId ? String(txId).trim().slice(0, 200) : `click_${clickId}_${String(offerId || 'offer').slice(0, 80)}`;
+  const affiliateTransactionId = String(txId).trim().slice(0, 200);
+  txId = affiliateTransactionId || `click_${clickId}_${String(offerId || 'offer').slice(0, 80)}`;
   if (!/^\d{1,9}(?:\.\d{1,2})?$/.test(payout)) {
     return new Response(JSON.stringify({ error: 'Invalid payout format' }), {
       status: 400,
@@ -358,25 +357,24 @@ async function handlePostback(request: Request, locals?: unknown) {
     ) WHERE click_id = ?`).bind(clickId);
     await db.batch([conversion, aggregate]);
 
-    const asyncWork = dispatchPostbackConversions({
-      db,
-      clickId,
-      offerId,
-      txId,
-      payout,
-      currency,
-      status,
-      country,
-      now,
-      originalClick,
-    }).catch((err: any) => {
-      console.warn('[Postback S2S] Async conversion dispatch error:', err?.message || 'unknown error');
-    });
-    const ctx = (locals as any)?.runtime?.ctx ?? (locals as any)?.cfContext;
-    if (ctx?.waitUntil) {
-      ctx.waitUntil(asyncWork);
-    } else {
-      void asyncWork;
+    if (hasValidPostbackKey && !isAdminSimulation && status === 'approved' && Number(payout) > 0) {
+      const asyncWork = dispatchPostbackConversions({
+        db,
+        clickId,
+        offerId,
+        txId,
+        affiliateTransactionId,
+        payout,
+        currency,
+        country,
+        now,
+        originalClick,
+      }).catch((err: any) => {
+        console.warn('[Postback S2S] Async conversion dispatch error:', err?.message || 'unknown error');
+      });
+      const ctx = (locals as { cfContext?: ExecutionContext } | undefined)?.cfContext;
+      if (ctx) ctx.waitUntil(asyncWork);
+      else await asyncWork;
     }
 
     return new Response(JSON.stringify({

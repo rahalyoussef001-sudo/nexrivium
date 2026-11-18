@@ -128,7 +128,13 @@ const db={prepare(sql){return {sql,values:[],bind(...values){this.values=values;
   return sqlite.prepare(sql).run(...this.values);
 }}},async batch(statements){sqlite.exec('BEGIN');try{const results=[];for(const stmt of statements) results.push(await stmt.run());sqlite.exec('COMMIT');return results;}catch(error){sqlite.exec('ROLLBACK');throw error}}};
 const {GET}=await load('src/pages/api/postback/afbooster.ts',{DB:db,POSTBACK_SECRET:'test-only'});
-const postback=async(tx,status)=>GET({request:new Request('https://nexrivium.com/api/postback/afbooster?click_id=click-a&tx_id='+tx+'&status='+status+'&payout=1',{headers:{'x-postback-key':'test-only'}})});
+const postbackRequest = (tx, status, payout = '1') => {
+  const query = new URLSearchParams({ click_id: 'click-a', tx_id: tx, status, payout });
+  return new Request(`https://nexrivium.com/api/postback/afbooster?${query}`, {
+    headers: { 'x-postback-key': 'test-only' },
+  });
+};
+const postback = (tx, status) => GET({ request: postbackRequest(tx, status) });
 assert.equal((await postback('A','approved')).status,200);
 assert.equal((await postback('B','rejected')).status,200);
 assert.equal(sqlite.prepare('SELECT converted FROM click_logs').get().converted,1);
@@ -140,6 +146,60 @@ failAggregate=true;
 assert.equal((await postback('C','approved')).status,500);
 assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM conversions WHERE transaction_id='C'").get().n,0);
 assert.equal(sqlite.prepare('SELECT converted FROM click_logs').get().converted,1);
+failAggregate = false;
+sqlite.exec(`
+  ALTER TABLE click_logs ADD COLUMN gclid TEXT;
+  ALTER TABLE click_logs ADD COLUMN gbraid TEXT;
+  ALTER TABLE click_logs ADD COLUMN wbraid TEXT;
+  ALTER TABLE click_logs ADD COLUMN utm_source TEXT;
+  ALTER TABLE click_logs ADD COLUMN utm_medium TEXT;
+  ALTER TABLE click_logs ADD COLUMN utm_campaign TEXT;
+  UPDATE click_logs SET gclid = 'mock-click';
+`);
+const { GET: dispatch } = await load('src/pages/api/postback/afbooster.ts', {
+  DB: db,
+  POSTBACK_SECRET: 'test-only',
+  GOOGLE_ADS_CUSTOMER_ID: '123-456-7890',
+  GOOGLE_ADS_CONVERSION_ACTION_ID: '7903017486',
+  GOOGLE_ADS_ACCESS_TOKEN: 'test-only',
+});
+const deliveries = [];
+const originalFetch = globalThis.fetch;
+globalThis.fetch = async (url, options) => {
+  assert.equal(url, 'https://datamanager.googleapis.com/v1/events:ingest');
+  deliveries.push(JSON.parse(options.body));
+  return Response.json({ requestId: 'mock-request' });
+};
+try {
+  const work = [];
+  const locals = {
+    cfContext: { waitUntil: promise => work.push(promise) },
+    runtime: { get ctx() { throw new Error('Legacy Astro context must not be read'); } },
+  };
+  for (const status of ['pending', 'rejected', 'cancelled']) {
+    assert.equal((await dispatch({ request: postbackRequest('42', status, '12.35'), locals })).status, 200);
+  }
+  assert.equal(work.length, 0);
+  for (const status of ['approve', 'approved']) {
+    assert.equal((await dispatch({ request: postbackRequest('42', status, '12.35'), locals })).status, 200);
+  }
+  assert.equal(work.length, 2);
+  await Promise.all(work);
+  assert.equal(deliveries.length, 2);
+  for (const body of deliveries) {
+    assert.equal(body.destinations[0].operatingAccount.accountId, '1234567890');
+    assert.equal(body.destinations[0].productDestinationId, '7903017486');
+    assert.equal(body.events[0].transactionId, 'afb_42');
+    assert.equal(body.events[0].conversionValue, 3.71);
+    assert.equal(body.events[0].eventSource, 'WEB');
+    assert.equal('consent' in body, false);
+  }
+  assert.equal((await dispatch({ request: postbackRequest('', 'approved', '12.35'), locals })).status, 200);
+  await Promise.all(work);
+  assert.equal(deliveries.length, 2);
+} finally {
+  globalThis.fetch = originalFetch;
+}
 sqlite.close();
 
 for (const path of ['src/pages/api/mcp/sse.ts','src/pages/api/mcp/messages.ts']) {
