@@ -9,9 +9,10 @@ export function articlePresentation(input: string, title: string, dek = '') {
   // Normalization demotes H1 to H2, so remove the captured page title first.
   const document = parseDocument(normalizeArticleHtml(input.replace(/<h1\b[^>]*>[\s\S]*?<\/h1>/gi, '')));
   const tags = () => findAll(node => node.type === 'tag', document.children);
-  const obsolete = /(?:^|\s)(?:endfield-banner|nte-guide-banner|nte-guide-sidebar|endfield-sidebar|guide-sidebar|desktop-guide-sidebar|star-trek-banner|mech-banner|wwm-banner|in-article-ad-slot|ad-slot|breadcrumb|contents|toc|guide-eyebrow|eyebrow)(?:\s|$)/;
+  const obsolete = /(?:^|\s)(?:endfield-banner|nte-guide-banner|nte-guide-sidebar|endfield-sidebar|guide-sidebar|desktop-guide-sidebar|star-trek-banner|mech-banner|wwm-banner|in-article-ad-slot|ad-slot|breadcrumbs?|contents|toc|guide-eyebrow|eyebrow)(?:\s|$)/;
   for (const node of tags()) {
-    if (obsolete.test(node.attribs.class || '') || node.name === 'h1') removeElement(node);
+    const isBreadcrumbNav = node.name === 'nav' && /(?:breadcrumb|brotkrumen|fil d'ariane|パンくず)/i.test(node.attribs['aria-label'] || '');
+    if (obsolete.test(node.attribs.class || '') || node.name === 'h1' || isBreadcrumbNav) removeElement(node);
   }
   const toc: {id: string; text: string}[] = [];
   const used = new Set<string>();
@@ -19,9 +20,14 @@ export function articlePresentation(input: string, title: string, dek = '') {
     // Imported styles include fixed widths, nested grids and old theme tokens.
     // Semantic HTML, media, accessibility and commercial link attributes survive.
     delete node.attribs.style;
-    const tableWrapper = (node.attribs.class || '').split(/\s+/).includes('table-responsive');
+    const classes = (node.attribs.class || '').split(/\s+/);
+    const tableWrapper = classes.includes('table-responsive');
+    const disclosureBox = classes.includes('article-disclosure-box');
+    const isOfferCta = node.name === 'a' && (Boolean(node.attribs['data-offer-id']) || Boolean(node.attribs['data-tracking-slug']));
     delete node.attribs.class;
     if (tableWrapper) node.attribs.class = 'table-wrap';
+    else if (disclosureBox) node.attribs.class = 'article-disclosure-box';
+    else if (isOfferCta) node.attribs.class = 'game-button';
     if (node.name === 'h2' || node.name === 'h3') {
       const text = textContent(node).trim();
       let id = node.attribs.id || slugifyHeading(text) || `section-${toc.length + 1}`;

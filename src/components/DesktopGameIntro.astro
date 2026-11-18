@@ -17,7 +17,7 @@ const c=games[game];
  <div>
   <h2>{c.heading}</h2><p>{c.text}</p>
   <ul>{c.benefits.map(benefit=><li>{benefit}</li>)}</ul>
-  <GuideOfferCta available={available} gameSlug={game} gameName={c.name} offerId={c.offer} placement={placement} pageSlug={pageSlug} label={c.cta} disclosure="Ad / affiliate link: Nexrivium may earn a commission when qualifying conditions are met." />
+  <GuideOfferCta available={available} gameSlug={game} gameName={c.name} offerId={c.offer} placement={placement} pageSlug={pageSlug} label={c.cta} />
   {!available && <p class="platform">The partner offer is unavailable in your region. You can still read the guide and visit the publisher using the banners.</p>}
   <p class="platform">{c.platform}</p>
   {game !== 'star-trek-fleet-command' && <a class="requirements" href="#before-installing">Check requirements and account steps ↓</a>}

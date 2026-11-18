@@ -33,6 +33,14 @@ export interface GA4DeviceShare {
   percentage: number;
 }
 
+export interface GA4AIRow {
+  source: string;
+  sessions: number;
+  users: number;
+  conversions: number;
+  engagementRate: number;
+}
+
 export interface GA4AnalyticsReport {
   propertyId: string;
   realtimeUsers: number;
@@ -51,6 +59,13 @@ export interface GA4AnalyticsReport {
     totalEvents: number;
     pagesPerSession: number;
   };
+  cleanTraffic?: {
+    sessions: number;
+    activeUsers: number;
+    conversions: number;
+    conversionRate: number;
+  };
+  aiReferrals?: GA4AIRow[];
   topPages: GA4TopPage[];
   devices: GA4DeviceShare[];
   lastSyncedAt: string;
@@ -221,8 +236,8 @@ export async function fetchGA4AnalyticsReport(options?: {
   const endpoint = `https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runReport`;
   const realtimeEndpoint = `https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runRealtimeReport`;
 
-  // Run 4 queries in parallel
-  const [dailyRes, offerRes, rtRes, pagesRes, devicesRes] = await Promise.all([
+  // Run queries in parallel
+  const [dailyRes, offerRes, rtRes, pagesRes, devicesRes, cleanRes, aiRes] = await Promise.all([
     // 1. General daily metrics
     fetch(endpoint, {
       method: 'POST',
@@ -236,6 +251,7 @@ export async function fetchGA4AnalyticsReport(options?: {
           { name: 'screenPageViews' },
           { name: 'eventCount' },
         ],
+        metricAggregations: ['TOTAL'],
         orderBys: [{ dimension: { dimensionName: 'date', orderType: 'ALPHANUMERIC' }, desc: true }],
       }),
     }),
@@ -287,6 +303,44 @@ export async function fetchGA4AnalyticsReport(options?: {
         orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
       }),
     }),
+    // 6. Clean totals (excluding Singapore datacenter/bot traffic)
+    fetch(endpoint, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dateRanges: [{ startDate, endDate }],
+        metrics: [{ name: 'sessions' }, { name: 'activeUsers' }, { name: 'conversions' }],
+        dimensionFilter: {
+          notExpression: {
+            filter: {
+              fieldName: 'country',
+              stringFilter: { value: 'Singapore', matchType: 'EXACT' },
+            },
+          },
+        },
+      }),
+    }).catch(() => null),
+    // 7. Generative AI Referrals
+    fetch(endpoint, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dateRanges: [{ startDate, endDate }],
+        dimensions: [{ name: 'sessionSourceMedium' }],
+        metrics: [
+          { name: 'sessions' },
+          { name: 'activeUsers' },
+          { name: 'conversions' },
+          { name: 'engagementRate' },
+        ],
+        dimensionFilter: {
+          filter: {
+            fieldName: 'sessionSourceMedium',
+            stringFilter: { value: '.*(chatgpt|perplexity|gemini|claude).*', matchType: 'FULL_REGEXP' },
+          },
+        },
+      }),
+    }).catch(() => null),
   ]);
 
   const dailyJson = (await dailyRes.json()) as any;
@@ -294,6 +348,8 @@ export async function fetchGA4AnalyticsReport(options?: {
   const rtJson = rtRes ? ((await rtRes.json()) as any) : null;
   const pagesJson = (await pagesRes.json()) as any;
   const devicesJson = (await devicesRes.json()) as any;
+  const cleanJson = cleanRes ? ((await cleanRes.json()) as any) : null;
+  const aiJson = aiRes ? ((await aiRes.json()) as any) : null;
 
   if (dailyJson.error) {
     throw new Error(`GA4 API Error: ${dailyJson.error.message || JSON.stringify(dailyJson.error)}`);
@@ -330,7 +386,6 @@ export async function fetchGA4AnalyticsReport(options?: {
       const pagesPerSession = sessions > 0 ? Number((views / sessions).toFixed(2)) : 0;
       const conversionRate = sessions > 0 ? Number(((go2offer / sessions) * 100).toFixed(2)) : 0;
 
-      totalUsers += users;
       totalSessions += sessions;
       totalViews += views;
       totalEvents += events;
@@ -349,6 +404,14 @@ export async function fetchGA4AnalyticsReport(options?: {
         totalEvents: events,
       });
     }
+  }
+
+  // Use GA4 deduplicated TOTAL aggregation for activeUsers rather than summing daily counts.
+  const aggregatedUsers = parseInt(dailyJson.totals?.[0]?.metricValues?.[0]?.value || '', 10);
+  if (Number.isFinite(aggregatedUsers)) {
+    totalUsers = aggregatedUsers;
+  } else if (dailyRows.length > 0) {
+    totalUsers = Math.max(...dailyRows.map((row) => row.activeUsers));
   }
 
   // Sort daily rows descending by date
@@ -384,6 +447,34 @@ export async function fetchGA4AnalyticsReport(options?: {
     }
   }
 
+  // Parse Clean Traffic (excluding Singapore datacenter/bot traffic)
+  let cleanTraffic = undefined;
+  if (cleanJson?.rows?.[0]?.metricValues) {
+    const cleanSess = parseInt(cleanJson.rows[0].metricValues[0]?.value || '0', 10);
+    const cleanUsers = parseInt(cleanJson.rows[0].metricValues[1]?.value || '0', 10);
+    const cleanConv = parseFloat(cleanJson.rows[0].metricValues[2]?.value || '0');
+    cleanTraffic = {
+      sessions: cleanSess,
+      activeUsers: cleanUsers,
+      conversions: cleanConv,
+      conversionRate: cleanSess > 0 ? Number(((cleanConv / cleanSess) * 100).toFixed(2)) : 0,
+    };
+  }
+
+  // Parse Generative AI Referrals
+  const aiReferrals: GA4AIRow[] = [];
+  if (aiJson?.rows && Array.isArray(aiJson.rows)) {
+    for (const r of aiJson.rows) {
+      aiReferrals.push({
+        source: r.dimensionValues?.[0]?.value || 'AI Assistant',
+        sessions: parseInt(r.metricValues?.[0]?.value || '0', 10),
+        users: parseInt(r.metricValues?.[1]?.value || '0', 10),
+        conversions: parseFloat(r.metricValues?.[2]?.value || '0'),
+        engagementRate: Number((parseFloat(r.metricValues?.[3]?.value || '0') * 100).toFixed(1)),
+      });
+    }
+  }
+
   // Realtime active users
   const realtimeUsers = parseInt(rtJson?.rows?.[0]?.metricValues?.[0]?.value || '0', 10);
 
@@ -408,6 +499,8 @@ export async function fetchGA4AnalyticsReport(options?: {
       totalEvents,
       pagesPerSession: overallPPS,
     },
+    cleanTraffic,
+    aiReferrals,
     topPages,
     devices,
     lastSyncedAt: new Date().toISOString(),

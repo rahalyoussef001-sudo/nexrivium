@@ -32,8 +32,10 @@ export const GET: APIRoute = async ({ request }) => {
       endpoints: {
         jsonRpc: '/api/mcp'
       },
-      available_tools_count: MCP_TOOLS.length,
-      tools: MCP_TOOLS.map(t => ({ name: t.name, description: t.description }))
+      ...(auth.authenticated ? {
+        available_tools_count: MCP_TOOLS.length,
+        tools: MCP_TOOLS.map(t => ({ name: t.name, description: t.description }))
+      } : {})
     }, null, 2),
     {
       status: 200,

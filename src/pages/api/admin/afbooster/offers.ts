@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { verifyAdminRequest } from '../../../../lib/server/security';
-import { normalizeAfboosterTrackingUrl } from '../../../../lib/offer-geo';
+import { reconcileAfboosterCatalog } from '../../../../lib/offer-geo';
 
 export const prerender = false;
 
@@ -58,19 +58,31 @@ async function callAfboosterMcp(method: string, params: any = {}, token: string)
   return await res.json();
 }
 
-/**
- * Nettoie le nom de l'offre pour extraire le titre propre du jeu
- */
-function cleanGameTitle(rawName: string): string {
-  if (!rawName) return 'Gaming Offer';
-  return rawName
-    .replace(/>>.*$/i, '')
-    .replace(/- WIN ONLY.*$/i, '')
-    .replace(/- WIN\/MAC.*$/i, '')
-    .replace(/- CPP.*$/i, '')
-    .replace(/- CPI.*$/i, '')
-    .replace(/— Windows uniquement.*$/i, '')
-    .trim();
+async function loadPreviousOffers(db?: D1Database): Promise<any[]> {
+  if (!db) return [];
+  try {
+    const cached = await db
+      .prepare("SELECT value FROM site_settings WHERE key = 'afbooster_gaming_offers'")
+      .first();
+    if (cached && cached.value) {
+      const parsed = JSON.parse(cached.value as string);
+      return Array.isArray(parsed?.offers) ? parsed.offers : [];
+    }
+  } catch {}
+  return [];
+}
+
+async function saveReconciledCatalog(db: D1Database | undefined, catalog: { lastSynced: string; summary: any; offers: any[] }) {
+  if (!db) return;
+  await db
+    .prepare(`
+      INSERT INTO site_settings (key, value, updated_at)
+      VALUES ('afbooster_gaming_offers', ?, ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+    `)
+    .bind(JSON.stringify(catalog), catalog.lastSynced)
+    .run()
+    .catch((err: unknown) => console.warn('D1 write failed:', err));
 }
 
 /**
@@ -137,54 +149,18 @@ export const GET: APIRoute = async ({ request }) => {
       rawOffers = parsedText.data?.offers || parsedText.offers || [];
     }
 
-    const formattedOffers = rawOffers.map((o: any) => ({
-      id: o.id,
-      offerId: String(o.id),
-      name: o.name,
-      gameTitle: cleanGameTitle(o.name),
-      category: (o.category || 'Gaming').toLowerCase(),
-      conversionFlow: o.conversion_flow || 'CPA',
-      currency: o.currency || 'USD',
-      payout: o.payout || 0,
-      payoutFormatted: `${o.currency === 'EUR' ? '€' : '$'}${Number(o.payout || 0).toFixed(2)} ${o.currency || 'USD'}`,
-      geos: Array.isArray(o.geo) ? o.geo : [],
-      payouts: o.payouts || [],
-      trackingLink: normalizeAfboosterTrackingUrl(o.tracking_link),
-      previewUrl: o.preview_url || '',
-      description: o.description || '',
-      status: String(o.status || 'unknown').toLowerCase(),
-      allowedTraffic: o.allowed_traffic || [],
-      restrictedTraffic: o.restricted_traffic || [],
-      dailyCap: o.daily_cap || 0,
-      assignedAt: o.assigned_at || '',
-      trafficConflict: (o.allowed_traffic || []).some((item: string) => (o.restricted_traffic || []).map((v: string) => String(v).toLowerCase()).includes(String(item).toLowerCase()))
-    }));
+    const previousOffers = await loadPreviousOffers(db);
+    const reconciled = reconcileAfboosterCatalog(rawOffers, previousOffers);
 
     // Sauvegarde en cache dans D1
-    if (db) {
-      const now = new Date().toISOString();
-      const payload = {
-        lastSynced: now,
-        summary: { total: formattedOffers.length, active: formattedOffers.length, paused: 0 },
-        offers: formattedOffers
-      };
-      await db
-        .prepare(`
-          INSERT INTO site_settings (key, value, updated_at)
-          VALUES ('afbooster_gaming_offers', ?, ?)
-          ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
-        `)
-        .bind(JSON.stringify(payload), now)
-        .run()
-        .catch((err: unknown) => console.warn('D1 write failed:', err));
-    }
+    await saveReconciledCatalog(db, reconciled);
 
     return new Response(JSON.stringify({
       success: true,
       source: 'live_mcp',
-      lastSynced: new Date().toISOString(),
-      summary: { total: formattedOffers.length, active: formattedOffers.length, paused: 0 },
-      offers: formattedOffers
+      lastSynced: reconciled.lastSynced,
+      summary: reconciled.summary,
+      offers: reconciled.offers
     }), {
       status: 200,
       headers: { 'Content-Type': 'application/json', ...corsHeaders }
@@ -229,18 +205,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   try {
     // 1. Charger l'état existant depuis D1
-    let previousOffers: any[] = [];
-    if (db) {
-      const cached = await db
-        .prepare("SELECT value FROM site_settings WHERE key = 'afbooster_gaming_offers'")
-        .first();
-      if (cached && cached.value) {
-        try {
-          const parsed = JSON.parse(cached.value as string);
-          previousOffers = parsed.offers || [];
-        } catch {}
-      }
-    }
+    const previousOffers = await loadPreviousOffers(db);
 
     // 2. Interroger l'MCP AFBooster en direct
     const rpcRes: any = await callAfboosterMcp('tools/call', {
@@ -254,110 +219,17 @@ export const POST: APIRoute = async ({ request }) => {
       rawLiveOffers = parsedText.data?.offers || parsedText.offers || [];
     }
 
-    const liveOfferIds = new Set(rawLiveOffers.map((o: any) => String(o.id)));
-    const previousMap = new Map(previousOffers.map((o: any) => [String(o.offerId || o.id), o]));
+    // 3. Réconcilier les offres en direct avec l'état existant
+    const reconciled = reconcileAfboosterCatalog(rawLiveOffers, previousOffers);
 
-    let addedCount = 0;
-    let updatedCount = 0;
-    let pausedCount = 0;
-
-    // 3. Traiter les offres en direct
-    const reconciledOffers: any[] = [];
-
-    for (const live of rawLiveOffers) {
-      const idStr = String(live.id);
-      const prev = previousMap.get(idStr);
-
-      const isNew = !prev;
-      let isUpdated = false;
-
-      if (prev) {
-        // Détecter modifications de conditions (payout, tracking, geos)
-        if (
-          prev.payout !== live.payout ||
-          prev.trackingLink !== normalizeAfboosterTrackingUrl(live.tracking_link) ||
-          JSON.stringify(prev.geos?.sort()) !== JSON.stringify((live.geo || []).sort()) ||
-          prev.status === 'paused'
-        ) {
-          isUpdated = true;
-        }
-      }
-
-      if (isNew) addedCount++;
-      else if (isUpdated) updatedCount++;
-
-      reconciledOffers.push({
-        id: live.id,
-        offerId: idStr,
-        name: live.name,
-        gameTitle: cleanGameTitle(live.name),
-        category: (live.category || 'Gaming').toLowerCase(),
-        conversionFlow: live.conversion_flow || 'CPA',
-        currency: live.currency || 'USD',
-        payout: live.payout || 0,
-        payoutFormatted: `${live.currency === 'EUR' ? '€' : '$'}${Number(live.payout || 0).toFixed(2)} ${live.currency || 'USD'}`,
-        geos: Array.from(new Set([
-          ...(Array.isArray(live.geo) ? live.geo : []),
-          ...((Array.isArray(live.payouts) ? live.payouts : []).flatMap((tier: any) => Array.isArray(tier?.countries) ? tier.countries : []))
-        ])).map((geo: any) => String(geo).toUpperCase() === 'UK' ? 'GB' : String(geo).toUpperCase()),
-        payouts: live.payouts || [],
-        trackingLink: normalizeAfboosterTrackingUrl(live.tracking_link),
-        previewUrl: live.preview_url || '',
-        description: live.description || '',
-        status: String(live.status || 'unknown').toLowerCase(),
-        isNew,
-        isUpdated,
-        allowedTraffic: live.allowed_traffic || [],
-        restrictedTraffic: live.restricted_traffic || [],
-        dailyCap: live.daily_cap || 0,
-        assignedAt: live.assigned_at || '',
-        syncedAt: new Date().toISOString(),
-        trafficConflict: (live.allowed_traffic || []).some((item: string) => (live.restricted_traffic || []).map((v: string) => String(v).toLowerCase()).includes(String(item).toLowerCase()))
-      });
-    }
-
-    // 4. Détecter les offres présentes précédemment mais absentes du réseau actif (mises en pause ou retirées)
-    for (const prev of previousOffers) {
-      const prevId = String(prev.offerId || prev.id);
-      if (!liveOfferIds.has(prevId)) {
-        pausedCount++;
-        reconciledOffers.push({
-          ...prev,
-          status: 'paused',
-          statusNote: 'Offre mise en pause ou retirée sur le réseau AFBooster',
-          syncedAt: new Date().toISOString()
-        });
-      }
-    }
-
-    const now = new Date().toISOString();
-    const summary = {
-      total: reconciledOffers.length,
-      active: rawLiveOffers.length,
-      added: addedCount,
-      updated: updatedCount,
-      paused: pausedCount,
-      lastSynced: now
-    };
-
-    // 5. Sauvegarder l'état réconcilié dans D1
-    if (db) {
-      await db
-        .prepare(`
-          INSERT INTO site_settings (key, value, updated_at)
-          VALUES ('afbooster_gaming_offers', ?, ?)
-          ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
-        `)
-        .bind(JSON.stringify({ lastSynced: now, summary, offers: reconciledOffers }), now)
-        .run()
-        .catch((err: unknown) => console.warn('D1 write failed:', err));
-    }
+    // 4. Sauvegarder l'état réconcilié dans D1
+    await saveReconciledCatalog(db, reconciled);
 
     return new Response(JSON.stringify({
       success: true,
-      message: `Synchronisation réussie : ${rawLiveOffers.length} actives (${addedCount} nouvelles, ${updatedCount} modifiées, ${pausedCount} en pause)`,
-      summary,
-      offers: reconciledOffers
+      message: `Synchronisation réussie : ${rawLiveOffers.length} actives (${reconciled.summary.added} nouvelles, ${reconciled.summary.updated} modifiées, ${reconciled.summary.paused} en pause)`,
+      summary: reconciled.summary,
+      offers: reconciled.offers
     }), {
       status: 200,
       headers: { 'Content-Type': 'application/json', ...corsHeaders }

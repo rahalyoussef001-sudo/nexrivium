@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { canonicalOfferSlug, offerGameSlug } from '../../../../lib/offer-geo';
 import { env } from 'cloudflare:workers';
 import { verifyAdminRequest } from '../../../../lib/server/security';
 
@@ -126,27 +127,38 @@ export const GET: APIRoute = async ({ request }) => {
         LIMIT 50
       `)
       .all();
-    const KNOWN_OFFERS: Record<string, string> = {
-      '20246': 'Neverness to Everness (Steam Edition)',
-      '20227': 'Neverness to Everness (Official Client)',
-      '20333': 'Arknights: Endfield (Steam)',
-      '20331': 'Arknights: Endfield (Windows)',
-      '20330': 'Raid: Shadow Legends (CPI)',
-      '20109': 'Where Winds Meet',
-      '20256': 'Ragnarok Online: World Journey',
-      '20244': 'Raid: Shadow Legends',
-      '20110': 'Project Entropy',
-      '20237': 'Star Trek Fleet Command',
-      '20235': 'Rise of Kingdoms',
-      '20112': 'Once Human',
-      '20116': 'Tiles Survive',
-      '20259': 'War Thunder',
-      '20260': 'World of Tanks HEAT',
-      'nte': 'Neverness to Everness'
+    const OFFER_TITLES: Record<string, string> = {
+      'arena-breakout-infinite': 'Arena Breakout: Infinite',
+      'arknights-endfield': 'Arknights: Endfield',
+      'enlisted': 'Enlisted',
+      'foundation-galactic-frontier': 'Foundation: Galactic Frontier',
+      'genshin-impact': 'Genshin Impact',
+      'infinity-kingdom': 'Infinity Kingdom',
+      'mu-dark-epoch': 'MU: Dark Epoch',
+      'aniimo': 'Aniimo',
+      'once-human': 'Once Human',
+      'neverness-to-everness': 'Neverness to Everness',
+      'nikke-goddess-of-victory': 'GODDESS OF VICTORY: NIKKE',
+      'project-entropy': 'Project Entropy',
+      'ragnarok-online': 'Ragnarok Online',
+      'raid-shadow-legends': 'Raid: Shadow Legends',
+      'rise-of-kingdoms': 'Rise of Kingdoms',
+      'soul-land-awakening-world': 'Soul Land: Awakening World',
+      'star-trek-fleet-command': 'Star Trek Fleet Command',
+      'three-kingdoms-strategy-for-the-world': 'Three Kingdoms: Strategy for the World',
+      'tiles-survive': 'Tiles Survive',
+      'war-thunder': 'War Thunder',
+      'where-winds-meet': 'Where Winds Meet',
+      'world-of-sea-battle': 'World of Sea Battle',
+      'world-of-tanks-heat': 'World of Tanks HEAT',
+      'wuthering-waves': 'Wuthering Waves',
+      'zenless-zone-zero': 'Zenless Zone Zero',
     };
 
     const recentConversions = (recentConversionsRes.results || []).map((c: any) => {
-      let offerName = KNOWN_OFFERS[String(c.offer_id)] || c.offer_id;
+      const offerIdStr = String(c.offer_id || '').trim();
+      const slug = offerGameSlug({ offerId: offerIdStr }) || canonicalOfferSlug(offerIdStr);
+      let offerName = OFFER_TITLES[slug] || c.offer_id;
       if (c.raw_payload) {
         try {
           const payload = typeof c.raw_payload === 'string' ? JSON.parse(c.raw_payload) : c.raw_payload;

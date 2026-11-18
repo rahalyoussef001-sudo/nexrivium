@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import AffiliateDisclosure from '../components/AffiliateDisclosure.astro';
 import { env } from 'cloudflare:workers';
 import { loadAfboosterOffers } from '../lib/offer-geo';
 import { catalogGames } from '../lib/discovery-games';
+import { resolveEditorialMedia } from '../lib/editorial-media';
 
 const DB = (env as any).DB as D1Database;
 const country = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX';
@@ -19,21 +19,27 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
           <h1 id="games-hub-title">PC games</h1>
           <a class="ui-more" href="/reviews">All reviews →</a>
         </div>
-        <AffiliateDisclosure lang="en" />
         <p class="ui-hub-lede">Install guides and overviews for free-to-play Windows titles. Availability can vary by country.</p>
         {games.length > 0 ? (
           <div class="ui-latest-grid ui-games-hub">
-            {games.map((game) => (
-              <article class="ui-article-card" data-game={game.slug}>
-                <a href={game.articleUrl || game.officialUrl}>
-                  {game.image && <img src={game.image} alt={game.name} width="600" height="338" loading="lazy" />}
-                  <small>{game.category || 'PC game'}</small>
-                  <h2>{game.name}</h2>
-                  <p>{game.articleUrl ? 'Guide and overview' : 'Official site'}</p>
-                </a>
-                <a class="ui-cta" href={game.play.href} data-tracking-slug={game.play.trackingSlug} data-offer-id={game.play.offerId} data-game-name={game.name} data-placement="games_hub" target="_blank" rel={game.play.rel}>PLAY FREE</a>
-              </article>
-            ))}
+            {games.map((game) => {
+              const media = resolveEditorialMedia({ cover: game.image, gameSlug: game.slug, title: game.name });
+              const imgSrc = media?.src || game.image;
+              const imgAlt = media?.alt || game.name;
+              const isInternalGuide = Boolean(game.articleUrl?.startsWith('/'));
+              const cardHref = isInternalGuide ? game.articleUrl : (game.officialUrl || game.articleUrl);
+              return (
+                <article class="ui-article-card" data-game={game.slug}>
+                  <a href={cardHref} target={isInternalGuide ? undefined : '_blank'} rel={isInternalGuide ? undefined : 'noopener noreferrer'}>
+                    {imgSrc && <img src={imgSrc} alt={imgAlt} width="600" height="338" loading="lazy" />}
+                    <small>{game.category || 'PC game'}</small>
+                    <h2>{game.name}</h2>
+                    <p>{isInternalGuide ? 'Guide and overview' : 'Official site'}</p>
+                  </a>
+                  <a class="ui-cta" href={game.play.href} data-tracking-slug={game.play.trackingSlug} data-offer-id={game.play.offerId} data-game-name={game.name} data-placement="games_hub" target="_blank" rel={game.play.rel}>PLAY FREE</a>
+                </article>
+              );
+            })}
           </div>
         ) : (
           <p>No partner-available games in your region right now. Browse <a href="/reviews">reviews</a> or <a href="/guides">guides</a>.</p>

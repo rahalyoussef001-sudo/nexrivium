@@ -23,7 +23,7 @@ export const GET: APIRoute = async (context) => {
     const { results } = await DB.prepare(
       `SELECT a.slug, a.title, a.dek, a.route_path, c.name AS catName, c.slug AS catSlug
        FROM articles a JOIN categories c ON c.id=a.category_id
-       WHERE c.slug=? AND a.draft=0 AND a.noindex=0 ORDER BY a.published_at DESC`
+       WHERE c.slug=? AND a.language='en' AND a.draft=0 AND a.noindex=0 ORDER BY a.published_at DESC`
     ).bind(cat).all<{ slug: string; title: string; dek: string; route_path: string | null; catName: string; catSlug: string }>();
     if (!results.length) continue;
     lines.push(`## ${results[0].catName}`);
@@ -32,6 +32,22 @@ export const GET: APIRoute = async (context) => {
       const href = new URL(path, site).href;
       lines.push(`- [${r.title}](${href})${r.dek ? `: ${r.dek}` : ''}`);
     }
+    lines.push('');
+  }
+  const { results: langCounts } = await DB.prepare(
+    `SELECT a.language, COUNT(*) AS count
+     FROM articles a
+     WHERE a.draft=0 AND a.noindex=0 AND a.language <> 'en'
+     GROUP BY a.language
+     ORDER BY count DESC, a.language ASC`
+  ).all<{ language: string; count: number }>();
+  if (langCounts.length > 0) {
+    lines.push('## Localized editions');
+    lines.push(
+      `Published guides and game overviews are also available in ${langCounts.length} additional languages (` +
+      langCounts.map((l) => `${l.language}: ${l.count}`).join(', ') +
+      '), served under `/<lang>/<category>/<slug>`.'
+    );
     lines.push('');
   }
   return new Response(lines.join('\n'), {

@@ -3,11 +3,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import V3Hero from '../components/V3Hero.astro';
 import DiscoveryCarousel from '../components/DiscoveryCarousel.astro';
 import OfferSurface from '../components/OfferSurface.astro';
-import AffiliateDisclosure from '../components/AffiliateDisclosure.astro';
 import {latestLocalizedInCategory,trending,getArticleByRoute} from '../lib/queries';
 import {discoveryManifest} from '../lib/discovery-games';
 import {env} from 'cloudflare:workers';
 import {loadAfboosterOffers,offerVisibilitySlugs} from '../lib/offer-geo';
+import {resolveEditorialMedia,editorialImageMetadata} from '../lib/editorial-media';
 const DB=(env as any).DB as D1Database;
 const country=Astro.request.headers.get('cf-ipcountry')||(Astro.request as any).cf?.country||'XX';
 const offers=await loadAfboosterOffers(DB);
@@ -21,7 +21,11 @@ const [groups,trend,installRows]=await Promise.all([
 ]);
 const articles=groups.flat().sort((a:any,b:any)=>String(b.published_at).localeCompare(String(a.published_at))).slice(0,16) as any[];
 const installGuides=installRows.filter((a):a is Record<string,any>=>!!a&&!a.noindex).slice(0,6);
-const cover=(a:any)=>a.cover||discoveryManifest.find(g=>g.slug===a.gameSlug)?.image;
+const cover=(a:any)=>resolveEditorialMedia(a)?.src||a.cover||discoveryManifest.find(g=>g.slug===a.gameSlug)?.image;
+const heroSource=discoveryManifest.find(g=>g.slug==='arknights-endfield')?.image;
+const heroPoster=editorialImageMetadata(heroSource)?.src||heroSource;
+// Header hints arrive before the gateway-injected loader can block HTML parsing.
+if(heroPoster)Astro.response.headers.set('Link', `<${heroPoster}>; rel=preload; as=image; fetchpriority=high, <https://media.nexrivium.com>; rel=preconnect`);
 const href=(a:any)=>a.url||a.route_path||'/'+a.catSlug+'/'+a.slug;
 Astro.response.headers.set('Cache-Control','private, no-store');
 // Single English homepage; locale content lives on article URLs, not locale homes.
@@ -30,9 +34,8 @@ const homeAlternates=[
   {lang:'x-default',href:new URL('/',Astro.site||'https://nexrivium.com').href},
 ];
 ---
-<BaseLayout lang={preferredLanguage} title="Nexrivium — PC games, guides and news" description="PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations." active="" image="/assets/og-default.png" alternates={homeAlternates}>
+<BaseLayout lang={preferredLanguage} title="Nexrivium — PC games, guides and news" description="PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations." active="" image="/assets/og-default.png" alternates={homeAlternates} lcpPreload={heroPoster}>
  <main class="ui-home">
-  <AffiliateDisclosure lang={preferredLanguage} class="disclosure ui-home-disclosure" />
   <V3Hero />
   <div class="ui-home-container">
    <DiscoveryCarousel />

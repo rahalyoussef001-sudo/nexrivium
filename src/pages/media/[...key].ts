@@ -7,13 +7,7 @@ const TYPES: Record<string, string> = {
   gif: 'image/gif', svg: 'image/svg+xml', avif: 'image/avif',
 };
 
-// Sert les médias depuis le bucket R2 (binding MEDIA) à l'URL /media/<key>
-export const GET: APIRoute = async ({ params, request }) => {
-  const key = params.key;
-  if (!key) return new Response('Not found', { status: 404 });
-  if (key.toLowerCase().endsWith('.mp4')) return r2VideoResponse((env as any).MEDIA, key, request);
-  const obj = await (env as any).MEDIA.get(key);
-  if (!obj) return new Response('Not found', { status: 404 });
+function buildMediaHeaders(key: string, obj: Pick<R2Object, 'httpMetadata' | 'httpEtag' | 'size'>): Record<string, string> {
   const ext = key.split('.').pop()?.toLowerCase() || '';
   const ct = obj.httpMetadata?.contentType || TYPES[ext] || 'application/octet-stream';
 
@@ -23,12 +17,90 @@ export const GET: APIRoute = async ({ params, request }) => {
     'X-Content-Type-Options': 'nosniff',
   };
 
+  if (obj.httpEtag) headers['ETag'] = obj.httpEtag;
+  if (typeof obj.size === 'number') headers['Content-Length'] = String(obj.size);
+
   // SVG Media Isolation to prevent Stored XSS via uploaded SVGs
   if (ext === 'svg' || ct === 'image/svg+xml') {
     headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'";
     headers['X-Frame-Options'] = 'DENY';
   }
 
-  return new Response(obj.body, { headers });
+  return headers;
+}
+
+function getMediaCache(): Cache | null {
+  try {
+    return ((globalThis as any).caches?.default as Cache | undefined) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function buildCacheKey(request: Request): Request {
+  const url = new URL(request.url);
+  return new Request(`${url.origin}${url.pathname}`, { method: 'GET' });
+}
+
+// Sert les médias depuis le bucket R2 (binding MEDIA) à l'URL /media/<key>
+export const GET: APIRoute = async ({ params, request, locals }) => {
+  const key = params.key;
+  if (!key) return new Response('Not found', { status: 404 });
+  if (key.toLowerCase().endsWith('.mp4')) return r2VideoResponse((env as any).MEDIA, key, request);
+
+  const cache = getMediaCache();
+  const cacheKey = cache ? buildCacheKey(request) : null;
+  if (cache && cacheKey) {
+    try {
+      const cached = await cache.match(cacheKey);
+      if (cached) {
+        const headers = new Headers(cached.headers);
+        headers.set('X-Media-Cache', 'HIT');
+        return new Response(cached.body, { status: cached.status, headers });
+      }
+    } catch {}
+  }
+
+  const obj = await (env as any).MEDIA.get(key);
+  if (!obj) return new Response('Not found', { status: 404 });
+
+  const headers = new Headers(buildMediaHeaders(key, obj));
+  headers.set('X-Media-Cache', 'MISS');
+  const response = new Response(obj.body, { status: 200, headers });
+
+  if (cache && cacheKey) {
+    try {
+      const cacheHeaders = new Headers(headers);
+      cacheHeaders.delete('X-Media-Cache');
+      const toCache = new Response(response.clone().body, { status: 200, headers: cacheHeaders });
+      const putPromise = cache.put(cacheKey, toCache).catch(() => {});
+      const waitUntil = (locals as any)?.runtime?.ctx?.waitUntil;
+      if (typeof waitUntil === 'function') waitUntil.call((locals as any).runtime.ctx, putPromise);
+      else await putPromise;
+    } catch {}
+  }
+
+  return response;
 };
-export const HEAD = GET;
+
+export const HEAD: APIRoute = async ({ params, request }) => {
+  const key = params.key;
+  if (!key) return new Response('Not found', { status: 404 });
+  if (key.toLowerCase().endsWith('.mp4')) return r2VideoResponse((env as any).MEDIA, key, request);
+
+  const cache = getMediaCache();
+  if (cache) {
+    const cached = await cache.match(buildCacheKey(request));
+    if (cached) {
+      const headers = new Headers(cached.headers);
+      headers.set('X-Media-Cache', 'HIT');
+      return new Response(null, { status: cached.status, headers });
+    }
+  }
+
+  const obj = await (env as any).MEDIA.head(key);
+  if (!obj) return new Response('Not found', { status: 404 });
+  const headers = new Headers(buildMediaHeaders(key, obj));
+  headers.set('X-Media-Cache', 'MISS');
+  return new Response(null, { headers });
+};

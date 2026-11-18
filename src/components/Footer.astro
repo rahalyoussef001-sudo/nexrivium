@@ -1,5 +1,6 @@
 ---
 import {navigationLabel} from '../lib/navigation-labels';
+import AffiliateDisclosure from './AffiliateDisclosure.astro';
 interface Props { lang?: string }
 const {lang='en'} = Astro.props;
 const t = (label: string) => navigationLabel(label,lang);
@@ -24,20 +25,20 @@ const t = (label: string) => navigationLabel(label,lang);
         </div>
       </div>
       <div class="f-col">
-        <h4>{t('Editorial')}</h4>
+        <h2 class="footer-heading">{t('Editorial')}</h2>
         <a href="/guides">{t('Strategy Guides')}</a>
         <a href="/hardware">{t('Hardware & GPU Benchmarks')}</a>
         <a href="/reviews">{t('PC Game Reviews')}</a>
         <a href="/news">{t('Industry & Tech News')}</a>
       </div>
       <div class="f-col">
-        <h4>{t('Explore')}</h4>
+        <h2 class="footer-heading">{t('Explore')}</h2>
         <a href="/games">{t('Game Catalog')}</a>
         <a href="/#hardware">{t('Performance Benchmarks')}</a>
         <a href="/rss.xml">RSS</a>
       </div>
       <div class="f-col">
-        <h4>{t('Trust & Legal')}</h4>
+        <h2 class="footer-heading">{t('Trust & Legal')}</h2>
         <a href="/about">{t('About Nexrivium')}</a>
         <a href="/authors">{t('Contributors')}</a>
         <a href="/editorial-policy">{t('Editorial Policy')}</a>
@@ -48,6 +49,7 @@ const t = (label: string) => navigationLabel(label,lang);
         <a href="/legal-notice#contact">{t('Editorial Contact')}</a>
       </div>
     </div>
+    <AffiliateDisclosure lang={lang} class="footer-affiliate-disclosure" />
     <div class="footer-bottom">
       <span>© 2026 Nexrivium — {t('All rights reserved.')}</span>
       <div class="footer-bottom-links">
@@ -60,6 +62,19 @@ const t = (label: string) => navigationLabel(label,lang);
 </footer>
 
 <style>
+  .site-footer :global(.footer-affiliate-disclosure) {
+    margin: 24px 0 16px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-faint, #aaa7a1);
+  }
+  .site-footer :global(.footer-affiliate-disclosure a) {
+    display: inline;
+    padding: 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
   .site-footer .brand {
     display: inline-flex !important;
     align-items: center !important;

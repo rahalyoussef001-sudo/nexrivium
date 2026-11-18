@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {readFile,writeFile,unlink} from 'node:fs/promises';
+import {parseDocument} from 'htmlparser2';
+import {findAll} from 'domutils';
+const output = new URL('../tmp/test-editorial-media-bundle.mjs', import.meta.url);
+const bundled = await build({entryPoints:['src/lib/editorial-media.ts'],bundle:true,format:'esm',platform:'node',packages:'external',write:false});
+await writeFile(output,bundled.outputFiles[0].text);
+try {
+ const {editorialImageMetadata,resolveEditorialMedia,resolveEditorialHeroHtml} = await import(output.href+'?'+Date.now());
+ const metadata = JSON.parse(await readFile('src/data/editorial-media.json','utf8'));
+ assert.equal(Object.keys(metadata.metadata).filter(src=>src.startsWith('/media/editorial/2026-11-17/')).length,29,'All prepared renditions are represented in the published manifest');
+ const small=resolveEditorialMedia({cover:'/media/wp-content/uploads/2026/09/26/enlisted-cover.jpg',gameSlug:'enlisted'});
+ assert.equal(small?.width,1200);assert.equal(small?.height,630);assert.match(small.src,/enlisted-official/);
+ assert.equal(resolveEditorialMedia({cover:'/media/seo/2026-11-07/cards/war-thunder.webp',route_path:'/fr/reviews/war-thunder'})?.width,1200);
+ const endfield=resolveEditorialMedia({cover:'https://nexrivium.com/assets/logo.png',route_path:'/ja/guides/endfield-pc-installation'});
+ assert.equal(endfield?.width,1280);assert.equal(endfield?.height,720);assert.match(endfield.src,/endfield-video-poster/);
+ for(const [route,slug]of [['/ko/guides/raid-shadow-legends-pc','raid-shadow-legends'],['/de/guides/genshin-impact-windows-installation','genshin-impact'],['/fr/guides/where-winds-meet-windows-installation','where-winds-meet']])assert.ok(resolveEditorialMedia({cover:'/assets/logo.png',route_path:route})?.src.includes(slug));
+ assert.equal(resolveEditorialMedia({cover:'/media/custom/enlisted-photograph.jpg',gameSlug:'enlisted'}),undefined,'Do not replace unrelated photos by game name');
+ assert.equal(resolveEditorialMedia({cover:'/assets/logo.png',route_path:'/about'})?.src,'/assets/logo.png','Company logo is not replaced without game context');
+ assert.equal(editorialImageMetadata('https://evil.example/assets/og-default.png'),undefined);
+ assert.equal(editorialImageMetadata('/assets/og-default.png?crop=square'),undefined,'Unknown image transformations have no invented dimensions');
+ assert.equal(editorialImageMetadata('/unknown.jpg'),undefined);
+ assert.equal(editorialImageMetadata('/assets/og-default.png','Site overview')?.alt,'Site overview');
+ assert.ok(editorialImageMetadata('/assets/og-default.png')?.src.startsWith('/media/'));
+ assert.equal(editorialImageMetadata('/assets/mouse_sensor_tech.png')?.width,1024);
+ const raw='<video poster="https://nexrivium.com/assets/logo.png" controls preload="metadata"><source src="/media/endfield/2026-10-08/article-hero.mp4?x=1&amp;y=2" type="video/mp4"></video>';
+ const fixed=resolveEditorialHeroHtml(raw,{route_path:'/ja/guides/endfield-pc-installation'});
+ const nodes=findAll(n=>n.type==='tag',parseDocument(fixed).children);
+ const video=nodes.find(n=>n.name==='video');const source=nodes.find(n=>n.name==='source');
+ assert.equal(video.attribs.poster,endfield.src);assert.equal(source.attribs.src,'/media/endfield/2026-10-08/article-hero.mp4?x=1&y=2');assert.equal(video.attribs.preload,'metadata');assert.ok('controls' in video.attribs);
+ assert.equal(resolveEditorialHeroHtml('<video poster="/media/editorial-photo.jpg"></video>',{gameSlug:'enlisted'}),'<video poster="/media/editorial-photo.jpg"></video>');
+ console.log('PASS editorial media: contextual poster/cover replacement, exact metadata mappings, preserved photos and hero source/controls');
+} finally {await unlink(output);}

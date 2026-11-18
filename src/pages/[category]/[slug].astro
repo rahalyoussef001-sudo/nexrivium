@@ -6,11 +6,14 @@ import {loadAfboosterOffers,offerVisibilitySlugs,selectOffer} from '../../lib/of
 import OfferSurface from '../../components/OfferSurface.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import OfficialVideoEmbed from '../../components/OfficialVideoEmbed.astro';
-import AffiliateDisclosure from '../../components/AffiliateDisclosure.astro';
 import { CATEGORIES, getArticle, relatedArticles, articleAlternates } from '../../lib/queries';
 import { truncateSeoText, parseJsonArray, serializeJsonLd } from '../../lib/util';
 import { hreflangAlternates, toIso8601 } from '../../lib/seo';
 import { personalAuthorSameAs } from '../../lib/editorial-evidence';
+import { articleAuthorSchema, isEditorialPseudonym } from '../../lib/editorial-authors';
+import { resolveEditorialMedia } from '../../lib/editorial-media';
+import { reviewRating } from '../../lib/review-rating';
+import { localizeEditorialLinks } from '../../lib/localized-editorial-links';
 import { env } from 'cloudflare:workers';
 
 const { category, slug } = Astro.params;
@@ -48,10 +51,9 @@ const popupGame = ['guides','reviews'].includes(a.catSlug) ? discoveryManifest.f
 const popupAvailable = !!popupGame && !!selectOffer(allAfOffers, popupGame, visitorCountry);
 // Google requires a visible, genuine rating and a named reviewed item for Review rich results.
 // Category membership alone is not enough; unrated game pages remain regular articles.
-const hasValidReviewMarkup = isReview && !!a.rating && !!a.gameName && a.slug !== 'review';
-const rawHtml = a.body_html || '';
-const hasPartnerLinks = rawHtml.includes('afb.nexrivium.com') || rawHtml.includes('afb.nexirivium.com') || rawHtml.includes('rel="sponsored"') || /\/[a-z0-9-]+\/play/i.test(rawHtml) || isReview || !!a.game_id || !!popupGame;
-const hasInlineDisclosure = /disclosure|partenaire|affiliate/i.test(rawHtml.substring(0, 800));
+const rating = reviewRating(a);
+const hasValidReviewMarkup = rating !== undefined;
+const rawHtml = await localizeEditorialLinks(DB, a.body_html || '', a.language || 'en', a.route_path || Astro.url.pathname, Astro.site);
 const { html, toc, heroHtml } = articlePresentation(rawHtml, a.title, a.dek);
 const pros = parseJsonArray(a.pros);
 const cons = parseJsonArray(a.cons);
@@ -60,22 +62,20 @@ const seoDescription = truncateSeoText(a.meta_description || a.dek);
 const related = await relatedArticles(DB, a.id, a.game_id, 3, offerVisibilitySlugs(allAfOffers, visitorCountry), a.language || 'en', a.category_id ?? null);
 const relatedHeading = ({
   en: 'Read next', fr: 'À lire ensuite', de: 'Weiterlesen', es: 'Sigue leyendo', it: 'Continua a leggere',
-  ja: '関連記事', ko: '다음 글', pl: 'Czytaj dalej', pt: 'Leia a seguir', 'zh-tw': '延伸閱讀', 'zh-cn': '延伸阅读',
+  pt: 'Leia a seguir', pl: 'Czytaj dalej', nl: 'Lees verder', sv: 'Läs vidare', da: 'Læs videre',
+  fi: 'Lue seuraavaksi', no: 'Les videre', cs: 'Čtěte dále', ro: 'Citește mai departe', hu: 'Olvass tovább',
+  tr: 'Sıradaki', ru: 'Читайте далее', uk: 'Читайте далі', ja: '関連記事', ko: '다음 글',
+  'zh-tw': '延伸閱讀', 'zh-cn': '延伸阅读', zh: '延伸阅读', th: 'อ่านต่อ', vi: 'Đọc tiếp', id: 'Baca selanjutnya',
 } as Record<string, string>)[String(a.language || 'en').toLowerCase()] || 'Read next';
 const siteHref = Astro.site?.href ?? 'https://nexrivium.com/';
 const pageUrl = new URL(Astro.url.pathname, Astro.site || 'https://nexrivium.com').href;
-const imgAbs = a.cover ? new URL(a.cover, Astro.site || 'https://nexrivium.com').href : `${siteHref}assets/logo.png`;
-const authorUrl = a.authorSlug ? new URL(`/authors/${encodeURIComponent(a.authorSlug)}`, siteHref).href : undefined;
-const authorNode: Record<string, unknown> = {
-  '@type': a.authorName ? 'Person' : 'Organization',
-  name: a.authorName || 'Nexrivium Editorial',
-  jobTitle: a.authorRole || 'Lead Gaming & Hardware Analyst',
-  worksFor: { '@id': `${siteHref}#org` },
-  ...(a.authorAvatar ? { image: new URL(a.authorAvatar, Astro.site || 'https://nexrivium.com').href } : {}),
-  ...(authorUrl ? { '@id': `${authorUrl}#person`, url: authorUrl } : {}),
-};
-const authorSameAs = personalAuthorSameAs(a.authorTwitter);
-if (authorSameAs.length) authorNode.sameAs = authorSameAs;
+const articleImage = resolveEditorialMedia(a, popupGame);
+const imgAbs = new URL(articleImage?.src || a.cover || '/assets/og-default.png', Astro.site || 'https://nexrivium.com').href;
+const authorNode: Record<string, unknown> = articleAuthorSchema(a, siteHref);
+if (!isEditorialPseudonym(a.authorName, a.authorSlug)) {
+  const sameAs = personalAuthorSameAs(a.authorTwitter);
+  if (sameAs.length) authorNode.sameAs = sameAs;
+}
 
 const jsonld = {
   '@context': 'https://schema.org',
@@ -93,7 +93,7 @@ const jsonld = {
       publisher: { '@id': `${siteHref}#org` },
       mainEntityOfPage: pageUrl,
       ...(hasValidReviewMarkup
-        ? { reviewRating: { '@type': 'Rating', ratingValue: String(a.rating), bestRating: '10', worstRating: '1' }, itemReviewed: { '@type': 'VideoGame', name: a.gameName, image: imgAbs } }
+        ? { reviewRating: { '@type': 'Rating', ratingValue: String(rating), bestRating: '10', worstRating: '1' }, itemReviewed: { '@type': 'VideoGame', name: a.gameName, image: imgAbs } }
         : {}),
     },
     {
@@ -110,15 +110,14 @@ const jsonld = {
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 ---
 
-<BaseLayout lang={a.language || 'en'} alternates={alternates} title={seoTitle} description={seoDescription} active={category} measurementPageType="article" measurementGameSlug={a.gameSlug || undefined} image={a.og_image || a.cover} type="article" noindex={!!a.noindex} articlePublished={toIso8601(a.published_at)} articleModified={toIso8601(a.updated_at || a.published_at)} author={a.authorName || 'Nexrivium Editorial'}>
+<BaseLayout lang={a.language || 'en'} alternates={alternates} title={seoTitle} description={seoDescription} active={category} measurementPageType="article" measurementGameSlug={a.gameSlug || undefined} image={articleImage?.src || a.og_image || a.cover} imageAlt={articleImage?.alt || a.cover_alt} type="article" noindex={!!a.noindex} articlePublished={toIso8601(a.published_at)} articleModified={toIso8601(a.updated_at || a.published_at)} author={a.authorName || 'Nexrivium Editorial'}>
  <script slot="jsonld" type="application/ld+json" set:html={serializeJsonLd(jsonld)} />
- <ArticleShell article={a} html={html} toc={toc} heroHtml={heroHtml} gameSlug={popupGame}>
+ <ArticleShell article={a} html={html} toc={toc} heroHtml={heroHtml} gameSlug={popupGame} language={a.language || 'en'}>
   {variants.length>1 && <details slot="languages" class="language-switch"><summary aria-label={"Language: "+(new Intl.DisplayNames([a.language||'en'],{type:'language'}).of(a.language||'en')||a.language||'en')}>🌐 <span>{new Intl.DisplayNames([a.language||'en'],{type:'language'}).of(a.language||'en')||a.language||'en'}</span> ▾</summary><nav class="article-languages" aria-label="Languages">{variants.map(v=><a href={v.route_path} lang={v.language} hreflang={v.language} aria-current={v.language===a.language?'page':undefined}>{new Intl.DisplayNames([v.language],{type:'language'}).of(v.language)||v.language}</a>)}</nav></details>}
-  <div slot="intro">{hasPartnerLinks && !hasInlineDisclosure && <AffiliateDisclosure lang={a.language || 'en'} />}</div>
   <OfficialVideoEmbed slug={a.slug} />
-  {isReview && (pros.length > 0 || cons.length > 0) && <div class="proscons">{pros.length > 0 && <section><h2>Pros</h2><ul>{pros.map(p => <li>{p}</li>)}</ul></section>}{cons.length > 0 && <section><h2>Cons</h2><ul>{cons.map(c => <li>{c}</li>)}</ul></section>}</div>}
-  {related.length > 0 && <section slot="related" class="related"><h2>{relatedHeading}</h2><div class="related-grid">{related.map((r:any) => <a class="related-card" lang={r.language || a.language || 'en'} href={r.url || '/'+r.catSlug+'/'+r.slug}>{r.cover && <img src={r.cover} alt={r.cover_alt || r.title} width="480" height="270" loading="lazy" />}<h3>{r.title}</h3></a>)}</div></section>}
+  {isReview && (pros.length > 0 || cons.length > 0) && <div class="proscons">{pros.length > 0 && <section class="pc-col pros"><h2>Pros</h2><ul>{pros.map(p => <li>{p}</li>)}</ul></section>}{cons.length > 0 && <section class="pc-col cons"><h2>Cons</h2><ul>{cons.map(c => <li>{c}</li>)}</ul></section>}</div>}
+  {related.length > 0 && <section slot="related" class="related"><h2>{relatedHeading}</h2><div class="related-grid">{related.map((r:any) => { const rm = resolveEditorialMedia(r); const rSrc = rm?.src || r.cover; return <a class="related-card" lang={r.language || a.language || 'en'} href={r.url || '/'+r.catSlug+'/'+r.slug}>{rSrc && <img src={rSrc} alt={rm?.alt || r.cover_alt || r.title} width="480" height="270" loading="lazy" />}<h3>{r.title}</h3></a>; })}</div></section>}
  </ArticleShell>
- {popupGame && <OfferSurface format="footer" game={popupGame} currentSlug={Astro.url.pathname} />}
- <OfferSurface format="popup" available={popupAvailable} game={popupGame} language="en" currentPage={a.slug || slug} />
+ {popupGame && <OfferSurface format="footer" game={popupGame} language={a.language || 'en'} currentSlug={Astro.url.pathname} />}
+ <OfferSurface format="popup" available={popupAvailable} game={popupGame} language={a.language || 'en'} currentPage={a.slug || slug} />
 </BaseLayout>

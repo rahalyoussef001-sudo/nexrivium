@@ -16,7 +16,186 @@ export const OPTIONS: APIRoute = async () => {
   return new Response(null, { status: 204, headers: getCorsHeaders() });
 };
 
-async function handlePostback(request: Request) {
+async function dispatchPostbackConversions(params: {
+  db: D1Database;
+  clickId: string;
+  offerId: string;
+  txId: string;
+  payout: string;
+  currency: string;
+  status: string;
+  country: string;
+  now: string;
+  originalClick: { link_slug: string; country: string; source_page: string; placement: string };
+}) {
+  const { db, clickId, offerId, txId, payout, currency, status, country, now, originalClick } = params;
+  const numericPayout = parseFloat(payout);
+  if (status !== 'approved' && !(status !== 'rejected' && status !== 'cancelled' && numericPayout > 0)) {
+    return;
+  }
+
+  const ga4MeasurementId = String((env as any).GA4_MEASUREMENT_ID || '').trim();
+  const ga4ApiSecret = String((env as any).GA4_API_SECRET || '').trim();
+  const hasGa4 = Boolean(ga4MeasurementId && ga4ApiSecret);
+
+  const gadsCustomerId = String((env as any).GOOGLE_ADS_CUSTOMER_ID || '7903017486').replace(/-/g, '').trim();
+  const gadsDeveloperToken = String((env as any).GOOGLE_ADS_DEVELOPER_TOKEN || '').trim();
+  const gadsConversionActionId = String((env as any).GOOGLE_ADS_CONVERSION_ACTION_ID || '').trim();
+  const gadsAccessToken = String((env as any).GOOGLE_ADS_ACCESS_TOKEN || '').trim();
+  const gadsClientId = String((env as any).GOOGLE_ADS_CLIENT_ID || '').trim();
+  const gadsClientSecret = String((env as any).GOOGLE_ADS_CLIENT_SECRET || '').trim();
+  const gadsRefreshToken = String((env as any).GOOGLE_ADS_REFRESH_TOKEN || '').trim();
+  const hasGadsAuth = Boolean(gadsAccessToken || (gadsClientId && gadsClientSecret && gadsRefreshToken));
+  const hasGads = Boolean(gadsCustomerId && gadsDeveloperToken && gadsConversionActionId && hasGadsAuth);
+
+  if (!hasGa4 && !hasGads) {
+    return;
+  }
+
+  let clickMeta: {
+    gclid?: string | null;
+    gbraid?: string | null;
+    wbraid?: string | null;
+    utm_source?: string | null;
+    utm_medium?: string | null;
+    utm_campaign?: string | null;
+  } | null = null;
+
+  try {
+    clickMeta = await db
+      .prepare('SELECT gclid, gbraid, wbraid, utm_source, utm_medium, utm_campaign FROM click_logs WHERE click_id = ?')
+      .bind(clickId)
+      .first();
+  } catch {
+    // Older/minimal schemas without attribution columns fall back gracefully.
+  }
+
+  if (hasGa4) {
+    try {
+      const mpUrl = `https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(ga4MeasurementId)}&api_secret=${encodeURIComponent(ga4ApiSecret)}`;
+      const events: Record<string, unknown>[] = [
+        {
+          name: 'afbooster_conversion',
+          params: {
+            transaction_id: txId,
+            value: numericPayout,
+            currency,
+            offer_id: offerId || originalClick.link_slug,
+            click_id: clickId,
+            ...(originalClick.source_page ? { source_page: originalClick.source_page } : {}),
+            ...(originalClick.placement ? { placement: originalClick.placement } : {}),
+            ...(country ? { country } : {}),
+            ...(clickMeta?.utm_source ? { source: clickMeta.utm_source } : {}),
+            ...(clickMeta?.utm_medium ? { medium: clickMeta.utm_medium } : {}),
+            ...(clickMeta?.utm_campaign ? { campaign: clickMeta.utm_campaign } : {}),
+          },
+        },
+      ];
+      if (numericPayout > 0) {
+        events.push({
+          name: 'purchase',
+          params: {
+            transaction_id: txId,
+            value: numericPayout,
+            currency,
+            items: [{
+              item_id: offerId || originalClick.link_slug,
+              item_name: originalClick.link_slug || offerId || 'afbooster_offer',
+              price: numericPayout,
+              quantity: 1,
+            }],
+          },
+        });
+      }
+      const mpRes = await fetch(mpUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          client_id: clickId,
+          timestamp_micros: Date.now() * 1000,
+          events,
+        }),
+      });
+      if (!mpRes.ok) {
+        console.warn(`[Postback S2S] GA4 MP returned HTTP ${mpRes.status} for click_id=${clickId}`);
+      }
+    } catch (err: any) {
+      console.warn('[Postback S2S] GA4 MP dispatch failed:', err?.message || 'unknown error');
+    }
+  }
+
+  const gclid = clickMeta?.gclid || undefined;
+  const gbraid = clickMeta?.gbraid || undefined;
+  const wbraid = clickMeta?.wbraid || undefined;
+
+  if (hasGads && (gclid || gbraid || wbraid)) {
+    try {
+      let accessToken = gadsAccessToken;
+      if (!accessToken) {
+        const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            client_id: gadsClientId,
+            client_secret: gadsClientSecret,
+            refresh_token: gadsRefreshToken,
+            grant_type: 'refresh_token',
+          }).toString(),
+        });
+        if (!tokenRes.ok) {
+          console.warn(`[Postback S2S] Google OAuth token exchange failed with HTTP ${tokenRes.status}`);
+          return;
+        }
+        const tokenData = (await tokenRes.json()) as { access_token?: string };
+        accessToken = String(tokenData.access_token || '').trim();
+        if (!accessToken) {
+          console.warn('[Postback S2S] Google OAuth token response missing access_token');
+          return;
+        }
+      }
+
+      const dmRes = await fetch('https://datamanager.googleapis.com/v1/events:ingest', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+          'developer-token': gadsDeveloperToken,
+        },
+        body: JSON.stringify({
+          destinations: [{
+            operatingAccount: {
+              accountType: 'GOOGLE_ADS',
+              accountId: gadsCustomerId,
+            },
+            productDestinationId: gadsConversionActionId,
+          }],
+          events: [{
+            adIdentifiers: {
+              ...(gclid ? { gclid } : {}),
+              ...(gbraid ? { gbraid } : {}),
+              ...(wbraid ? { wbraid } : {}),
+            },
+            transactionId: txId,
+            eventTimestamp: now,
+            conversionValue: numericPayout,
+            currency,
+          }],
+          consent: {
+            adUserData: 'CONSENT_GRANTED',
+            adPersonalization: 'CONSENT_GRANTED',
+          },
+        }),
+      });
+      if (!dmRes.ok) {
+        console.warn(`[Postback S2S] Google Ads Data Manager returned HTTP ${dmRes.status} for click_id=${clickId}`);
+      }
+    } catch (err: any) {
+      console.warn('[Postback S2S] Google Ads Data Manager dispatch failed:', err?.message || 'unknown error');
+    }
+  }
+}
+
+async function handlePostback(request: Request, locals?: unknown) {
   const corsHeaders = getCorsHeaders();
   const url = new URL(request.url);
   const expectedKey = String((env as any).POSTBACK_SECRET || '');
@@ -179,6 +358,27 @@ async function handlePostback(request: Request) {
     ) WHERE click_id = ?`).bind(clickId);
     await db.batch([conversion, aggregate]);
 
+    const asyncWork = dispatchPostbackConversions({
+      db,
+      clickId,
+      offerId,
+      txId,
+      payout,
+      currency,
+      status,
+      country,
+      now,
+      originalClick,
+    }).catch((err: any) => {
+      console.warn('[Postback S2S] Async conversion dispatch error:', err?.message || 'unknown error');
+    });
+    const ctx = (locals as any)?.runtime?.ctx ?? (locals as any)?.cfContext;
+    if (ctx?.waitUntil) {
+      ctx.waitUntil(asyncWork);
+    } else {
+      void asyncWork;
+    }
+
     return new Response(JSON.stringify({
       success: true,
       logged: true,
@@ -206,10 +406,10 @@ async function handlePostback(request: Request) {
   }
 }
 
-export const GET: APIRoute = async ({ request }) => {
-  return handlePostback(request);
+export const GET: APIRoute = async ({ request, locals }) => {
+  return handlePostback(request, locals);
 };
 
-export const POST: APIRoute = async ({ request }) => {
-  return handlePostback(request);
+export const POST: APIRoute = async ({ request, locals }) => {
+  return handlePostback(request, locals);
 };

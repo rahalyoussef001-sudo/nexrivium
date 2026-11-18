@@ -4,18 +4,18 @@ import {navigationLabel} from '../lib/navigation-labels';
 interface Props {active?: string; lang?: string}
 const {active='',lang='en'}=Astro.props;
 const t=(label:string)=>navigationLabel(label,lang);
-const links=[{href:'/games',label:'Games',key:'games'},{href:'/guides',label:'Guides',key:'guides'},{href:'/reviews',label:'Reviews',key:'reviews'},{href:'/hardware',label:'Hardware',key:'hardware'}];
+const links=[{href:'/games',label:'Games',key:'games'},{href:'/guides',label:'Guides',key:'guides'},{href:'/reviews',label:'Reviews',key:'reviews'},{href:'/hardware',label:'Hardware',key:'hardware'},{href:'/news',label:'News',key:'news'}];
 ---
 <header class="site-header ui-header" data-slot="header">
  <div class="header-inner">
   <a class="brand" href="/" aria-label="Nexrivium, home"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg><span>NEX<em>RIVIUM</em></span></a>
   <nav class="ui-nav" aria-label={t('Main navigation')}>{links.map(link=><a href={link.href} aria-current={active===link.key?'page':undefined}>{t(link.label)}</a>)}</nav>
   <div class="ui-header-tools">
-   <button class="ui-search search-box" type="button" aria-label={t('Search articles (Command+K)')}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><span>{t('Search guides and games')}</span><kbd>Ctrl K</kbd></button>
+   <button class="ui-search search-box" type="button" aria-label={`${t('Search guides and games')} (Ctrl K)`}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><span>{t('Search guides and games')}</span><kbd>Ctrl K</kbd></button>
    <button class="ui-icon ui-menu" type="button" id="ui-menu" aria-label={t('Main navigation')} aria-expanded="false" aria-controls="mobile-drawer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   </div>
  </div>
- <nav id="mobile-drawer" class="ui-mobile-nav" aria-label={t('Main navigation')} hidden>{links.map(link=><a href={link.href}>{t(link.label)}</a>)}<a href="/news">{t('News')}</a></nav>
+ <nav id="mobile-drawer" class="ui-mobile-nav" aria-label={t('Main navigation')} hidden>{links.map(link=><a href={link.href} aria-current={active===link.key?'page':undefined}>{t(link.label)}</a>)}</nav>
  <div class="ui-read-progress" aria-hidden="true"><i></i></div>
 </header>
 <SearchModal />

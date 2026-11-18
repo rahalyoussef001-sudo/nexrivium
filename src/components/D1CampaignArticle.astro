@@ -4,11 +4,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import OfferSurface from './OfferSurface.astro';
 import { articleAlternates, relatedArticles } from '../lib/queries';
 import { loadAfboosterOffers, selectOffer, offerGameSlug, offerVisibilitySlugs } from '../lib/offer-geo';
-import { sanitizeEditorialHtml, serializeJsonLd } from '../lib/util';
+import { sanitizeEditorialHtml, serializeJsonLd, truncateSeoText } from '../lib/util';
 import { hreflangAlternates, toIso8601 } from '../lib/seo';
 import ArticleShell from './ArticleShell.astro';
-import AffiliateDisclosure from './AffiliateDisclosure.astro';
+import { articleAuthorSchema } from '../lib/editorial-authors';
+import { resolveEditorialMedia } from '../lib/editorial-media';
 import {articlePresentation} from '../lib/article-presentation';
+import {localizeEditorialLinks} from '../lib/localized-editorial-links';
 import {parseDocument} from 'htmlparser2';
 import {findAll,removeElement} from 'domutils';
 import render from 'dom-serializer';
@@ -19,7 +21,7 @@ const {article}=Astro.props;
 const languageLabel=(language:string)=>{
   try{return new Intl.DisplayNames([language],{type:'language'}).of(language)||language;}catch{return language;}
 };
-const variants = article.translation_group ? await articleAlternates(DB, article.translation_group) : [];
+const variants = await articleAlternates(DB, article.translation_group || `article:${article.id}`);
 const alternates = hreflangAlternates(variants, Astro.site || 'https://nexrivium.com');
 const country = (Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX').toUpperCase();
 const offers = await loadAfboosterOffers(DB);
@@ -43,37 +45,32 @@ for(const node of findAll(e=>e.type==='tag' && e.name==='a' && !!e.attribs['data
   if(!selected) removeElement(node);
   else {const id=String(selected.offerId||selected.id);node.attribs['data-offer-id']=id;const url=new URL(node.attribs.href,'https://nexrivium.com');url.searchParams.set('offer',id);node.attribs.href=`/${offerGameSlug(selected)}/play${url.search}`;}
 }
-const {html, toc, heroHtml} = articlePresentation(render(document,{encodeEntities:'utf8'}),article.title,article.dek);
+const localizedBody = await localizeEditorialLinks(DB, render(document,{encodeEntities:'utf8'}), article.language || 'en', article.route_path || Astro.url.pathname, Astro.site);
+const {html, toc, heroHtml} = articlePresentation(localizedBody,article.title,article.dek);
 const popupLanguage=article.language;
-const authorUrl = article.authorSlug ? new URL(`/authors/${encodeURIComponent(article.authorSlug)}`, siteHref).href : undefined;
-const authorNode: Record<string, unknown> = article.authorName
-  ? {
-      '@type': 'Person',
-      name: article.authorName,
-      jobTitle: article.authorRole || undefined,
-      worksFor: { '@id': `${siteHref}#org` },
-      ...(article.authorAvatar ? { image: new URL(article.authorAvatar, Astro.site).href } : {}),
-      ...(authorUrl ? { '@id': `${authorUrl}#person`, url: authorUrl } : {}),
-    }
-  : { '@type': 'Organization', name: 'Nexrivium Editorial', url: new URL('/editorial-policy', siteHref).href };
-const schema = {'@context':'https://schema.org','@type':'Article',headline:article.title,description:article.meta_description||article.dek,inLanguage:article.language,datePublished:toIso8601(article.published_at),dateModified:toIso8601(article.updated_at||article.published_at),mainEntityOfPage:canonical,author:authorNode,publisher:{'@id':`${siteHref}#org`},...(article.cover?{image:new URL(article.cover,Astro.site).href}:{})};
+const authorNode = articleAuthorSchema(article, siteHref);
+const articleImage = resolveEditorialMedia(article, gameSlug);
+const seoTitle = article.title.length > 54 ? article.title : `${article.title} — Nexrivium`;
+const seoDescription = truncateSeoText(article.meta_description || article.dek);
+const publishedIso = toIso8601(article.published_at || article.updated_at);
+const modifiedIso = toIso8601(article.updated_at || article.published_at);
+const schema = {'@context':'https://schema.org','@type':'Article',headline:article.title,description:seoDescription,inLanguage:article.language,datePublished:publishedIso,dateModified:modifiedIso,mainEntityOfPage:canonical,author:authorNode,publisher:{'@id':`${siteHref}#org`},...((articleImage?.src || article.cover)?{image:new URL(articleImage?.src || article.cover,Astro.site).href}:{})};
 const structuredData={'@context':'https://schema.org','@graph':[
  schema,
  {'@type':'BreadcrumbList',itemListElement:[
   {'@type':'ListItem',position:1,name:'Nexrivium',item:new URL('/',Astro.site).href},
-  {'@type':'ListItem',position:2,name:article.catName||article.catSlug,item:new URL('/'+article.catSlug,Astro.site).href},
+  {'@type':'ListItem',position:2,name:article.catName||article.catSlug||'Guides',item:new URL('/'+(article.catSlug||'guides'),Astro.site).href},
   {'@type':'ListItem',position:3,name:article.title,item:canonical}
  ]}
 ]};
 Astro.response.headers.set('Cache-Control','private, no-store');
 ---
 
-<BaseLayout lang={article.language} title={article.title} description={article.meta_description||article.dek} canonical={canonical} alternates={alternates} image={article.cover} type="article" active={article.catSlug} noindex={!!article.noindex} articlePublished={article.published_at} articleModified={article.updated_at} author={article.authorName || 'Nexrivium Editorial'} measurementPageType="article" measurementGameSlug={gameSlug}>
+<BaseLayout lang={article.language} title={seoTitle} description={seoDescription} canonical={canonical} alternates={alternates} image={articleImage?.src || article.cover} imageAlt={articleImage?.alt || article.cover_alt} type="article" active={article.catSlug} noindex={!!article.noindex} articlePublished={publishedIso} articleModified={modifiedIso} author={article.authorName || 'Nexrivium Editorial'} measurementGameSlug={gameSlug}>
  <script slot="jsonld" type="application/ld+json" set:html={serializeJsonLd(structuredData)} />
  <ArticleShell article={article} html={html} toc={toc} heroHtml={heroHtml} gameSlug={gameSlug} language={article.language} campaign>
-  <details slot="languages" class="language-switch"><summary aria-label={"Language: "+languageLabel(article.language)}>🌐 <span>{languageLabel(article.language)}</span> ▾</summary><nav class="article-languages" aria-label="Languages">{variants.map(v => <a href={v.route_path} lang={v.language} hreflang={v.language} aria-current={v.language===article.language?'page':undefined}>{languageLabel(v.language)}</a>)}</nav></details>
-  {(article.offer_id || gameSlug || offer || available || article.game_id || /afb\.nexi?rivium\.com|rel=["']sponsored|\/[a-z0-9-]+\/play/i.test(article.body_html || '')) && <AffiliateDisclosure slot="intro" lang={articleLang} />}
-  {related.length > 0 && <section slot="related" class="related"><h2>{relatedHeading}</h2><div class="related-grid">{related.map((r:any) => <a class="related-card" lang={r.language || article.language} href={r.url || '/'+r.catSlug+'/'+r.slug}>{r.cover && <img src={r.cover} alt={r.cover_alt || r.title} width="480" height="270" loading="lazy" />}<h3>{r.title}</h3></a>)}</div></section>}
+  {variants.length > 1 && <details slot="languages" class="language-switch"><summary aria-label={"Language: "+languageLabel(article.language)}>🌐 <span>{languageLabel(article.language)}</span> ▾</summary><nav class="article-languages" aria-label="Languages">{variants.map(v => <a href={v.route_path} lang={v.language} hreflang={v.language} aria-current={v.language===article.language?'page':undefined}>{languageLabel(v.language)}</a>)}</nav></details>}
+  {related.length > 0 && <section slot="related" class="related"><h2>{relatedHeading}</h2><div class="related-grid">{related.map((r:any) => { const rm = resolveEditorialMedia(r); const rSrc = rm?.src || r.cover; return <a class="related-card" lang={r.language || article.language} href={r.url || '/'+r.catSlug+'/'+r.slug}>{rSrc && <img src={rSrc} alt={rm?.alt || r.cover_alt || r.title} width="480" height="270" loading="lazy" />}<h3>{r.title}</h3></a>; })}</div></section>}
  </ArticleShell>
  {gameSlug && <OfferSurface format="popup" available={available} game={gameSlug} language={popupLanguage} currentPage={article.route_path} />}
  {gameSlug && <OfferSurface format="footer" game={gameSlug} lang={popupLanguage} currentSlug={article.route_path} />}

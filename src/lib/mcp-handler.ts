@@ -2,7 +2,7 @@
 import { constantTimeEqual, encodeStoredApiKey } from './server/security';
 import { marked } from 'marked';
 import { sanitizeEditorialHtml } from './util';
-import { normalizeAfboosterTrackingUrl, preserveOwnerTrafficApprovals } from './offer-geo';
+import { reconcileAfboosterCatalog } from './offer-geo';
 import { editorialRoute } from './editorial-route';
 
 export interface Env {
@@ -104,14 +104,15 @@ export const MCP_TOOLS = [
   },
   {
     name: 'get_article',
-    description: 'Récupérer le contenu markdown complet et toutes les métadonnées d\'un article par son slug et sa catégorie.',
+    description: 'Récupérer le contenu markdown complet et toutes les métadonnées d\'un article par son slug, sa catégorie ou son route_path.',
     inputSchema: {
       type: 'object',
       properties: {
         category: { type: 'string', enum: ['guides', 'hardware', 'reviews', 'news'], description: 'Catégorie de l\'article' },
-        slug: { type: 'string', description: 'Identifiant d\'URL unique de l\'article' }
-      },
-      required: ['category', 'slug']
+        slug: { type: 'string', description: 'Identifiant d\'URL unique de l\'article (ou slug--lang)' },
+        route_path: { type: 'string', description: 'Chemin de route complet (ex: /fr/guides/endfield-pc-installation)' },
+        language: { type: 'string', description: 'Code langue optionnel (ex: fr, ja) si slug public fourni' }
+      }
     }
   },
   {
@@ -438,10 +439,12 @@ export async function executeMcpTool(
     }
 
     case 'get_article': {
+      const routePath = String(args.route_path || '').trim();
       const catSlug = String(args.category || '').trim();
       const slug = String(args.slug || '').trim();
+      const lang = args.language ? String(args.language).trim().toLowerCase() : '';
 
-      const stmt = db.prepare(`
+      const baseSelect = `
         SELECT a.*, c.slug AS catSlug, c.name AS catName,
                au.name AS authorName, au.role AS authorRole, au.bio AS authorBio,
                g.name AS gameName, g.slug AS gameSlug
@@ -449,11 +452,24 @@ export async function executeMcpTool(
         JOIN categories c ON c.id = a.category_id
         LEFT JOIN authors au ON au.id = a.author_id
         LEFT JOIN games g ON g.id = a.game_id
-        WHERE c.slug = ?1 AND a.slug = ?2
-        LIMIT 1
-      `);
-      const row = await stmt.bind(catSlug, slug).first();
-      if (!row) throw new Error(`Article non trouvé pour la catégorie "${catSlug}" et le slug "${slug}"`);
+      `;
+
+      let row: Record<string, unknown> | null = null;
+      if (routePath) {
+        const normalizedRoute = routePath.startsWith('/') ? routePath : `/${routePath}`;
+        row = await db.prepare(`${baseSelect} WHERE a.route_path = ?1 LIMIT 1`).bind(normalizedRoute).first();
+      } else if (catSlug && slug) {
+        const localizedSlug = lang && !slug.includes('--') ? `${slug}--${lang}` : '';
+        if (localizedSlug) {
+          row = await db.prepare(`${baseSelect} WHERE c.slug = ?1 AND (a.slug = ?2 OR a.slug = ?3) ORDER BY CASE WHEN a.slug = ?2 THEN 0 ELSE 1 END LIMIT 1`).bind(catSlug, localizedSlug, slug).first();
+        } else {
+          row = await db.prepare(`${baseSelect} WHERE c.slug = ?1 AND (a.slug = ?2 OR a.slug LIKE ?3) ORDER BY CASE WHEN a.slug = ?2 THEN 0 ELSE 1 END LIMIT 1`).bind(catSlug, slug, `${slug}--%`).first();
+        }
+      } else {
+        throw new Error('Paramètres requis : fournissez route_path, ou category et slug.');
+      }
+
+      if (!row) throw new Error(`Article non trouvé pour ${routePath || `${catSlug}/${slug}`}`);
       return row;
     }
 
@@ -656,10 +672,30 @@ export async function executeMcpTool(
       const current = await db.prepare('SELECT value FROM site_settings WHERE key = "theme_settings"').first<{ value: string }>();
       let cfg = current ? JSON.parse(current.value) : {};
 
-      if (args.accent_color !== undefined) cfg.accent_color = args.accent_color;
+      if (args.accent_color !== undefined) {
+        if (typeof args.accent_color !== 'string') {
+          throw new Error('Invalid accent color: must be a string');
+        }
+        const trimmedColor = args.accent_color.trim();
+        if (trimmedColor && !/^#[\da-f]{3}(?:[\da-f]{3})?$/i.test(trimmedColor)) {
+          throw new Error('Invalid accent color: expected #RGB or #RRGGBB hex format');
+        }
+        cfg.accent_color = trimmedColor;
+      }
       if (args.accent_glow !== undefined) cfg.accent_glow = Boolean(args.accent_glow);
       if (args.theme_mode !== undefined) cfg.theme_mode = args.theme_mode;
-      if (args.custom_css !== undefined) cfg.custom_css = args.custom_css;
+      if (args.custom_css !== undefined) {
+        if (typeof args.custom_css !== 'string') {
+          throw new Error('Custom CSS must be a string');
+        }
+        if (args.custom_css.length > 16384) {
+          throw new Error('Custom CSS exceeds 16384 character limit');
+        }
+        if (/[<>]/.test(args.custom_css) || /@import\b/i.test(args.custom_css) || /url\s*\(/i.test(args.custom_css) || /expression\s*\(/i.test(args.custom_css) || /<style/i.test(args.custom_css)) {
+          throw new Error('Custom CSS must not contain HTML, @import, url(), or expression()');
+        }
+        cfg.custom_css = args.custom_css;
+      }
 
       await db.prepare('INSERT INTO site_settings (key, value, updated_at) VALUES ("theme_settings", ?, datetime("now")) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at')
         .bind(JSON.stringify(cfg))
@@ -672,9 +708,9 @@ export async function executeMcpTool(
       const q = String(args.query || '').trim();
       const params = Array.isArray(args.params) ? args.params : [];
 
-      // Enforce read-only SELECT operations
-      if (!/^\s*SELECT\b/i.test(q)) {
-        throw new Error('Opération interdite : Seules les requêtes de lecture (SELECT) sont autorisées via cet outil.');
+      // Enforce read-only SELECT / WITH CTE operations
+      if (!/^\s*(?:WITH|SELECT)\b/i.test(q)) {
+        throw new Error('Opération interdite : Seules les requêtes de lecture (SELECT / WITH) sont autorisées via cet outil.');
       }
 
       // Block access to security-sensitive tables
@@ -735,41 +771,18 @@ export async function executeMcpTool(
         const previousCatalog = previousRow?.value ? JSON.parse(previousRow.value) : null;
         if (Array.isArray(previousCatalog?.offers)) previousOffers = previousCatalog.offers;
       } catch { /* A malformed cache must not prevent a catalog refresh. */ }
-      const formatted = preserveOwnerTrafficApprovals(rawOffers.map((o: any) => ({
-        id: o.id,
-        offerId: String(o.id),
-        name: o.name,
-        category: (o.category || 'Gaming').toLowerCase(),
-        conversionFlow: o.conversion_flow || 'CPA',
-        currency: o.currency || 'USD',
-        payout: o.payout || 0,
-        geos: Array.from(new Set([
-          ...(Array.isArray(o.geo) ? o.geo : []),
-          ...((Array.isArray(o.payouts) ? o.payouts : []).flatMap((tier: any) => Array.isArray(tier?.countries) ? tier.countries : []))
-        ])).map((geo: any) => String(geo).toUpperCase() === 'UK' ? 'GB' : String(geo).toUpperCase()),
-        payouts: o.payouts || [],
-        trackingLink: normalizeAfboosterTrackingUrl(o.tracking_link),
-        previewUrl: o.preview_url || '',
-        description: o.description || '',
-        status: String(o.status || 'unknown').toLowerCase(),
-        allowedTraffic: o.allowed_traffic || [],
-        restrictedTraffic: o.restricted_traffic || [],
-        dailyCap: o.daily_cap || 0,
-        assignedAt: o.assigned_at || '',
-        trafficConflict: (o.allowed_traffic || []).some((item: string) => (o.restricted_traffic || []).map((v: string) => v.toLowerCase()).includes(String(item).toLowerCase()))
-      })), previousOffers);
-      const now = new Date().toISOString();
+      const reconciled = reconcileAfboosterCatalog(rawOffers, previousOffers);
       await db.prepare(`
         INSERT INTO site_settings (key, value, updated_at)
         VALUES ('afbooster_gaming_offers', ?, ?)
         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
-      `).bind(JSON.stringify({ lastSynced: now, summary: { total: formatted.length, active: formatted.filter((o: any) => o.status === 'active').length, paused: formatted.filter((o: any) => o.status === 'paused').length }, offers: formatted }), now).run();
+      `).bind(JSON.stringify(reconciled), reconciled.lastSynced).run();
 
       return {
         success: true,
-        message: `${formatted.length} offres gaming synchronisées avec succès depuis AFBooster MCP`,
-        total: formatted.length,
-        offers: formatted
+        message: `${reconciled.offers.length} offres gaming synchronisées avec succès depuis AFBooster MCP`,
+        total: reconciled.offers.length,
+        offers: reconciled.offers
       };
     }
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
+import { build } from 'esbuild';
 import * as geo from '../src/lib/offer-geo.ts';
 import * as policy from '../src/lib/consent-policy.ts';
 import * as automated from '../src/lib/automated-visitor.ts';
@@ -45,4 +46,54 @@ for (const id of ['20116','20331','20333']) {
 const endfieldBlocked=await exports.GET({params:{slug:'arknights-endfield'},request:new Request('https://nexrivium.com/arknights-endfield/play?offer=20333',{headers:{'user-agent':'Mozilla/5.0 Windows NT 10.0','cf-ipcountry':'BR'}}),locals:{}});
 assert.equal(endfieldBlocked.status,451,'Steam cannot bypass direct-offer country eligibility');
 assert.ok(middleware.includes("'private, no-store'"),'Regionalized HTML is not shared across countries');
-console.log('PASS routing: regional consent matrix, trusted country, private HTML');
+
+// Exercise the actual middleware cache branches. HTMLRewriter is an identity
+// stub: these cases test response headers/body preservation, not HTML rewriting.
+const previousHTMLRewriter = globalThis.HTMLRewriter;
+try {
+ globalThis.HTMLRewriter = class {
+  on() { return this; }
+  transform(response) { return response; }
+ };
+ const compiled = await build({
+  entryPoints: ['src/middleware.ts'], bundle: true, format: 'esm', platform: 'node', write: false,
+  plugins: [{name: 'middleware-cache-test', setup(builder) {
+   builder.onResolve({filter: /^astro:middleware$/}, () => ({path: 'middleware', namespace: 'cache-test'}));
+   builder.onResolve({filter: /^cloudflare:workers$/}, () => ({path: 'workers', namespace: 'cache-test'}));
+   builder.onLoad({filter: /.*/, namespace: 'cache-test'}, ({path}) => ({
+    contents: path === 'middleware' ? 'export const defineMiddleware = handler => handler;' : 'export const env = {};',
+    loader: 'js',
+   }));
+  }}],
+ });
+ const {onRequest} = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].text).toString('base64'));
+ let cacheChecks = 0;
+ for (const country of ['US', 'FR']) {
+  for (const path of ['/about', '/authors', '/authors/test', '/editorial-policy', '/review-methodology', '/legal-notice', '/privacy', '/cookies', '/games', '/reviews/test']) {
+   const url = new URL(path, 'https://nexrivium.com');
+   const request = new Request(url, {headers: {'user-agent': 'Mozilla/5.0', 'cf-ipcountry': country}});
+   const body = `<html><body data-country="${country}">Trust page</body></html>`;
+   const response = await onRequest({url, request}, async () => new Response(body, {
+    headers: {'content-type': 'text/html', 'cache-control': 'public, s-maxage=300'},
+   }));
+   assert.equal(response.headers.get('cache-control'), 'private, no-store', `${country} ${path} cannot share country-specific consent`);
+   assert.equal(response.status, 200);
+   assert.equal(await response.text(), body);
+   cacheChecks++;
+  }
+ }
+ for (const [path, contentType] of [['/assets/test.css', 'text/css'], ['/api/test', 'application/json']]) {
+  const url = new URL(path, 'https://nexrivium.com');
+  const request = new Request(url, {headers: {'user-agent': 'Mozilla/5.0'}});
+  const response = await onRequest({url, request}, async () => new Response('{}', {
+   headers: {'content-type': contentType, 'cache-control': 'public, max-age=3600'},
+  }));
+  assert.equal(response.headers.get('cache-control'), 'public, max-age=3600', `${path} retains its own cache policy`);
+  cacheChecks++;
+ }
+ assert.equal(cacheChecks, 22);
+} finally {
+ if (previousHTMLRewriter === undefined) delete globalThis.HTMLRewriter;
+ else globalThis.HTMLRewriter = previousHTMLRewriter;
+}
+console.log('PASS routing: regional consent matrix, trusted country, and 22 runtime HTML/API/asset cache cases');

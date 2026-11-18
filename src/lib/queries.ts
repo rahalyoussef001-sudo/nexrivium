@@ -160,6 +160,10 @@ export async function relatedArticles(
     const limitSlot = scope === 'latest' ? 3 : 4;
     const filter = gameVisibilitySql(availableGames, limitSlot + 1);
     const scopeBind = scope === 'game' ? gameId : scope === 'category' ? categoryId : null;
+    const gameSlot = limitSlot + 1 + filter.binds.length;
+    const orderBy = scope !== 'game' && gameId != null
+      ? `CASE WHEN a.game_id=?${gameSlot} THEN 0 ELSE 1 END, a.published_at DESC, a.id DESC`
+      : 'a.published_at DESC, a.id DESC';
     const { results } = await DB.prepare(
       `SELECT ${ARTICLE_CARD_COLS} FROM articles a
        JOIN categories c ON c.id=a.category_id
@@ -167,12 +171,12 @@ export async function relatedArticles(
        LEFT JOIN authors au ON au.id=a.author_id
        WHERE a.id<>?${idSlot} AND a.draft=0 AND COALESCE(a.noindex,0)=0
          AND COALESCE(a.language,'en')=?1${scopeClause}${filter.sql}
-       ORDER BY a.published_at DESC, a.id DESC
+       ORDER BY ${orderBy}
        LIMIT ?${limitSlot}`
     ).bind(
       ...(scope === 'latest'
-        ? [lang, articleId, limit, ...filter.binds]
-        : [lang, scopeBind, articleId, limit, ...filter.binds]),
+        ? [lang, articleId, limit, ...filter.binds, ...(gameId != null ? [gameId] : [])]
+        : [lang, scopeBind, articleId, limit, ...filter.binds, ...(scope !== 'game' && gameId != null ? [gameId] : [])]),
     ).all();
     return results;
   };

@@ -1,7 +1,11 @@
 ---
 import { badgeClass, fmtDate, readTime } from '../lib/util';
+import { resolveEditorialMedia } from '../lib/editorial-media';
 interface Props { art: any; index?: number }
 const { art, index } = Astro.props;
+const media = resolveEditorialMedia(art, art.gameSlug);
+const coverSrc = media?.src || art.cover;
+const coverAlt = media?.alt || art.cover_alt || art.title;
 const href = art.url || `/${art.catSlug}/${art.slug}`;
 const idx = index != null ? `FEATURE ${String(index).padStart(2, '0')}` : '';
 let right = '';
@@ -13,7 +17,7 @@ else right = fmtDate(art.published_at);
 <article class="card magazine-card" lang={art.language || 'en'}>
   <a href={href} style="display:contents; color:inherit;">
     <div class="thumb">
-      {art.cover ? <img src={art.cover} alt={art.cover_alt || art.title} loading="lazy" decoding="async" width="480" height="270" /> : <div class="ph-img ph-1">{art.catName}</div>}
+      {coverSrc ? <img src={coverSrc} alt={coverAlt} loading="lazy" decoding="async" width="480" height="270" /> : <div class="ph-img ph-1">{art.catName}</div>}
       <span class={`${badgeClass(art.catSlug)} cat`}>{art.catName}</span>
     </div>
     <div class="body">

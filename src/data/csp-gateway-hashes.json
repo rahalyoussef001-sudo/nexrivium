@@ -1,0 +1,12 @@
+{
+  "verifiedAt": "2026-11-17",
+  "container": "GTM-TRDBBK2X",
+  "description": "Exact hashes for downstream Google gateway bootstrap and the three existing container inline tags. Revalidate after gateway/container edits; never allow arbitrary inline scripts.",
+  "hashes": [
+    "sha256-2UHQTSmBzy3eds3sGHccrr1e87+I/RXDxXE26ey7jb8=",
+    "sha256-voBRAamjIi1flCOBN4m1mbdpHQU/0q9yFThinkssNhE=",
+    "sha256-mSN5bRSiTowscrKLe1vIkgJKEhdxCWLTGNjriLp9M3c=",
+    "sha256-BoVKiBjmWAdTGwfEc/a4mMTBcaob1FP6/EV+a33vzvw=",
+    "sha256-5MiecdLF3kqwgwZ0lykkGkgz32P3f5fno/6ugDbVI4g="
+  ]
+}

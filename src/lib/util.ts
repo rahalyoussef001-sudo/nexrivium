@@ -20,7 +20,16 @@ export function fmtDate(iso?: string | null): string {
 }
 
 export function slugifyHeading(s: string): string {
-  return s.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[^;]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+  return s
+    .toLowerCase()
+    .replace(/<[^>]+>/g, '')
+    .replace(/&[^;]+;/g, '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 60)
+    .replace(/-$/g, '');
 }
 
 /** Parse HTML before validating URLs, including entity-encoded protocols. */
@@ -202,6 +211,9 @@ export function readTime(v?: number | null): string {
   return v ? `${v} MIN` : '';
 }
 
+const CJK_THAI_CHAR_RE =
+  /[\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u3130-\u318F\u31F0-\u31FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]/g;
+
 /** Estimate reading time from rendered editorial copy instead of stale CMS metadata. */
 export function estimateReadingMinutes(html?: string | null, wordsPerMinute = 225): number {
   if (!html) return 1;
@@ -211,7 +223,10 @@ export function estimateReadingMinutes(html?: string | null, wordsPerMinute = 22
     .replace(/\s+/g, ' ')
     .trim();
   if (!text) return 1;
-  return Math.max(1, Math.ceil(text.split(' ').length / wordsPerMinute));
+  const cjkOrThaiChars = text.match(CJK_THAI_CHAR_RE)?.length ?? 0;
+  const spaceWords = text.replace(CJK_THAI_CHAR_RE, ' ').trim().split(/\s+/).filter(Boolean).length;
+  const totalWords = spaceWords + Math.round(cjkOrThaiChars / 2);
+  return Math.max(1, Math.ceil(totalWords / wordsPerMinute));
 }
 
 /** Keep search snippets useful without cutting through a word. */

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleCard from '../components/ArticleCard.astro';
-import AdRectangle from '../components/AdRectangle.astro';
+import OfferSurface from '../components/OfferSurface.astro';
 import { searchArticles, trending } from '../lib/queries';
 import { loadAfboosterOffers, offerVisibilitySlugs } from '../lib/offer-geo';
 import { env } from 'cloudflare:workers';
@@ -41,7 +41,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
         </main>
 
         <aside class="listing-side">
-          <AdRectangle />
+          <OfferSurface format="vertical" home placement="sidebar" lang="en" currentPage="/search" />
           <div>
             <div class="section-head" style="margin-bottom:14px"><h2 style="font-size:var(--fs-lg)">Trending</h2></div>
             <div class="trending">

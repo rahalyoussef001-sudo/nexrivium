@@ -29,7 +29,7 @@ for(const {hostname,injected} of [{hostname:'nexrivium.com',injected:false},{hos
   const loaded=[];
   const firstScript={parentNode:{insertBefore:script=>loaded.push(script.src)}};
   const gatewayWindow={location:{hostname},dataLayer:[{consent:'denied'}],google_tags_first_party:injected?['GTM-TRDBBK2X']:undefined};
-  const gatewayDocument={getElementsByTagName:()=>[firstScript],createElement:()=>({})};
+  const gatewayDocument={getElementsByTagName:()=>[firstScript],createElement:()=>({setAttribute(){}}),querySelector:()=>({nonce:'test-nonce',getAttribute:()=>'test-nonce'})};
   vm.runInNewContext(gatewayLoader,{window:gatewayWindow,document:gatewayDocument,GTM_ID:'GTM-TRDBBK2X',Date});
   assert.equal(loaded.length,hostname==='localhost'||injected?0:1,'No extra Google loader or local measurement');
   if(loaded.length){const script=new URL(loaded[0],'https://nexrivium.com');assert.equal(script.origin,'https://nexrivium.com','Load GTM from first-party gateway');assert.equal(script.pathname,'/nxmetrics/gtm.js');assert.equal(script.searchParams.get('id'),'GTM-TRDBBK2X');assert.equal(gatewayWindow.dataLayer[0].consent,'denied');}

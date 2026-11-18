@@ -11,6 +11,117 @@ export function preserveOwnerTrafficApprovals(incoming: Offer[], previous: Offer
   });
 }
 
+/** Extract a clean display title from an AFBooster offer name. */
+export function cleanGameTitle(rawName?: string | null): string {
+  if (!rawName) return 'Gaming Offer';
+  return String(rawName)
+    .replace(/>>.*$/i, '')
+    .replace(/- WIN ONLY.*$/i, '')
+    .replace(/- WIN\/MAC.*$/i, '')
+    .replace(/- CPP.*$/i, '')
+    .replace(/- CPI.*$/i, '')
+    .replace(/— Windows uniquement.*$/i, '')
+    .trim();
+}
+
+/** Reconcile live AFBooster MCP offers against the cached catalog while preserving owner approvals and paused offers. */
+export function reconcileAfboosterCatalog(rawLiveOffers: Offer[], previousOffers: Offer[] = [], syncedAt = new Date().toISOString()) {
+  const liveOfferIds = new Set(rawLiveOffers.map((o) => String(o.id)));
+  const previousMap = new Map(previousOffers.map((o) => [String(o.offerId || o.id), o]));
+
+  let addedCount = 0;
+  let updatedCount = 0;
+  let pausedCount = 0;
+
+  const liveFormatted = rawLiveOffers.map((live) => {
+    const idStr = String(live.id);
+    const prev = previousMap.get(idStr);
+    const trackingLink = normalizeAfboosterTrackingUrl(live.tracking_link);
+    const geos = Array.from(new Set([
+      ...(Array.isArray(live.geo) ? live.geo : []),
+      ...((Array.isArray(live.payouts) ? live.payouts : []).flatMap((tier: any) => Array.isArray(tier?.countries) ? tier.countries : [])),
+    ]))
+      .map((geo) => normalizeCountry(geo))
+      .filter(Boolean);
+
+    const isNew = !prev;
+    let isUpdated = false;
+    if (prev) {
+      const prevGeos = Array.isArray(prev.geos) ? [...prev.geos].map((g) => normalizeCountry(g)).filter(Boolean).sort() : [];
+      const nextGeos = [...geos].sort();
+      if (
+        prev.payout !== live.payout ||
+        prev.trackingLink !== trackingLink ||
+        JSON.stringify(prevGeos) !== JSON.stringify(nextGeos) ||
+        prev.status === 'paused'
+      ) {
+        isUpdated = true;
+      }
+    }
+
+    if (isNew) addedCount++;
+    else if (isUpdated) updatedCount++;
+
+    const allowedTraffic = Array.isArray(live.allowed_traffic) ? live.allowed_traffic : [];
+    const restrictedTraffic = Array.isArray(live.restricted_traffic) ? live.restricted_traffic : [];
+    const restrictedLower = restrictedTraffic.map((v: any) => String(v).toLowerCase());
+
+    return {
+      id: live.id,
+      offerId: idStr,
+      name: live.name,
+      gameTitle: cleanGameTitle(live.name),
+      category: String(live.category || 'Gaming').toLowerCase(),
+      conversionFlow: live.conversion_flow || 'CPA',
+      currency: live.currency || 'USD',
+      payout: live.payout || 0,
+      payoutFormatted: `${live.currency === 'EUR' ? '€' : '$'}${Number(live.payout || 0).toFixed(2)} ${live.currency || 'USD'}`,
+      geos,
+      payouts: live.payouts || [],
+      trackingLink,
+      previewUrl: live.preview_url || '',
+      description: live.description || '',
+      status: String(live.status || 'unknown').toLowerCase(),
+      isNew,
+      isUpdated,
+      allowedTraffic,
+      restrictedTraffic,
+      dailyCap: live.daily_cap || 0,
+      assignedAt: live.assigned_at || '',
+      syncedAt,
+      trafficConflict: allowedTraffic.some((item: any) => restrictedLower.includes(String(item).toLowerCase())),
+    };
+  });
+
+  const reconciledOffers: Offer[] = preserveOwnerTrafficApprovals(liveFormatted, previousOffers);
+
+  for (const prev of previousOffers) {
+    const prevId = String(prev.offerId || prev.id);
+    if (!liveOfferIds.has(prevId)) {
+      pausedCount++;
+      reconciledOffers.push({
+        ...prev,
+        status: 'paused',
+        statusNote: 'Offre mise en pause ou retirée sur le réseau AFBooster',
+        syncedAt,
+      });
+    }
+  }
+
+  return {
+    lastSynced: syncedAt,
+    summary: {
+      total: reconciledOffers.length,
+      active: rawLiveOffers.length,
+      added: addedCount,
+      updated: updatedCount,
+      paused: pausedCount,
+      lastSynced: syncedAt,
+    },
+    offers: reconciledOffers,
+  };
+}
+
 export const AFBOOSTER_TRACKING_HOST = 'afb.nexrivium.com';
 export const AFBOOSTER_SOURCE_ID = 'nxrv';
 
@@ -125,15 +236,27 @@ export function isOfferAvailable(offer: Offer, country?: string | null) {
   return countries.has('ALL') || countries.has('WW') || countries.has(geo);
 }
 
-export async function loadAfboosterOffers(db?: D1Database) {
-  if (!db) return [] as Offer[];
-  try {
-    const row = await db.prepare("SELECT value FROM site_settings WHERE key = 'afbooster_gaming_offers'").first<{ value: string }>();
-    const parsed = row?.value ? JSON.parse(row.value) : null;
-    return Array.isArray(parsed?.offers) ? parsed.offers : [];
-  } catch {
-    return [] as Offer[];
+const LOCALS_OFFERS_KEY = Symbol.for('nexrivium.afboosterOffersPromise');
+
+/** Load AFBooster offers once per request when `locals` is provided. */
+export async function loadAfboosterOffers(db?: D1Database, locals?: Record<string, any>) {
+  if (locals && typeof locals === 'object' && locals[LOCALS_OFFERS_KEY as any]) {
+    return locals[LOCALS_OFFERS_KEY as any] as Promise<Offer[]>;
   }
+  if (!db) return [] as Offer[];
+  const promise = (async () => {
+    try {
+      const row = await db.prepare("SELECT value FROM site_settings WHERE key = 'afbooster_gaming_offers'").first<{ value: string }>();
+      const parsed = row?.value ? JSON.parse(row.value) : null;
+      return Array.isArray(parsed?.offers) ? parsed.offers : [];
+    } catch {
+      return [] as Offer[];
+    }
+  })();
+  if (locals && typeof locals === 'object') {
+    locals[LOCALS_OFFERS_KEY as any] = promise;
+  }
+  return promise;
 }
 
 export function offersForSlug(offers: Offer[], slug: string) {

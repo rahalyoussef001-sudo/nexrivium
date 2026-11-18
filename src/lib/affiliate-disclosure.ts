@@ -13,9 +13,24 @@ export const affiliateDisclosureCopy: Record<string, string> = {
   pt: 'Esta página contém links de parceiros. A Nexrivium pode receber compensação por atividade elegível. <a href="/legal-notice#affiliate">Divulgação de afiliados</a>.',
   'zh-tw': '本頁包含合作夥伴連結。符合條件時，Nexrivium 可能獲得報酬。請參閱我們的<a href="/legal-notice#affiliate">聯盟行銷揭露</a>。',
   'zh-cn': '本页包含合作伙伴链接。符合条件时，Nexrivium 可能获得报酬。请参阅我们的<a href="/legal-notice#affiliate">联盟营销披露</a>。',
+  zh: '本页包含合作伙伴链接。符合条件时，Nexrivium 可能获得报酬。请参阅我们的<a href="/legal-notice#affiliate">联盟营销披露</a>。',
+  nl: 'Deze pagina bevat partnerlinks. Nexrivium kan een vergoeding ontvangen voor kwalificerende activiteiten. <a href="/legal-notice#affiliate">Affiliateverklaring</a>.',
+  sv: 'Denna sida innehåller partnerlänkar. Nexrivium kan få ersättning för kvalificerande aktivitet. <a href="/legal-notice#affiliate">Information om affiliatelänkar</a>.',
+  da: 'Denne side indeholder partnerlinks. Nexrivium kan modtage kompensation for kvalificerende aktivitet. <a href="/legal-notice#affiliate">Affiliate-oplysning</a>.',
+  fi: 'Tämä sivu sisältää kumppanilinkkejä. Nexrivium voi saada korvauksen ehdot täyttävästä toiminnasta. <a href="/legal-notice#affiliate">Kumppanuusilmoitus</a>.',
+  no: 'Denne siden inneholder partnerlenker. Nexrivium kan motta kompensasjon for kvalifiserende aktivitet. <a href="/legal-notice#affiliate">Opplysning om partnerlenker</a>.',
+  cs: 'Tato stránka obsahuje partnerské odkazy. Nexrivium může získat odměnu za kvalifikovanou aktivitu. <a href="/legal-notice#affiliate">Informace o affiliate spolupráci</a>.',
+  ro: 'Această pagină conține linkuri partenere. Nexrivium poate primi o compensație pentru activitățile eligibile. <a href="/legal-notice#affiliate">Divulgare afiliere</a>.',
+  hu: 'Ez az oldal partnerlinkeket tartalmaz. A Nexrivium jutalékot kaphat a jogosult tevékenységek után. <a href="/legal-notice#affiliate">Partneri tájékoztató</a>.',
+  tr: 'Bu sayfa iş ortağı bağlantıları içerir. Nexrivium uygun etkinlikler için komisyon alabilir. <a href="/legal-notice#affiliate">Satış ortaklığı açıklaması</a>.',
+  ru: 'Эта страница содержит партнёрские ссылки. Nexrivium может получать вознаграждение за квалифицированные действия. <a href="/legal-notice#affiliate">Раскрытие партнёрских отношений</a>.',
+  uk: 'Ця сторінка містить партнерські посилання. Nexrivium може отримувати винагороду за відповідні дії. <a href="/legal-notice#affiliate">Розкриття партнерських відносин</a>.',
+  th: 'หน้านี้มีลิงก์พันธมิตร Nexrivium อาจได้รับค่าตอบแทนจากกิจกรรมที่เข้าเงื่อนไข <a href="/legal-notice#affiliate">การเปิดเผยข้อมูลพันธมิตร</a>',
+  vi: 'Trang này có chứa liên kết đối tác. Nexrivium có thể nhận hoa hồng cho hoạt động đủ điều kiện. <a href="/legal-notice#affiliate">Tiết lộ liên kết tiếp thị</a>.',
+  id: 'Halaman ini berisi tautan mitra. Nexrivium dapat menerima kompensasi atas aktivitas yang memenuhi syarat. <a href="/legal-notice#affiliate">Pengungkapan afiliasi</a>.',
 };
 
 export function affiliateDisclosureHtml(lang = 'en'): string {
   const key = String(lang || 'en').toLowerCase();
-  return affiliateDisclosureCopy[key] || affiliateDisclosureCopy.en;
+  return affiliateDisclosureCopy[key] || affiliateDisclosureCopy[key.split('-')[0]] || affiliateDisclosureCopy.en;
 }

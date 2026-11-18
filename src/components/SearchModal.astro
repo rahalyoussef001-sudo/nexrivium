@@ -1,8 +1,6 @@
 ---
 ---
-<div id="search-modal" lang="en" class="search-modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Search articles and guides" hidden inert>
-  <div class="search-modal-backdrop" id="search-modal-backdrop"></div>
-  
+<dialog id="search-modal" lang="en" class="search-modal-overlay" aria-label="Search articles and guides">
   <div class="search-modal-container">
     <div class="search-modal-header">
       <div class="search-input-wrapper">
@@ -64,37 +62,32 @@
       <span class="footer-hint"><kbd>ESC</kbd> to close</span>
     </div>
   </div>
-</div>
+</dialog>
 
 <style>
-  .search-modal-overlay {
+  dialog.search-modal-overlay {
     position: fixed;
     inset: 0;
     z-index: 999;
     display: none;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    padding: clamp(40px, 12vh, 100px) 16px 16px;
+    overflow: visible;
+  }
+
+  dialog.search-modal-overlay[open] {
+    display: flex;
     align-items: flex-start;
     justify-content: center;
-    padding-top: clamp(40px, 12vh, 100px);
-    padding-left: 16px;
-    padding-right: 16px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .search-modal-overlay[hidden] {
-    display: none !important;
-  }
-
-  .search-modal-overlay.open {
-    display: flex;
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .search-modal-backdrop {
-    position: fixed;
-    inset: 0;
+  dialog.search-modal-overlay::backdrop {
     background: rgba(4, 5, 8, 0.78);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -116,7 +109,7 @@
     max-height: 80vh;
   }
 
-  .search-modal-overlay.open .search-modal-container {
+  dialog.search-modal-overlay[open] .search-modal-container {
     transform: translateY(0) scale(1);
   }
 
@@ -161,7 +154,7 @@
   }
 
   #search-modal-input::placeholder {
-    color: rgba(255, 255, 255, 0.35);
+    color: rgba(255, 255, 255, 0.62);
   }
 
   .search-spinner {
@@ -182,15 +175,18 @@
     border: none;
     cursor: pointer;
     padding: 0;
+    min-width: 36px;
+    min-height: 28px;
     display: flex;
     align-items: center;
+    justify-content: center;
   }
 
   .modal-close-btn kbd {
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 4px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.72);
     font-family: var(--font-mono, monospace);
     font-size: 11px;
     padding: 3px 6px;
@@ -208,11 +204,12 @@
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 9999px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.68);
     font-family: var(--font-mono, monospace);
     font-size: 11.5px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
+    min-height: 28px;
     padding: 4px 12px;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -241,7 +238,7 @@
     font-family: var(--font-mono, monospace);
     font-size: 11px;
     letter-spacing: 0.06em;
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.62);
     margin-bottom: 10px;
   }
 
@@ -331,7 +328,7 @@
 
   :global(.search-result-time) {
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.62);
   }
 
   :global(.search-result-title) {
@@ -347,7 +344,7 @@
 
   :global(.search-result-dek) {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.65);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -357,7 +354,7 @@
   .search-empty-state {
     text-align: center;
     padding: 36px 16px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.72);
   }
 
   .empty-icon {
@@ -369,7 +366,7 @@
   .empty-hint {
     display: block;
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.62);
     margin-top: 6px;
   }
 
@@ -385,7 +382,7 @@
 
   .footer-hint {
     font-size: 11.5px;
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.62);
     display: flex;
     align-items: center;
     gap: 4px;
@@ -397,7 +394,7 @@
     border-radius: 3px;
     padding: 1px 5px;
     font-size: 10.5px;
-    color: rgba(255, 255, 255, 0.65);
+    color: rgba(255, 255, 255, 0.72);
     font-family: var(--font-mono, monospace);
   }
 </style>
@@ -410,7 +407,6 @@
     let searchDebounceTimer = null;
 
     const modal = document.getElementById('search-modal');
-    const backdrop = document.getElementById('search-modal-backdrop');
     const closeBtn = document.getElementById('search-modal-close');
     const input = document.getElementById('search-modal-input');
     const loading = document.getElementById('search-loading');
@@ -421,26 +417,26 @@
     const filterPills = document.querySelectorAll('#search-filter-pills .filter-pill');
 
     function openModal() {
-      if (!modal) return;
-      if (!modal.classList.contains('open')) document.dispatchEvent(new CustomEvent('nx-search-open'));
-      modal.removeAttribute('hidden');
-      modal.removeAttribute('inert');
-      modal.classList.add('open');
-      modal.setAttribute('aria-hidden', 'false');
+      if (!modal || modal.open) return;
+      document.dispatchEvent(new CustomEvent('nx-search-open'));
       document.body.style.overflow = 'hidden';
-      setTimeout(() => {
-        if (input) input.focus();
-      }, 50);
+      modal.showModal();
+      if (input) input.focus();
     }
 
     function closeModal() {
-      if (!modal) return;
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden', 'true');
-      modal.setAttribute('inert', '');
-      modal.setAttribute('hidden', '');
-      document.body.style.overflow = '';
-      selectedIndex = -1;
+      if (!modal || !modal.open) return;
+      modal.close();
+    }
+
+    if (modal) {
+      modal.addEventListener('close', () => {
+        document.body.style.overflow = '';
+        selectedIndex = -1;
+      });
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
     }
 
     // Connect triggers
@@ -452,18 +448,15 @@
       }
     });
 
-    if (backdrop) backdrop.addEventListener('click', closeModal);
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
 
-    // Keyboard shortcuts (Cmd+K, Ctrl+K, /, ESC)
+    // Keyboard shortcuts (Cmd+K, Ctrl+K, /)
     document.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        if (modal.classList.contains('open')) closeModal();
+        if (modal?.open) closeModal();
         else openModal();
-      } else if (e.key === 'Escape' && modal && modal.classList.contains('open')) {
-        closeModal();
-      } else if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+      } else if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName) && !modal?.open) {
         e.preventDefault();
         openModal();
       }
@@ -595,6 +588,8 @@
         link.href = item.url || '/' + encodeURIComponent(String(item.catSlug || '')) + '/' + encodeURIComponent(String(item.slug || ''));
         const image = document.createElement('img');
         image.className = 'search-result-thumb';
+        image.width = 52;
+        image.height = 52;
         image.alt = '';
         image.loading = 'lazy';
         image.src = safeCoverUrl(item.cover);

@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { searchArticles } from '../../lib/queries';
 import { loadAfboosterOffers, offerVisibilitySlugs } from '../../lib/offer-geo';
+import { resolveEditorialMedia } from '../../lib/editorial-media';
 import { env } from 'cloudflare:workers';
 
 export const GET: APIRoute = async ({ request }) => {
@@ -23,18 +24,21 @@ export const GET: APIRoute = async ({ request }) => {
     const rawResults: any[] = await searchArticles(DB, q, 10, availableGames);
     
     // Format results cleanly for live search
-    const results = rawResults.map(r => ({
-      id: r.id,
-      slug: r.slug,
-      title: r.title,
-      dek: r.dek || '',
-      cover: r.cover || '/assets/logo.png',
-      catSlug: r.catSlug,
-      catName: r.catName,
-      reading_time: r.reading_time || 5,
-      rating: r.rating || null,
-      url: r.url || `/${r.catSlug}/${r.slug}`
-    }));
+    const results = rawResults.map(r => {
+      const media = resolveEditorialMedia(r, r.gameSlug);
+      return {
+        id: r.id,
+        slug: r.slug,
+        title: r.title,
+        dek: r.dek || '',
+        cover: media?.src || r.cover || '/assets/logo.png',
+        catSlug: r.catSlug,
+        catName: r.catName,
+        reading_time: r.reading_time || 5,
+        rating: r.rating || null,
+        url: r.url || `/${r.catSlug}/${r.slug}`
+      };
+    });
 
     return new Response(JSON.stringify({ results }), {
       headers: {

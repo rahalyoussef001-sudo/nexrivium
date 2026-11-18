@@ -11,6 +11,7 @@
     "scratch",
     "tmp",
     "audits",
-    "graphify-out"
+    "graphify-out",
+    "TokenEconomizer"
   ]
 }

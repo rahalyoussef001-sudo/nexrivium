@@ -2,9 +2,10 @@
 import {env} from 'cloudflare:workers';
 import {loadAfboosterOffers} from '../lib/offer-geo';
 import {catalogGames} from '../lib/discovery-games';
+import {resolveEditorialMedia} from '../lib/editorial-media';
 const offers=await loadAfboosterOffers((env as any).DB);
 const country=Astro.request.headers.get('cf-ipcountry')||(Astro.request as any).cf?.country||'XX';
-const games=catalogGames(offers,country);
+const games=catalogGames(offers,country).map((game): typeof game=>({...game,image:resolveEditorialMedia({cover:game.image,gameSlug:game.slug})?.src||game.image}));
 ---
 {games.length>0&&<section class="ui-section ui-games" aria-labelledby="trending-title" id="trending-shelf">
  <div class="ui-section-head"><h2 id="trending-title">Free-to-play PC games</h2><a href="/reviews" class="ui-more">All games →</a><div class="ui-shelf-controls" role="group" aria-label="Game carousel controls"><button type="button" class="ui-icon" data-games-prev aria-label="Previous games">‹</button><button type="button" class="ui-icon" data-games-pause aria-label="Pause game carousel" aria-pressed="false">Ⅱ</button><button type="button" class="ui-icon" data-games-next aria-label="Next games">›</button></div></div>
@@ -12,7 +13,7 @@ const games=catalogGames(offers,country);
  {games.map((game)=><article class="ui-game" data-game={game.slug}>
   <a class="ui-game-art" href={game.articleUrl||game.officialUrl} tabindex="-1" aria-hidden="true">{game.image?<img src={game.image} alt={game.name} width="600" height="800" loading="lazy"/>:<span>{game.name}</span>}</a>
   <a class="ui-game-name" href={game.articleUrl||game.officialUrl}>{game.name}</a><span class="ui-game-genre">{game.category}</span>
-  <a class="ui-cta" href={game.play.href} data-tracking-slug={game.play.trackingSlug} data-offer-id={game.play.offerId} data-game-name={game.name} data-placement="discovery_carousel" target="_blank" rel={game.play.rel} aria-label={'Play '+game.name+' free'}><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 3h9v8H2zm11 0h9v8h-9zM2 13h9v8H2zm11 0h9v8h-9z"/></svg>PLAY FREE</a>
+  <a class="ui-cta" href={game.play.href} data-tracking-slug={game.play.trackingSlug} data-offer-id={game.play.offerId} data-game-name={game.name} data-placement="discovery_carousel" target="_blank" rel={game.play.rel} aria-label={'PLAY FREE — '+game.name}><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 3h9v8H2zm11 0h9v8h-9zM2 13h9v8H2zm11 0h9v8h-9z"/></svg>PLAY FREE</a>
  </article>)}
  </div>
 </section>}

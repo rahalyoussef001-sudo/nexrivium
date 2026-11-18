@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { AFBOOSTER_SOURCE_ID, isOfferAvailable, loadAfboosterOffers, normalizeAfboosterTrackingUrl, offersForSlug, selectOffer, offerPlatform } from '../../lib/offer-geo';
+import { AFBOOSTER_SOURCE_ID, canonicalOfferSlug, isOfferAvailable, loadAfboosterOffers, normalizeAfboosterTrackingUrl, offersForSlug, selectOffer, offerPlatform } from '../../lib/offer-geo';
 import { isKnownAutomatedVisitor } from '../../lib/automated-visitor';
 import { attributionConsent, advertisingConsent } from '../../lib/consent-policy';
 
@@ -118,7 +118,7 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
   const matchingOffers = offersForSlug(catalogOffers, slug);
   const rawRequestedOfferId = new URL(request.url).searchParams.get('offer');
   // Existing bookmarks and article links continue to use the replacement offer.
-  const requestedOfferId = slug === 'arknights-endfield' && (rawRequestedOfferId === '20116' || rawRequestedOfferId === '20333')
+  const requestedOfferId = canonicalOfferSlug(slug) === 'arknights-endfield' && (rawRequestedOfferId === '20116' || rawRequestedOfferId === '20333')
     ? '20331' : rawRequestedOfferId;
   const selectedOffer = selectOffer(catalogOffers, slug, country, requestedOfferId);
   const availableOffers = selectedOffer ? [selectedOffer] : [];
@@ -228,7 +228,7 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
   const timestamp = Date.now().toString(36);
   const randomSuffix = crypto.randomUUID().replace(/-/g, '').slice(0, 10);
   const requestedClickId = new URL(request.url).searchParams.get('nx_click_id') || '';
-  const clickId = /^nx_c_[a-z0-9]{8,12}_[a-f0-9]{10,32}$/.test(requestedClickId)
+  let clickId = /^nx_c_[a-z0-9]{8,12}_[a-f0-9]{10,32}$/.test(requestedClickId)
     ? requestedClickId : `nx_c_${timestamp}_${randomSuffix}`;
 
   // Capture context headers from Cloudflare
@@ -274,18 +274,21 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
   // Suppress duplicate database writes and duplicate conversion events if
   // the same IP clicked this exact game within 3.5 seconds.
   let isDuplicateClick = false;
-  if (db && ipHash) {
+  if (db && ipHash && ipHash !== 'anon') {
     try {
       const recentClick = await db.prepare(`
-        SELECT id, created_at FROM click_logs 
+        SELECT id, click_id, created_at FROM click_logs 
         WHERE ip_hash = ? AND link_slug = ? 
         ORDER BY id DESC LIMIT 1
-      `).bind(ipHash, slug).first<{ id: number; created_at: string }>();
+      `).bind(ipHash, slug).first<{ id: number; click_id: string; created_at: string }>();
 
       if (recentClick?.created_at) {
         const diffMs = Date.now() - new Date(recentClick.created_at).getTime();
         if (diffMs >= 0 && diffMs < 3500) {
           isDuplicateClick = true;
+          if (recentClick.click_id) {
+            clickId = recentClick.click_id;
+          }
           console.warn(`[Anti-DoubleClick] Suppressed duplicate click for ${slug} (${diffMs}ms after click #${recentClick.id})`);
         }
       }

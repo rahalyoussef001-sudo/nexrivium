@@ -22,42 +22,69 @@ const slug = canonicalOfferSlug(aliases[requestedGame] || requestedGame);
 const info = discoveryManifest.find(g => g.slug === slug);
 const entry = info, game = info;
 const country = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX';
-const offers = suppliedOffers ?? await loadAfboosterOffers((env as any).DB);
+const offers = suppliedOffers ?? await loadAfboosterOffers((env as any).DB, Astro.locals);
 const offer = selectOffer(offers, slug, country);
 const id = offer ? String(offer.offerId || offer.id) : '';
 const vertical = format === 'vertical';
-const lang = requestedLang || language;
+const lang = String(requestedLang || language || 'en').toLowerCase();
 const offerPlacement = format === 'popup' ? 'game_popup' : format === 'footer' ? 'banner_footer' : format === 'hero-cta' ? placement : 'banner_' + placement;
 const play = info ? gamePlayTarget(info, offer, offerPlacement) : undefined;
 const refPage = currentPage || currentSlug || pageSlug || Astro.url.pathname;
 const href = format === 'hero-cta' ? play?.href : offer ? '/' + slug + '/play?' + new URLSearchParams({offer:id,placement:offerPlacement,ref_page:refPage}) : play?.href;
 const creative = gameCreative(slug, format === 'popup' ? 'popup' : vertical ? 'vertical' : 'horizontal');
-const adLabels: Record<string,string> = {fr:'Publicité',de:'Werbung',it:'Pubblicità',pl:'Reklama',ja:'広告',ko:'광고','zh-tw':'廣告'};
-const closeLabels: Record<string,string> = {en:'Close advertisement',fr:'Fermer la publicité',de:'Werbung schließen',it:'Chiudi la pubblicità',pl:'Zamknij reklamę',ja:'広告を閉じる',ko:'광고 닫기','zh-tw':'關閉廣告'};
-const adLabel = adLabels[Astro.url.pathname.split('/')[1]] || 'Advertisement';
-const copy: Record<string,string[]> = {en:['Advertisement','Close advertisement','Free to play on PC, with optional purchases.'],fr:['Publicité','Fermer la publicité','Jouez gratuitement sur PC, avec achats optionnels.'],de:['Werbung','Werbung schließen','Kostenlos auf dem PC spielen, mit optionalen Käufen.'],it:['Pubblicità','Chiudi la pubblicità','Gioca gratis su PC, con acquisti facoltativi.'],pl:['Reklama','Zamknij reklamę','Graj za darmo na PC, z opcjonalnymi zakupami.'],ja:['広告','広告を閉じる','PCで基本プレイ無料。ゲーム内課金あり。'],ko:['광고','광고 닫기','PC에서 무료 플레이. 선택적 게임 내 구매가 있습니다.'],'zh-tw':['廣告','關閉廣告','PC 免費遊玩，含可選購買項目。']};
-const text = copy[lang.toLowerCase()] || copy.en;
+const copy: Record<string,string[]> = {
+  en:['Advertisement','Close advertisement','Free to play on PC, with optional purchases.','Free to play'],
+  fr:['Publicité','Fermer la publicité','Jouez gratuitement sur PC, avec achats optionnels.','Gratuit'],
+  de:['Werbung','Werbung schließen','Kostenlos auf dem PC spielen, mit optionalen Käufen.','Kostenlos spielbar'],
+  es:['Publicidad','Cerrar anuncio','Gratis para jugar en PC, con compras opcionales.','Gratis para jugar'],
+  it:['Pubblicità','Chiudi la pubblicità','Gioca gratis su PC, con acquisti facoltativi.','Gratis'],
+  pt:['Publicidade','Fechar anúncio','Grátis para jogar no PC, com compras opcionais.','Grátis para jogar'],
+  pl:['Reklama','Zamknij reklamę','Graj za darmo na PC, z opcjonalnymi zakupami.','Darmowa gra'],
+  nl:['Advertentie','Advertentie sluiten','Gratis te spelen op pc, met optionele aankopen.','Gratis te spelen'],
+  sv:['Annons','Stäng annons','Gratis att spela på PC, med valfria köp.','Gratis att spela'],
+  da:['Annonce','Luk annonce','Gratis at spille på PC, med valgfrie køb.','Gratis at spille'],
+  fi:['Mainos','Sulje mainos','Ilmainen pelata PC:llä, sisältää valinnaisia ostoksia.','Ilmainen'],
+  no:['Annonse','Lukk annonse','Gratis å spille på PC, med valgfrie kjøp.','Gratis å spille'],
+  cs:['Reklama','Zavřít reklamu','Zdarma na PC, s volitelnými nákupy.','Zdarma'],
+  ro:['Publicitate','Închide reclama','Gratuit pe PC, cu achiziții opționale.','Gratuit'],
+  hu:['Hirdetés','Hirdetés bezárása','Ingyenesen játszható PC-n, választható vásárlásokkal.','Ingyenes'],
+  tr:['Reklam','Reklamı kapat','PC’de ücretsiz oynanır, isteğe bağlı satın alımlar içerir.','Ücretsiz oyna'],
+  ru:['Реклама','Закрыть рекламу','Бесплатно на ПК, с дополнительными покупками.','Бесплатно'],
+  uk:['Реклама','Закрити рекламу','Безкоштовно на ПК, з необов’язковими покупками.','Безкоштовно'],
+  ja:['広告','広告を閉じる','PCで基本プレイ無料。ゲーム内課金あり。','基本プレイ無料'],
+  ko:['광고','광고 닫기','PC에서 무료 플레이. 선택적 게임 내 구매가 있습니다.','무료 플레이'],
+  'zh-tw':['廣告','關閉廣告','PC 免費遊玩，含可選購買項目。','免費遊玩'],
+  'zh-cn':['广告','关闭广告','PC 免费游玩，含可选购买项目。','免费游玩'],
+  zh:['广告','关闭广告','PC 免费游玩，含可选购买项目。','免费游玩'],
+  th:['โฆษณา','ปิดโฆษณา','เล่นฟรีบน PC พร้อมการซื้อเพิ่มเติมในเกม','เล่นฟรี'],
+  vi:['Quảng cáo','Đóng quảng cáo','Chơi miễn phí trên PC, có tùy chọn mua hàng.','Chơi miễn phí'],
+  id:['Iklan','Tutup iklan','Gratis dimainkan di PC, dengan pembelian opsional.','Gratis dimainkan'],
+};
+const text = copy[lang] || copy[lang.split('-')[0]] || copy.en;
+const adLabel = text[0];
+const closeLabel = text[1];
+const freeToPlayLabel = text[3] || 'Free to play';
 const show = format === 'popup' && available && offer && info && !isKnownAutomatedVisitor(Astro.request);
 ---
-{format === 'hero-cta' && info && play && <a class="game-button offer-surface" href={href} data-offer-surface="hero-cta" data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={info.name} data-placement={offerPlacement} rel={play.rel} target="_blank">PLAY FREE</a>}
+{format === 'hero-cta' && info && play && <a class="game-button offer-surface" href={href} data-offer-surface="hero-cta" data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={info.name} data-placement={offerPlacement} rel={offer ? play.rel : 'noopener noreferrer'} target="_blank">PLAY FREE</a>}
 {(format === 'horizontal' || format === 'vertical') && <>
-{game && play && (!home || offer) && <aside class:list={['offer-surface','v3-banner-slot', {'home-ad':home}]} dir="ltr" aria-label={adLabel} data-offer-surface={format} data-banner-placement={placement}>
+{game && play && offer && <aside class:list={['offer-surface','v3-banner-slot', {'home-ad':home}]} dir="ltr" aria-label={adLabel} data-offer-surface={format} data-banner-placement={placement}>
   <small>{adLabel}</small>
   <a href={href} class:list={['v3-creative',vertical?'v3-creative--vertical':'v3-creative--horizontal',{'v3-creative--artwork':!!creative}]} data-creative-game={slug} data-format={vertical?'160x600':'728x146'} data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={game.name} data-placement={offerPlacement} target="_blank" rel={play.rel} aria-label={`PLAY FREE — ${game.name}`}>
     {creative || game.image ? <img class="v3-creative-art" src={creative || game.image} alt={game.name} width={creative?(vertical?600:1456):728} height={creative?(vertical?1800:485):410} loading="lazy" /> : <span class="game-art-placeholder">{game.name}</span>}
-    {!creative && <span class="v3-creative-copy" lang="en"><strong>{game.name}</strong><span>{offerPlatform(id)==='windows_mac'?'Windows & Mac':'Windows PC'} · Free-to-play</span></span>}
+    {!creative && <span class="v3-creative-copy" lang={lang}><strong>{game.name}</strong><span>{offerPlatform(id)==='windows_mac'?'Windows & Mac':'Windows PC'} · {freeToPlayLabel}</span></span>}
     <span class="game-button">PLAY FREE</span>
   </a>
 </aside>}
 </>}
 {format === 'footer' && <>
-{entry&&play&&<aside class="offer-surface ui-footer-banner" data-offer-surface="footer" data-footer-game={slug} aria-label={adLabels[lang.toLowerCase()]||'Advertisement'} hidden>
+{entry && play && offer && <aside class="offer-surface ui-footer-banner" data-offer-surface="footer" data-footer-game={slug} aria-label={adLabel} hidden>
  <a class="ui-footer-link" href={href} target="_blank" rel={play.rel} data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={entry.name} data-placement="banner_footer">
-  <img src={entry.image} alt={entry.name} loading="lazy"/>
-  <span class="ui-footer-copy"><b>{entry.name}</b><small>{adLabels[lang.toLowerCase()]||'Ad'} · Free to play · {offerPlatform(String(offer?.offerId||offer?.id||''))==='windows_mac'?'Windows & Mac':'Windows PC'}</small></span>
+  {entry.image && <img src={entry.image} alt={entry.name} loading="lazy"/>}
+  <span class="ui-footer-copy"><b>{entry.name}</b><small>{adLabel} · {freeToPlayLabel} · {offerPlatform(String(offer?.offerId||offer?.id||''))==='windows_mac'?'Windows & Mac':'Windows PC'}</small></span>
   <span class="ui-cta" aria-hidden="true">▦ PLAY FREE</span>
  </a>
- <button class="ui-footer-close ui-icon" type="button" aria-label={closeLabels[lang.toLowerCase()]||closeLabels.en}>×</button>
+ <button class="ui-footer-close ui-icon" type="button" aria-label={closeLabel}>×</button>
 </aside>}
 
 </>}
@@ -109,7 +136,13 @@ const show = format === 'popup' && available && offer && info && !isKnownAutomat
   try{shown=sessionStorage.getItem(key)==='1';}catch{}
   const close=()=>popup.close();popup.querySelector('button')!.addEventListener('click',close);
   popup.addEventListener('click',e=>{if(e.target===popup){const r=popup.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();}});
-  function open(){if(shown)return;if(document.hidden||document.querySelector('dialog[open]')){setTimeout(open,500);return;}shown=true;try{sessionStorage.setItem(key,'1');}catch{}popup!.showModal();}
+  function open(){
+   if(shown)return;
+   const cb=document.getElementById('cookieBanner');
+   const cbVisible=!!cb && cb.style.display!=='none' && !cb.hidden && getComputedStyle(cb).display!=='none';
+   if(document.hidden||cbVisible||document.querySelector('dialog[open]')){setTimeout(open,500);return;}
+   shown=true;try{sessionStorage.setItem(key,'1');}catch{}popup!.showModal();
+  }
   if(!shown)setTimeout(open,3000);
  }
 </script>

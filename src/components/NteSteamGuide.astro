@@ -1,6 +1,5 @@
 ---
 import OfferSurface from './OfferSurface.astro';
-import AffiliateDisclosure from './AffiliateDisclosure.astro';
 import CampaignGameIntro from './CampaignGameIntro.astro';
 import GuideOfferCta from './GuideOfferCta.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -33,11 +32,10 @@ const schema = {'@context':'https://schema.org','@graph':[articleSchema, ...(faq
   <article>
    <nav class="languages" aria-label={c.languages}>{NTE_GUIDE_LANGUAGES.map(lang => <a href={nteGuideUrl(lang)} lang={lang} hreflang={lang} aria-current={lang === language ? 'page' : undefined}>{nteLanguageNames[lang]}</a>)}</nav>
    <header><p class="eyebrow">{c.label}</p><h1>{c.title}</h1></header>
-   <AffiliateDisclosure lang={language} />
    {!campaignLanguage && <NteGuideImage lang={language} />}
    {campaignLanguage ? <CampaignGameIntro game="nte" language={campaignLanguage} available={partnerAvailable} placement={placement} /> : <>
    <p>{c.intro}</p>
-   <GuideOfferCta available={partnerAvailable} gameSlug="neverness-to-everness" gameName="Neverness to Everness — Steam Windows" offerId="20246" placement={placement} pageSlug="nte-steam-windows" label={c.cta} disclosure={c.disclosure} />
+   <GuideOfferCta available={partnerAvailable} gameSlug="neverness-to-everness" gameName="Neverness to Everness — Steam Windows" offerId="20246" placement={placement} pageSlug="nte-steam-windows" label={c.cta} />
    </>}
    <NteGuideBanner partnerAvailable={partnerAvailable} language={language} steam={steam} />
    {campaignLanguage && <p>{c.intro}</p>}
@@ -47,11 +45,11 @@ const schema = {'@context':'https://schema.org','@graph':[articleSchema, ...(faq
    <section id="requirements"><h2>{c.prepare}</h2><p>{c.prepareText}</p><p><a href={steam} target="_blank" rel="noopener">{c.sourceLink} ↗</a></p></section>
    <section><h2>{c.account}</h2><p>{c.accountText}</p></section>
    <section><h2>{c.stepsHeading}</h2><ol>{c.steps.map(step => <li>{step}</li>)}</ol></section>
-   <GuideOfferCta available={partnerAvailable} gameSlug="neverness-to-everness" gameName="Neverness to Everness — Steam Windows" offerId="20246" placement={`${placement}_after_install`} pageSlug="nte-steam-windows" label={c.cta} disclosure={c.disclosure} />
+   <GuideOfferCta available={partnerAvailable} gameSlug="neverness-to-everness" gameName="Neverness to Everness — Steam Windows" offerId="20246" placement={`${placement}_after_install`} pageSlug="nte-steam-windows" label={c.cta} />
       <section><h2>{c.troubleshooting}</h2><p>{c.troubleshootingText}</p></section>
    <section><h2>{c.faq}</h2>{c.questions.map((q,i) => <><h3>{q}</h3><p>{c.answers[i]}</p></>)}</section>
    <section><h2>{c.related}</h2><a href="/guides/neverness-to-everness-complete-guide" hreflang="en">{c.relatedLink}</a></section>
-   <GuideOfferCta available={partnerAvailable} gameSlug="neverness-to-everness" gameName="Neverness to Everness — Steam Windows" offerId="20246" placement={`${placement}_end`} pageSlug="nte-steam-windows" label={c.cta} disclosure={c.disclosure} />
+   <GuideOfferCta available={partnerAvailable} gameSlug="neverness-to-everness" gameName="Neverness to Everness — Steam Windows" offerId="20246" placement={`${placement}_end`} pageSlug="nte-steam-windows" label={c.cta} />
       <footer><h2>{c.source}</h2><p>{c.sourceText}</p><a href={steam} target="_blank" rel="noopener">{c.sourceLink}</a></footer>
   </article><NteGuideSidebar partnerAvailable={partnerAvailable} language={language} steam={steam} />
   <OfferSurface format="footer" game="nte" lang={language} currentSlug="nte-steam-windows" />

@@ -1,0 +1,1 @@
+ALTER TABLE click_logs ADD COLUMN is_bot INTEGER DEFAULT 0;

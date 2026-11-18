@@ -4,7 +4,7 @@ import { secureResponse } from './lib/server/response-security';
 import { env } from 'cloudflare:workers';
 import { loadAfboosterOffers, selectOffer } from './lib/offer-geo';
 import { decodeHTMLAttribute } from 'entities';
-import {visitorLanguage,regionalArticleRedirect,regionalInterface,pageLanguageFromPath} from './lib/regional-editions';
+import {visitorLanguage,regionalArticleRedirect,registerRegionalInterface,pageLanguageFromPath} from './lib/regional-editions';
 
 // Fast bot filter: Block malicious/unauthorized scrapers and zero-UA bots immediately to save CPU and Worker limits
 export const onRequest = defineMiddleware(async (context, next) => {
@@ -48,21 +48,26 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if(redirect)return redirect;
   }
   const rawResponse=await next();
-  const response = secureResponse(url.pathname.startsWith('/api/')||url.pathname.startsWith('/admin') ? rawResponse : regionalInterface(rawResponse,interfaceLanguage,url.pathname==='/'), url);
+  const publicHtml = !url.pathname.startsWith('/api/') && !url.pathname.startsWith('/admin')
+    && !url.pathname.startsWith('/nxmetrics/') && rawResponse.headers.get('content-type')?.includes('text/html');
+  // A fresh nonce per private HTML response authorizes server-rendered scripts.
+  // Measurement proxy responses must retain their own transport policy.
+  const nonce = publicHtml ? Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('') : undefined;
+  const response = secureResponse(rawResponse, url, nonce);
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')
       || !response.headers.get('content-type')?.includes('text/html') || !response.body) {
     return response;
   }
 
-  // GEO-personalized HTML stays private. Static trust pages can be edge-cached.
-  const staticHtml=/^\/(?:about|authors(?:\/[^/]+)?|editorial-policy|review-methodology|legal-notice|privacy|cookies)\/?$/.test(url.pathname);
-  response.headers.set('Cache-Control', staticHtml
-    ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400'
-    : 'private, no-store');
-  const offers = await loadAfboosterOffers((env as any).DB);
+  // Every HTML page includes country-specific consent, even without GEO offers.
+  response.headers.set('Cache-Control', 'private, no-store');
+  const offers = await loadAfboosterOffers((env as any).DB, context.locals);
 
-  // Stream the public HTML and qualify commercial links with rel="sponsored nofollow"
-  return new HTMLRewriter().on('a[href]', {
+  // Stream the public HTML once: regional interface chrome + CSP nonce + commercial link qualification.
+  const rewriter = registerRegionalInterface(new HTMLRewriter(), interfaceLanguage, url.pathname === '/');
+  return rewriter.on('script', {
+    element(element) { if (nonce) element.setAttribute('nonce', nonce); },
+  }).on('a[href]', {
     element(element) {
       const href = element.getAttribute('href') || '';
       let destination: URL;

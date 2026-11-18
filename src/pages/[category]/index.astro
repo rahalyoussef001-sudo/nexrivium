@@ -1,10 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
-import AdLeaderboard from '../../components/AdLeaderboard.astro';
-import AdRectangle from '../../components/AdRectangle.astro';
+import OfferSurface from '../../components/OfferSurface.astro';
 import { CATEGORIES, getCategory, latestLocalizedInCategory, countLocalizedInCategory, trending } from '../../lib/queries';
 import { loadAfboosterOffers, offerVisibilitySlugs } from '../../lib/offer-geo';
+import { resolveEditorialMedia } from '../../lib/editorial-media';
 import { env } from 'cloudflare:workers';
 
 const { category } = Astro.params;
@@ -25,7 +25,8 @@ let arts: any[];
 arts = await latestLocalizedInCategory(DB, category, language, PER, (page - 1) * PER, availableGames) as any[];
 const pages = Math.max(1, Math.ceil(total / PER));
 const trend = await trending(DB, 4,language,availableGames);
-const heroCover = (arts[0] as any)?.cover;
+const heroMedia = arts[0] ? resolveEditorialMedia(arts[0], (arts[0] as any).gameSlug) : undefined;
+const heroCover = heroMedia?.src || (arts[0] as any)?.cover;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 // SEO pagination : canonical auto-référente, noindex,follow au-delà de la page 1 (évite le duplicate/thin)
 const canonical = page > 1
@@ -41,14 +42,14 @@ const hubDescription = hubDescriptions[category] || String(cat.description || ''
 const hubTitle = page > 1 ? `${cat.name} — ${page} — Nexrivium` : `${cat.name} — Nexrivium`;
 ---
 <BaseLayout lang={language} title={hubTitle} description={hubDescription} active={category} canonical={canonical} noindex={page > 1}>
-  <div class="blassa-band"><div class="container"><AdLeaderboard currentCategory={category} /></div></div>
+  <div class="blassa-band"><div class="container"><OfferSurface format="horizontal" home placement="leaderboard" lang={language} currentPage={`/${category}`} /></div></div>
 
   <div class="article-wrap">
     <div class="container">
       <nav class="breadcrumb" style="margin-bottom:16px" aria-label="Breadcrumb"><a href="/">Home</a><span class="chev" aria-hidden="true">/</span><span class="current">{cat.name}</span></nav>
 
       <div class="hub-header">
-        {heroCover ? <img class="bg" src={heroCover} alt={cat.name as string} /> : <div class="bg ph-img ph-3"></div>}
+        {heroCover ? <img class="bg" src={heroCover} alt={heroMedia?.alt || (cat.name as string)} width={heroMedia?.width || 1200} height={heroMedia?.height || 675} decoding="async" /> : <div class="bg ph-img ph-3"></div>}
         <span class="badge" style="align-self:flex-start">Category</span>
         <h1 class="h-title">{cat.name}</h1>
         <p class="h-desc">{cat.description}</p>
@@ -62,7 +63,7 @@ const hubTitle = page > 1 ? `${cat.name} — ${page} — Nexrivium` : `${cat.nam
             {arts.map((a: any, i: number) => (
               <>
                 <ArticleCard art={a} index={(page - 1) * PER + i + 1} />
-                {i === 3 && <div class="grid-span-all" style="margin:16px 0"><AdLeaderboard currentCategory={category} placement="in_feed" /></div>}
+                {i === 3 && <div class="grid-span-all" style="margin:16px 0"><OfferSurface format="horizontal" home placement="in_feed" lang={language} currentPage={`/${category}`} /></div>}
               </>
             ))}
           </div>
@@ -79,7 +80,7 @@ const hubTitle = page > 1 ? `${cat.name} — ${page} — Nexrivium` : `${cat.nam
         </main>
 
         <aside class="listing-side">
-          <AdRectangle />
+          <OfferSurface format="vertical" home placement="sidebar" lang={language} currentPage={`/${category}`} />
           <div>
             <div class="section-head" style="margin-bottom:14px"><h2 style="font-size:var(--fs-lg)">Trending</h2></div>
             <div class="trending">

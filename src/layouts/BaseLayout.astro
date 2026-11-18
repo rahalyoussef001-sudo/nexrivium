@@ -7,6 +7,7 @@ import ConsentBanner from '../components/ConsentBanner.astro';
 import { measurementContext } from '../lib/measurement';
 import { OFFER_PLATFORMS } from '../lib/offer-geo';
 import { consentRequired } from '../lib/consent-policy';
+import { resolveEditorialMedia } from '../lib/editorial-media';
 import { env } from 'cloudflare:workers';
 
 const db = (env as any).DB as D1Database | undefined;
@@ -60,6 +61,7 @@ interface Props {
   canonical?: string;
   alternates?: { lang: string; href: string }[];
   image?: string;
+  imageAlt?: string;
   type?: string;
   noindex?: boolean;
   nofollow?: boolean;
@@ -74,11 +76,12 @@ interface Props {
 const {
   lang = 'en',
   title,
-  description = 'Nexrivium — Discover & Play Premium Desktop PC Games. Hardware benchmarks, tier lists, and verified client access.',
+  description = 'PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations.',
   active = '',
   canonical,
   alternates = [],
   image,
+  imageAlt,
   type = 'website',
   noindex = false,
   nofollow = false,
@@ -96,7 +99,9 @@ const pageMeasurement = measurementContext(Astro.url.pathname, {
 });
 
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site || 'https://nexrivium.com').href;
-const ogImage = image ? new URL(image, Astro.site || 'https://nexrivium.com').href : 'https://nexrivium.com/assets/og-default.png';
+const socialImage = resolveEditorialMedia({cover:image || '/assets/og-default.png',cover_alt:imageAlt,route_path:Astro.url.pathname,title},measurementGameSlug);
+const ogImage = new URL(socialImage?.src || image || '/assets/og-default.png',Astro.site || 'https://nexrivium.com').href;
+const ogImageAlt = socialImage?.alt || imageAlt || title;
 const siteHref = Astro.site?.href ?? 'https://nexrivium.com/';
 const tickerLabels: Record<string, string> = { en: 'EXPLORE ↗', fr: 'ACCÉDER ↗', de: 'ENTDECKEN ↗', it: 'ACCEDI ↗', pl: 'PRZEJDŹ ↗', ja: 'アクセス ↗', ko: '자세히 보기 ↗', zh: '前往 ↗' };
 const tickerLabel = tickerLabels[(lang || 'en').toLowerCase().slice(0, 2)] || 'EXPLORE ↗';
@@ -117,7 +122,7 @@ const siteJsonLd = {
         height: 512,
       },
       // sameAs omitted until the owner confirms the live brand profiles (SEO audit 2026-11-09).
-      description: 'Independent PC gaming discovery portal, hardware benchmarks, and latency intelligence hub.',
+      description: 'Independent PC gaming publication with sourced guides, game overviews and hardware explainers.',
       knowsAbout: [
         'PC Gaming',
         'Hardware Benchmarks',
@@ -161,6 +166,8 @@ const siteJsonLd = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:alt" content={ogImageAlt} />}
+    {socialImage && <><meta property="og:image:width" content={String(socialImage.width)} /><meta property="og:image:height" content={String(socialImage.height)} /><meta property="og:image:type" content={socialImage.type} /></>}
     <meta property="og:site_name" content="Nexrivium" />
     {type === 'article' && articlePublished && <meta property="article:published_time" content={articlePublished} />}
     {type === 'article' && articleModified && <meta property="article:modified_time" content={articleModified} />}
@@ -171,6 +178,7 @@ const siteJsonLd = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {ogImage && <meta name="twitter:image" content={ogImage} />}
+    {ogImage && <meta name="twitter:image:alt" content={ogImageAlt} />}
 
     <!-- Google Search Console & Theme -->
     <meta name="google-site-verification" content="googled8b5437fe023dca5" />
@@ -194,10 +202,17 @@ const siteJsonLd = {
     />
     <link
       rel="stylesheet"
+      id="nx-google-fonts"
       href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@200..900&display=swap"
       media="print"
-      onload="this.setAttribute('media','all')"
     />
+    <script is:inline>
+      (function(){var link=document.getElementById('nx-google-fonts');
+        if(!link)return;
+        link.addEventListener('load',function(){link.media='all';});
+        if(link.sheet)link.media='all';
+      })();
+    </script>
     <noscript>
       <link
         rel="stylesheet"
@@ -209,7 +224,7 @@ const siteJsonLd = {
     <style is:inline set:html={`
       :root {
         --accent: ${customAccentColor} !important;
-        --accent-hover: ${customAccentColor} !important;
+        --accent-hover: ${customAccentColor.toLowerCase() !== '#f69a4a' ? customAccentColor : '#ffb36a'} !important;
         --volt: ${customAccentColor} !important;
       }
       .global-hud-ticker {
@@ -332,7 +347,8 @@ const siteJsonLd = {
         if (Array.isArray(w.google_tags_first_party) && w.google_tags_first_party.indexOf(i) !== -1) return;
         var f=d.getElementsByTagName(s)[0],
         j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-        '/nxmetrics/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        '/nxmetrics/gtm.js?id='+i+dl;var n=d.querySelector('script[nonce]');
+        if(n)j.setAttribute('nonce',n.nonce||n.getAttribute('nonce'));f.parentNode.insertBefore(j,f);
         })(window,document,'script','dataLayer',GTM_ID);
       </script>
     )}
@@ -553,7 +569,8 @@ const siteJsonLd = {
         try { optionalMarketingGranted = localStorage.getItem('rp-consent') === 'granted'; } catch(e) {}
         // 3. Meta Pixel custom event — fire whenever fbq exists (GTM-loaded or direct).
         // eventID matches Conversions API dedupe; do not require !hasGtm.
-        if (eligibleDesktop && optionalMarketingGranted && typeof window.fbq === 'function') {
+        // 3. Meta Pixel custom event — only when GTM is absent (GTM Tag 21 owns it when hasGtm is true).
+        if (!hasGtm && eligibleDesktop && optionalMarketingGranted && typeof window.fbq === 'function') {
           try {
             window.fbq('trackCustom', 'go2offer', {
               content_name: offerName,
@@ -603,6 +620,7 @@ const siteJsonLd = {
     <slot name="jsonld" />
   </head>
   <body class="v3-site" style={bodyStyle}>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <!-- GTM noscript -->
     {isGTM && (
       <noscript>
@@ -627,7 +645,7 @@ const siteJsonLd = {
 
     <div class="v3-frame">
     <Header active={active} lang={lang} />
-    <slot />
+    <div id="main-content" tabindex="-1"><slot /></div>
     <Footer lang={lang} />
     </div>
     <ConsentBanner lang={lang} required={isEUMarket} />

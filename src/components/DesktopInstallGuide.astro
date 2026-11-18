@@ -1,6 +1,5 @@
 ---
 import OfferSurface from './OfferSurface.astro';
-import AffiliateDisclosure from './AffiliateDisclosure.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import GuideOfferCta from './GuideOfferCta.astro';
 import DesktopGameIntro from './DesktopGameIntro.astro';
@@ -32,7 +31,6 @@ const schema = {'@context':'https://schema.org','@graph':[
     <nav aria-label="Breadcrumb"><a href="/">Nexrivium</a> / <a href="/guides">Guides</a> / {c.name}</nav>
     <article>
       <header><p class="eyebrow">{c.platform} · INSTALLATION GUIDE</p><h1>{c.title}</h1></header>
-      <AffiliateDisclosure lang="en" />
       <DesktopGameIntro game={game} available={available} pageSlug={c.slug} placement="en_desktop_guide_intro" />
       {game === 'where-winds-meet' && <WwmBanner available={available} placement="leaderboard" pageSlug={c.slug} />}
       {game === 'mech-arena' && <MechArenaBanner available={available} placement="leaderboard" pageSlug={c.slug} />}
@@ -41,7 +39,7 @@ const schema = {'@context':'https://schema.org','@graph':[
       <section id="before-installing"><h2>Before you install</h2><p>{c.before}</p><p>{c.requirements}</p><p>Check the current requirements and available storage before downloading. Allow space for updates, and choose a drive you can keep connected while playing.</p></section>
       {game === 'mech-arena' && <figure class="game-art"><img src="/media/mech-arena/2026-10-09/mech-banner-3.jpg" alt="Mech Arena — black and gold Mech with electric effects" width="1024" height="537" loading="lazy" decoding="async" /></figure>}
       <section id="installation"><h2>{c.installTitle}</h2><ol>{c.steps.map(step => <li>{step}</li>)}</ol></section>
-      <GuideOfferCta available={available} gameSlug={game} gameName={c.name} offerId={c.offerId} placement="en_desktop_guide_after_install" pageSlug={c.slug} label={c.cta} disclosure="Affiliate link: Nexrivium may earn a commission when qualifying conditions are met." />
+      <GuideOfferCta available={available} gameSlug={game} gameName={c.name} offerId={c.offerId} placement="en_desktop_guide_after_install" pageSlug={c.slug} label={c.cta} />
       {game === 'where-winds-meet' && <figure class="game-art"><img src="/media/wwm/2026-10-09/golden-autumn-en.jpg" alt="Where Winds Meet — Golden Autumn Celebration under a full moon" width="1920" height="1080" loading="lazy" decoding="async" /></figure>}
       {game === 'mech-arena' && <video class="game-video" muted playsinline controls preload="metadata" aria-label="Mech Arena Blizz Frost promotional video"><source src="/media/mech-arena/2026-10-09/blizz-frost-en.mp4" type="video/mp4" /></video>}
       <section id="first-launch"><h2>Your first launch</h2><p>{c.firstLaunch}</p><p>Start with the default graphics settings, complete the introductory steps, then adjust controls and sound. If performance is uneven, reduce graphics quality and close demanding background apps before increasing settings again.</p></section>
@@ -49,7 +47,7 @@ const schema = {'@context':'https://schema.org','@graph':[
       {game === 'where-winds-meet' && <figure class="game-art"><img src="/media/wwm/2026-10-09/season-4-sprint-en.jpg" alt="Where Winds Meet — Season 4 Final Sprint, two warriors in an autumn field" width="1200" height="628" loading="lazy" decoding="async" /></figure>}
       <section id="help"><h2>If installation does not work</h2><ul><li>Check that the installer matches your operating system and comes from the expected game or launcher website.</li><li>Check free space on both the download drive and the installation drive.</li><li>Read the launcher error message before retrying. Check the publisher's support pages for that specific message.</li><li>Keep your account password private. Nexrivium does not collect game login details.</li></ul></section>
       <section><h2>Questions before downloading</h2><h3>Is the game free to start?</h3><p>{c.free}</p><h3>Can I keep my existing progress?</h3><p>{c.progress}</p><h3>Does this page download the game?</h3><p>No. Use the button to open the available destination, then follow its installation steps. Downloads and game accounts are handled on the destination website and in the launcher.</p></section>
-      <GuideOfferCta available={available} gameSlug={game} gameName={c.name} offerId={c.offerId} placement="en_desktop_guide_end" pageSlug={c.slug} label={c.cta} disclosure="Affiliate link: Nexrivium may earn a commission when qualifying conditions are met." />
+      <GuideOfferCta available={available} gameSlug={game} gameName={c.name} offerId={c.offerId} placement="en_desktop_guide_end" pageSlug={c.slug} label={c.cta} />
       <footer><h2>Publisher guides and further reading</h2><ul>{c.sources.map(source => <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul><p><a href={`/reviews/${game}`}>Read our {c.name} overview</a></p></footer>
     </article>
     {game === 'where-winds-meet' && <aside class="wwm-guide-sidebar"><div class="sidebar-sticky"><WwmBanner available={available} placement="sidebar" pageSlug={c.slug} /></div></aside>}

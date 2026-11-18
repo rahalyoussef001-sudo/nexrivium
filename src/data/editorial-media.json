@@ -1,0 +1,565 @@
+{
+  "publishedOn": "2026-11-17",
+  "metadata": {
+    "/wp-content/uploads/2026/08/31/nte-review-keyart.webp": {
+      "src": "/wp-content/uploads/2026/08/31/nte-review-keyart.webp",
+      "width": 2560,
+      "height": 1414,
+      "type": "image/webp"
+    },
+    "/wp-content/uploads/2026/08/24/nte-guides.jpg": {
+      "src": "/wp-content/uploads/2026/08/24/nte-guides.jpg",
+      "width": 1280,
+      "height": 720,
+      "type": "image/jpeg"
+    },
+    "/media/wp-content/uploads/2026/09/26/wuthering-waves-cover.jpg": {
+      "src": "/media/wp-content/uploads/2026/09/26/wuthering-waves-cover.jpg",
+      "width": 616,
+      "height": 353,
+      "type": "image/jpeg"
+    },
+    "/media/wp-content/uploads/2026/09/26/world-of-tanks-heat-cover.png": {
+      "src": "/media/wp-content/uploads/2026/09/26/world-of-tanks-heat-cover.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/media/wp-content/uploads/2026/09/26/war-thunder-cover.png": {
+      "src": "/media/wp-content/uploads/2026/09/26/war-thunder-cover.png",
+      "width": 316,
+      "height": 316,
+      "type": "image/png"
+    },
+    "/assets/nte_bg.png": {
+      "src": "/assets/nte_bg.png",
+      "width": 1200,
+      "height": 628,
+      "type": "image/png"
+    },
+    "/wp-content/uploads/2026/08/24/arknights-endfield-guides.jpg": {
+      "src": "/wp-content/uploads/2026/08/24/arknights-endfield-guides.jpg",
+      "width": 1280,
+      "height": 719,
+      "type": "image/jpeg"
+    },
+    "/wp-content/uploads/2026/08/24/where-winds-meet-guides.jpg": {
+      "src": "/wp-content/uploads/2026/08/24/where-winds-meet-guides.jpg",
+      "width": 1280,
+      "height": 720,
+      "type": "image/jpeg"
+    },
+    "/media/wp-content/uploads/2026/09/26/enlisted-cover.jpg": {
+      "src": "/media/wp-content/uploads/2026/09/26/enlisted-cover.jpg",
+      "width": 177,
+      "height": 265,
+      "type": "image/jpeg"
+    },
+    "/assets/logo.png": {
+      "src": "/assets/logo.png",
+      "width": 512,
+      "height": 128,
+      "type": "image/png"
+    },
+    "/wp-content/uploads/2026/08/24/arknights-endfield-reviews.jpg": {
+      "src": "/wp-content/uploads/2026/08/24/arknights-endfield-reviews.jpg",
+      "width": 1280,
+      "height": 800,
+      "type": "image/jpeg"
+    },
+    "/media/wp-content/uploads/2026/09/nte-editorial-cover-v2.png": {
+      "src": "/media/wp-content/uploads/2026/09/nte-editorial-cover-v2.png",
+      "width": 1672,
+      "height": 941,
+      "type": "image/png"
+    },
+    "/assets/where_winds_meet_bg.png": {
+      "src": "/assets/where_winds_meet_bg.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/media/wp-content/uploads/2026/09/26/where-winds-meet-cover.jpg": {
+      "src": "/media/wp-content/uploads/2026/09/26/where-winds-meet-cover.jpg",
+      "width": 1280,
+      "height": 720,
+      "type": "image/jpeg"
+    },
+    "/media/wp-content/uploads/2026/09/26/world-of-sea-battle-cover.png": {
+      "src": "/media/wp-content/uploads/2026/09/26/world-of-sea-battle-cover.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/media/wp-content/uploads/2026/09/26/raid-shadow-legends-cover.jpg": {
+      "src": "/media/wp-content/uploads/2026/09/26/raid-shadow-legends-cover.jpg",
+      "width": 1920,
+      "height": 1080,
+      "type": "image/jpeg"
+    },
+    "/assets/enlisted_bg.png": {
+      "src": "/assets/enlisted_bg.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/media/wp-content/uploads/2026/09/26/foundation-galactic-frontier-cover.png": {
+      "src": "/media/wp-content/uploads/2026/09/26/foundation-galactic-frontier-cover.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/media/wp-content/uploads/2026/09/26/tiles-survive-cover.png": {
+      "src": "/media/wp-content/uploads/2026/09/26/tiles-survive-cover.png",
+      "width": 800,
+      "height": 450,
+      "type": "image/png"
+    },
+    "/assets/endfield_bg.png": {
+      "src": "/assets/endfield_bg.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/media/endfield/2026-10-08/cover.jpg": {
+      "src": "/media/endfield/2026-10-08/cover.jpg",
+      "width": 820,
+      "height": 461,
+      "type": "image/jpeg"
+    },
+    "/media/wp-content/uploads/2026/09/26/rise-of-kingdoms-cover.jpg": {
+      "src": "/media/wp-content/uploads/2026/09/26/rise-of-kingdoms-cover.jpg",
+      "width": 1280,
+      "height": 720,
+      "type": "image/jpeg"
+    },
+    "/media/wp-content/uploads/2026/09/26/project-entropy-cover.jpg": {
+      "src": "/media/wp-content/uploads/2026/09/26/project-entropy-cover.jpg",
+      "width": 1280,
+      "height": 720,
+      "type": "image/jpeg"
+    },
+    "/wp-content/uploads/2026/08/24/once-human-guides.jpg": {
+      "src": "/wp-content/uploads/2026/08/24/once-human-guides.jpg",
+      "width": 739,
+      "height": 415,
+      "type": "image/jpeg"
+    },
+    "/assets/og-default.png": {
+      "src": "/assets/og-default.png",
+      "width": 1200,
+      "height": 630,
+      "type": "image/png"
+    },
+    "/media/wp-content/uploads/2026/09/26/once-human-cover.jpg": {
+      "src": "/media/wp-content/uploads/2026/09/26/once-human-cover.jpg",
+      "width": 1920,
+      "height": 1080,
+      "type": "image/jpeg"
+    },
+    "/assets/tiles_survive_bg.png": {
+      "src": "/assets/tiles_survive_bg.png",
+      "width": 800,
+      "height": 450,
+      "type": "image/png"
+    },
+    "/assets/raid_bg.png": {
+      "src": "/assets/raid_bg.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/media/wp-content/uploads/2026/09/26/infinity-kingdom-cover.png": {
+      "src": "/media/wp-content/uploads/2026/09/26/infinity-kingdom-cover.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/media/wp-content/uploads/2026/09/star-trek-fleet-command-editorial-cover-v2.png": {
+      "src": "/media/wp-content/uploads/2026/09/star-trek-fleet-command-editorial-cover-v2.png",
+      "width": 1672,
+      "height": 941,
+      "type": "image/png"
+    },
+    "/assets/rise_of_kingdoms_bg.png": {
+      "src": "/assets/rise_of_kingdoms_bg.png",
+      "width": 1200,
+      "height": 675,
+      "type": "image/png"
+    },
+    "/assets/project_entropy_bg.png": {
+      "src": "/assets/project_entropy_bg.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/assets/ragnarok_bg.png": {
+      "src": "/assets/ragnarok_bg.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/assets/once_human_bg.png": {
+      "src": "/assets/once_human_bg.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/assets/hero_bg.png": {
+      "src": "/assets/hero_bg.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/media/endfield/2026-10-18/tw/shi-53.webp": {
+      "src": "/media/endfield/2026-10-18/tw/shi-53.webp",
+      "width": 1200,
+      "height": 628,
+      "type": "image/webp"
+    },
+    "/assets/infinity_kingdom_bg.png": {
+      "src": "/assets/infinity_kingdom_bg.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/assets/nikke_bg.png": {
+      "src": "/assets/nikke_bg.png",
+      "width": 1376,
+      "height": 768,
+      "type": "image/png"
+    },
+    "/assets/gaming_industry.png": {
+      "src": "/assets/gaming_industry.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/assets/mouse_sensor_tech.png": {
+      "src": "/assets/mouse_sensor_tech.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/assets/unreal_engine.png": {
+      "src": "/assets/unreal_engine.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/assets/oled_gaming_monitor.png": {
+      "src": "/assets/oled_gaming_monitor.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/assets/gaming_mice.png": {
+      "src": "/assets/gaming_mice.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/assets/gear_guide_bg.png": {
+      "src": "/assets/gear_guide_bg.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/assets/pc_gaming_gear.png": {
+      "src": "/assets/pc_gaming_gear.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/assets/mechanical_keyboard.png": {
+      "src": "/assets/mechanical_keyboard.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png"
+    },
+    "/media/editorial/2026-11-17/world-of-sea-battle-cover-0c09404f.webp": {
+      "src": "/media/editorial/2026-11-17/world-of-sea-battle-cover-0c09404f.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/world-of-tanks-heat-cover-e761c134.webp": {
+      "src": "/media/editorial/2026-11-17/world-of-tanks-heat-cover-e761c134.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/where-winds-meet-bg-0125daa5.webp": {
+      "src": "/media/editorial/2026-11-17/where-winds-meet-bg-0125daa5.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/enlisted-bg-57705cc8.webp": {
+      "src": "/media/editorial/2026-11-17/enlisted-bg-57705cc8.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/endfield-bg-cbdd8ae6.webp": {
+      "src": "/media/editorial/2026-11-17/endfield-bg-cbdd8ae6.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/foundation-galactic-frontier-cover-d44491c6.webp": {
+      "src": "/media/editorial/2026-11-17/foundation-galactic-frontier-cover-d44491c6.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/raid-bg-812e3d44.webp": {
+      "src": "/media/editorial/2026-11-17/raid-bg-812e3d44.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/nte-editorial-cover-v2-f828406f.webp": {
+      "src": "/media/editorial/2026-11-17/nte-editorial-cover-v2-f828406f.webp",
+      "width": 1600,
+      "height": 900,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/og-default-4c5b0f75.webp": {
+      "src": "/media/editorial/2026-11-17/og-default-4c5b0f75.webp",
+      "width": 1200,
+      "height": 630,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/rise-of-kingdoms-bg-13bc377b.webp": {
+      "src": "/media/editorial/2026-11-17/rise-of-kingdoms-bg-13bc377b.webp",
+      "width": 1200,
+      "height": 675,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/star-trek-fleet-command-editorial-cover-v2-523b22af.webp": {
+      "src": "/media/editorial/2026-11-17/star-trek-fleet-command-editorial-cover-v2-523b22af.webp",
+      "width": 1600,
+      "height": 900,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/project-entropy-bg-7e7614ec.webp": {
+      "src": "/media/editorial/2026-11-17/project-entropy-bg-7e7614ec.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/infinity-kingdom-cover-2025aa40.webp": {
+      "src": "/media/editorial/2026-11-17/infinity-kingdom-cover-2025aa40.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/ragnarok-bg-ab3e14cc.webp": {
+      "src": "/media/editorial/2026-11-17/ragnarok-bg-ab3e14cc.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/hero-bg-2c37b15d.webp": {
+      "src": "/media/editorial/2026-11-17/hero-bg-2c37b15d.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/infinity-kingdom-bg-e12e0f2d.webp": {
+      "src": "/media/editorial/2026-11-17/infinity-kingdom-bg-e12e0f2d.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/unreal-engine-0632dfb9.webp": {
+      "src": "/media/editorial/2026-11-17/unreal-engine-0632dfb9.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/mechanical-keyboard-5f40dd63.webp": {
+      "src": "/media/editorial/2026-11-17/mechanical-keyboard-5f40dd63.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/gaming-industry-45e2883e.webp": {
+      "src": "/media/editorial/2026-11-17/gaming-industry-45e2883e.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/mouse-sensor-tech-99306f58.webp": {
+      "src": "/media/editorial/2026-11-17/mouse-sensor-tech-99306f58.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/once-human-bg-038ff501.webp": {
+      "src": "/media/editorial/2026-11-17/once-human-bg-038ff501.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/war-thunder-official.webp": {
+      "src": "/media/editorial/2026-11-17/war-thunder-official.webp",
+      "width": 1200,
+      "height": 630,
+      "type": "image/webp",
+      "alt": "War Thunder — official promotional artwork",
+      "credit": "Gaijin Entertainment"
+    },
+    "/media/editorial/2026-11-17/endfield-video-poster.webp": {
+      "src": "/media/editorial/2026-11-17/endfield-video-poster.webp",
+      "width": 1280,
+      "height": 720,
+      "type": "image/webp",
+      "alt": "Arknights: Endfield — frame from the official video",
+      "credit": "GRYPHLINE; official video frame at 00:08"
+    },
+    "/media/editorial/2026-11-17/enlisted-official.webp": {
+      "src": "/media/editorial/2026-11-17/enlisted-official.webp",
+      "width": 1200,
+      "height": 630,
+      "type": "image/webp",
+      "alt": "Enlisted — official promotional artwork",
+      "credit": "Gaijin Entertainment / Darkflow Software"
+    },
+    "/media/editorial/2026-11-17/neverness-to-everness-cover-f5a8dc41.webp": {
+      "src": "/media/editorial/2026-11-17/neverness-to-everness-cover-f5a8dc41.webp",
+      "width": 1600,
+      "height": 884,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/nte-review-keyart-f247aa38.webp": {
+      "src": "/media/editorial/2026-11-17/nte-review-keyart-f247aa38.webp",
+      "width": 1600,
+      "height": 884,
+      "type": "image/webp"
+    },
+    "/media/editorial/2026-11-17/genshin-impact-official.webp": {
+      "src": "/media/editorial/2026-11-17/genshin-impact-official.webp",
+      "width": 1200,
+      "height": 630,
+      "type": "image/webp",
+      "alt": "Genshin Impact — official promotional artwork",
+      "credit": "HoYoverse"
+    },
+    "/media/editorial/2026-11-17/raid-shadow-legends-official.webp": {
+      "src": "/media/editorial/2026-11-17/raid-shadow-legends-official.webp",
+      "width": 768,
+      "height": 574,
+      "type": "image/webp",
+      "alt": "RAID: Shadow Legends — official promotional artwork",
+      "credit": "Plarium"
+    },
+    "/media/editorial/2026-11-17/where-winds-meet-official.webp": {
+      "src": "/media/editorial/2026-11-17/where-winds-meet-official.webp",
+      "width": 1280,
+      "height": 720,
+      "type": "image/webp",
+      "alt": "Where Winds Meet — frame from the official video",
+      "credit": "NetEase Games / Everstone Studio; official video frame at 00:08"
+    },
+    "/media/mech-arena/2026-10-09/mech-banner-3.jpg": {
+      "src": "/media/mech-arena/2026-10-09/mech-banner-3.jpg",
+      "width": 1024,
+      "height": 537,
+      "type": "image/jpeg",
+      "alt": "Mech Arena — official promotional artwork",
+      "credit": "Plarium"
+    }
+  },
+  "replacements": {
+    "/media/wp-content/uploads/2026/09/26/world-of-sea-battle-cover.png": "/media/editorial/2026-11-17/world-of-sea-battle-cover-0c09404f.webp",
+    "/wp-content/uploads/2026/09/26/world-of-sea-battle-cover.png": "/media/editorial/2026-11-17/world-of-sea-battle-cover-0c09404f.webp",
+    "/media/wp-content/uploads/2026/09/26/world-of-tanks-heat-cover.png": "/media/editorial/2026-11-17/world-of-tanks-heat-cover-e761c134.webp",
+    "/wp-content/uploads/2026/09/26/world-of-tanks-heat-cover.png": "/media/editorial/2026-11-17/world-of-tanks-heat-cover-e761c134.webp",
+    "/assets/where_winds_meet_bg.png": "/media/editorial/2026-11-17/where-winds-meet-bg-0125daa5.webp",
+    "/assets/enlisted_bg.png": "/media/editorial/2026-11-17/enlisted-bg-57705cc8.webp",
+    "/assets/endfield_bg.png": "/media/editorial/2026-11-17/endfield-bg-cbdd8ae6.webp",
+    "/media/wp-content/uploads/2026/09/26/foundation-galactic-frontier-cover.png": "/media/editorial/2026-11-17/foundation-galactic-frontier-cover-d44491c6.webp",
+    "/wp-content/uploads/2026/09/26/foundation-galactic-frontier-cover.png": "/media/editorial/2026-11-17/foundation-galactic-frontier-cover-d44491c6.webp",
+    "/assets/raid_bg.png": "/media/editorial/2026-11-17/raid-bg-812e3d44.webp",
+    "/media/wp-content/uploads/2026/09/nte-editorial-cover-v2.png": "/media/editorial/2026-11-17/nte-editorial-cover-v2-f828406f.webp",
+    "/wp-content/uploads/2026/09/nte-editorial-cover-v2.png": "/media/editorial/2026-11-17/nte-editorial-cover-v2-f828406f.webp",
+    "/assets/og-default.png": "/media/editorial/2026-11-17/og-default-4c5b0f75.webp",
+    "/assets/rise_of_kingdoms_bg.png": "/media/editorial/2026-11-17/rise-of-kingdoms-bg-13bc377b.webp",
+    "/media/wp-content/uploads/2026/09/star-trek-fleet-command-editorial-cover-v2.png": "/media/editorial/2026-11-17/star-trek-fleet-command-editorial-cover-v2-523b22af.webp",
+    "/wp-content/uploads/2026/09/star-trek-fleet-command-editorial-cover-v2.png": "/media/editorial/2026-11-17/star-trek-fleet-command-editorial-cover-v2-523b22af.webp",
+    "/assets/project_entropy_bg.png": "/media/editorial/2026-11-17/project-entropy-bg-7e7614ec.webp",
+    "/media/wp-content/uploads/2026/09/26/infinity-kingdom-cover.png": "/media/editorial/2026-11-17/infinity-kingdom-cover-2025aa40.webp",
+    "/wp-content/uploads/2026/09/26/infinity-kingdom-cover.png": "/media/editorial/2026-11-17/infinity-kingdom-cover-2025aa40.webp",
+    "/assets/ragnarok_bg.png": "/media/editorial/2026-11-17/ragnarok-bg-ab3e14cc.webp",
+    "/assets/hero_bg.png": "/media/editorial/2026-11-17/hero-bg-2c37b15d.webp",
+    "/assets/infinity_kingdom_bg.png": "/media/editorial/2026-11-17/infinity-kingdom-bg-e12e0f2d.webp",
+    "/assets/unreal_engine.png": "/media/editorial/2026-11-17/unreal-engine-0632dfb9.webp",
+    "/assets/mechanical_keyboard.png": "/media/editorial/2026-11-17/mechanical-keyboard-5f40dd63.webp",
+    "/assets/gaming_industry.png": "/media/editorial/2026-11-17/gaming-industry-45e2883e.webp",
+    "/assets/mouse_sensor_tech.png": "/media/editorial/2026-11-17/mouse-sensor-tech-99306f58.webp",
+    "/assets/once_human_bg.png": "/media/editorial/2026-11-17/once-human-bg-038ff501.webp",
+    "/media/wp-content/uploads/2026/09/26/neverness-to-everness-cover.webp": "/media/editorial/2026-11-17/neverness-to-everness-cover-f5a8dc41.webp",
+    "/wp-content/uploads/2026/09/26/neverness-to-everness-cover.webp": "/media/editorial/2026-11-17/neverness-to-everness-cover-f5a8dc41.webp",
+    "/wp-content/uploads/2026/08/31/nte-review-keyart.webp": "/media/editorial/2026-11-17/nte-review-keyart-f247aa38.webp"
+  },
+  "games": {
+    "war-thunder": {
+      "src": "/media/editorial/2026-11-17/war-thunder-official.webp",
+      "width": 1200,
+      "height": 630,
+      "type": "image/webp",
+      "alt": "War Thunder — official promotional artwork",
+      "credit": "Gaijin Entertainment"
+    },
+    "arknights-endfield": {
+      "src": "/media/editorial/2026-11-17/endfield-video-poster.webp",
+      "width": 1280,
+      "height": 720,
+      "type": "image/webp",
+      "alt": "Arknights: Endfield — frame from the official video",
+      "credit": "GRYPHLINE; official video frame at 00:08"
+    },
+    "enlisted": {
+      "src": "/media/editorial/2026-11-17/enlisted-official.webp",
+      "width": 1200,
+      "height": 630,
+      "type": "image/webp",
+      "alt": "Enlisted — official promotional artwork",
+      "credit": "Gaijin Entertainment / Darkflow Software"
+    },
+    "genshin-impact": {
+      "src": "/media/editorial/2026-11-17/genshin-impact-official.webp",
+      "width": 1200,
+      "height": 630,
+      "type": "image/webp",
+      "alt": "Genshin Impact — official promotional artwork",
+      "credit": "HoYoverse"
+    },
+    "raid-shadow-legends": {
+      "src": "/media/editorial/2026-11-17/raid-shadow-legends-official.webp",
+      "width": 768,
+      "height": 574,
+      "type": "image/webp",
+      "alt": "RAID: Shadow Legends — official promotional artwork",
+      "credit": "Plarium"
+    },
+    "where-winds-meet": {
+      "src": "/media/editorial/2026-11-17/where-winds-meet-official.webp",
+      "width": 1280,
+      "height": 720,
+      "type": "image/webp",
+      "alt": "Where Winds Meet — frame from the official video",
+      "credit": "NetEase Games / Everstone Studio; official video frame at 00:08"
+    },
+    "mech-arena": {
+      "src": "/media/mech-arena/2026-10-09/mech-banner-3.jpg",
+      "width": 1024,
+      "height": 537,
+      "type": "image/jpeg",
+      "alt": "Mech Arena — official promotional artwork",
+      "credit": "Plarium"
+    }
+  }
+}

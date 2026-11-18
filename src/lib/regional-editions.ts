@@ -1,21 +1,29 @@
 import {visitorLanguage} from './visitor-language';
 import {decodeHTML} from 'entities';
+import {CATEGORIES} from './queries';
 
-/** Locales that appear as URL prefixes. Unprefixed content URLs are English. */
-const pageLanguages = new Set(['en', 'fr', 'de', 'it', 'pl', 'ja', 'ko', 'zh-tw', 'zh-cn', 'es', 'pt']);
+// Match the language parameter accepted by the localized Astro article route.
+// D1 decides whether the requested article exists; a country-language catalog
+// must not decide whether its URL is allowed to stay in the requested language.
+const localePrefix = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
+const articleCategories = new Set<string>(CATEGORIES);
+
+function articlePathParts(pathname: string): string[] | null {
+  const parts = pathname.toLowerCase().replace(/\/$/, '').split('/').slice(1);
+  const categoryIndex = parts.length === 3 && localePrefix.test(parts[0]) ? 1 : 0;
+  return parts.length === categoryIndex + 2 && articleCategories.has(parts[categoryIndex]) && !!parts[categoryIndex + 1]
+    ? parts : null;
+}
 
 /** Language of the requested page from its path — not from CF-IPCountry. */
 export function pageLanguageFromPath(pathname: string): string {
-  const first = pathname.toLowerCase().split('/').filter(Boolean)[0];
-  if (first && pageLanguages.has(first)) return first;
-  return 'en';
+  const parts = articlePathParts(pathname);
+  return parts?.length === 3 ? parts[0] : 'en';
 }
 
 /** Keep the reader's chosen URL; do not country-302 English or locale-prefixed articles. */
 export function keepRequestedArticleLanguage(pathname: string): boolean {
-  const first = pathname.toLowerCase().split('/').filter(Boolean)[0];
-  if (first && pageLanguages.has(first)) return true;
-  return /^\/(?:guides|reviews|news|hardware)\//i.test(pathname);
+  return articlePathParts(pathname) !== null;
 }
 
 // Fixed editorial interface strings; no article translation or external service.
@@ -86,28 +94,25 @@ export function regionalLabel(text:string,language:string){
  const count=trimmed.match(/^(\d+)\s+(?:jeux PC|PC games)$/);if(count)return text.replace(trimmed,count[1]+' '+entries[6][column[language]||1]);
  return row ? text.replace(trimmed,row[column[language]||1]) : text;
 }
-export async function regionalArticleRedirect(request:Request,db:any,language:string){
- const url=new URL(request.url);
- if(request.method!=='GET'||!db||/bot\b|crawler|spider|google-inspectiontool/i.test(request.headers.get('user-agent')||'')||!/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:guides|reviews|news|hardware)\/.+/.test(url.pathname))return null;
- // Explicit /en/, unprefixed English canonicals, and other locale-prefixed URLs stay put.
- if(keepRequestedArticleLanguage(url.pathname))return null;
- const row=await db.prepare(`SELECT COALESCE(b.route_path,'/' || bc.slug || '/' || b.slug) AS route_path
- FROM articles a JOIN categories ac ON ac.id=a.category_id
- JOIN articles b ON COALESCE(b.translation_group,'article:' || b.id)=COALESCE(a.translation_group,'article:' || a.id)
- JOIN categories bc ON bc.id=b.category_id
- WHERE COALESCE(a.route_path,'/' || ac.slug || '/' || a.slug)=? AND a.draft=0 AND b.draft=0
- AND lower(b.language) IN (?,'en')
- ORDER BY CASE WHEN lower(b.language)=? THEN 0 ELSE 1 END LIMIT 1`).bind(url.pathname.replace(/\/$/,''),language,language).first();
- if(!row?.route_path||row.route_path===url.pathname)return null;
- const destination=new URL(row.route_path,url);destination.search=url.search;
- return new Response(null,{status:302,headers:{Location:destination.href,'Cache-Control':'private, no-store','Vary':'CF-IPCountry'}});
+/** Compatibility hook: geography never redirects editorial URLs, including 404s.
+ * Route handlers retain ownership of canonical/legacy redirects and existence.
+ * Keeping the signature avoids changing middleware or offer GEO selection.
+ */
+export async function regionalArticleRedirect(_request:Request,_db:any,_language:string):Promise<Response|null>{
+ return null;
+}
+/** Register regional interface translation handlers onto an existing HTMLRewriter pass. */
+export function registerRegionalInterface(rewrite:HTMLRewriter,language:string,home:boolean){
+ const normalized=language.toLowerCase();
+ const uiLang=normalized in column?normalized:'en';
+ const handler={buffer:'',text(chunk:any){this.buffer+=chunk.text;if(chunk.lastInTextNode){chunk.replace(regionalLabel(this.buffer,language));this.buffer='';}else chunk.remove();}};
+ rewrite.on('.site-header,.site-footer',{element(e:any){e.setAttribute('lang',uiLang);}}).on('.site-header,.site-footer,.v3-home h1,.v3-home h2,.v3-home h3,.v3-home p,.v3-home label,.v3-home button,.v3-home a.pill,.v3-home .section-head-title a,.v3-home .home-section-head span,.v3-home .coverflow-caption-actions span',handler)
+ .on('.site-header [aria-label],.site-header [data-title],.v3-home [aria-label],.v3-home [placeholder]',{element(e:any){for(const attr of ['aria-label','data-title','placeholder']){const value=e.getAttribute(attr);if(value)e.setAttribute(attr,regionalLabel(value,language));}}});
+ if(home)rewrite.on('html',{element(e:any){e.setAttribute('lang',uiLang);}});
+ return rewrite;
 }
 export function regionalInterface(response:Response,language:string,home:boolean){
  if(!response.headers.get('content-type')?.includes('text/html'))return response;
- const handler={buffer:'',text(chunk:any){this.buffer+=chunk.text;if(chunk.lastInTextNode){chunk.replace(regionalLabel(this.buffer,language));this.buffer='';}else chunk.remove();}};
- const rewrite=new HTMLRewriter().on('.site-header,.site-footer',{element(e:any){e.setAttribute('lang',language);}}).on('.site-header,.site-footer,.v3-home h1,.v3-home h2,.v3-home h3,.v3-home p,.v3-home label,.v3-home button,.v3-home a.pill,.v3-home .section-head-title a,.v3-home .home-section-head span,.v3-home .coverflow-caption-actions span',handler)
- .on('.site-header [aria-label],.site-header [data-title],.v3-home [aria-label],.v3-home [placeholder]',{element(e:any){for(const attr of ['aria-label','data-title','placeholder']){const value=e.getAttribute(attr);if(value)e.setAttribute(attr,regionalLabel(value,language));}}});
- if(home)rewrite.on('html',{element(e:any){e.setAttribute('lang',language);}});
- return rewrite.transform(response);
+ return registerRegionalInterface(new HTMLRewriter(),language,home).transform(response);
 }
 export {visitorLanguage};

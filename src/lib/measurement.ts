@@ -2,12 +2,31 @@ export const MEASUREMENT_VERSION = '2026-10-26';
 const categories = new Set(['guides', 'hardware', 'reviews', 'news']);
 const languages = new Set(['en', 'fr', 'de', 'it', 'pl', 'ja', 'ko', 'zh-tw']);
 const games: [RegExp, string][] = [
-  [/once-human/, 'once-human'], [/endfield/, 'arknights-endfield'],
-  [/(?:^|-)nte(?:-|$)|neverness-to-everness/, 'neverness-to-everness'],
-  [/where-winds-meet/, 'where-winds-meet'], [/mech-arena/, 'mech-arena'],
-  [/genshin/, 'genshin-impact'], [/raid-shadow-legends/, 'raid-shadow-legends'],
-  [/star-trek/, 'star-trek-fleet-command'], [/mu-dark-epoch/, 'mu-dark-epoch'],
+  [/arena-breakout-infinite/, 'arena-breakout-infinite'],
+  [/endfield/, 'arknights-endfield'],
+  [/enlisted/, 'enlisted'],
+  [/foundation-galactic-frontier/, 'foundation-galactic-frontier'],
+  [/genshin/, 'genshin-impact'],
+  [/infinity-kingdom/, 'infinity-kingdom'],
+  [/mu-dark-epoch/, 'mu-dark-epoch'],
   [/aniimo/, 'aniimo'],
+  [/once-human/, 'once-human'],
+  [/(?:^|-)nte(?:-|$)|neverness-to-everness/, 'neverness-to-everness'],
+  [/nikke/, 'nikke-goddess-of-victory'],
+  [/project-entropy/, 'project-entropy'],
+  [/ragnarok-online|ragnarok/, 'ragnarok-online'],
+  [/(?:^|-)raid(?:-|$)|raid-shadow-legends/, 'raid-shadow-legends'],
+  [/rise-of-kingdoms/, 'rise-of-kingdoms'],
+  [/soul-land/, 'soul-land-awakening-world'],
+  [/star-trek/, 'star-trek-fleet-command'],
+  [/three-kingdoms/, 'three-kingdoms-strategy-for-the-world'],
+  [/tiles-survive/, 'tiles-survive'],
+  [/war-thunder/, 'war-thunder'],
+  [/where-winds-meet/, 'where-winds-meet'],
+  [/world-of-sea-battle/, 'world-of-sea-battle'],
+  [/world-of-tanks/, 'world-of-tanks-heat'],
+  [/wuthering-waves/, 'wuthering-waves'],
+  [/zenless-zone-zero|zenless/, 'zenless-zone-zero'],
 ];
 
 /** Bounded report dimensions. No query strings, titles or visitor identifiers. */

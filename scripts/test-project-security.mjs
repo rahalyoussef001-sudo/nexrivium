@@ -48,6 +48,10 @@ for (const path of ['/', '/api/admin/auth', '/api/mcp', '/api/postback/afbooster
   assert.equal(await response.text(),'ok');
 }
 const redirect = secureResponse(Response.redirect('https://nexrivium.com/admin.html',301),new URL('https://nexrivium.com/admin'));
+const noncePolicy = secureResponse(new Response('<html/>'),new URL('https://nexrivium.com/'),'0123456789abcdef0123456789abcdef').headers.get('Content-Security-Policy');
+const scriptsPolicy = noncePolicy.split(';').find(part=>part.trim().startsWith('script-src '));
+assert.ok(scriptsPolicy.includes("'nonce-0123456789abcdef0123456789abcdef'"));
+assert.ok(!scriptsPolicy.includes('unsafe-inline'));
 assert.equal(redirect.status,301);
 assert.equal(redirect.headers.get('Location'),'https://nexrivium.com/admin.html');
 const svgPolicy = "default-src 'none'; style-src 'unsafe-inline'";

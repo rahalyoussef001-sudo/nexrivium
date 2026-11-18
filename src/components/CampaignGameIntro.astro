@@ -17,7 +17,6 @@ const copy = endfield ? {
   cta: 'PLAY FREE',
   requirements: '必要スペックを確認',
   note: 'Windows PC · GRYPHLINK · 基本プレイ無料',
-  disclosure: '広告・アフィリエイトリンク：条件を満たす利用により、Nexriviumが報酬を受け取る場合があります。',
   unavailable: 'この地域では提携リンクを表示できません。以下の公式情報と必要環境をご確認ください。',
 } : {
   en: {
@@ -26,7 +25,6 @@ const copy = endfield ? {
     benefits: ['Uncover the city’s strange encounters', 'Fight alongside supernatural companions', 'Drive the streets. Make a home.'],
     cta: 'PLAY FREE', requirements: 'Check PC requirements',
     note: 'Windows PC · Steam · Free to play, with in-game purchases',
-    disclosure: 'Ad / affiliate link: Nexrivium may earn a commission on qualifying installs.',
     unavailable: 'The partner link is unavailable in your region. See the official information and PC requirements below.',
   },
   ja: {
@@ -35,7 +33,6 @@ const copy = endfield ? {
     benefits: ['街に潜む不思議な出来事を追う', '異能を持つ仲間と冒険する', '車で街を巡り、自分の住まいを彩る'],
     cta: 'NTEをWindowsで無料プレイ ↗', requirements: '必要スペックを確認',
     note: 'Windows PC · Steam · 基本プレイ無料（ゲーム内課金あり）',
-    disclosure: '広告・アフィリエイトリンク：条件を満たす利用により、Nexriviumが報酬を受け取る場合があります。',
     unavailable: 'この地域では提携リンクを表示できません。以下の公式情報と必要環境をご確認ください。',
   },
   ko: {
@@ -44,7 +41,6 @@ const copy = endfield ? {
     benefits: ['도시 곳곳의 기묘한 사건을 조사하세요', '이능력을 가진 동료들과 함께 모험하세요', '자동차로 거리를 달리고 나만의 집을 꾸미세요'],
     cta: 'Windows에서 NTE 무료 플레이 ↗', requirements: 'PC 사양 확인',
     note: 'Windows PC · Steam · 무료 플레이 (게임 내 구매 포함)',
-    disclosure: '광고 / 제휴 링크: 조건을 충족하는 설치에 대해 Nexrivium이 수수료를 받을 수 있습니다.',
     unavailable: '현재 지역에서는 제휴 링크를 이용할 수 없습니다. 아래의 공식 정보와 PC 사양을 확인하세요.',
   },
 }[language];
@@ -57,7 +53,7 @@ const anchor = endfield ? 'requirements' : language === 'ja' ? 'before' : 'requi
     <h2>{copy.heading}</h2>
     <p class="campaign-lead">{copy.text}</p>
     <ul>{copy.benefits.map(benefit => <li>{benefit}</li>)}</ul>
-    <GuideOfferCta available={available} gameSlug={slug} gameName={endfield ? 'Arknights: Endfield — Windows' : 'Neverness to Everness — Steam Windows'} offerId={endfield ? '20331' : '20246'} placement={placement} pageSlug={endfield ? 'endfield-pc-installation' : 'nte-steam-windows'} label={copy.cta} disclosure={copy.disclosure} />
+    <GuideOfferCta available={available} gameSlug={slug} gameName={endfield ? 'Arknights: Endfield — Windows' : 'Neverness to Everness — Steam Windows'} offerId={endfield ? '20331' : '20246'} placement={placement} pageSlug={endfield ? 'endfield-pc-installation' : 'nte-steam-windows'} label={copy.cta} />
     {!available && <p class="availability">{copy.unavailable}</p>}
     <p class="platform">{copy.note}</p>
     <a class="requirements-link" href={`#${anchor}`}>{copy.requirements} ↓</a>

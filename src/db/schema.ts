@@ -136,6 +136,7 @@ export const clickLogs = sqliteTable('click_logs', {
   utmMedium: text('utm_medium'),
   utmCampaign: text('utm_campaign'),
   converted: integer('converted', { mode: 'boolean' }).default(false),
+  isBot: integer('is_bot').default(0),
   createdAt: text('created_at').notNull(),
 }, (t) => [
   uniqueIndex('idx_click_logs_click_id').on(t.clickId),

@@ -5,7 +5,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import EndfieldArticleGallery from './EndfieldArticleGallery.astro';
 import EndfieldBanner from './EndfieldBanner.astro';
 import OfferSurface from './OfferSurface.astro';
-import AffiliateDisclosure from './AffiliateDisclosure.astro';
 import GuideOfferCta from './GuideOfferCta.astro';
 import EndfieldLanguagePicker from './EndfieldLanguagePicker.astro';
 import {endfieldGuides, endfieldGuidePath, endfieldGuideUrl, endfieldAlternates, type TranslatedEndfieldLanguage} from '../lib/endfield-guides';
@@ -41,13 +40,12 @@ const schema = {'@context':'https://schema.org','@graph':[articleSchema, ...(faq
   {!taiwan && <EndfieldLanguagePicker language={language} label={c.languages} />}
   <article>
    <header><p class="eyebrow">{c.label}</p><h1>{c.title}</h1></header>
-   <AffiliateDisclosure lang={language === 'zh-TW' ? 'zh-tw' : language.toLowerCase()} />
    <EndfieldBanner lang={language} currentSlug={pageSlug} />
    <div class="endfield-body"><div class="endfield-text">
    <section class="intro">
     <figure><video controls autoplay={taiwan} muted={taiwan} loop={taiwan} playsinline preload={taiwan?'metadata':'none'} width={taiwan?1280:1920} height={taiwan?720:1080} poster={taiwan?`${twMedia}/shi-53.webp`:'/media/endfield/2026-10-08/cover.jpg'} aria-label={c.video}><source src={taiwan?`${twMedia}/boss-720p.mp4`:'/media/endfield/2026-10-08/article-hero.mp4'} type="video/mp4" /><a href={taiwan?`${twMedia}/boss-720p.mp4`:'/media/endfield/2026-10-08/article-hero.mp4'}>{c.video}</a></video><figcaption>{c.videoCredit}</figcaption></figure>
     <div class="intro-copy">{available && <aside class="reward-callout"><p>{promo.lead}</p><strong>{promo.reward}</strong><small>{promo.terms}</small></aside>}<h2>{c.heading}</h2><p>{c.intro}</p><ul>{c.benefits.map(text => <li>{text}</li>)}</ul>
-     <GuideOfferCta available={available} gameSlug="arknights-endfield" gameName="Arknights: Endfield — Windows" offerId="20331" placement={`${placement}_hero`} pageSlug={pageSlug} label={c.cta} disclosure={c.disclosure} />
+     <GuideOfferCta available={available} gameSlug="arknights-endfield" gameName="Arknights: Endfield — Windows" offerId="20331" placement={`${placement}_hero`} pageSlug={pageSlug} label={c.cta} />
      {!available && <p class="availability" role="status">{c.unavailable}</p>}
      <a href={official} target="_blank" rel="noopener">{c.official} ↗</a>
     </div>
@@ -66,13 +64,13 @@ const schema = {'@context':'https://schema.org','@graph':[articleSchema, ...(faq
     </tbody></table></div><p>{c.performance}</p>
    </section>
    <section id="download"><h2>{c.download}</h2><ol>{c.steps.map(step => <li>{step}</li>)}</ol><p>{c.oldLauncher}</p></section>
-   <GuideOfferCta available={available} gameSlug="arknights-endfield" gameName="Arknights: Endfield — Windows" offerId="20331" placement={`${placement}_after_install`} pageSlug={pageSlug} label={c.cta} disclosure={c.disclosure} />
+   <GuideOfferCta available={available} gameSlug="arknights-endfield" gameName="Arknights: Endfield — Windows" offerId="20331" placement={`${placement}_after_install`} pageSlug={pageSlug} label={c.cta} />
    <EndfieldArticleGallery lang={language} imageIndex={1} />
    <section id="first-launch"><h2>{c.firstLaunch}</h2><p>{c.firstLaunchText}</p></section>
    <section id="help"><h2>{c.help}</h2><p>{c.helpText}</p></section>
    {!taiwan && <EndfieldArticleGallery lang={language} imageIndex={2} />}
    <section id="faq"><h2>{c.faq}</h2>{c.questions.map((question,index) => <><h3>{question}</h3><p>{c.answers[index]}</p></>)}</section>
-   <GuideOfferCta available={available} gameSlug="arknights-endfield" gameName="Arknights: Endfield — Windows" offerId="20331" placement={`${placement}_end`} pageSlug={pageSlug} label={c.cta} disclosure={c.disclosure} />
+   <GuideOfferCta available={available} gameSlug="arknights-endfield" gameName="Arknights: Endfield — Windows" offerId="20331" placement={`${placement}_end`} pageSlug={pageSlug} label={c.cta} />
    <footer class="sources"><h2>{c.sources}</h2><ul><li><a href="https://endfield.gryphline.com/en-us/news/9574" lang="en" target="_blank" rel="noopener">{c.sourceLink} (EN)</a></li><li><a href="https://gryphline.helpshift.com/hc/en/4-arknights-endfield/" lang="en" target="_blank" rel="noopener">{c.support} (EN)</a></li></ul><p>{c.editorialNote}</p></footer>
    </div><aside class="endfield-guide-sidebar"><EndfieldBanner lang={language} placement="sidebar" currentSlug={pageSlug} /></aside></div>
   </article>
