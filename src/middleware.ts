@@ -1,6 +1,15 @@
 import { defineMiddleware } from 'astro:middleware';
 import { commercialRel, isCommercialLink } from './lib/commercial-links';
 import { secureResponse } from './lib/server/response-security';
+import {
+  buildCachedHtmlHitResponse,
+  buildHtmlEdgeCacheKey,
+  getEdgeHtmlCache,
+  isCacheableHtmlPath,
+  registerMediaCdnRewriter,
+  rewriteLinkHeaderMediaToCdn,
+  storeHtmlInEdgeCache,
+} from './lib/server/edge-cache';
 import { env } from 'cloudflare:workers';
 import { loadAfboosterOffers, offerGameSlug, selectOffer } from './lib/offer-geo';
 import { decodeHTMLAttribute } from 'entities';
@@ -65,6 +74,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   const country = (context.request.headers.get('cf-ipcountry') || (context.request as any).cf?.country || 'XX').toUpperCase();
+  const isBotVisitor = isKnownAutomatedVisitor(context.request);
   const language = visitorLanguage(country);
   // Chrome follows the page URL language (localized homes, hubs, or articles).
   const interfaceLanguage = siteLanguageFromPath(url.pathname);
@@ -72,6 +82,24 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const redirect = await regionalArticleRedirect(context.request, (env as any).DB, language);
     if (redirect) return redirect;
   }
+
+  const edgeCache = getEdgeHtmlCache();
+  const canUseEdgeCache = !!edgeCache && isCacheableHtmlPath(url, context.request);
+  const edgeCacheKey = canUseEdgeCache ? buildHtmlEdgeCacheKey(url, country, isBotVisitor) : null;
+  if (edgeCache && edgeCacheKey) {
+    try {
+      const cachedHtml = await edgeCache.match(edgeCacheKey);
+      if (cachedHtml && cachedHtml.status === 200 && cachedHtml.body) {
+        const freshNonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+          byte.toString(16).padStart(2, '0'),
+        ).join('');
+        return buildCachedHtmlHitResponse(cachedHtml, url, freshNonce);
+      }
+    } catch {
+      // Cache lookup errors fall through cleanly to live SSR.
+    }
+  }
+
   const rawResponse = await next();
   const publicHtml =
     !url.pathname.startsWith('/api/') &&
@@ -99,13 +127,23 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (url.pathname === '/') {
     response.headers.set('Vary', 'Accept-Language, Cookie, User-Agent');
   }
+  if (!localPreview) {
+    const updatedLink = rewriteLinkHeaderMediaToCdn(response.headers.get('Link'));
+    if (updatedLink) response.headers.set('Link', updatedLink);
+  }
+  if (edgeCache && edgeCacheKey && response.status === 200) {
+    response.headers.set('X-Edge-Cache', 'MISS');
+  }
   const offers = await loadAfboosterOffers((env as any).DB, context.locals);
 
-  // Stream the public HTML once: regional interface chrome + CSP nonce + commercial link qualification.
+  // Stream the public HTML once: regional interface chrome + R2 media CDN offload + CSP nonce + commercial link qualification.
   const trimmedPath = url.pathname.replace(/\/+$/, '') || '/';
   const isLocalizedHome = trimmedPath === '/' || isNonDefaultLocale(trimmedPath.slice(1));
-  const rewriter = registerRegionalInterface(new HTMLRewriter(), interfaceLanguage, isLocalizedHome);
-  return rewriter
+  let rewriter = registerRegionalInterface(new HTMLRewriter(), interfaceLanguage, isLocalizedHome);
+  if (!localPreview) {
+    rewriter = registerMediaCdnRewriter(rewriter);
+  }
+  const transformed = rewriter
     .on('script', {
       element(element) {
         if (nonce) element.setAttribute('nonce', nonce);
@@ -172,4 +210,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
       },
     })
     .transform(response);
+
+  if (edgeCache && edgeCacheKey && transformed.status === 200) {
+    await storeHtmlInEdgeCache(edgeCache, edgeCacheKey, transformed, context.locals);
+  }
+
+  return transformed;
 });

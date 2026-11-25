@@ -10,7 +10,7 @@ const localized = {
  ko: {title:'쿠키 설정',summary:'사이트 운영, 방문자 분석 및 맞춤형 광고를 위해 쿠키와 유사한 기술을 사용합니다. 선택적인 분석 및 광고에 대한 동의를 거부하거나 철회할 수 있습니다. 기사 열람이나 제휴 링크 이용에는 동의가 필요하지 않습니다. 철회는 향후 처리에 적용되며 이미 수집된 데이터가 자동으로 삭제되지는 않습니다.',withdraw:'선택적 동의 철회',review:'설정 확인',status:'선택적 동의가 철회되었습니다.',notice:'아래에 영문 쿠키 정책 전문이 있습니다.'},
  en: {title:'Cookie preferences',summary:'You can decline or withdraw optional analytics and advertising consent. Reading articles and using partner links do not require consent. Withdrawal affects future processing and does not automatically delete data already collected.',withdraw:'Withdraw optional consent',review:'Review choices',status:'Optional consent withdrawn.',notice:'The full Cookie Policy follows below.'},
 };
-const requested = Astro.url.searchParams.get('lang') || 'en';
+const requested = (Astro.url.searchParams.get('lang') || 'en').toLowerCase();
 const lang = requested in localized ? requested as keyof typeof localized : 'en';
 const c = localized[lang];
 ---

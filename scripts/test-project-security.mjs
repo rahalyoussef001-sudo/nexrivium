@@ -272,4 +272,95 @@ await assert.rejects(
 const safeCte = await executeMcpTool('execute_sql_query', { query: "WITH x AS (SELECT 'DELETE' AS word) SELECT word FROM x" }, { DB: mcpDb }, { permissions: 'all' });
 assert.equal(safeCte.success, true);
 
-console.log('PASS: editorial XSS, formatting, SSR headers, admin CORS/rate-limit, R2 cache waitUntil, MCP CTE guard, cookie URI safety, admin partner rendering, conversion aggregation/rollback, retired SSE');
+const {
+  buildCachedHtmlHitResponse,
+  buildHtmlEdgeCacheKey,
+  isCacheableHtmlPath,
+  registerMediaCdnRewriter,
+  rewriteLinkHeaderMediaToCdn,
+  rewriteMediaPathToCdn,
+  storeHtmlInEdgeCache,
+} = await load('src/lib/server/edge-cache.ts');
+assert.equal(rewriteMediaPathToCdn('/media/editorial/2026-11-17/cover.webp'), 'https://media.nexrivium.com/editorial/2026-11-17/cover.webp');
+assert.equal(rewriteMediaPathToCdn('https://nexrivium.com/media/hero.mp4'), 'https://media.nexrivium.com/hero.mp4');
+assert.equal(rewriteMediaPathToCdn('/assets/logo.png'), null);
+assert.equal(rewriteMediaPathToCdn('//evil.example/media/x.webp'), null);
+assert.equal(
+  rewriteLinkHeaderMediaToCdn('</media/hero.webp>; rel=preload; as=image, <https://media.nexrivium.com>; rel=preconnect'),
+  '<https://media.nexrivium.com/hero.webp>; rel=preload; as=image, <https://media.nexrivium.com>; rel=preconnect',
+);
+const frClick1 = buildHtmlEdgeCacheKey(new URL('https://nexrivium.com/fr/guides/nte-steam-windows?gclid=aaa&utm_source=google'), 'FR', false);
+const frClick2 = buildHtmlEdgeCacheKey(new URL('https://nexrivium.com/fr/guides/nte-steam-windows?gclid=bbb&fbclid=ccc'), 'FR', false);
+const jpClick = buildHtmlEdgeCacheKey(new URL('https://nexrivium.com/fr/guides/nte-steam-windows?gclid=aaa'), 'JP', false);
+const botClick = buildHtmlEdgeCacheKey(new URL('https://nexrivium.com/fr/guides/nte-steam-windows'), 'FR', true);
+assert.equal(frClick1.url, frClick2.url, 'Different campaign click IDs in same country share warm HTML edge cache');
+assert.notEqual(frClick1.url, jpClick.url, 'HTML edge cache is strictly isolated by country');
+assert.notEqual(frClick1.url, botClick.url, 'HTML edge cache separates bots from humans');
+const cookiesSlashFr = buildHtmlEdgeCacheKey(new URL('https://nexrivium.com/cookies/?lang=FR'), 'FR', false);
+const cookiesSlashDe = buildHtmlEdgeCacheKey(new URL('https://nexrivium.com/cookies?lang=de'), 'FR', false);
+assert.notEqual(cookiesSlashFr.url, cookiesSlashDe.url, '/cookies/ trailing slash preserves lang isolation');
+assert.ok(cookiesSlashFr.url.includes('lang=fr'));
+assert.equal(isCacheableHtmlPath(new URL('https://nexrivium.com/nte/play?offer=20246'), new Request('https://nexrivium.com/nte/play')), false);
+assert.equal(isCacheableHtmlPath(new URL('https://nexrivium.com/search?q=rtx'), new Request('https://nexrivium.com/search?q=rtx')), false);
+assert.equal(isCacheableHtmlPath(new URL('https://nexrivium.com/admin.html'), new Request('https://nexrivium.com/admin.html')), false);
+assert.equal(
+  isCacheableHtmlPath(new URL('https://nexrivium.com/guides/test'), new Request('https://nexrivium.com/guides/test', { headers: { authorization: 'Bearer x' } })),
+  false,
+);
+
+const prevEdgeRewriter = globalThis.HTMLRewriter;
+globalThis.HTMLRewriter = class {
+  constructor() { this.handlers = []; }
+  on(selector, handler) { this.handlers.push({ selector, handler }); return this; }
+  transform(res) {
+    const scriptNonce = this.handlers.find(h => h.selector === 'script');
+    return new Response(res.body, {
+      status: res.status,
+      headers: res.headers,
+    });
+  }
+};
+try {
+  const storedMap = new Map();
+  const edgeWait = [];
+  const fakeCache = {
+    async put(req, res) { storedMap.set(req.url, res); },
+  };
+  const liveRes = new Response('<html><script nonce="0123456789abcdef0123456789abcdef"></script></html>', {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Security-Policy': "script-src 'self' 'nonce-0123456789abcdef0123456789abcdef'",
+      'Cache-Control': 'private, no-store',
+      'X-Edge-Cache': 'MISS',
+      'Set-Cookie': 'test=1',
+    },
+  });
+  await storeHtmlInEdgeCache(fakeCache, frClick1, liveRes, { cfContext: { waitUntil: p => edgeWait.push(p) } });
+  await Promise.all(edgeWait);
+  const cachedEntry = storedMap.get(frClick1.url);
+  assert.ok(cachedEntry);
+  assert.equal(cachedEntry.headers.get('Cache-Control'), 'public, max-age=600');
+  assert.equal(cachedEntry.headers.get('Set-Cookie'), null);
+  assert.equal(await liveRes.text(), '<html><script nonce="0123456789abcdef0123456789abcdef"></script></html>', 'Original stream stays readable');
+
+  const hitRes = buildCachedHtmlHitResponse(cachedEntry, new URL('https://nexrivium.com/'), 'fedcba9876543210fedcba9876543210');
+  assert.equal(hitRes.headers.get('X-Edge-Cache'), 'HIT');
+  assert.equal(hitRes.headers.get('Cache-Control'), 'private, no-store');
+  assert.equal(hitRes.headers.get('Vary'), 'Accept-Language, Cookie, User-Agent');
+  assert.ok(hitRes.headers.get('Content-Security-Policy').includes("'nonce-fedcba9876543210fedcba9876543210'"));
+  assert.ok(!hitRes.headers.get('Content-Security-Policy').includes('0123456789abcdef0123456789abcdef'));
+
+  const rewriterTracker = new globalThis.HTMLRewriter();
+  registerMediaCdnRewriter(rewriterTracker);
+  const imgHandler = rewriterTracker.handlers.find(h => h.selector === 'img, video, source').handler;
+  const attrs = new Map([['src', '/media/cover.webp'], ['data-video-src', '/media/clip.mp4']]);
+  imgHandler.element({ getAttribute: k => attrs.get(k) ?? null, setAttribute: (k, v) => attrs.set(k, v) });
+  assert.equal(attrs.get('src'), 'https://media.nexrivium.com/cover.webp');
+  assert.equal(attrs.get('data-video-src'), 'https://media.nexrivium.com/clip.mp4');
+} finally {
+  if (prevEdgeRewriter === undefined) delete globalThis.HTMLRewriter;
+  else globalThis.HTMLRewriter = prevEdgeRewriter;
+}
+
+console.log('PASS: editorial XSS, formatting, SSR headers, admin CORS/rate-limit, R2 cache waitUntil, edge HTML/CDN cache, MCP CTE guard, cookie URI safety, admin partner rendering, conversion aggregation/rollback, retired SSE');
