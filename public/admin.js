@@ -459,7 +459,7 @@ document.addEventListener('DOMContentLoaded', () => {
     filtered.forEach(o => {
       const tr = document.createElement('tr');
       const imageUrl = nxAdminSecurity.safeUrl(o.img);
-      const imgStyle = imageUrl ? escapeHtml(`background-image: url(${JSON.stringify(imageUrl)});`) : 'background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));';
+      const imgStyle = imageUrl ? escapeHtml(`background-image: url(${JSON.stringify(imageUrl)});`) : 'background: linear-gradient(135deg, var(--accent), var(--accent-purple));';
       const isPaused = o.status === 'paused';
       const trackingUrl = escapeHtml(nxAdminSecurity.safeUrl(o.trackingLink || o.link || 'https://afb.nexrivium.com/?source=nxrv'));
 
@@ -479,7 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const maxGeosToShow = 4;
       const visibleGeos = geos.slice(0, maxGeosToShow);
       visibleGeos.forEach(g => {
-        geosHtml += `<span style="font-size:10.5px; background:rgba(0,240,255,0.1); border:1px solid rgba(0,240,255,0.25); color:var(--accent-cyan); padding:2px 5px; border-radius:4px; font-weight:700; margin-right:3px; display:inline-block; margin-bottom:2px;">${escapeHtml(g)}</span>`;
+        geosHtml += `<span style="font-size:10.5px; background:rgba(0,240,255,0.1); border:1px solid rgba(0,240,255,0.25); color:var(--accent); padding:2px 5px; border-radius:4px; font-weight:700; margin-right:3px; display:inline-block; margin-bottom:2px;">${escapeHtml(g)}</span>`;
       });
       if (geos.length > maxGeosToShow) {
         geosHtml += `<span style="font-size:10px; color:var(--text-muted); cursor:help;" title="${escapeHtml(geos.join(', '))}">+${geos.length - maxGeosToShow}</span>`;
@@ -502,7 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </td>
         <td style="max-width:180px;">${geosHtml}</td>
         <td>
-          <span style="font-weight:700; color:#00f0ff; font-size:13px; cursor:help;" title="${escapeHtml(payoutTooltip)}">${escapeHtml(payoutDisplay)}</span>
+          <span style="font-weight:700; color:var(--accent, #f69a4a); font-size:13px; cursor:help;" title="${escapeHtml(payoutTooltip)}">${escapeHtml(payoutDisplay)}</span>
         </td>
         <td>
           <div style="display:flex; align-items:center; gap:5px;">
@@ -857,7 +857,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (accentHexStat) accentHexStat.textContent = color.toUpperCase();
     document.documentElement.style.setProperty('--accent', color);
-    document.documentElement.style.setProperty('--volt', color);
   }
 
   document.querySelectorAll('.theme-preset-btn').forEach(btn => {
@@ -884,15 +883,15 @@ document.addEventListener('DOMContentLoaded', () => {
     currentHeroSlides.forEach((slide, idx) => {
       const card = document.createElement('div');
       card.className = 'admin-card';
-      card.style.background = '#080a0f';
-      card.style.border = '1px solid #1c2333';
+      card.style.background = 'var(--surface-1, #121216)';
+      card.style.border = '1px solid var(--border, rgba(255, 255, 255, 0.08))';
       card.style.marginBottom = '16px';
       card.style.padding = '18px';
 
       card.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid #1c2333; padding-bottom:8px;">
-          <h4 style="color:var(--accent-cyan); font-family:monospace; margin:0; font-size:14px;">[SLIDE 0${idx + 1}] ${escapeHtml(slide.title.replace(/<[^>]*>/g, ''))}</h4>
-          <span style="font-size:11px; background:#03a9f41a; color:var(--accent-cyan); padding:3px 8px; border-radius:2px; font-family:monospace;">${escapeHtml(slide.genre || 'Action RPG')}</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border, rgba(255, 255, 255, 0.08)); padding-bottom:8px;">
+          <h4 style="color:var(--accent); font-family:monospace; margin:0; font-size:14px;">[SLIDE 0${idx + 1}] ${escapeHtml(slide.title.replace(/<[^>]*>/g, ''))}</h4>
+          <span style="font-size:11px; background:rgba(246, 154, 74, 0.14); color:var(--accent); padding:3px 8px; border-radius:2px; font-family:monospace;">${escapeHtml(slide.genre || 'Action RPG')}</span>
         </div>
 
         <div class="form-control-row">
@@ -1045,7 +1044,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const payload = {
         theme_settings: {
-          accent_color: accentHexInput ? accentHexInput.value : '#03A9F4',
+          accent_color: accentHexInput ? accentHexInput.value : '#f69a4a',
           theme_mode: themeModeSelect ? themeModeSelect.value : 'dark-default',
           custom_css: customCssEditor ? customCssEditor.value : ''
         },
@@ -1137,9 +1136,9 @@ document.addEventListener('DOMContentLoaded', () => {
             : '<span class="badge badge-red" style="font-size:10px;">Revoked</span>';
 
           tr.innerHTML = `
-            <td style="font-weight:600; color:var(--text-primary);"><span style="color:var(--accent-cyan); margin-right:6px;">🤖</span>${escapeHtml(k.name)}</td>
+            <td style="font-weight:600; color:var(--text-primary);"><span style="color:var(--accent); margin-right:6px;">🤖</span>${escapeHtml(k.name)}</td>
             <td>
-              <span style="font-family:'JetBrains Mono', monospace; font-size:12px; background:#07080b; border:1px solid #1c2333; padding:4px 8px; border-radius:3px; color:#a5b4fc;">
+              <span style="font-family:'JetBrains Mono', monospace; font-size:12px; background:var(--bg, #09090b); border:1px solid var(--border, rgba(255, 255, 255, 0.08)); padding:4px 8px; border-radius:3px; color:#a5b4fc;">
                 ${escapeHtml(k.masked_key)}
               </span>
             </td>
@@ -1390,7 +1389,7 @@ document.addEventListener('DOMContentLoaded', () => {
               `;
             }).join('');
           } else {
-            trackingClicksTbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">No outbound clicks recorded yet. Test by opening <a href="/nte/play" target="_blank" style="color:var(--accent-cyan);">/nte/play</a>!</td></tr>';
+            trackingClicksTbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">No outbound clicks recorded yet. Test by opening <a href="/nte/play" target="_blank" style="color:var(--accent);">/nte/play</a>!</td></tr>';
           }
         }
 
@@ -1435,7 +1434,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <tr>
                   <td>
                     <div style="display:flex; align-items:center; gap:6px;">
-                      <a href="/${escapeHtml(l.slug)}/play" target="_blank" style="color:var(--accent-cyan); font-family:var(--font-mono, monospace); font-size:12px; font-weight:700;">/${escapeHtml(l.slug)}/play ↗</a>
+                      <a href="/${escapeHtml(l.slug)}/play" target="_blank" style="color:var(--accent); font-family:var(--font-mono, monospace); font-size:12px; font-weight:700;">/${escapeHtml(l.slug)}/play ↗</a>
                       <button class="btn-copy-go-link" data-url="${escapeHtml(fullGoUrl)}" title="Copy Link" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:12px;">📋</button>
                     </div>
                   </td>
@@ -1799,11 +1798,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (leaderboardBox && activeLeaderboard) {
       leaderboardBox.innerHTML = `
         <div>
-          <span style="font-size:9px; font-family:'JetBrains Mono', monospace; color:var(--accent-cyan); font-weight:700;">[ ${escapeHtml(activeLeaderboard.badge || 'SPONSORED PARTNER')} ]</span>
+          <span style="font-size:9px; font-family:'JetBrains Mono', monospace; color:var(--accent); font-weight:700;">[ ${escapeHtml(activeLeaderboard.badge || 'SPONSORED PARTNER')} ]</span>
           <h4 style="font-size:13px; color:#fff; margin:2px 0 0 0; font-weight:700;">${escapeHtml(activeLeaderboard.title || activeLeaderboard.name)}</h4>
           <p style="font-size:11px; color:#94a3b8; margin:0;">${escapeHtml(activeLeaderboard.description || 'Official Launch')}</p>
         </div>
-        <span style="background:#03A9F4; color:#07080b; font-size:10px; font-family:'Chakra Petch', sans-serif; font-weight:700; padding:6px 12px; border-radius:3px; white-space:nowrap;">${escapeHtml(activeLeaderboard.cta_text || 'PLAY FREE ↗')}</span>
+        <span style="background:#15191e; color:#ffffff; border:1px solid #bdc4ce; font-size:10px; font-family:'Plus Jakarta Sans', sans-serif; font-weight:700; padding:6px 12px; border-radius:3px; white-space:nowrap;">${escapeHtml(activeLeaderboard.cta_text || 'PLAY FREE ↗')}</span>
       `;
     }
 
@@ -1811,10 +1810,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const sidebarBox = document.getElementById('preview-sidebar-box');
     if (sidebarBox && activeSidebar) {
       sidebarBox.innerHTML = `
-        <span style="font-size:9px; font-family:'JetBrains Mono', monospace; color:var(--accent-cyan); font-weight:700;">[ ${escapeHtml(activeSidebar.badge || 'RECOMMENDED GAME')} ]</span>
+        <span style="font-size:9px; font-family:'JetBrains Mono', monospace; color:var(--accent); font-weight:700;">[ ${escapeHtml(activeSidebar.badge || 'RECOMMENDED GAME')} ]</span>
         <h4 style="font-size:14px; color:#fff; margin:6px 0; font-weight:700;">${escapeHtml(activeSidebar.title || activeSidebar.name)}</h4>
         <p style="font-size:11.5px; color:#94a3b8; margin-bottom:10px;">${escapeHtml(activeSidebar.description || 'Featured Game')}</p>
-        <span style="display:inline-block; background:#10b981; color:#022c22; font-size:10px; font-family:'Chakra Petch', sans-serif; font-weight:700; padding:6px 14px; border-radius:3px;">${escapeHtml(activeSidebar.cta_text || 'DOWNLOAD ↗')}</span>
+        <span style="display:inline-block; background:#10b981; color:#022c22; font-size:10px; font-family:'Plus Jakarta Sans', sans-serif; font-weight:700; padding:6px 14px; border-radius:3px;">${escapeHtml(activeSidebar.cta_text || 'DOWNLOAD ↗')}</span>
       `;
     }
   }
@@ -1881,7 +1880,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </td>
           <td>
             <strong style="color:var(--text-primary); font-size:13px;">${escapeHtml(c.name || c.title || 'Campaign')}</strong>
-            <div style="font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--accent-cyan); margin-top:2px;">
+            <div style="font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--accent); margin-top:2px;">
               Route: /${escapeHtml(c.tracking_slug || 'nte')}/play
             </div>
           </td>
@@ -1892,7 +1891,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div style="font-weight:600; color:#fff; font-size:12.5px; margin-top:3px;">${escapeHtml(c.title || '')}</div>
           </td>
           <td>
-            <span style="background:rgba(3,169,244,0.12); border:1px solid rgba(3,169,244,0.35); color:var(--accent-cyan); font-size:10px; font-family:'Chakra Petch', sans-serif; font-weight:700; padding:4px 8px; border-radius:3px; white-space:nowrap;">
+            <span style="background:rgba(246, 154, 74, 0.14); border:1px solid rgba(246, 154, 74, 0.35); color:var(--accent); font-size:10px; font-family:'Plus Jakarta Sans', sans-serif; font-weight:700; padding:4px 8px; border-radius:3px; white-space:nowrap;">
               ${escapeHtml(c.cta_text || 'PLAY ↗')}
             </span>
           </td>
@@ -2202,7 +2201,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </td>
           <td style="text-align:right; color:#ffffff; padding:12px 14px;">${(t.activeUsers || 0).toLocaleString()}</td>
           <td style="text-align:right; color:#ffffff; padding:12px 14px;">${(t.sessions || 0).toLocaleString()}</td>
-          <td style="text-align:right; color:var(--accent-cyan); font-weight:700; padding:12px 14px;">${(t.pageviews || 0).toLocaleString()}</td>
+          <td style="text-align:right; color:var(--accent); font-weight:700; padding:12px 14px;">${(t.pageviews || 0).toLocaleString()}</td>
           <td style="text-align:right; color:#ffffff; padding:12px 14px;">${t.pagesPerSession || 0}</td>
           <td style="text-align:right; color:var(--accent-emerald); font-weight:700; padding:12px 14px;">${(t.go2offerEvents || 0).toLocaleString()}</td>
           <td style="text-align:right; padding:12px 14px;">
@@ -2225,7 +2224,7 @@ document.addEventListener('DOMContentLoaded', () => {
         pagesTbody.innerHTML = pages.map(p => `
           <tr>
             <td style="font-family:'JetBrains Mono', monospace; font-size:12px;">
-              <a href="${escapeHtml(nxAdminSecurity.safeUrl(p.path))}" target="_blank" style="color:var(--accent-cyan); text-decoration:none;">
+              <a href="${escapeHtml(nxAdminSecurity.safeUrl(p.path))}" target="_blank" style="color:var(--accent); text-decoration:none;">
                 ${escapeHtml(p.path)} ↗
               </a>
             </td>
@@ -2244,13 +2243,13 @@ document.addEventListener('DOMContentLoaded', () => {
         devContainer.innerHTML = '<div style="color:var(--text-muted); font-size:12px; padding:12px;">Aucun appareil enregistré sur la période.</div>';
       } else {
         const colors = {
-          desktop: '#03A9F4',
+          desktop: '#f69a4a',
           mobile: '#10b981',
           tablet: '#bd00ff'
         };
         devContainer.innerHTML = devices.map(d => {
           const key = d.device.toLowerCase();
-          const color = colors[key] || '#03A9F4';
+          const color = colors[key] || '#f69a4a';
           const icon = key === 'mobile' ? '📱' : key === 'tablet' ? '💻' : '🖥️';
           return `
             <div class="device-row">
@@ -2299,7 +2298,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td style="text-align:right; color:#e2e8f0;">
             ${r.sessions.toLocaleString()}
           </td>
-          <td style="text-align:right; font-weight:700; color:var(--accent-cyan);">
+          <td style="text-align:right; font-weight:700; color:var(--accent);">
             ${r.pageviews.toLocaleString()}
           </td>
           <td style="text-align:right; color:var(--text-muted); font-family:'JetBrains Mono', monospace;">

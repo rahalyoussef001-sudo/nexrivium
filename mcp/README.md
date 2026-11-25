@@ -88,3 +88,17 @@ curl -X POST https://nexrivium.com/api/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search_articles","arguments":{"query":"RTX"}}}'
 ```
+
+---
+
+## Catalog MCP refs (aitmpl)
+
+Optional marketing MCP configs from [claude-code-templates](https://github.com/davila7/claude-code-templates) live in `mcp/catalog/`. They are **not** the Nexrivium D1 editorial MCP.
+
+| File | Purpose |
+| :--- | :--- |
+| `seo-aeo-geo.json` | HTTP MCP `https://seoaeogeo.app/mcp` |
+| `google-search-console-crakseo.json` | HTTP MCP Search Console / Bing via CrakSEO |
+| `google-ads-mcp-server.NOTE.md` | Catalog placeholder — not usable without a local FastMCP server |
+
+Root `.mcp.json` (Claude Code) currently merges the two HTTP servers above. Enable them in your client only after reviewing vendor auth/privacy.

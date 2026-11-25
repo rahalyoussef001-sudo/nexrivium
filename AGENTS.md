@@ -27,4 +27,10 @@ Rules:
 - Use `PLAY FREE` as the visible English CTA label for this free-to-play game across the article, banners, and popup. Do not imply that a paid game is free.
 - Keep affiliate or commission wording out of CTA labels, banners, and popup marketing copy. Preserve any required disclosure in the article or site disclosure area; do not conceal the commercial nature of a paid placement.
 
+## Google SEO API profile
+
+- For Nexrivium Google audits, use `scripts/seo-nexrivium.ps1` with `--domain nexrivium.com`; see `docs/GOOGLE-SEO-ACCESS.md`.
+- The global claude-seo profile belongs to another site. Do not use its default property or service identity to infer Nexrivium permissions.
+- The project profile references existing credentials under ignored `scratch/`; never print or commit credential contents.
+
 

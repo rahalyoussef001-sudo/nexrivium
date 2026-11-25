@@ -16,7 +16,7 @@ for (const isEUMarket of [true, false]) for (const consent of ['granted', 'denie
   };
   context.window=context;
   vm.runInNewContext(code,context);
-  const allowed = consent !== 'denied';
+  const allowed = consent === 'granted' || (!isEUMarket && consent === null);
   for(const key of ['gclid','gbraid','wbraid']) assert.equal(new URL(link.href).searchParams.has(key),allowed,`${isEUMarket} ${consent} ${key}`);
   assert.equal(new URL(link.href).pathname,'/nte/play');
 }

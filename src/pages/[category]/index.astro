@@ -1,99 +1,21 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import ArticleCard from '../../components/ArticleCard.astro';
-import OfferSurface from '../../components/OfferSurface.astro';
-import { CATEGORIES, getCategory, latestLocalizedInCategory, countLocalizedInCategory, trending } from '../../lib/queries';
-import { loadAfboosterOffers, offerVisibilitySlugs } from '../../lib/offer-geo';
-import { resolveEditorialMedia } from '../../lib/editorial-media';
-import { env } from 'cloudflare:workers';
+import HomePageView from '../../components/HomePageView.astro';
+import CategoryHubView from '../../components/CategoryHubView.astro';
+import { CATEGORIES } from '../../lib/queries';
+import { isNonDefaultLocale } from '../../lib/locales';
 
-const { category } = Astro.params;
-if (!category || !CATEGORIES.includes(category as any)) return Astro.rewrite('/404');
-
-const DB = (env as any).DB as D1Database;
-const cat = await getCategory(DB, category);
-if (!cat) return Astro.rewrite('/404');
-
-const PER = 12;
-const country=Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX';
-// Stable English hubs for every client (SEO audit 2026-11-09).
-const language='en';
-const availableGames=offerVisibilitySlugs(await loadAfboosterOffers(DB),country);
-const page = Math.max(1, parseInt(Astro.url.searchParams.get('page') || '1', 10) || 1);
-let total = await countLocalizedInCategory(DB, category,language,availableGames);
-let arts: any[];
-arts = await latestLocalizedInCategory(DB, category, language, PER, (page - 1) * PER, availableGames) as any[];
-const pages = Math.max(1, Math.ceil(total / PER));
-const trend = await trending(DB, 4,language,availableGames);
-const heroMedia = arts[0] ? resolveEditorialMedia(arts[0], (arts[0] as any).gameSlug) : undefined;
-const heroCover = heroMedia?.src || (arts[0] as any)?.cover;
-Astro.response.headers.set('Cache-Control', 'private, no-store');
-// SEO pagination : canonical auto-référente, noindex,follow au-delà de la page 1 (évite le duplicate/thin)
-const canonical = page > 1
-  ? new URL(`/${category}?page=${page}`, Astro.site).href
-  : new URL(`/${category}`, Astro.site).href;
-const hubDescriptions: Record<string, string> = {
-  guides: 'PC game install guides, beginner walkthroughs and practical setup advice for Windows gaming.',
-  hardware: 'PC hardware explainers covering GPUs, mice, monitors and performance settings for gaming PCs.',
-  reviews: 'PC game overviews covering combat, systems, progression and first-hour expectations.',
-  news: 'PC gaming industry and tech news with sourced context, not unverified rumor roundups.',
-};
-const hubDescription = hubDescriptions[category] || String(cat.description || '');
-const hubTitle = page > 1 ? `${cat.name} — ${page} — Nexrivium` : `${cat.name} — Nexrivium`;
+const param = (Astro.params.category || '').toLowerCase();
+if (param === 'en') {
+  return Astro.redirect(`/${Astro.url.search}`, 301);
+}
+const isLocaleHome = isNonDefaultLocale(param);
+const isCategoryHub = !isLocaleHome && CATEGORIES.includes(param as any);
+if (!isLocaleHome && !isCategoryHub) {
+  return Astro.rewrite('/404');
+}
 ---
-<BaseLayout lang={language} title={hubTitle} description={hubDescription} active={category} canonical={canonical} noindex={page > 1}>
-  <div class="blassa-band"><div class="container"><OfferSurface format="horizontal" home placement="leaderboard" lang={language} currentPage={`/${category}`} /></div></div>
-
-  <div class="article-wrap">
-    <div class="container">
-      <nav class="breadcrumb" style="margin-bottom:16px" aria-label="Breadcrumb"><a href="/">Home</a><span class="chev" aria-hidden="true">/</span><span class="current">{cat.name}</span></nav>
-
-      <div class="hub-header">
-        {heroCover ? <img class="bg" src={heroCover} alt={heroMedia?.alt || (cat.name as string)} width={heroMedia?.width || 1200} height={heroMedia?.height || 675} decoding="async" /> : <div class="bg ph-img ph-3"></div>}
-        <span class="badge" style="align-self:flex-start">Category</span>
-        <h1 class="h-title">{cat.name}</h1>
-        <p class="h-desc">{cat.description}</p>
-        <div class="h-stats"><div class="hs"><b>{total}</b><span>Articles</span></div></div>
-      </div>
-
-      <div class="listing-layout">
-        <main>
-          <div class="section-head" style="margin-bottom:20px"><h2>All {cat.name}</h2><span class="see-all">{total} results</span></div>
-          <div class="listing-grid">
-            {arts.map((a: any, i: number) => (
-              <>
-                <ArticleCard art={a} index={(page - 1) * PER + i + 1} />
-                {i === 3 && <div class="grid-span-all" style="margin:16px 0"><OfferSurface format="horizontal" home placement="in_feed" lang={language} currentPage={`/${category}`} /></div>}
-              </>
-            ))}
-          </div>
-
-          {pages > 1 && (
-            <div class="pagination" style="margin-top:28px;justify-content:center">
-              {page > 1 && <a href={`/${category}?page=${page - 1}`} class="btn btn-ghost btn-sm">‹ PREV</a>}
-              {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-                p === page ? <span class="page current">{p}</span> : <a href={`/${category}?page=${p}`}>{p}</a>
-              ))}
-              {page < pages && <a href={`/${category}?page=${page + 1}`} class="btn btn-ghost btn-sm">NEXT ›</a>}
-            </div>
-          )}
-        </main>
-
-        <aside class="listing-side">
-          <OfferSurface format="vertical" home placement="sidebar" lang={language} currentPage={`/${category}`} />
-          <div>
-            <div class="section-head" style="margin-bottom:14px"><h2 style="font-size:var(--fs-lg)">Trending</h2></div>
-            <div class="trending">
-              {trend.map((a: any, i: number) => (
-                <a class="tr-item" href={a.url || `/${a.catSlug}/${a.slug}`} style={`color:inherit;${i === trend.length - 1 ? 'border:none' : ''}`}>
-                  <span class="rank">{i + 1}</span><div><h4>{a.title}</h4><div class="t-meta">{a.catName.toUpperCase()}</div></div>
-                </a>
-              ))}
-            </div>
-          </div>
-        </aside>
-      </div>
-    </div>
-  </div>
-</BaseLayout>
-
+{isLocaleHome ? (
+  <HomePageView language={param} />
+) : (
+  <CategoryHubView category={param} language="en" />
+)}

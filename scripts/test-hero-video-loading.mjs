@@ -4,9 +4,9 @@ import ts from 'typescript';
 import assert from 'node:assert/strict';
 const require=createRequire(import.meta.url);
 const {chromium}=require('C:/Users/HP/AppData/Local/OpenAI/Codex/runtimes/cua_node/9c26d707817e90a7/bin/node_modules/playwright');
-const source=readFileSync('src/components/V3Hero.astro','utf8');
+const source=readFileSync('src/components/VideoHero.astro','utf8');
 const script=ts.transpileModule(source.match(/<script>([\s\S]*?)<\/script>/)[1],{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
-const fixture=`<section data-v3-hero style="--hero-carousel-ms:7000">${[0,1,2].map((i)=>`<div data-hero-slide ${i?'hidden':''}><video data-video-src="https://example.com/${i}.mp4" preload="none"></video></div>`).join('')}<button data-hero-pause aria-pressed="false">Pause</button>${[0,1,2].map(i=>`<button data-hero-dot aria-pressed="${!i}">${i}</button>`).join('')}</section>`;
+const fixture=`<section data-video-hero style="--hero-carousel-ms:7000">${[0,1,2].map((i)=>`<div data-hero-slide ${i?'hidden':''}><video data-video-src="https://example.com/${i}.mp4" preload="none"></video></div>`).join('')}<button data-hero-pause aria-pressed="false">Pause</button>${[0,1,2].map(i=>`<button data-hero-dot aria-pressed="${!i}">${i}</button>`).join('')}</section>`;
 const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,chromiumSandbox:true});
 try{for(const [width,reducedMotion] of [[375,'no-preference'],[1440,'no-preference'],[1440,'reduce']]){
  const context=await browser.newContext({viewport:{width,height:900},reducedMotion});const page=await context.newPage();await page.route('https://example.com/**',r=>r.abort());

@@ -28,8 +28,8 @@ const id = offer ? String(offer.offerId || offer.id) : '';
 const vertical = format === 'vertical';
 const lang = String(requestedLang || language || 'en').toLowerCase();
 const offerPlacement = format === 'popup' ? 'game_popup' : format === 'footer' ? 'banner_footer' : format === 'hero-cta' ? placement : 'banner_' + placement;
-const play = info ? gamePlayTarget(info, offer, offerPlacement) : undefined;
 const refPage = currentPage || currentSlug || pageSlug || Astro.url.pathname;
+const play = info ? gamePlayTarget(info, offer, offerPlacement, refPage) : undefined;
 const href = format === 'hero-cta' ? play?.href : offer ? '/' + slug + '/play?' + new URLSearchParams({offer:id,placement:offerPlacement,ref_page:refPage}) : play?.href;
 const creative = gameCreative(slug, format === 'popup' ? 'popup' : vertical ? 'vertical' : 'horizontal');
 const copy: Record<string,string[]> = {
@@ -68,11 +68,11 @@ const show = format === 'popup' && available && offer && info && !isKnownAutomat
 ---
 {format === 'hero-cta' && info && play && <a class="game-button offer-surface" href={href} data-offer-surface="hero-cta" data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={info.name} data-placement={offerPlacement} rel={offer ? play.rel : 'noopener noreferrer'} target="_blank">PLAY FREE</a>}
 {(format === 'horizontal' || format === 'vertical') && <>
-{game && play && offer && <aside class:list={['offer-surface','v3-banner-slot', {'home-ad':home}]} dir="ltr" aria-label={adLabel} data-offer-surface={format} data-banner-placement={placement}>
+{game && play && offer && <aside class:list={['offer-surface','v5-banner-slot', {'home-ad':home}]} dir="ltr" aria-label={adLabel} data-offer-surface={format} data-banner-placement={placement}>
   <small>{adLabel}</small>
-  <a href={href} class:list={['v3-creative',vertical?'v3-creative--vertical':'v3-creative--horizontal',{'v3-creative--artwork':!!creative}]} data-creative-game={slug} data-format={vertical?'160x600':'728x146'} data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={game.name} data-placement={offerPlacement} target="_blank" rel={play.rel} aria-label={`PLAY FREE — ${game.name}`}>
-    {creative || game.image ? <img class="v3-creative-art" src={creative || game.image} alt={game.name} width={creative?(vertical?600:1456):728} height={creative?(vertical?1800:485):410} loading="lazy" /> : <span class="game-art-placeholder">{game.name}</span>}
-    {!creative && <span class="v3-creative-copy" lang={lang}><strong>{game.name}</strong><span>{offerPlatform(id)==='windows_mac'?'Windows & Mac':'Windows PC'} · {freeToPlayLabel}</span></span>}
+  <a href={href} class:list={['v5-creative',vertical?'v5-creative--vertical':'v5-creative--horizontal',{'v5-creative--artwork':!!creative}]} data-creative-game={slug} data-format={vertical?'160x600':'728x146'} data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={game.name} data-placement={offerPlacement} target="_blank" rel={play.rel} aria-label={`PLAY FREE — ${game.name}`}>
+    {creative || game.image ? <img class="v5-creative-art" src={creative || game.image} alt={game.name} width={creative?(vertical?600:1456):728} height={creative?(vertical?1800:485):410} loading="lazy" /> : <span class="game-art-placeholder">{game.name}</span>}
+    {!creative && <span class="v5-creative-copy" lang={lang}><strong>{game.name}</strong><span>{offerPlatform(id)==='windows_mac'?'Windows & Mac':'Windows PC'} · {freeToPlayLabel}</span></span>}
     <span class="game-button">PLAY FREE</span>
   </a>
 </aside>}
@@ -82,7 +82,7 @@ const show = format === 'popup' && available && offer && info && !isKnownAutomat
  <a class="ui-footer-link" href={href} target="_blank" rel={play.rel} data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={entry.name} data-placement="banner_footer">
   {entry.image && <img src={entry.image} alt={entry.name} loading="lazy"/>}
   <span class="ui-footer-copy"><b>{entry.name}</b><small>{adLabel} · {freeToPlayLabel} · {offerPlatform(String(offer?.offerId||offer?.id||''))==='windows_mac'?'Windows & Mac':'Windows PC'}</small></span>
-  <span class="ui-cta" aria-hidden="true">▦ PLAY FREE</span>
+  <span class="ui-cta game-button" aria-hidden="true">PLAY FREE</span>
  </a>
  <button class="ui-footer-close ui-icon" type="button" aria-label={closeLabel}>×</button>
 </aside>}
@@ -90,9 +90,9 @@ const show = format === 'popup' && available && offer && info && !isKnownAutomat
 </>}
 {show&&<dialog class="offer-surface game-video-popup" aria-labelledby="game-popup-title" data-offer-surface="popup" data-game-video-popup data-popup-game={slug}>
  <button type="button" class="popup-close" aria-label={text[1]} autofocus>×</button>
- <a href={href} class="v3-popup-link" data-tracking-slug={slug} data-offer-id={id} data-game-name={info.name} data-placement={offerPlacement} target="_blank" rel="sponsored nofollow noopener">
-  {(creative||info.image)&&<img class:list={['v3-popup-image',{'v3-popup-image--artwork':!!creative}]} src={creative||info.image} alt={info.name} width={creative?1200:840} height={creative?800:420} loading="lazy" />}
-  <div class="v3-popup-copy"><small>{text[0]}</small><h2 id="game-popup-title">{info.name}</h2><p>{text[2]}</p><span class="game-button">PLAY FREE</span></div>
+ <a href={href} class="v5-popup-link" data-tracking-slug={slug} data-offer-id={id} data-game-name={info.name} data-placement={offerPlacement} target="_blank" rel="sponsored nofollow noopener">
+  {(creative||info.image)&&<img class:list={['v5-popup-image',{'v5-popup-image--artwork':!!creative}]} src={creative||info.image} alt={info.name} width={creative?1200:840} height={creative?800:420} loading="lazy" />}
+  <div class="v5-popup-copy"><small>{text[0]}</small><h2 id="game-popup-title">{info.name}</h2><p>{text[2]}</p><span class="game-button">PLAY FREE</span></div>
  </a>
 </dialog>}
 <script>
@@ -111,8 +111,9 @@ const show = format === 'popup' && available && offer && info && !isKnownAutomat
    const cbHeight=cookieBannerVisible?cookieBanner.offsetHeight:0;
    const bottomOffset=cbHeight>0?(cbHeight+16):16;
    banner.style.bottom=`max(${bottomOffset}px, calc(${bottomOffset}px + env(safe-area-inset-bottom)))`;
-   const width=Math.min(rect?.width||innerWidth-32,innerWidth-32);
-   banner.style.width=width+'px';banner.style.left=Math.max(16,Math.min(innerWidth-width-16,rect?.left||16))+'px';
+   const width=Math.min(728,rect?.width||innerWidth-32,innerWidth-32);
+   const leftAnchor=rect?rect.left+Math.max(0,(rect.width-width)/2):(innerWidth-width)/2;
+   banner.style.width=width+'px';banner.style.left=Math.max(16,Math.min(innerWidth-width-16,leftAnchor))+'px';
    document.body.classList.toggle('ui-has-footer-offer',!banner.hidden);
   };
   banner.querySelector('button')!.addEventListener('click',()=>{dismissed=true;update();});
@@ -120,6 +121,7 @@ const show = format === 'popup' && available && offer && info && !isKnownAutomat
   addEventListener('resize',update);
   const onConsentUpdated=()=>{update();requestAnimationFrame(update);};
   addEventListener('rp-consent-updated',onConsentUpdated);
+  addEventListener('nx-popup-state',update);
   new ResizeObserver(update).observe(document.body);
   new MutationObserver(records=>{
    // update writes the banner's styles/hidden state and the body's offer class.
@@ -132,18 +134,64 @@ const show = format === 'popup' && available && offer && info && !isKnownAutomat
 <script>
  const popup=document.querySelector<HTMLDialogElement>('[data-game-video-popup]');
  if(popup){
-  const key='nxrv-v3-popup:'+location.pathname;let shown=false;
+  const key='nxrv-v5-popup:'+location.pathname;
+  let shown=false;
   try{shown=sessionStorage.getItem(key)==='1';}catch{}
-  const close=()=>popup.close();popup.querySelector('button')!.addEventListener('click',close);
-  popup.addEventListener('click',e=>{if(e.target===popup){const r=popup.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();}});
-  function open(){
-   if(shown)return;
+  let timer:ReturnType<typeof setTimeout>|undefined;
+  let retryTimer:ReturnType<typeof setTimeout>|undefined;
+  const clearTimers=()=>{
+   if(timer!==undefined){clearTimeout(timer);timer=undefined;}
+   if(retryTimer!==undefined){clearTimeout(retryTimer);retryTimer=undefined;}
+  };
+  const notifyFooter=()=>dispatchEvent(new Event('nx-popup-state'));
+  const markDone=()=>{
+   shown=true;
+   clearTimers();
+   removeEventListener('scroll',onScroll);
+   removeEventListener('rp-consent-updated',onConsentReady);
+   try{sessionStorage.setItem(key,'1');}catch{}
+  };
+  const close=()=>{
+   markDone();
+   if(popup.open)popup.close();
+   notifyFooter();
+  };
+  const open=()=>{
+   if(shown){clearTimers();removeEventListener('scroll',onScroll);return;}
    const cb=document.getElementById('cookieBanner');
    const cbVisible=!!cb && cb.style.display!=='none' && !cb.hidden && getComputedStyle(cb).display!=='none';
-   if(document.hidden||cbVisible||document.querySelector('dialog[open]')){setTimeout(open,500);return;}
-   shown=true;try{sessionStorage.setItem(key,'1');}catch{}popup!.showModal();
+   if(document.hidden||cbVisible||document.querySelector('dialog[open],.consent-modal[open]')){
+    clearTimers();
+    retryTimer=setTimeout(()=>{retryTimer=undefined;open();},500);
+    return;
+   }
+   markDone();
+   popup.showModal();
+   notifyFooter();
+  };
+  const onConsentReady=()=>{if(retryTimer!==undefined){clearTimeout(retryTimer);retryTimer=undefined;open();}};
+  const onScroll=()=>{
+   if(shown){removeEventListener('scroll',onScroll);return;}
+   const maxScroll=Math.max(0,document.documentElement.scrollHeight-innerHeight);
+   const ratio=maxScroll>0?Math.max(0,scrollY)/maxScroll:0;
+   if(ratio>=0.30)open();
+  };
+  popup.querySelector('.popup-close, button')?.addEventListener('click',close);
+  popup.addEventListener('click',e=>{
+   if(e.target===popup){
+    const r=popup.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();
+   }
+  });
+  popup.addEventListener('cancel',e=>{e.preventDefault();close();});
+  popup.addEventListener('close',()=>{markDone();notifyFooter();});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&popup.open){e.preventDefault();close();}});
+  if(!shown){
+   timer=setTimeout(open,5000);
+   addEventListener('scroll',onScroll,{passive:true});
+   addEventListener('rp-consent-updated',onConsentReady);
+   if(scrollY>0)onScroll();
   }
-  if(!shown)setTimeout(open,3000);
  }
 </script>
-<style>.popup-close{position:absolute;right:10px;top:10px;z-index:2;width:36px;height:36px;border:1px solid #777;border-radius:50%;background:#151515e8;color:#fff;font-size:24px}.v3-popup-link{display:block;color:inherit;text-decoration:none}.v3-popup-copy small{font-size:11px;color:#aaa}.game-video-popup::backdrop{background:#080707ba}</style>
+<style>.v5-creative--horizontal{width:100%;max-width:728px;aspect-ratio:728/146}.v5-creative--vertical{width:160px;max-width:100%;aspect-ratio:160/600}.ui-footer-banner{max-width:728px}.game-video-popup{width:min(420px,calc(100vw - 32px));max-width:420px;max-height:calc(100dvh - 32px);overflow-y:auto;padding:0;background:#161619;border:1px solid #4c3e32;border-radius:14px;color:var(--text,#f6f5f2)}.popup-close{position:absolute;right:10px;top:10px;z-index:2;width:36px;height:36px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(15,15,18,.88);color:#fff;font-size:22px;display:grid;place-items:center}.v5-popup-link{display:block;color:inherit;text-decoration:none}.v5-popup-copy small{font-size:11px;color:#9e9b95}.game-video-popup::backdrop{background:rgba(6,6,8,.76);backdrop-filter:blur(6px)}</style>

@@ -1,31 +1,12 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { verifyAdminRequest } from '../../../../lib/server/security';
+import { getAdminCorsHeaders, verifyAdminRequest } from '../../../../lib/server/security';
 import { fetchGA4AnalyticsReport } from '../../../../lib/server/ga4-client';
 
 export const prerender = false;
 
 function getCorsHeaders(req: Request) {
-  const origin = req.headers.get('origin') || '';
-  const allowedOrigins = [
-    'https://nexrivium.com',
-    'https://www.nexrivium.com',
-    'http://localhost:4321',
-    'http://localhost:8787',
-    'http://127.0.0.1:4321',
-    'http://127.0.0.1:8787',
-  ];
-  const allowOrigin =
-    allowedOrigins.includes(origin) || origin.endsWith('.nexrivium.com')
-      ? origin
-      : 'https://nexrivium.com';
-
-  return {
-    'Access-Control-Allow-Origin': allowOrigin,
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Token, X-MCP-Key',
-    Vary: 'Origin',
-  };
+  return getAdminCorsHeaders(req, 'GET, POST, OPTIONS');
 }
 
 export const OPTIONS: APIRoute = async ({ request }) => {

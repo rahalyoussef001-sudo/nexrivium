@@ -12,6 +12,11 @@
     "tmp",
     "audits",
     "graphify-out",
-    "TokenEconomizer"
+    "TokenEconomizer",
+    "scripts",
+    "design",
+    "preview-site",
+    "assets-staging",
+    "workers"
   ]
 }

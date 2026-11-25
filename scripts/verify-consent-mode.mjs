@@ -9,7 +9,7 @@ assert.ok(layout.indexOf(marker)<layout.indexOf('<!-- Google Tag Manager ('));
 for(const isEUMarket of [true,false]) for(const saved of [null,'denied','granted','invalid']) {
   const context={isEUMarket,userCountry:isEUMarket?'FR':'JP',localStorage:{getItem:()=>saved}};
   context.window=context;
-  vm.runInNewContext(code,context);
+  vm.runInNewContext(`(function(){${code}})()`,context);
   const commands=context.dataLayer.map(args=>Array.from(args));
   const expected=['granted','denied'].includes(saved)?saved:isEUMarket?'denied':'granted';
   assert.equal(commands[0][0],'consent');
@@ -21,6 +21,6 @@ for(const isEUMarket of [true,false]) for(const saved of [null,'denied','granted
 }
 const deniedStorage={isEUMarket:true,userCountry:'FR',localStorage:{getItem(){throw Error('blocked')}}};
 deniedStorage.window=deniedStorage;
-vm.runInNewContext(code,deniedStorage);
+vm.runInNewContext(`(function(){${code}})()`,deniedStorage);
 assert.equal(deniedStorage.dataLayer[0][2].ad_storage,'denied');
 console.log('PASS: regional consent defaults, explicit refusal, invalid/blocked storage, cookieless URL passthrough and Ads redaction queued before Google tags. No network.');

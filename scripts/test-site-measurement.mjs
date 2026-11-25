@@ -61,14 +61,14 @@ const platforms = [
 ];
 let clickChecks = 0;
 for (const [ua, touch, os] of platforms) for (const region of [true, false]) for (const consent of [null, 'granted', 'denied']) {
-  const listeners = {}, google = [], data = [], storage = {}, meta = [];
+  const listeners = {}, google = [], data = [], storage = {}, meta = [], timers = [];
   const link = anchor('/neverness-to-everness/play?offer=20246', { offerId: '20246', trackingSlug: 'neverness-to-everness', placement: 'article_cta' });
   const page = measurementContext('/reviews/neverness-to-everness');
   const context = {
     hasGtm: true, isEUMarket: region, URL, Set, Map, Date, Math,
     navigator: { userAgent: ua, maxTouchPoints: touch },
-    setTimeout() {}, console: { log() {}, warn() {} },
-    location: { href: 'https://nexrivium.com/reviews/neverness-to-everness?gclid=test-only', origin: 'https://nexrivium.com', pathname: '/reviews/neverness-to-everness' },
+    setTimeout(fn, delay) { timers.push({ fn, delay }); }, console: { log() {}, warn() {} },
+    location: { href: 'https://nexrivium.com/reviews/neverness-to-everness?gclid=test-only&fbclid=fb-only&mgdid=mg-only&sub2=s2&sub3=s3&sub4=s4', origin: 'https://nexrivium.com', pathname: '/reviews/neverness-to-everness' },
     localStorage: { getItem: () => consent },
     sessionStorage: { getItem: key => storage[key] || null, setItem: (key, value) => storage[key] = value },
     document: { title: 'Review', readyState: 'complete', querySelectorAll: () => [link], addEventListener: (name, handler) => listeners[name] = handler },
@@ -89,12 +89,23 @@ for (const [ua, touch, os] of platforms) for (const region of [true, false]) for
     assert.equal(google[0][2].device_os, os);
     assert.equal(google[0][2].page_type, 'article');
   }
-  assert.equal(meta.length, 0, 'GTM owns optional marketing; no parallel layout sender');
+  const expectMeta = os === 'windows' && consent === 'granted';
+  assert.equal(meta.length, expectMeta ? 1 : 0, `${os} ${region} ${consent}: Meta Pixel fires from nonce-authorized layout only with granted consent on eligible desktop`);
   assert.equal(data.filter(e => e.event === 'go2offer').length, os==='windows'?1:0);
   assert.equal(data.filter(e => e.event === 'go2offer_all').length, 0, 'Windows-only offer does not emit global conversion');
-  assert.equal(new URL(link.href).searchParams.has('gclid'), consent==='granted'||!region&&consent===null);
+  const expectAttribution = consent==='granted'||!region&&consent===null;
+  for(const key of ['gclid','fbclid','mgdid','sub2','sub3','sub4']) {
+    assert.equal(new URL(link.href).searchParams.has(key), expectAttribution, `${os} ${region} ${consent}: ${key}`);
+  }
   assert.equal(new URL(link.href).pathname, '/neverness-to-everness/play');
-  assert.ok(new URL(link.href).searchParams.get('nx_click_id'));
+  const clickId = new URL(link.href).searchParams.get('nx_click_id');
+  assert.ok(clickId);
+  if (expectMeta) {
+    assert.equal(meta[0][3].eventID, clickId, 'Meta eventID matches click_id for CAPI dedupe');
+    assert.equal(context.__sentMetaEvents[clickId], true, 'Meta dedupe map blocks duplicate GTM tag firing');
+  }
+  timers.filter(t => t.delay === 250).forEach(t => t.fn());
+  assert.equal(new URL(link.href).searchParams.has('nx_click_id'), false, 'nx_click_id is cleared from DOM href after navigation dispatch');
   clickChecks++;
 }
 
@@ -198,7 +209,8 @@ for (const consent of [null, 'denied', 'granted']) {
   assert.ok(!scripts.some(src => src.includes('gtm.js') || src.includes('facebook')));
 }
 for (const file of ['mech-arena/index.html','nte-reward/index.html','arknights-endfield/index.html','arknights-endfield/v2/index.html'])
-  assert.equal(readFileSync('public/lp/'+file,'utf8'),readFileSync('archive/legacy-landing-pages-20261029/'+file,'utf8'),'Preserve separate LP assets without a blog redirect');
+  assert.ok(existsSync('archive/legacy-landing-pages-20261029/'+file),'Preserve separate LP assets in archive without bundling into blog');
+assert.ok(!existsSync('public/lp'),'Separate LP project must not be bundled in public/lp');
 assert.ok(!existsSync('src/pages/lp/[...slug].ts'),'Separate LP project must not be redirected into the blog');
 
 assert.ok(layout.indexOf("setContext('set', pageMeasurement)") < layout.indexOf('<!-- Google Tag Manager ('));

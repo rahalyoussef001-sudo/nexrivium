@@ -1,0 +1,241 @@
+---
+import { env } from 'cloudflare:workers';
+import { loadAfboosterOffers } from '../lib/offer-geo';
+import { discoveryManifest } from '../lib/discovery-games';
+import OfferSurface from './OfferSurface.astro';
+import { editorialImageMetadata } from '../lib/editorial-media';
+import { tUi } from '../lib/ui-i18n';
+import { localizedPath, normalizeLocale } from '../lib/locales';
+
+interface Props {
+  lang?: string;
+  gameUrls?: Record<string, string>;
+}
+const { lang = 'en', gameUrls = {} } = Astro.props;
+const locale = normalizeLocale(lang);
+const t = (key: string) => tUi(key, locale);
+
+const offers = await loadAfboosterOffers((env as any).DB, Astro.locals);
+// Keep editorial slides in every GEO; only the PLAY FREE target is offer-gated
+// (affiliate when available, official download otherwise via gamePlayTarget).
+const videos = [
+  {
+    slug: 'arknights-endfield',
+    video: '/media/endfield/2026-10-08/article-hero.mp4',
+    poster: '/media/endfield/2026-10-18/tw/shi-53.webp',
+    card: '/media/endfield/2026-10-18/tw/shi-53.webp',
+    cardTag: '01 · Action RPG',
+    genre: 'SCI-FI STRATEGY ACTION RPG',
+    text: 'Build your base, deploy operators and prepare your first Windows PC session.',
+  },
+  {
+    slug: 'neverness-to-everness',
+    video: '/media/nte/2026-10-08/article-hero.mp4',
+    poster: '/media/wp-content/uploads/2026/09/nte-editorial-cover-v2.png',
+    card: '/media/wp-content/uploads/2026/09/26/neverness-to-everness-cover.webp',
+    cardTag: '02 · Urban ARPG',
+    genre: 'OPEN-WORLD SUPERNATURAL ARPG',
+    text: 'An action RPG in a supernatural city. Discover the game on video and prepare for your first PC launch.',
+  },
+  {
+    slug: 'where-winds-meet',
+    video: '/media/wwm/2026-10-09/crimson-night-en.mp4',
+    poster: '/media/wp-content/uploads/2026/09/26/where-winds-meet-cover.jpg',
+    card: '/media/seo/2026-11-07/cards/where-winds-meet.webp',
+    cardTag: '03 · Wuxia Open World',
+    genre: 'WUXIA ACTION RPG',
+    text: 'Discover this wuxia action RPG on video and find out how to play on PC.',
+  },
+  {
+    slug: 'once-human',
+    video: 'https://oh.fp.ps.easebar.com/file/6a4f4b0ef630f5f355c45829fJXzCWHE03',
+    poster: '/media/creatives/2026-11-08/once-human/popup-bright-v1.webp',
+    card: '/media/seo/2026-11-07/cards/once-human.webp',
+    cardTag: '04 · Survival Sandbox',
+    genre: 'MULTIPLAYER SURVIVAL SANDBOX',
+    text: 'Explore a survival world, prepare your equipment and choose your group’s server.',
+  },
+].map((s) => {
+  const game = discoveryManifest.find((g) => g.slug === s.slug)!;
+  return {
+    ...s,
+    game,
+    href: gameUrls[s.slug] || game.articleUrl || `/search?q=${encodeURIComponent(game.name)}`,
+    poster: editorialImageMetadata(s.poster)?.src || s.poster,
+    card: editorialImageMetadata(s.card || game.image)?.src || s.card || game.image,
+  };
+});
+---
+<h1 class="v5-sr-only">{t('Nexrivium — PC games, guides and news')}</h1>
+<section class="ui-hero home-hero" aria-label={t('Featured games')} aria-roledescription="carousel" data-video-hero style="--hero-carousel-ms: 5000">
+  <div class="hero-stage-inner">
+    <div class="hero-copy-col">
+      {videos.map((s, i) => (
+        <div class="v5-hero-slide" hidden={i !== 0} data-hero-slide>
+          <div class="hero-bg-stage">
+            <img class="v5-hero-poster" src={s.poster} alt={`${s.game.name} — Windows PC gameplay`} fetchpriority={i === 0 ? 'high' : 'auto'} loading={i === 0 ? 'eager' : 'lazy'} width="1920" height="1080" />
+            <video
+              class="v5-hero-video"
+              autoplay={i === 0}
+              muted
+              loop
+              playsinline
+              preload={i === 0 ? 'metadata' : 'none'}
+              poster={s.poster}
+              src={i === 0 ? s.video : undefined}
+              data-video-src={s.video}
+            ></video>
+          </div>
+          <div class="hero-copy">
+            <div class="hero-kicker eyebrow">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>{s.genre} · WINDOWS PC</span>
+            </div>
+            <h2 class="hero-title v5-hero-title">{s.game.name}</h2>
+            <p class="hero-dek">{t(s.text)}</p>
+            <div class="hero-actions">
+              <OfferSurface format="hero-cta" gameSlug={s.slug} placement="hero_spotlight" offers={offers} lang={locale} language={locale} currentPage={localizedPath('/', locale)} />
+              <a class="btn-editorial pill" href={s.href}>
+                <span>{t('Explore the game →')}</span>
+              </a>
+              {i === 0 && (
+                <div class="hero-media-controls" data-hero-controls>
+                  <button class="icon-ctrl" type="button" data-hero-pause aria-pressed="false" aria-label={t('Pause carousel')} title={t('Pause carousel')}>Ⅱ</button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="hero-filmstrip v5-hero-dots" role="group" aria-label={t('Featured games')}>
+      {videos.map((s, i) => (
+        <button type="button" class="filmstrip-card ui-hero-item" data-hero-dot aria-label={s.game.name} aria-pressed={i === 0}>
+          <img src={s.card} alt={s.game.name} width="240" height="320" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+          <small>{t(s.cardTag)}</small>
+          <b>{s.game.name}</b>
+          <span class="filmstrip-progress ui-hero-progress" aria-hidden="true"><i class="filmstrip-progress-fill" data-hero-progress-bar></i></span>
+        </button>
+      ))}
+    </div>
+  </div>
+</section>
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-video-hero]');
+  if (hero) {
+    const slides = [...hero.querySelectorAll<HTMLElement>('[data-hero-slide]')];
+    const dots = [...hero.querySelectorAll<HTMLButtonElement>('[data-hero-dot]')];
+    const pause = hero.querySelector<HTMLButtonElement>('[data-hero-pause]');
+    const controls = hero.querySelector<HTMLElement>('[data-hero-controls]');
+    const rotationMs = Number.parseInt(getComputedStyle(hero).getPropertyValue('--hero-carousel-ms'), 10) || 5000;
+
+    let index = 0;
+    let paused = false;
+    let rotationStarted = true;
+    let elapsedMs = 0;
+    let lastFrame = performance.now();
+
+    const setProgress = (pct: number) => {
+      dots.forEach((dot, i) => {
+        const bar = dot.querySelector<HTMLElement>('[data-hero-progress-bar]');
+        if (!bar) return;
+        bar.style.width = i === index ? `${Math.max(0, Math.min(100, pct))}%` : '0%';
+        bar.style.transform = 'none';
+      });
+    };
+
+    const syncPauseControl = () => {
+      if (!pause) return;
+      pause.setAttribute('aria-pressed', String(paused));
+      pause.setAttribute('aria-label', paused ? 'Play carousel' : 'Pause carousel');
+      pause.textContent = paused ? '▶' : 'Ⅱ';
+    };
+
+    const syncVideo = (loadCurrent: boolean) => {
+      slides.forEach((slide, i) => {
+        slide.hidden = i !== index;
+        const video = slide.querySelector('video');
+        if (!video) return;
+        if (i === index) {
+          if (loadCurrent && !video.getAttribute('src') && video.dataset.videoSrc) {
+            video.src = video.dataset.videoSrc;
+          }
+          video.muted = true;
+          video.playsInline = true;
+          if (paused || document.hidden) {
+            video.pause();
+          } else if (loadCurrent || video.getAttribute('src')) {
+            void video.play().catch(() => {});
+          }
+        } else {
+          video.pause();
+        }
+      });
+    };
+
+    const show = (next: number, loadVideo = true) => {
+      index = ((next % slides.length) + slides.length) % slides.length;
+      elapsedMs = 0;
+      lastFrame = performance.now();
+      const targetActions = slides[index]?.querySelector('.hero-actions');
+      if (controls && targetActions && controls.parentElement !== targetActions) {
+        targetActions.appendChild(controls);
+      }
+      syncVideo(loadVideo);
+      dots.forEach((dot, i) => dot.setAttribute('aria-pressed', String(i === index)));
+      setProgress(0);
+    };
+
+    syncPauseControl();
+    show(0, true);
+
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        rotationStarted = true;
+        show(i, true);
+      });
+    });
+
+    pause?.addEventListener('click', () => {
+      paused = !paused;
+      syncPauseControl();
+      const activeVideo = slides[index]?.querySelector('video');
+      if (paused) {
+        activeVideo?.pause();
+      } else {
+        rotationStarted = true;
+        lastFrame = performance.now();
+        syncVideo(true);
+      }
+    });
+
+    const tick = () => {
+      const now = performance.now();
+      const dt = Math.min(250, Math.max(0, now - lastFrame));
+      lastFrame = now;
+      if (rotationStarted && !paused && !document.hidden && slides.length > 1) {
+        elapsedMs += dt;
+        if (elapsedMs >= rotationMs) {
+          show(index + 1, true);
+        } else {
+          setProgress((elapsedMs / rotationMs) * 100);
+        }
+      }
+    };
+
+    setInterval(tick, 50);
+
+    document.addEventListener('visibilitychange', () => {
+      const activeVideo = slides[index]?.querySelector('video');
+      if (document.hidden) {
+        activeVideo?.pause();
+      } else {
+        lastFrame = performance.now();
+        if (!paused && activeVideo?.getAttribute('src')) {
+          void activeVideo.play().catch(() => {});
+        }
+      }
+    });
+  }
+</script>

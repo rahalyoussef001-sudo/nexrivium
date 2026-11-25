@@ -39,5 +39,12 @@ const japan=context.run(snapshot.offers,'JP').map(g=>g.slug).sort();
 assert.ok(japan.includes('arknights-endfield'));
 assert.ok(japan.includes('neverness-to-everness'));
 assert.ok(!japan.includes('infinity-kingdom'),'JP must not list games without a Japan offer');
+const gamesHub=context.run(snapshot.offers,'US','games_hub','/games');
+assert.ok(gamesHub.length>0);
+for(const game of gamesHub) {
+  const url=new URL(game.play.href,'https://nexrivium.com');
+  assert.equal(url.searchParams.get('placement'),'games_hub');
+  assert.equal(url.searchParams.get('ref_page'),'/games');
+}
 console.log(`PASS current discovery catalog: XX=${context.run(snapshot.offers,'XX').length}, JP=${japan.length} offer-gated games`);
 console.log('PASS PLAY FREE: known GEOs only list partner-available games; XX keeps official fallbacks');

@@ -5,9 +5,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   title="Legal Notice — Nexrivium"
   description="Legal notice for Nexrivium: publisher identity, contact details, hosting provider and intellectual property information."
 >
-  <div class="article-wrap"><div class="container">
-    <article class="prose" style="max-width:760px;margin:0 auto">
-      <h1>Legal Notice</h1>
+  <div class="article-wrap">
+    <main id="main-content" class="container editorial-main" tabindex="-1">
+      <article class="prose editorial-article">
+        <h1>Legal Notice</h1>
       <p><em>Last updated: November 17, 2026</em></p>
 
       <h2>Website publisher</h2>
@@ -47,5 +48,25 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <li><strong>Display Ads:</strong> Contextual and programmatic advertisements served on the Site are labeled with "Advertisement" or provided through compliant ad networks.</li>
       </ul>
     </article>
-  </div></div>
+  </main></div>
 </BaseLayout>
+<style>
+  .editorial-article {
+    max-width: var(--reading-max, 820px);
+    margin: 0 auto;
+    padding: 48px 0;
+  }
+  .editorial-article h1 {
+    font-family: var(--font-display, 'Plus Jakarta Sans', 'Source Sans 3', system-ui, sans-serif);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    margin-bottom: 18px;
+    color: var(--text, #f6f5f2);
+  }
+  @media (max-width: 720px) {
+    .editorial-article {
+      padding: 28px 0;
+    }
+  }
+</style>

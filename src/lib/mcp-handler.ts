@@ -298,11 +298,11 @@ export const MCP_TOOLS = [
   },
   {
     name: 'execute_sql_query',
-    description: 'Exécuter une requête SQL directe sur la base Cloudflare D1 nexrivium-db (contrôlé, nécessite accès total).',
+    description: 'Exécuter une requête SQL en lecture seule (SELECT / WITH) sur la base Cloudflare D1 nexrivium-db (nécessite accès total ; mcp_api_keys exclu).',
     inputSchema: {
       type: 'object',
       properties: {
-        query: { type: 'string', description: 'Instruction SQL (SELECT, INSERT, UPDATE, etc.)' },
+        query: { type: 'string', description: 'Instruction SQL de lecture uniquement (SELECT ou WITH CTE)' },
         params: { type: 'array', description: 'Paramètres bindés optionnels' }
       },
       required: ['query']
@@ -708,13 +708,26 @@ export async function executeMcpTool(
       const q = String(args.query || '').trim();
       const params = Array.isArray(args.params) ? args.params : [];
 
-      // Enforce read-only SELECT / WITH CTE operations
-      if (!/^\s*(?:WITH|SELECT)\b/i.test(q)) {
+      const stripped = q
+        .replace(/--[^\r\n]*/g, ' ')
+        .replace(/\/\*[\s\S]*?\*\//g, ' ')
+        .replace(/'(?:''|[^'])*'/g, "''")
+        .replace(/"(?:""|[^"])*"/g, '""')
+        .trim()
+        .replace(/;+\s*$/, '');
+
+      // Enforce single read-only SELECT / WITH CTE operations with no mutating keywords
+      if (
+        !stripped ||
+        stripped.includes(';') ||
+        !/^(?:WITH|SELECT)\b/i.test(stripped) ||
+        /\b(?:INSERT|UPDATE|DELETE|REPLACE|DROP|ALTER|CREATE|ATTACH|DETACH|PRAGMA|VACUUM|REINDEX)\b/i.test(stripped)
+      ) {
         throw new Error('Opération interdite : Seules les requêtes de lecture (SELECT / WITH) sont autorisées via cet outil.');
       }
 
       // Block access to security-sensitive tables
-      if (/\bmcp_api_keys\b/i.test(q)) {
+      if (/\b(?:mcp_api_keys|sqlite_master|sqlite_schema|sqlite_temp_master|sqlite_temp_schema)\b/i.test(stripped)) {
         throw new Error('Accès interdit : La table mcp_api_keys ne peut pas être interrogée via cet outil.');
       }
 

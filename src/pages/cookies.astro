@@ -20,9 +20,10 @@ const c = localized[lang];
   description="Cookie and tracker information for Nexrivium: what cookies we use, why we use them and how to control your choices."
   noindex={true}
 >
-  <div class="article-wrap"><div class="container">
-    <article class="prose" style="max-width:760px;margin:0 auto">
-      <section lang={lang}><h1>{c.title}</h1><p>{c.summary}</p><p>{c.notice}</p></section>
+  <div class="article-wrap">
+    <main id="main-content" class="container editorial-main" tabindex="-1">
+      <article class="prose editorial-article">
+        <section lang={lang}><h1>{c.title}</h1><p>{c.summary}</p><p>{c.notice}</p></section>
       <h2>Cookie Policy</h2>
       <p><em>Last updated: October 17, 2026</em></p>
 
@@ -46,13 +47,33 @@ const c = localized[lang];
       <p>You can change your consent preferences at any time by clicking the button below or by configuring your browser settings.</p>
 
       <p style="margin-top:24px">
-        <button class="btn btn-primary" id="withdrawConsent">{c.withdraw}</button>
-        <button class="btn btn-secondary" id="reopenConsent">{c.review}</button>
+        <button type="button" class="btn btn-primary" id="withdrawConsent">{c.withdraw}</button>
+        <button type="button" class="btn btn-secondary" id="reopenConsent">{c.review}</button>
         <span id="consentStatus" role="status" data-withdrawn={c.status}></span>
       </p>
     </article>
-  </div></div>
+  </main></div>
 </BaseLayout>
+<style>
+  .editorial-article {
+    max-width: var(--reading-max, 820px);
+    margin: 0 auto;
+    padding: 48px 0;
+  }
+  .editorial-article h1 {
+    font-family: var(--font-display, 'Plus Jakarta Sans', 'Source Sans 3', system-ui, sans-serif);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    margin-bottom: 18px;
+    color: var(--text, #f6f5f2);
+  }
+  @media (max-width: 720px) {
+    .editorial-article {
+      padding: 28px 0;
+    }
+  }
+</style>
 <script is:inline>
   document.getElementById('withdrawConsent').addEventListener('click', function () {
     window.dispatchEvent(new CustomEvent('rp-consent-set', { detail: 'denied' }));

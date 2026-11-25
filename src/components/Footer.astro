@@ -1,18 +1,17 @@
 ---
-import {navigationLabel} from '../lib/navigation-labels';
+import { navigationLabel } from '../lib/navigation-labels';
+import { localeDir, localizedPath, normalizeLocale } from '../lib/locales';
 import AffiliateDisclosure from './AffiliateDisclosure.astro';
 interface Props { lang?: string }
-const {lang='en'} = Astro.props;
-const t = (label: string) => navigationLabel(label,lang);
+const { lang = 'en' } = Astro.props;
+const activeLocale = normalizeLocale(lang);
+const t = (label: string) => navigationLabel(label, activeLocale);
 ---
-<footer class="site-footer" lang={['pl','it','zh'].includes(lang.split('-')[0]) ? lang : 'en'}>
+<footer class="site-footer" lang={activeLocale} dir={localeDir(activeLocale)}>
   <div class="container">
     <div class="footer-grid">
       <div class="f-col f-about">
-        <a href="/" class="brand">
-          <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
-          <span class="logo-text"><b>NEX</b><span>RIVIUM</span></span>
-        </a>
+        <a href={localizedPath('/', activeLocale)} class="brand" aria-label={`Nexrivium — ${t('Home')}`}><span class="brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span><span class="brand-text">NEX<em>RIVIUM</em></span></a>
         <p>{t('PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations.')}</p>
         
         <div class="footer-socials">
@@ -26,15 +25,15 @@ const t = (label: string) => navigationLabel(label,lang);
       </div>
       <div class="f-col">
         <h2 class="footer-heading">{t('Editorial')}</h2>
-        <a href="/guides">{t('Strategy Guides')}</a>
-        <a href="/hardware">{t('Hardware & GPU Benchmarks')}</a>
-        <a href="/reviews">{t('PC Game Reviews')}</a>
-        <a href="/news">{t('Industry & Tech News')}</a>
+        <a href={localizedPath('/guides', activeLocale)}>{t('Strategy Guides')}</a>
+        <a href={localizedPath('/hardware', activeLocale)}>{t('Hardware & GPU Benchmarks')}</a>
+        <a href={localizedPath('/reviews', activeLocale)}>{t('PC Game Reviews')}</a>
+        <a href={localizedPath('/news', activeLocale)}>{t('Industry & Tech News')}</a>
       </div>
       <div class="f-col">
         <h2 class="footer-heading">{t('Explore')}</h2>
-        <a href="/games">{t('Game Catalog')}</a>
-        <a href="/#hardware">{t('Performance Benchmarks')}</a>
+        <a href={localizedPath('/games', activeLocale)}>{t('Game Catalog')}</a>
+        <a href={localizedPath('/#hardware', activeLocale)}>{t('Performance Benchmarks')}</a>
         <a href="/rss.xml">RSS</a>
       </div>
       <div class="f-col">
@@ -45,11 +44,11 @@ const t = (label: string) => navigationLabel(label,lang);
         <a href="/review-methodology">{t('Review Methodology')}</a>
         <a href="/legal-notice">{t('Legal Notice')}</a>
         <a href="/privacy">{t('Privacy Policy')}</a>
-        <a href={`/cookies?lang=${lang.toLowerCase().split('-')[0]}`}>{t('Cookie Preferences')}</a>
+        <a href={`/cookies?lang=${activeLocale}`}>{t('Cookie Preferences')}</a>
         <a href="/legal-notice#contact">{t('Editorial Contact')}</a>
       </div>
     </div>
-    <AffiliateDisclosure lang={lang} class="footer-affiliate-disclosure" />
+    <AffiliateDisclosure lang={activeLocale} class="footer-affiliate-disclosure" />
     <div class="footer-bottom">
       <span>© 2026 Nexrivium — {t('All rights reserved.')}</span>
       <div class="footer-bottom-links">
@@ -74,15 +73,6 @@ const t = (label: string) => navigationLabel(label,lang);
     color: inherit;
     text-decoration: underline;
     text-underline-offset: 2px;
-  }
-  .site-footer .brand {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 11px !important;
-    font-size: 19px !important;
-    padding: 0 !important;
-    color: inherit !important;
-    text-decoration: none !important;
   }
   .footer-socials {
     display: flex;

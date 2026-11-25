@@ -1,13 +1,33 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+interface Props { title: string; description: string; lang?: string; noindex?: boolean }
+const { title, description, lang = 'en', noindex = false } = Astro.props;
 ---
-<BaseLayout title={`${title} — Nexrivium`} description={description}>
+<BaseLayout lang={lang} title={`${title} — Nexrivium`} description={description} noindex={noindex}>
   <div class="article-wrap"><div class="container">
-    <main class="prose" style="max-width:var(--read, 820px);margin:0 auto;padding:48px 0">
+    <main id="main-content" tabindex="-1" class="prose editorial-main">
       <h1>{title}</h1>
       <slot />
     </main>
   </div></div>
 </BaseLayout>
+<style>
+  .editorial-main {
+    max-width: var(--reading-max, 820px);
+    margin: 0 auto;
+    padding: 48px 0;
+  }
+  .editorial-main h1 {
+    font-family: var(--font-display, 'Plus Jakarta Sans', 'Source Sans 3', system-ui, sans-serif);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    margin-bottom: 18px;
+    color: var(--text, #f6f5f2);
+  }
+  @media (max-width: 720px) {
+    .editorial-main {
+      padding: 28px 0;
+    }
+  }
+</style>

@@ -74,8 +74,8 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
       cacheHeaders.delete('X-Media-Cache');
       const toCache = new Response(response.clone().body, { status: 200, headers: cacheHeaders });
       const putPromise = cache.put(cacheKey, toCache).catch(() => {});
-      const waitUntil = (locals as any)?.runtime?.ctx?.waitUntil;
-      if (typeof waitUntil === 'function') waitUntil.call((locals as any).runtime.ctx, putPromise);
+      const ctx = (locals as { cfContext?: ExecutionContext } | undefined)?.cfContext;
+      if (ctx?.waitUntil) ctx.waitUntil(putPromise);
       else await putPromise;
     } catch {}
   }

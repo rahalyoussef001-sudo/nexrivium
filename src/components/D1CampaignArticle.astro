@@ -1,9 +1,9 @@
-﻿---
+---
 import { env } from 'cloudflare:workers';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import OfferSurface from './OfferSurface.astro';
 import { articleAlternates, relatedArticles } from '../lib/queries';
-import { loadAfboosterOffers, selectOffer, offerGameSlug, offerVisibilitySlugs } from '../lib/offer-geo';
+import { loadAfboosterOffers, selectOffer, offerGameSlug } from '../lib/offer-geo';
 import { sanitizeEditorialHtml, serializeJsonLd, truncateSeoText } from '../lib/util';
 import { hreflangAlternates, toIso8601 } from '../lib/seo';
 import ArticleShell from './ArticleShell.astro';
@@ -11,6 +11,8 @@ import { articleAuthorSchema } from '../lib/editorial-authors';
 import { resolveEditorialMedia } from '../lib/editorial-media';
 import {articlePresentation} from '../lib/article-presentation';
 import {localizeEditorialLinks} from '../lib/localized-editorial-links';
+import {localizedPath} from '../lib/locales';
+import {tUi} from '../lib/ui-i18n';
 import {parseDocument} from 'htmlparser2';
 import {findAll,removeElement} from 'domutils';
 import render from 'dom-serializer';
@@ -28,15 +30,12 @@ const offers = await loadAfboosterOffers(DB);
 const offer = (article.offer_id || article.gameSlug) ? selectOffer(offers, article.gameSlug || '', country, article.offer_id) || selectOffer(offers, article.gameSlug || '', country) : undefined;
 const available = !!offer;
 const gameSlug = offer ? offerGameSlug(offer) : article.gameSlug || '';
-const related = await relatedArticles(DB, article.id, article.game_id ?? null, 3, offerVisibilitySlugs(offers, country), article.language || 'en', article.category_id ?? null);
+const related = await relatedArticles(DB, article.id, article.game_id ?? null, 3, null, article.language || 'en', article.category_id ?? null);
 const articleLang = String(article.language || 'en').toLowerCase();
-const relatedHeading = ({
-  en: 'Read next', fr: 'À lire ensuite', de: 'Weiterlesen', es: 'Sigue leyendo', it: 'Continua a leggere',
-  ja: '関連記事', ko: '다음 글', pl: 'Czytaj dalej', pt: 'Leia a seguir', 'zh-tw': '延伸閱讀', 'zh-cn': '延伸阅读',
-} as Record<string, string>)[articleLang] || 'Read next';
+const relatedHeading = tUi('Read next', articleLang);
 const canonical = new URL(article.route_path, Astro.site).href;
 const siteHref = Astro.site?.href ?? 'https://nexrivium.com/';
-// Replace captured legacy ad markup with the live V3 slots, keeping editorial prose.
+// Replace captured legacy ad markup with the live V5 slots, keeping editorial prose.
 const document = parseDocument(sanitizeEditorialHtml(article.body_html || ''));
 for(const node of findAll(e=>e.type==='tag' && /(?:^|\s)(?:endfield-banner|nte-guide-banner|nte-guide-sidebar|endfield-sidebar|guide-sidebar|desktop-guide-sidebar|star-trek-banner|mech-banner|wwm-banner)(?:\s|$)/.test(e.attribs.class || ''),document.children)) removeElement(node);
 for(const node of findAll(e=>e.type==='tag' && e.name==='a' && !!e.attribs['data-offer-id'],document.children)) {
@@ -58,8 +57,8 @@ const schema = {'@context':'https://schema.org','@type':'Article',headline:artic
 const structuredData={'@context':'https://schema.org','@graph':[
  schema,
  {'@type':'BreadcrumbList',itemListElement:[
-  {'@type':'ListItem',position:1,name:'Nexrivium',item:new URL('/',Astro.site).href},
-  {'@type':'ListItem',position:2,name:article.catName||article.catSlug||'Guides',item:new URL('/'+(article.catSlug||'guides'),Astro.site).href},
+  {'@type':'ListItem',position:1,name:'Nexrivium',item:new URL(localizedPath('/', articleLang),Astro.site).href},
+  {'@type':'ListItem',position:2,name:tUi(article.catName||article.catSlug||'Guides', articleLang),item:new URL(localizedPath('/'+(article.catSlug||'guides'), articleLang),Astro.site).href},
   {'@type':'ListItem',position:3,name:article.title,item:canonical}
  ]}
 ]};
@@ -69,7 +68,7 @@ Astro.response.headers.set('Cache-Control','private, no-store');
 <BaseLayout lang={article.language} title={seoTitle} description={seoDescription} canonical={canonical} alternates={alternates} image={articleImage?.src || article.cover} imageAlt={articleImage?.alt || article.cover_alt} type="article" active={article.catSlug} noindex={!!article.noindex} articlePublished={publishedIso} articleModified={modifiedIso} author={article.authorName || 'Nexrivium Editorial'} measurementGameSlug={gameSlug}>
  <script slot="jsonld" type="application/ld+json" set:html={serializeJsonLd(structuredData)} />
  <ArticleShell article={article} html={html} toc={toc} heroHtml={heroHtml} gameSlug={gameSlug} language={article.language} campaign>
-  {variants.length > 1 && <details slot="languages" class="language-switch"><summary aria-label={"Language: "+languageLabel(article.language)}>🌐 <span>{languageLabel(article.language)}</span> ▾</summary><nav class="article-languages" aria-label="Languages">{variants.map(v => <a href={v.route_path} lang={v.language} hreflang={v.language} aria-current={v.language===article.language?'page':undefined}>{languageLabel(v.language)}</a>)}</nav></details>}
+  {variants.length > 1 && <details slot="languages" class="language-switch"><summary aria-label={"Language: "+languageLabel(article.language)}>🌐 <span>{languageLabel(article.language)}</span> ▾</summary><nav class="article-languages" aria-label="Languages">{variants.map(v => <a href={v.route_path} lang={v.language} hreflang={v.language} data-lang-choice={v.language} aria-current={v.language===article.language?'page':undefined}>{languageLabel(v.language)}</a>)}</nav></details>}
   {related.length > 0 && <section slot="related" class="related"><h2>{relatedHeading}</h2><div class="related-grid">{related.map((r:any) => { const rm = resolveEditorialMedia(r); const rSrc = rm?.src || r.cover; return <a class="related-card" lang={r.language || article.language} href={r.url || '/'+r.catSlug+'/'+r.slug}>{rSrc && <img src={rSrc} alt={rm?.alt || r.cover_alt || r.title} width="480" height="270" loading="lazy" />}<h3>{r.title}</h3></a>; })}</div></section>}
  </ArticleShell>
  {gameSlug && <OfferSurface format="popup" available={available} game={gameSlug} language={popupLanguage} currentPage={article.route_path} />}

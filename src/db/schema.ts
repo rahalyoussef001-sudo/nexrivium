@@ -68,6 +68,8 @@ export const articles = sqliteTable(
     uniqueIndex('idx_articles_cat_slug').on(t.categoryId, t.slug),
     index('idx_articles_category').on(t.categoryId),
     index('idx_articles_published').on(t.publishedAt),
+    uniqueIndex('idx_articles_route_path').on(t.routePath),
+    index('idx_articles_translations').on(t.translationGroup, t.language),
   ]
 );
 
@@ -142,7 +144,26 @@ export const clickLogs = sqliteTable('click_logs', {
   uniqueIndex('idx_click_logs_click_id').on(t.clickId),
   index('idx_click_logs_slug').on(t.linkSlug),
   index('idx_click_logs_created_at').on(t.createdAt),
+  index('idx_click_logs_gclid').on(t.gclid),
 ]);
+
+export const articleTranslationJobs = sqliteTable(
+  'article_translation_jobs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sourceArticleId: integer('source_article_id').notNull().references(() => articles.id),
+    translationGroup: text('translation_group').notNull(),
+    targetLanguage: text('target_language').notNull(),
+    countries: text('countries').notNull(),
+    sourceChecksum: text('source_checksum').notNull(),
+    status: text('status').notNull().default('pending'),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('idx_translation_jobs_group_lang').on(t.translationGroup, t.targetLanguage),
+  ],
+);
 
 export const conversions = sqliteTable('conversions', {
   id: integer('id').primaryKey({ autoIncrement: true }),

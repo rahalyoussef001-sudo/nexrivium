@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { CATEGORIES } from '../lib/queries';
+import { NON_DEFAULT_LOCALES } from '../lib/locales';
 
 function xml(value: string) {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -34,6 +35,11 @@ export const GET: APIRoute = async (context) => {
     ).all<{ slug: string }>();
     for (const author of authors) urls.push({ loc: `${site}authors/${encodeURIComponent(author.slug)}` });
     for (const c of CATEGORIES) urls.push({ loc: `${site}${c}` });
+    for (const locale of NON_DEFAULT_LOCALES) {
+      urls.push({ loc: `${site}${locale}` });
+      urls.push({ loc: `${site}${locale}/games` });
+      for (const c of CATEGORIES) urls.push({ loc: `${site}${locale}/${c}` });
+    }
 
     let offset = 0;
     while (true) {

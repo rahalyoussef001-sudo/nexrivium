@@ -1,6 +1,9 @@
 export const MEASUREMENT_VERSION = '2026-10-26';
 const categories = new Set(['guides', 'hardware', 'reviews', 'news']);
-const languages = new Set(['en', 'fr', 'de', 'it', 'pl', 'ja', 'ko', 'zh-tw']);
+const languages = new Set([
+  'en', 'ar', 'cs', 'da', 'de', 'es', 'fi', 'fr', 'id', 'it', 'ja', 'ko', 'ms',
+  'nb', 'nl', 'pl', 'pt', 'ro', 'ru', 'sv', 'th', 'tr', 'uk', 'vi', 'zh-tw',
+]);
 const games: [RegExp, string][] = [
   [/arena-breakout-infinite/, 'arena-breakout-infinite'],
   [/endfield/, 'arknights-endfield'],

@@ -28,6 +28,9 @@ export const affiliateDisclosureCopy: Record<string, string> = {
   th: 'หน้านี้มีลิงก์พันธมิตร Nexrivium อาจได้รับค่าตอบแทนจากกิจกรรมที่เข้าเงื่อนไข <a href="/legal-notice#affiliate">การเปิดเผยข้อมูลพันธมิตร</a>',
   vi: 'Trang này có chứa liên kết đối tác. Nexrivium có thể nhận hoa hồng cho hoạt động đủ điều kiện. <a href="/legal-notice#affiliate">Tiết lộ liên kết tiếp thị</a>.',
   id: 'Halaman ini berisi tautan mitra. Nexrivium dapat menerima kompensasi atas aktivitas yang memenuhi syarat. <a href="/legal-notice#affiliate">Pengungkapan afiliasi</a>.',
+  ar: 'تحتوي هذه الصفحة على روابط شركاء. قد تتلقى Nexrivium عمولة مقابل الأنشطة المؤهلة. <a href="/legal-notice#affiliate">إفصاح الشراكة</a>.',
+  nb: 'Denne siden inneholder partnerlenker. Nexrivium kan motta kompensasjon for kvalifiserende aktivitet. <a href="/legal-notice#affiliate">Opplysning om partnerlenker</a>.',
+  ms: 'Halaman ini mengandungi pautan rakan kongsi. Nexrivium mungkin menerima pampasan untuk aktiviti yang layak. <a href="/legal-notice#affiliate">Pendedahan gabungan</a>.',
 };
 
 export function affiliateDisclosureHtml(lang = 'en'): string {

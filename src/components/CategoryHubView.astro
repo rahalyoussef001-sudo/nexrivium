@@ -1,0 +1,374 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from './ArticleCard.astro';
+import OfferSurface from './OfferSurface.astro';
+import { getCategory, latestLocalizedInCategory, countLocalizedInCategory, trending } from '../lib/queries';
+import { resolveEditorialMedia } from '../lib/editorial-media';
+import { homeAlternatesFor, localizedPath, normalizeLocale, type SiteLocale } from '../lib/locales';
+import { categoryHubDescription, tUi } from '../lib/ui-i18n';
+import { env } from 'cloudflare:workers';
+
+interface Props {
+  category: string;
+  language?: SiteLocale;
+}
+const { category, language = 'en' } = Astro.props;
+const locale = normalizeLocale(language);
+const t = (key: string) => tUi(key, locale);
+
+const DB = (env as any).DB as D1Database;
+const cat = await getCategory(DB, category);
+if (!cat) return Astro.rewrite('/404');
+
+const PER = 12;
+const page = Math.max(1, parseInt(Astro.url.searchParams.get('page') || '1', 10) || 1);
+const total = await countLocalizedInCategory(DB, category, locale);
+const pages = Math.max(1, Math.ceil(total / PER));
+const isOutOfRange = page > pages;
+if (isOutOfRange) Astro.response.status = 404;
+
+const arts = isOutOfRange
+  ? []
+  : ((await latestLocalizedInCategory(DB, category, locale, PER, (page - 1) * PER)) as any[]);
+const trend = await trending(DB, 4, locale);
+const heroSource = arts[0] || trend[0];
+const heroMedia = heroSource ? resolveEditorialMedia(heroSource, (heroSource as any).gameSlug) : undefined;
+const heroCover = heroMedia?.src || (heroSource as any)?.cover;
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+
+const site = Astro.site || 'https://nexrivium.com';
+const baseHubPath = localizedPath(`/${category}`, locale);
+const canonical = page > 1 ? new URL(`${baseHubPath}?page=${page}`, site).href : new URL(baseHubPath, site).href;
+const alternates = page === 1 && !isOutOfRange ? homeAlternatesFor(site, `/${category}`) : [];
+
+const catTitle = t(String(cat.name));
+const hubDescription = categoryHubDescription(category, locale) || String(cat.description || '');
+const hubTitle = page > 1 ? `${catTitle} — ${page} — Nexrivium` : `${catTitle} — Nexrivium`;
+const categoryNav = [
+  { slug: 'guides', label: 'Guides' },
+  { slug: 'reviews', label: 'Reviews' },
+  { slug: 'hardware', label: 'Hardware' },
+  { slug: 'news', label: 'News' },
+];
+const pageHref = (p: number) => (p <= 1 ? baseHubPath : `${baseHubPath}?page=${p}`);
+const pageItems: (number | 'dots')[] = [];
+if (pages <= 9) {
+  for (let p = 1; p <= pages; p++) pageItems.push(p);
+} else {
+  pageItems.push(1);
+  const start = Math.max(2, page - 1);
+  const end = Math.min(pages - 1, page + 1);
+  if (start > 2) pageItems.push('dots');
+  for (let p = start; p <= end; p++) pageItems.push(p);
+  if (end < pages - 1) pageItems.push('dots');
+  pageItems.push(pages);
+}
+---
+<BaseLayout
+  lang={locale}
+  title={hubTitle}
+  description={hubDescription}
+  active={category}
+  canonical={canonical}
+  alternates={alternates}
+  noindex={page > 1 || isOutOfRange}
+  measurementPageType="category"
+>
+  <main id="main-content" class="v5-hub" tabindex="-1">
+    <div class="leader-band"><div class="container"><OfferSurface format="horizontal" home placement="leaderboard" lang={locale} language={locale} currentPage={baseHubPath} /></div></div>
+
+    <div class="article-wrap">
+      <div class="container">
+        <nav class="breadcrumb" style="margin-bottom:16px" aria-label="Breadcrumb"><a href={localizedPath('/', locale)}>{t('Home')}</a><span class="chev" aria-hidden="true">/</span><span class="current">{catTitle}</span></nav>
+
+        <header class="hub-header v5-hub-header">
+          {heroCover ? <img class="bg" src={heroCover} alt={heroMedia?.alt || catTitle} width={heroMedia?.width || 1200} height={heroMedia?.height || 675} decoding="async" /> : <div class="bg ph-img ph-3"></div>}
+          <span class="v5-hub-kicker">{t('Category Hub')}</span>
+          <h1 class="h-title">{catTitle}</h1>
+          <p class="h-desc">{hubDescription}</p>
+          <div class="v5-hub-meta-row">
+            <div class="h-stats">
+              <div class="hs"><b>{total}</b><span>{t('Articles')}</span></div>
+              {pages > 1 && <div class="hs"><b>{isOutOfRange ? `—/${pages}` : `${page}/${pages}`}</b><span>{t('Page')}</span></div>}
+            </div>
+            <nav class="v5-filter-pills" aria-label={t('Browse categories')}>
+              {categoryNav.map((item) => (
+                <a href={localizedPath(`/${item.slug}`, locale)} class="v5-filter-pill" aria-current={item.slug === category ? 'page' : undefined}>{t(item.label)}</a>
+              ))}
+              <a href="/search" class="v5-filter-pill">{t('Search')}</a>
+            </nav>
+          </div>
+        </header>
+
+        <div class="listing-layout">
+          <section class="listing-main" aria-labelledby="hub-results-heading">
+            <div class="section-head" style="margin-bottom:20px">
+              <h2 id="hub-results-heading">{isOutOfRange ? `${t('Page')} ${page}` : `${t('All')} · ${catTitle}`}</h2>
+              <span class="see-all">
+                {isOutOfRange
+                  ? `${pages}`
+                  : `${total} ${total === 1 ? t('result') : t('results')}`}
+              </span>
+            </div>
+
+            {isOutOfRange ? (
+              <div class="v5-empty-state" role="status">
+                <span class="v5-empty-kicker">{catTitle}</span>
+                <h3>{t('Page')} {page}</h3>
+                <p>{hubDescription}</p>
+                <div class="v5-empty-actions">
+                  <a href={baseHubPath} class="btn btn-primary btn-sm">{catTitle}</a>
+                  {total > 0 && pages > 1 && <a href={pageHref(pages)} class="btn btn-secondary btn-sm">{t('Page')} {pages}</a>}
+                  <a href="/search" class="btn btn-secondary btn-sm">{t('Search')}</a>
+                </div>
+              </div>
+            ) : arts.length === 0 ? (
+              <div class="v5-empty-state" role="status">
+                <span class="v5-empty-kicker">{catTitle}</span>
+                <h3>{catTitle}</h3>
+                <p>{hubDescription}</p>
+                <div class="v5-empty-actions">
+                  <a href={localizedPath('/guides', locale)} class="btn btn-primary btn-sm">{t('Guides')}</a>
+                  <a href={localizedPath('/reviews', locale)} class="btn btn-secondary btn-sm">{t('Reviews')}</a>
+                  <a href={localizedPath('/games', locale)} class="btn btn-secondary btn-sm">{t('Game Catalog')}</a>
+                </div>
+              </div>
+            ) : (
+              <div class="listing-grid">
+                {arts.map((a: any, i: number) => (
+                  <>
+                    <ArticleCard art={a} index={(page - 1) * PER + i + 1} />
+                    {i === 3 && <div class="grid-span-all" style="margin:16px 0"><OfferSurface format="horizontal" home placement="in_feed" lang={locale} language={locale} currentPage={baseHubPath} /></div>}
+                  </>
+                ))}
+              </div>
+            )}
+
+            {pages > 1 && (
+              <nav class="pagination" aria-label="Pagination" style="margin-top:28px;justify-content:center">
+                {!isOutOfRange && page > 1 && <a href={pageHref(page - 1)} class="btn btn-ghost btn-sm" rel="prev">‹ {t('Prev')}</a>}
+                {pageItems.map((item) => (
+                  item === 'dots'
+                    ? <span class="dots" aria-hidden="true">…</span>
+                    : item === page
+                      ? <a href={pageHref(item)} class="page current" aria-current="page">{item}</a>
+                      : <a href={pageHref(item)}>{item}</a>
+                ))}
+                {!isOutOfRange && page < pages && <a href={pageHref(page + 1)} class="btn btn-ghost btn-sm" rel="next">{t('Next')} ›</a>}
+              </nav>
+            )}
+          </section>
+
+          <aside class="listing-side" aria-label={t('Trending')}>
+            <OfferSurface format="vertical" home placement="sidebar" lang={locale} language={locale} currentPage={baseHubPath} />
+            <div class="v5-side-panel">
+              <div class="section-head" style="margin-bottom:14px"><h2 style="font-size:var(--fs-lg)">{t('Trending')}</h2></div>
+              <div class="trending">
+                {trend.map((a: any, i: number) => (
+                  <a class="tr-item" href={a.url || `/${a.catSlug}/${a.slug}`} style={`color:inherit;${i === trend.length - 1 ? 'border:none' : ''}`}>
+                    <span class="rank">{i + 1}</span><div><h4>{a.title}</h4><div class="t-meta">{t(a.catName).toUpperCase()}</div></div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+<style>
+  .v5-hub .listing-main {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .v5-hub .v5-hub-header {
+    border-radius: var(--r-lg, 16px);
+    clip-path: none;
+    background: var(--surface-1, #121216);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+    padding: 32px;
+    min-height: 220px;
+    box-shadow: var(--shadow-md, 0 16px 40px -8px rgba(0, 0, 0, 0.65));
+  }
+  .v5-hub .v5-hub-header::after {
+    background:
+      linear-gradient(120deg, rgba(9, 9, 11, 0.94) 32%, rgba(9, 9, 11, 0.56) 100%),
+      linear-gradient(0deg, rgba(9, 9, 11, 0.92) 0%, transparent 65%);
+  }
+  .v5-hub-kicker {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--accent-soft, rgba(246, 154, 74, 0.14));
+    border: 1px solid var(--border-accent, rgba(246, 154, 74, 0.34));
+    color: var(--accent, #f69a4a);
+    font: 600 10.5px/1 var(--font-mono, ui-monospace, monospace);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .v5-hub .v5-hub-header .h-title {
+    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text, #f6f5f2);
+  }
+  .v5-hub .v5-hub-header .h-desc {
+    color: var(--body, #d4d3ce);
+  }
+  .v5-hub .v5-hub-header .h-stats .hs b {
+    color: var(--accent, #f69a4a);
+  }
+  .v5-hub-meta-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .v5-filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .v5-filter-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(23, 23, 29, 0.85);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+    color: var(--body, #d4d3ce);
+    font: 600 12.5px/1 var(--font-sans, 'Source Sans 3', sans-serif);
+    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+  }
+  .v5-filter-pill:hover {
+    border-color: var(--border-strong, rgba(255, 255, 255, 0.15));
+    color: var(--text, #f6f5f2);
+  }
+  .v5-filter-pill[aria-current="page"] {
+    background: var(--accent, #f69a4a);
+    border-color: var(--accent, #f69a4a);
+    color: #09090b;
+    font-weight: 700;
+  }
+  .v5-hub :global(.magazine-card) {
+    background: var(--surface-1, #121216);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+    border-radius: var(--r-lg, 16px);
+    clip-path: none;
+    overflow: hidden;
+    transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+  }
+  .v5-hub :global(.magazine-card:hover) {
+    transform: translateY(-4px);
+    border-color: var(--border-accent, rgba(246, 154, 74, 0.38));
+    box-shadow: var(--shadow-md, 0 16px 40px -8px rgba(0, 0, 0, 0.65));
+  }
+  .v5-hub :global(.magazine-card .thumb) {
+    margin-top: 0;
+    border: 0;
+    border-radius: 0;
+    aspect-ratio: 16 / 9;
+    background: var(--surface-2, #17171d);
+  }
+  .v5-hub :global(.magazine-card .thumb .cat) {
+    border-radius: 999px;
+    clip-path: none;
+    background: rgba(9, 9, 11, 0.84);
+    border: 1px solid rgba(246, 154, 74, 0.34);
+    color: var(--accent, #f69a4a);
+    backdrop-filter: blur(8px);
+  }
+  .v5-hub :global(.magazine-card .body) {
+    padding: 18px 20px 20px;
+  }
+  .v5-hub :global(.magazine-card .body h3) {
+    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 19px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--text, #f6f5f2);
+  }
+  .v5-hub :global(.magazine-card:hover .body h3) {
+    color: var(--accent, #f69a4a);
+  }
+  .v5-hub :global(.magazine-card .excerpt) {
+    font-size: 14px;
+    color: var(--body, #d4d3ce);
+    line-height: 1.55;
+  }
+  .v5-hub :global(.magazine-card .meta) {
+    padding-top: 10px;
+    border-top: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+    color: var(--muted, #98968f);
+  }
+  .v5-empty-state {
+    padding: 32px 24px;
+    border-radius: var(--r-lg, 16px);
+    background: var(--surface-1, #121216);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  }
+  .v5-empty-kicker {
+    display: inline-block;
+    font: 600 11px/1 var(--font-mono, ui-monospace, monospace);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent, #f69a4a);
+    margin-bottom: 10px;
+  }
+  .v5-empty-state h3 {
+    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text, #f6f5f2);
+    margin: 0 0 8px;
+  }
+  .v5-empty-state p {
+    color: var(--muted, #98968f);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 56ch;
+    margin: 0 0 20px;
+  }
+  .v5-empty-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .v5-side-panel {
+    padding: 20px;
+    border-radius: var(--r-lg, 16px);
+    background: var(--surface-1, #121216);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  }
+  .v5-hub .pagination {
+    flex-wrap: wrap;
+  }
+  .v5-hub .pagination a {
+    border-radius: var(--r-sm, 8px);
+    clip-path: none;
+    background: var(--surface-1, #121216);
+    border-color: var(--border, rgba(255, 255, 255, 0.08));
+    color: var(--body, #d4d3ce);
+  }
+  .v5-hub .pagination a:hover {
+    border-color: var(--border-accent, rgba(246, 154, 74, 0.38));
+    color: var(--accent, #f69a4a);
+  }
+  .v5-hub .pagination a[aria-current="page"] {
+    background: var(--accent-soft, rgba(246, 154, 74, 0.14));
+    border-color: var(--accent, #f69a4a);
+    color: var(--accent, #f69a4a);
+    font-weight: 700;
+  }
+  @media (max-width: 640px) {
+    .v5-hub .v5-hub-header {
+      padding: 22px 18px;
+    }
+  }
+</style>

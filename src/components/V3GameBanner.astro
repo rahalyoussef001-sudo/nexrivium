@@ -1,6 +1,0 @@
----
-/** Compatibility adapter; rendering lives in OfferSurface. */
-import OfferSurface from './OfferSurface.astro';
-interface Props {gameSlug?:string;placement?:string;vertical?:boolean;pageSlug?:string;home?:boolean}
----
-<OfferSurface {...Astro.props} format={Astro.props.vertical ? "vertical" : "horizontal"} />

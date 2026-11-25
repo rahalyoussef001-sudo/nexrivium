@@ -1,29 +1,19 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { constantTimeEqual, createAdminSession, getBearerToken, verifyAdminSession } from '../../../lib/server/security';
+import {
+  constantTimeEqual,
+  createAdminSession,
+  getAdminCorsHeaders,
+  getBearerToken,
+  isAdminLoginRateLimited,
+  recordAdminLoginAttempt,
+  verifyAdminSession,
+} from '../../../lib/server/security';
 
 export const prerender = false;
 
 function getCorsHeaders(req: Request) {
-  const origin = req.headers.get('origin') || '';
-  const allowedOrigins = [
-    'https://nexrivium.com',
-    'https://www.nexrivium.com',
-    'http://localhost:4321',
-    'http://localhost:8787',
-    'http://127.0.0.1:4321',
-    'http://127.0.0.1:8787'
-  ];
-  const allowOrigin = (allowedOrigins.includes(origin) || origin.endsWith('.nexrivium.com'))
-    ? origin
-    : 'https://nexrivium.com';
-
-  return {
-    'Access-Control-Allow-Origin': allowOrigin,
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Token, X-MCP-Key',
-    'Vary': 'Origin'
-  };
+  return getAdminCorsHeaders(req, 'GET, POST, OPTIONS');
 }
 
 export const OPTIONS: APIRoute = async ({ request }) => {
@@ -64,10 +54,18 @@ export const POST: APIRoute = async ({ request }) => {
   const masterPassword = (env as any).ADMIN_PASSWORD;
   const sessionSecret = (env as any).ADMIN_SESSION_SECRET || masterPassword;
 
-  if (!masterPassword) {
+    if (!masterPassword) {
     return new Response(JSON.stringify({ error: 'ADMIN_PASSWORD not configured on server' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json', ...corsHeaders }
+    });
+  }
+
+  const sessionKv = (env as any).SESSION as KVNamespace | undefined;
+  if (await isAdminLoginRateLimited(request, sessionKv)) {
+    return new Response(JSON.stringify({ error: 'Too many failed login attempts. Try again in 10 minutes.' }), {
+      status: 429,
+      headers: { 'Content-Type': 'application/json', 'Retry-After': '600', ...corsHeaders }
     });
   }
 
@@ -83,6 +81,7 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     if (await constantTimeEqual(inputPassword, masterPassword)) {
+      await recordAdminLoginAttempt(request, sessionKv, true);
       const token = await createAdminSession(sessionSecret);
       return new Response(JSON.stringify({
         success: true,
@@ -95,6 +94,7 @@ export const POST: APIRoute = async ({ request }) => {
       });
     }
 
+    await recordAdminLoginAttempt(request, sessionKv, false);
     return new Response(JSON.stringify({ error: 'Mot de passe administrateur incorrect.' }), {
       status: 401,
       headers: { 'Content-Type': 'application/json', ...corsHeaders }

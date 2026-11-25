@@ -87,3 +87,64 @@ export function maskStoredApiKey(storedKey: string): string {
   }
   return storedKey.length > 12 ? `${storedKey.slice(0, 7)}••••••••${storedKey.slice(-4)}` : '••••••••';
 }
+
+const ADMIN_ALLOWED_ORIGINS = new Set([
+  'https://nexrivium.com',
+  'https://www.nexrivium.com',
+  'http://localhost:4321',
+  'http://localhost:8787',
+  'http://127.0.0.1:4321',
+  'http://127.0.0.1:8787',
+]);
+
+export function getAdminCorsHeaders(
+  req: Request,
+  methods = 'GET, POST, OPTIONS',
+  headers = 'Content-Type, Authorization, X-Admin-Token, X-MCP-Key',
+): Record<string, string> {
+  const origin = req.headers.get('origin') || '';
+  const isHttpsSubdomain = /^https:\/\/([a-z0-9-]+\.)+nexrivium\.com$/i.test(origin);
+  const allowOrigin = ADMIN_ALLOWED_ORIGINS.has(origin) || isHttpsSubdomain ? origin : 'https://nexrivium.com';
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Methods': methods,
+    'Access-Control-Allow-Headers': headers,
+    'Vary': 'Origin',
+  };
+}
+
+const LOGIN_WINDOW_SECONDS = 600;
+const LOGIN_MAX_FAILURES = 8;
+
+async function adminLoginRateLimitKey(req: Request): Promise<string> {
+  const ip = req.headers.get('cf-connecting-ip') || 'unknown';
+  const digest = await sha256Hex(`admin-auth:${ip}`);
+  return `admin_rl:${digest.slice(0, 24)}`;
+}
+
+export async function isAdminLoginRateLimited(req: Request, kv?: KVNamespace): Promise<boolean> {
+  if (!kv) return false;
+  try {
+    const key = await adminLoginRateLimitKey(req);
+    const current = Number(await kv.get(key) || '0');
+    return Number.isFinite(current) && current >= LOGIN_MAX_FAILURES;
+  } catch {
+    return false;
+  }
+}
+
+export async function recordAdminLoginAttempt(req: Request, kv: KVNamespace | undefined, success: boolean): Promise<void> {
+  if (!kv) return;
+  try {
+    const key = await adminLoginRateLimitKey(req);
+    if (success) {
+      await kv.delete(key);
+      return;
+    }
+    const current = Number(await kv.get(key) || '0');
+    const next = (Number.isFinite(current) ? current : 0) + 1;
+    await kv.put(key, String(next), { expirationTtl: LOGIN_WINDOW_SECONDS });
+  } catch {
+    // Rate-limit storage errors must never take down authentication.
+  }
+}

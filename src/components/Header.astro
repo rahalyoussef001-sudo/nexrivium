@@ -1,17 +1,86 @@
 ---
 import SearchModal from './SearchModal.astro';
-import {navigationLabel} from '../lib/navigation-labels';
-interface Props {active?: string; lang?: string}
-const {active='',lang='en'}=Astro.props;
-const t=(label:string)=>navigationLabel(label,lang);
-const links=[{href:'/games',label:'Games',key:'games'},{href:'/guides',label:'Guides',key:'guides'},{href:'/reviews',label:'Reviews',key:'reviews'},{href:'/hardware',label:'Hardware',key:'hardware'},{href:'/news',label:'News',key:'news'}];
+import { navigationLabel } from '../lib/navigation-labels';
+import { LOCALE_META, SITE_LOCALES, localizedPath, normalizeLocale, type SiteLocale } from '../lib/locales';
+interface Props {
+  active?: string;
+  lang?: string;
+  alternates?: { lang: string; href: string }[];
+}
+const { active = '', lang = 'en', alternates = [] } = Astro.props;
+const activeLocale = normalizeLocale(lang);
+const t = (label: string) => navigationLabel(label, activeLocale);
+
+const homeHref = localizedPath('/', activeLocale);
+const links = [
+  { href: localizedPath('/games', activeLocale), label: 'Games', key: 'games' },
+  { href: localizedPath('/guides', activeLocale), label: 'Guides', key: 'guides' },
+  { href: localizedPath('/reviews', activeLocale), label: 'Reviews', key: 'reviews' },
+  { href: localizedPath('/hardware', activeLocale), label: 'Hardware', key: 'hardware' },
+  { href: localizedPath('/news', activeLocale), label: 'News', key: 'news' },
+];
+
+const altMap = new Map<string, string>();
+for (const item of alternates) {
+  const key = String(item.lang || '').toLowerCase();
+  if (!key || key === 'x-default' || !item.href) continue;
+  try {
+    altMap.set(key, new URL(item.href, Astro.site || 'https://nexrivium.com').pathname);
+  } catch {
+    altMap.set(key, item.href);
+  }
+}
+
+const pathname = Astro.url.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+const pathParts = pathname.split('/').filter(Boolean);
+const strippedParts =
+  pathParts[0] && (pathParts[0] === 'en' || SITE_LOCALES.includes(pathParts[0] as SiteLocale)) && pathParts.length >= 2
+    ? pathParts.slice(1)
+    : pathParts;
+const isHubSubpath =
+  strippedParts.length === 1 && ['guides', 'reviews', 'hardware', 'news', 'games'].includes(strippedParts[0]);
+const fallbackSubpath = isHubSubpath ? `/${strippedParts[0]}` : '/';
+
+const hrefForLocale = (code: SiteLocale): string => {
+  const meta = LOCALE_META[code];
+  const matched = altMap.get(code) || altMap.get(meta.hreflang);
+  if (matched) return matched;
+  return localizedPath(fallbackSubpath, code);
+};
+
+const activeMeta = LOCALE_META[activeLocale];
 ---
-<header class="site-header ui-header" data-slot="header">
+<header class="site-header ui-header" data-slot="header" lang={activeLocale} dir={activeMeta.dir}>
  <div class="header-inner">
-  <a class="brand" href="/" aria-label="Nexrivium, home"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/></svg><span>NEX<em>RIVIUM</em></span></a>
+  <a href={homeHref} class="brand" aria-label={`Nexrivium — ${t('Home')}`}><span class="brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span><span class="brand-text">NEX<em>RIVIUM</em></span></a>
   <nav class="ui-nav" aria-label={t('Main navigation')}>{links.map(link=><a href={link.href} aria-current={active===link.key?'page':undefined}>{t(link.label)}</a>)}</nav>
   <div class="ui-header-tools">
    <button class="ui-search search-box" type="button" aria-label={`${t('Search guides and games')} (Ctrl K)`}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><span>{t('Search guides and games')}</span><kbd>Ctrl K</kbd></button>
+   <details class="language-switch header-lang-switch">
+    <summary aria-label={`${t('Language')}: ${activeMeta.nativeName}`} title={activeMeta.nativeName}>
+     <span aria-hidden="true">🌐</span>
+     <span class="header-lang-code">{activeMeta.shortLabel}</span>
+     <span class="header-lang-caret" aria-hidden="true">▾</span>
+    </summary>
+    <nav class="language-switch-menu header-lang-menu" aria-label={t('Language')}>
+     {SITE_LOCALES.map((code) => {
+       const meta = LOCALE_META[code];
+       return (
+         <a
+           href={hrefForLocale(code)}
+           lang={code}
+           hreflang={meta.hreflang}
+           dir={meta.dir}
+           data-lang-choice={code}
+           aria-current={code === activeLocale ? 'page' : undefined}
+         >
+           <span class="lang-name">{meta.nativeName}</span>
+           <span class="lang-code">{meta.shortLabel}</span>
+         </a>
+       );
+     })}
+    </nav>
+   </details>
    <button class="ui-icon ui-menu" type="button" id="ui-menu" aria-label={t('Main navigation')} aria-expanded="false" aria-controls="mobile-drawer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   </div>
  </div>
@@ -20,13 +89,23 @@ const links=[{href:'/games',label:'Games',key:'games'},{href:'/guides',label:'Gu
 </header>
 <SearchModal />
 <script>
+ const header=document.querySelector<HTMLElement>('.site-header');
+ if(header){const syncScroll=()=>header.classList.toggle('is-scrolled',window.scrollY>36);addEventListener('scroll',syncScroll,{passive:true});addEventListener('pageshow',syncScroll);syncScroll();}
  const menu=document.getElementById('mobile-drawer');
  const trigger=document.getElementById('ui-menu');
  function closeMenu(){if(menu)menu.hidden=true;trigger?.setAttribute('aria-expanded','false');}
  trigger?.addEventListener('click',()=>{if(menu){menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden));}});
  menu?.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();document.querySelectorAll<HTMLDetailsElement>('.language-switch[open]').forEach(d=>{d.open=false;d.querySelector('summary')?.focus();});}});
- document.addEventListener('click',e=>{document.querySelectorAll<HTMLDetailsElement>('.language-switch[open]').forEach(d=>{if(e.target instanceof Node&&!d.contains(e.target))d.open=false;});});
+ document.addEventListener('click',e=>{
+  const langLink=e.target instanceof Element?e.target.closest<HTMLAnchorElement>('a[data-lang-choice]'):null;
+  const choice=langLink?.dataset.langChoice;
+  if(choice){
+   const secure=location.protocol==='https:'?'; Secure':'';
+   document.cookie=`nx_lang=${encodeURIComponent(choice)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+  }
+  document.querySelectorAll<HTMLDetailsElement>('.language-switch[open]').forEach(d=>{if(e.target instanceof Node&&!d.contains(e.target))d.open=false;});
+ });
  const progress=document.querySelector<HTMLElement>('.ui-read-progress i');
  const article=document.querySelector<HTMLElement>('[data-reading-content]');
  if(article&&progress){const update=()=>{const r=article.getBoundingClientRect();progress.style.transform='scaleX('+Math.min(1,Math.max(0,-r.top/Math.max(1,r.height-innerHeight)))+')';};addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();}

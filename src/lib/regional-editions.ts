@@ -1,6 +1,8 @@
 import {visitorLanguage} from './visitor-language';
 import {decodeHTML} from 'entities';
 import {CATEGORIES} from './queries';
+import {localeDir, normalizeLocale} from './locales';
+import {tUi} from './ui-i18n';
 
 // Match the language parameter accepted by the localized Astro article route.
 // D1 decides whether the requested article exists; a country-language catalog
@@ -86,13 +88,38 @@ export const entries=[
  ['Pause','Pause','Pause','Pause','一時停止','일시 정지','暫停'],
  ['Games','Games','Jeux','Spiele','ゲーム','게임','遊戲'],
  ['Search guides and games','Search guides and games','Rechercher un guide ou un jeu','Guides und Spiele suchen','ガイドやゲームを検索','가이드 및 게임 검색','搜尋指南與遊戲'],
+ ['Construisez votre base, déployez vos opérateurs et préparez votre première session Windows PC.','Build your base, deploy operators and prepare your first Windows PC session.','Construisez votre base, déployez vos opérateurs et préparez votre première session Windows PC.','Baue deine Basis auf, setze Operatoren ein und bereite deine erste Windows-PC-Sitzung vor.','拠点を築き、オペレーターを編成して、Windows PCでの初回プレイに備えましょう。','기지를 건설하고 오퍼레이터를 배치하며 Windows PC 첫 세션을 준비하세요.','建設基地、部署幹員，為你的首次 Windows PC 遊玩做好準備。'],
+ ['01 · Action RPG','01 · Action RPG','01 · Action RPG','01 · Action-RPG','01 · アクションRPG','01 · 액션 RPG','01 · 動作 RPG'],
+ ['02 · ARPG Urbain','02 · Urban ARPG','02 · ARPG Urbain','02 · Urbanes ARPG','02 · 都市型ARPG','02 · 어반 ARPG','02 · 都市動作 RPG'],
+ ['03 · Wuxia Open World','03 · Wuxia Open World','03 · Wuxia Open World','03 · Wuxia-Open-World','03 · 武侠オープンワールド','03 · 무협 오픈월드','03 · 武俠開放世界'],
+ ['04 · Survie Sandbox','04 · Survival Sandbox','04 · Survie Sandbox','04 · Survival-Sandbox','04 · サバイバル','04 · 서바이벌 샌드박스','04 · 生存沙盒'],
+ ['All categories','All categories','Toutes les rubriques','Alle Kategorien','すべてのカテゴリー','모든 카테고리','全部分類'],
+ ['Guides, reviews, hardware & PC news →','Guides, reviews, hardware & PC news →','Guides, tests, matériel & actualités PC →','Guides, Tests, Hardware & PC-News →','ガイド、レビュー、ハードウェア、PCニュース →','가이드, 리뷰, 하드웨어 및 PC 뉴스 →','指南、評測、硬體與 PC 最新消息 →'],
+ ['02 · GUIDES & WINDOWS DEPLOYMENT','02 · GUIDES & WINDOWS DEPLOYMENT','02 · GUIDES & DÉPLOIEMENT WINDOWS','02 · GUIDES & WINDOWS-SETUP','02 · ガイドと WINDOWS 環境構築','02 · 가이드 및 WINDOWS 설치','02 · 指南與 WINDOWS 安裝部署'],
+ ['PC Installation & Progression Guides','PC Installation & Progression Guides','Guides d’installation PC & Progression','PC-Installations- & Fortschritts-Guides','PC インストール・攻略ガイド','PC 설치 및 진행 가이드','PC 安裝與攻略指南'],
+ ['All guides →','All guides →','Tous les guides →','Alle Guides →','すべてのガイド →','모든 가이드 →','查看全部指南 →'],
+ ['03 · REVIEWS & CRITICAL ANALYSIS','03 · REVIEWS & CRITICAL ANALYSIS','03 · TESTS & ANALYSES CRITIQUES','03 · TESTS & ANALYSEN','03 · レビュー・徹底解説','03 · 리뷰 및 심층 분석','03 · 評測與深度分析'],
+ ['PC Game Reviews & Analysis','PC Game Reviews & Analysis','Tests & Reviews des Jeux PC','PC-Spieletests & Analysen','PC ゲームレビュー・評価','PC 게임 리뷰 및 분석','PC 遊戲評測與分析'],
+ ['All reviews →','All reviews →','Tous les tests →','Alle Tests →','すべてのレビュー →','모든 리뷰 →','查看全部評測 →'],
+ ['04 · HARDWARE & PC LAB','04 · HARDWARE & PC LAB','04 · HARDWARE & LABORATOIRE PC','04 · HARDWARE & PC-LABOR','04 · ハードウェア＆PC検証ラボ','04 · 하드웨어 및 PC 연구실','04 · 硬體與 PC 實驗室'],
+ ['GPU Benchmarks, Frame Pacing & Latency','GPU Benchmarks, Frame Pacing & Latency','Benchmarks GPU, Frame Pacing & Latence','GPU-Benchmarks, Frame-Pacing & Latenz','GPU ベンチマーク・フレームペーシング・遅延','GPU 벤치마크, 프레임 페이싱 및 지연 시간','GPU 效能測試、幀生成時間與延遲'],
+ ['All hardware →','All hardware →','Tout le matériel →','Alle Hardware-Artikel →','すべてのハードウェア →','모든 하드웨어 →','查看全部硬體 →'],
+ ['05 · PC NEWS & MOST READ','05 · PC NEWS & MOST READ','05 · ACTUALITÉS PC & LES PLUS LUS','05 · PC-NEWS & MEISTGELESEN','05 · PCニュース＆人気記事','05 · PC 뉴스 및 인기 글','05 · PC 新聞與熱門文章'],
+ ['PC News & Most Read Articles','PC News & Most Read Articles','Actualités PC & Articles les plus lus','PC-News & Meistgelesene Artikel','PCニュース＆よく読まれている記事','PC 뉴스 및 많이 읽은 글','PC 最新消息與熱門文章'],
+ ['All news →','All news →','Toutes les actualités →','Alle News →','すべてのニュース →','모든 뉴스 →','查看全部新聞 →'],
+ ['Read guide →','Read guide →','Lire le guide →','Guide lesen →','ガイドを読む →','가이드 읽기 →','閱讀指南 →'],
+ ['Read review →','Read review →','Lire le test →','Test lesen →','レビューを読む →','리뷰 읽기 →','閱讀評測 →'],
+ ['Read dossier →','Read dossier →','Lire le dossier →','Dossier lesen →','特集を読む →','리포트 읽기 →','閱讀專題 →'],
+ ['Open →','Open →','Ouvrir →','Öffnen →','開く →','열기 →','開啟 →'],
 ];
 const column:Record<string,number>={en:1,fr:2,de:3,ja:4,ko:5,'zh-tw':6};
 export function regionalLabel(text:string,language:string){
  text=decodeHTML(text);
  const trimmed=text.trim();const row=entries.find(entry=>entry.includes(trimmed));
  const count=trimmed.match(/^(\d+)\s+(?:jeux PC|PC games)$/);if(count)return text.replace(trimmed,count[1]+' '+entries[6][column[language]||1]);
- return row ? text.replace(trimmed,row[column[language]||1]) : text;
+ if (row && (language.toLowerCase() in column)) return text.replace(trimmed, row[column[language]]);
+ const ui = tUi(trimmed, language);
+ return ui !== trimmed ? text.replace(trimmed, ui) : (row ? text.replace(trimmed, row[column[language]||1]) : text);
 }
 /** Compatibility hook: geography never redirects editorial URLs, including 404s.
  * Route handlers retain ownership of canonical/legacy redirects and existence.
@@ -103,12 +130,12 @@ export async function regionalArticleRedirect(_request:Request,_db:any,_language
 }
 /** Register regional interface translation handlers onto an existing HTMLRewriter pass. */
 export function registerRegionalInterface(rewrite:HTMLRewriter,language:string,home:boolean){
- const normalized=language.toLowerCase();
- const uiLang=normalized in column?normalized:'en';
- const handler={buffer:'',text(chunk:any){this.buffer+=chunk.text;if(chunk.lastInTextNode){chunk.replace(regionalLabel(this.buffer,language));this.buffer='';}else chunk.remove();}};
- rewrite.on('.site-header,.site-footer',{element(e:any){e.setAttribute('lang',uiLang);}}).on('.site-header,.site-footer,.v3-home h1,.v3-home h2,.v3-home h3,.v3-home p,.v3-home label,.v3-home button,.v3-home a.pill,.v3-home .section-head-title a,.v3-home .home-section-head span,.v3-home .coverflow-caption-actions span',handler)
- .on('.site-header [aria-label],.site-header [data-title],.v3-home [aria-label],.v3-home [placeholder]',{element(e:any){for(const attr of ['aria-label','data-title','placeholder']){const value=e.getAttribute(attr);if(value)e.setAttribute(attr,regionalLabel(value,language));}}});
- if(home)rewrite.on('html',{element(e:any){e.setAttribute('lang',uiLang);}});
+ const uiLang=normalizeLocale(language);
+ const dir=localeDir(uiLang);
+ const handler={buffer:'',text(chunk:any){this.buffer+=chunk.text;if(chunk.lastInTextNode){chunk.replace(regionalLabel(this.buffer,uiLang));this.buffer='';}else chunk.remove();}};
+ rewrite.on('.site-header,.site-footer',{element(e:any){e.setAttribute('lang',uiLang);if(dir==='rtl')e.setAttribute('dir','rtl');}}).on('.site-header,.site-footer,.v5-home h1,.v5-home h2,.v5-home h3,.v5-home p,.v5-home label,.v5-home button,.v5-home a.pill,.v5-home .section-head-title a,.v5-home .home-section-head span,.v5-home .coverflow-caption-actions span,.v5-home .section-kicker,.v5-home .ctrl-pill,.v5-home .toolbar-hint,.v5-home .editorial-cta',handler)
+ .on('.site-header [aria-label],.site-header [data-title],.v5-home [aria-label],.v5-home [placeholder]',{element(e:any){for(const attr of ['aria-label','data-title','placeholder']){const value=e.getAttribute(attr);if(value)e.setAttribute(attr,regionalLabel(value,uiLang));}}});
+ if(home)rewrite.on('html',{element(e:any){e.setAttribute('lang',uiLang);if(dir==='rtl')e.setAttribute('dir','rtl');}});
  return rewrite;
 }
 export function regionalInterface(response:Response,language:string,home:boolean){

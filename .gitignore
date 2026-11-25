@@ -17,6 +17,7 @@ preview-*.html
 .codex/
 .cursor/
 .mcp.json
+skills-lock.json
 TokenEconomizer/
 scratch/
 scratch_audit.json

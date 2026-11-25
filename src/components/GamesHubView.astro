@@ -1,0 +1,187 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { env } from 'cloudflare:workers';
+import { loadAfboosterOffers } from '../lib/offer-geo';
+import { catalogGames } from '../lib/discovery-games';
+import { localizedGameUrls } from '../lib/queries';
+import { gameCreative } from '../lib/game-creatives';
+import { resolveEditorialMedia } from '../lib/editorial-media';
+import { homeAlternatesFor, localizedPath, normalizeLocale, type SiteLocale } from '../lib/locales';
+import { tUi } from '../lib/ui-i18n';
+
+interface Props {
+  language?: SiteLocale;
+}
+const { language = 'en' } = Astro.props;
+const locale = normalizeLocale(language);
+const t = (key: string) => tUi(key, locale);
+
+const DB = (env as any).DB as D1Database;
+const country = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX';
+const [offers, gameUrls] = await Promise.all([
+  loadAfboosterOffers(DB, Astro.locals),
+  localizedGameUrls(DB, locale),
+]);
+const gamesPath = localizedPath('/games', locale);
+const games = catalogGames(offers, country, 'games_hub', gamesPath);
+const site = Astro.site || 'https://nexrivium.com';
+const canonical = new URL(gamesPath, site).href;
+const alternates = homeAlternatesFor(site, '/games');
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+<BaseLayout
+  lang={locale}
+  title={`${t('PC games')} — Nexrivium`}
+  description={t('Install guides and overviews for free-to-play Windows titles. Availability can vary by country.')}
+  active="games"
+  canonical={canonical}
+  alternates={alternates}
+>
+  <main id="main-content" tabindex="-1" class="ui-home v5-home">
+    <section class="ui-games-hero" aria-labelledby="games-hub-title">
+      <div class="ui-home-container ui-games-hero-inner">
+        <div class="ui-section-head">
+          <div>
+            <span class="ui-kicker">{t('WINDOWS PC · CATALOG')}</span>
+            <h1 id="games-hub-title">{t('PC games')}</h1>
+          </div>
+          <a class="ui-more" href={localizedPath('/reviews', locale)}>{t('All reviews →')}</a>
+        </div>
+        <p class="ui-hub-lede">{t('Install guides and overviews for free-to-play Windows titles. Availability can vary by country.')}</p>
+      </div>
+    </section>
+
+    <div class="ui-home-container">
+      <section class="ui-section ui-games-catalog" aria-label={t('Game Catalog')}>
+        {games.length > 0 ? (
+          <div class="ui-latest-grid ui-games-hub">
+            {games.map((game) => {
+              const fallbackArt = gameCreative(game.slug, 'popup') || gameCreative(game.slug, 'vertical') || gameCreative(game.slug, 'horizontal') || '';
+              const media = resolveEditorialMedia({ cover: game.image || fallbackArt, gameSlug: game.slug, title: game.name });
+              const imgSrc = media?.src || game.image || fallbackArt;
+              const imgAlt = media?.alt || game.name;
+              const localizedArticle = gameUrls[game.slug];
+              const isInternalGuide = Boolean(localizedArticle || game.articleUrl?.startsWith('/'));
+              const cardHref = localizedArticle || (isInternalGuide ? game.articleUrl : (game.officialUrl || game.articleUrl));
+              return (
+                <article class="ui-article-card ui-game-hub-card" data-game={game.slug}>
+                  <a
+                    class="ui-game-hub-link"
+                    href={cardHref}
+                    target={isInternalGuide ? undefined : '_blank'}
+                    rel={isInternalGuide ? undefined : 'noopener noreferrer'}
+                  >
+                    {imgSrc && <img src={imgSrc} alt={imgAlt} width="600" height="338" loading="lazy" decoding="async" />}
+                    <small>{game.category || 'PC GAME'}</small>
+                    <h2>{game.name}</h2>
+                    <p>{isInternalGuide ? t('Guide and overview') : t('Official site')}</p>
+                  </a>
+                  <a
+                    class="game-button"
+                    href={game.play.href}
+                    data-tracking-slug={game.play.trackingSlug}
+                    data-offer-id={game.play.offerId}
+                    data-game-name={game.name}
+                    data-placement="games_hub"
+                    target="_blank"
+                    rel={game.play.rel}
+                    aria-label={'PLAY FREE — ' + game.name}
+                  >PLAY FREE</a>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <p class="ui-hub-empty">
+            {t('Install guides and overviews for free-to-play Windows titles. Availability can vary by country.')}{' '}
+            <a href={localizedPath('/reviews', locale)}>{t('Reviews')}</a> ·{' '}
+            <a href={localizedPath('/guides', locale)}>{t('Guides')}</a>
+          </p>
+        )}
+      </section>
+    </div>
+  </main>
+</BaseLayout>
+<style>
+  .ui-games-hero {
+    margin-top: calc(-1 * var(--header-h, 64px));
+    padding: calc(40px + var(--header-h, 64px)) 0 32px;
+    background:
+      radial-gradient(ellipse 80% 70% at 15% 0%, rgba(246, 154, 74, 0.12), transparent 60%),
+      linear-gradient(180deg, var(--bg-elev, #0d0d10) 0%, var(--bg, #09090b) 100%);
+    border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  }
+  .ui-games-hero-inner {
+    padding-bottom: 0;
+  }
+  .ui-games-hero .ui-section-head {
+    margin-bottom: 12px;
+  }
+  .ui-games-hero h1 {
+    font: 800 clamp(30px, 4vw, 44px)/1.1 var(--font-display, var(--font));
+    letter-spacing: -0.03em;
+    margin: 6px 0 0;
+  }
+  .ui-kicker {
+    display: inline-block;
+    font: 600 11px/1 var(--font-mono, monospace);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent, #f69a4a);
+  }
+  .ui-hub-lede {
+    margin: 0;
+    max-width: 48rem;
+    color: var(--muted);
+    font: 450 15.5px/1.6 var(--font-sans, var(--font));
+  }
+  .ui-games-catalog {
+    padding-top: 40px;
+  }
+  .ui-games-hub .ui-article-card.ui-game-hub-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--surface-1, #121216);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+    border-radius: 14px;
+    padding: 14px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .ui-games-hub .ui-article-card.ui-game-hub-card:hover {
+    border-color: var(--border-accent, rgba(246, 154, 74, 0.38));
+    transform: translateY(-2px);
+  }
+  .ui-games-hub .ui-game-hub-link {
+    display: block;
+  }
+  .ui-games-hub .ui-article-card.ui-game-hub-card img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+  .ui-games-hub h2 {
+    font-size: 1.05rem;
+    margin: 8px 0 4px;
+  }
+  .ui-games-hub .game-button {
+    display: inline-flex !important;
+    align-self: flex-start;
+    width: fit-content !important;
+    margin-top: 14px;
+    min-height: 36px !important;
+    padding: 8px 14px !important;
+    font-size: 12px !important;
+  }
+  .ui-hub-empty {
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .ui-hub-empty a {
+    color: var(--accent, #f69a4a);
+    text-decoration: underline;
+  }
+</style>

@@ -33,7 +33,7 @@ for (const country of ['FR','JP']) for (const format of ['hero-cta','horizontal'
     assert.equal(target.pathname,'/neverness-to-everness/play');
     assert.equal(target.searchParams.get('offer'),'20246');
     assert.equal(target.searchParams.get('placement'),result.offerPlacement);
-    assert.equal(target.searchParams.has('ref_page'),format !== 'hero-cta');
+    assert.equal(target.searchParams.get('ref_page'),'/fr/guides/nte-steam-windows');
   } else {
     assert.equal(result.id,'');
     assert.equal(result.href,helpers.discoveryManifest.find(g=>g.slug==='neverness-to-everness').officialUrl);

@@ -208,4 +208,68 @@ for (const path of ['src/pages/api/mcp/sse.ts','src/pages/api/mcp/messages.ts'])
   assert.equal(response.status,410);
   assert.equal((await response.json()).endpoint,'/api/mcp');
 }
-console.log('PASS: editorial XSS, formatting, SSR headers, admin partner rendering, conversion aggregation/rollback, retired SSE');
+
+const {getAdminCorsHeaders, isAdminLoginRateLimited, recordAdminLoginAttempt} = await load('src/lib/server/security.ts');
+assert.equal(getAdminCorsHeaders(new Request('https://nexrivium.com/api/admin/auth', {headers: {origin: 'https://sub.nexrivium.com'}}))['Access-Control-Allow-Origin'], 'https://sub.nexrivium.com');
+assert.equal(getAdminCorsHeaders(new Request('https://nexrivium.com/api/admin/auth', {headers: {origin: 'http://sub.nexrivium.com'}}))['Access-Control-Allow-Origin'], 'https://nexrivium.com');
+assert.equal(getAdminCorsHeaders(new Request('https://nexrivium.com/api/admin/auth', {headers: {origin: 'https://evilnexrivium.com'}}))['Access-Control-Allow-Origin'], 'https://nexrivium.com');
+
+const kvStore = new Map();
+const mockKv = {
+  async get(k) { return kvStore.get(k) ?? null; },
+  async put(k, v) { kvStore.set(k, v); },
+  async delete(k) { kvStore.delete(k); },
+};
+const loginReq = new Request('https://nexrivium.com/api/admin/auth', {headers: {'cf-connecting-ip': '203.0.113.10'}});
+for (let i = 0; i < 7; i++) await recordAdminLoginAttempt(loginReq, mockKv, false);
+assert.equal(await isAdminLoginRateLimited(loginReq, mockKv), false);
+await recordAdminLoginAttempt(loginReq, mockKv, false);
+assert.equal(await isAdminLoginRateLimited(loginReq, mockKv), true);
+await recordAdminLoginAttempt(loginReq, mockKv, true);
+assert.equal(await isAdminLoginRateLimited(loginReq, mockKv), false);
+
+const mediaWait = [];
+const prevCaches = globalThis.caches;
+globalThis.caches = { default: { async match() { return null; }, async put() {} } };
+try {
+  const {GET: getMedia} = await load('src/pages/media/[...key].ts', {
+    MEDIA: { async get() { return { body: 'img', size: 3, httpEtag: '"e1"', httpMetadata: { contentType: 'image/webp' } }; } },
+  });
+  const mediaRes = await getMedia({
+    params: { key: 'hero.webp' },
+    request: new Request('https://nexrivium.com/media/hero.webp'),
+    locals: {
+      cfContext: { waitUntil: p => mediaWait.push(p) },
+      runtime: { get ctx() { throw new Error('Legacy Astro runtime.ctx must not be accessed'); } },
+    },
+  });
+  assert.equal(mediaRes.status, 200);
+  assert.equal(mediaWait.length, 1);
+  await Promise.all(mediaWait);
+} finally {
+  if (prevCaches === undefined) delete globalThis.caches;
+  else globalThis.caches = prevCaches;
+}
+
+const {readLocaleCookie} = await load('src/lib/locales.ts');
+assert.equal(readLocaleCookie('nx_lang=%'), null, 'Malformed percent-encoding in nx_lang cookie must not throw URIError');
+assert.equal(readLocaleCookie('nx_lang=%; nx_lang=fr'), 'fr');
+
+const {executeMcpTool} = await load('src/lib/mcp-handler.ts');
+const mcpDb = {
+  prepare() {
+    return {
+      bind() { return this; },
+      async all() { return { results: [{ ok: 1 }] }; },
+    };
+  },
+};
+await assert.rejects(
+  () => executeMcpTool('execute_sql_query', { query: 'WITH x AS (SELECT 1) DELETE FROM articles' }, { DB: mcpDb }, { permissions: 'all' }),
+  /Opération interdite/,
+  'Writable CTE must be rejected by execute_sql_query',
+);
+const safeCte = await executeMcpTool('execute_sql_query', { query: "WITH x AS (SELECT 'DELETE' AS word) SELECT word FROM x" }, { DB: mcpDb }, { permissions: 'all' });
+assert.equal(safeCte.success, true);
+
+console.log('PASS: editorial XSS, formatting, SSR headers, admin CORS/rate-limit, R2 cache waitUntil, MCP CTE guard, cookie URI safety, admin partner rendering, conversion aggregation/rollback, retired SSE');

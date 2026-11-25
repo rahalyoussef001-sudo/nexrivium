@@ -2,9 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 <BaseLayout title="Privacy Policy — Nexrivium" description="How Nexrivium uses analytics, advertising and affiliate data, and how to manage your choices.">
-  <div class="article-wrap"><div class="container">
-    <article class="prose" style="max-width:760px;margin:0 auto">
-      <h1>Privacy Policy</h1>
+  <div class="article-wrap">
+    <main id="main-content" class="container editorial-main" tabindex="-1">
+      <article class="prose editorial-article">
+        <h1>Privacy Policy</h1>
       <p><em>Last updated: October 1, 2026</em></p>
       <h2>Who we are</h2>
       <p>Nexrivium is an independent PC gaming information site operating at nexrivium.com. For privacy questions or requests, contact <a href="mailto:privacy@nexrivium.com">privacy@nexrivium.com</a>. General contact and hosting details are in our <a href="/legal-notice">legal notice</a>.</p>
@@ -35,5 +36,25 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <h2>Affiliate links</h2>
       <p>We may earn a commission for eligible registrations, installations or other partner actions following our links. Nexrivium is an independent publication, not the game publisher. Read our <a href="/legal-notice#affiliate">affiliate disclosure</a>.</p>
     </article>
-  </div></div>
+  </main></div>
 </BaseLayout>
+<style>
+  .editorial-article {
+    max-width: var(--reading-max, 820px);
+    margin: 0 auto;
+    padding: 48px 0;
+  }
+  .editorial-article h1 {
+    font-family: var(--font-display, 'Plus Jakarta Sans', 'Source Sans 3', system-ui, sans-serif);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    margin-bottom: 18px;
+    color: var(--text, #f6f5f2);
+  }
+  @media (max-width: 720px) {
+    .editorial-article {
+      padding: 28px 0;
+    }
+  }
+</style>

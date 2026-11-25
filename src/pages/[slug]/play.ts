@@ -44,6 +44,21 @@ async function hashIp(ip: string, secret: string): Promise<string> {
   }
 }
 
+function resolveEventSourceUrl(rawUrl: string): string {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return 'https://nexrivium.com/';
+  try {
+    const normalized = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) || trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    const resolved = new URL(normalized, 'https://nexrivium.com');
+    if (!['https:', 'http:'].includes(resolved.protocol) || resolved.username || resolved.password) {
+      return 'https://nexrivium.com/';
+    }
+    return resolved.href;
+  } catch {
+    return 'https://nexrivium.com/';
+  }
+}
+
 async function sendMetaCapiLead(params: {
   pixelId: string;
   accessToken: string;
@@ -64,7 +79,7 @@ async function sendMetaCapiLead(params: {
           event_name: 'go2offer',
           event_time: Math.floor(Date.now() / 1000),
           event_id: params.clickId,
-          event_source_url: params.sourceUrl || 'https://nexrivium.com/',
+          event_source_url: resolveEventSourceUrl(params.sourceUrl),
           action_source: 'website',
           user_data: {
             client_ip_address: params.clientIp !== 'unknown' ? params.clientIp : undefined,
@@ -82,11 +97,24 @@ async function sendMetaCapiLead(params: {
       ]
     };
 
-    await fetch(`https://graph.facebook.com/v19.0/${params.pixelId}/events?access_token=${encodeURIComponent(params.accessToken)}`, {
+    const res = await fetch(`https://graph.facebook.com/v26.0/${params.pixelId}/events`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${params.accessToken}`,
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(8000),
     });
+    if (!res.ok) {
+      const errBody = await res.json().catch(() => ({})) as Record<string, any>;
+      console.warn(JSON.stringify({
+        type: 'meta_capi_rejected',
+        status: res.status,
+        code: errBody?.error?.code,
+        event_id: params.clickId,
+      }));
+    }
   } catch (err) {
     console.warn('[Meta CAPI] Dispatch failed:', err);
   }
@@ -132,9 +160,14 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
   let linkTitle = slug;
   let explicitlyDisabled = false;
   const ua = request.headers.get('user-agent') || '';
-  const mobile = /android|iphone|ipad|ipod/i.test(ua);
+  const mobile = /android|iphone|ipad|ipod/i.test(ua) || request.headers.get('sec-ch-ua-mobile') === '?1';
+  const isWindowsUa = !mobile && /windows|win32|win64/i.test(ua);
+  const isMacUa = !mobile && /macintosh|mac os x/i.test(ua);
   const selectedPlatform = selectedOffer && offerPlatform(String(selectedOffer.offerId || selectedOffer.id));
-  if (selectedOffer && (mobile || /macintosh|mac os x/i.test(ua) && selectedPlatform !== 'windows_mac')) {
+  const osEligible = selectedPlatform === 'windows_mac'
+    ? (isWindowsUa || isMacUa)
+    : (selectedPlatform === 'windows' && isWindowsUa);
+  if (selectedOffer && !osEligible) {
     return new Response('This offer requires a compatible desktop computer. You can continue reading the guide on this device.', {
       status: 422, headers: {'Content-Type':'text/plain; charset=utf-8','Cache-Control':'private, no-store'}
     });
@@ -197,7 +230,7 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
 
   // AFBooster links are fail-closed: a click may leave Nexrivium only when the
   // current visitor country is explicitly covered by a live catalog offer.
-  if (destinationUrl && /^https?:\/\/afb\.nex(?:i|ri)vium\.com(?:\/|$)/i.test(destinationUrl)) {
+  if (destinationUrl && /^https?:\/\/afb\.nexi?rivium\.com(?:\/|$)/i.test(destinationUrl)) {
     if (matchingOffers.length === 0 || availableOffers.length === 0) {
       return new Response('This game offer is not available in your country.', {
         status: 451,
@@ -339,7 +372,7 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
   const metaAccessToken = String((env as any).META_CAPI_ACCESS_TOKEN || '');
 
   if (!isDuplicateClick && hasOptionalAdvertisingConsent && metaPixelId && metaAccessToken) {
-    const ctx = (locals as any)?.runtime?.ctx ?? (locals as any)?.cfContext;
+    const ctx = (locals as any)?.cfContext;
     if (ctx?.waitUntil) {
       ctx.waitUntil(sendMetaCapiLead({
         pixelId: metaPixelId,
@@ -385,6 +418,17 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
     if (!hasAttributionConsent && (k.startsWith('utm_') || ['fbclid', 'gclid', 'gbraid', 'wbraid', 'mgdid', 'click_id', 'sub2', 'sub3', 'sub4'].includes(k))) continue;
     if (k.startsWith('utm_') || k === 'sub2' || k === 'sub3' || k === 'sub4' || k === 'mgdid' || k === 'click_id' || k === 'fbclid' || k === 'gclid' || k === 'gbraid' || k === 'wbraid') {
       finalTargetUrl.searchParams.set(k, v);
+    }
+  }
+  if (hasAttributionConsent) {
+    if (clickAttribution.utmCampaign && !finalTargetUrl.searchParams.get('sub2')) {
+      finalTargetUrl.searchParams.set('sub2', clickAttribution.utmCampaign.slice(0, 100));
+    }
+    if (placement && placement !== 'direct' && !finalTargetUrl.searchParams.get('sub3')) {
+      finalTargetUrl.searchParams.set('sub3', placement.slice(0, 100));
+    }
+    if (clickAttribution.utmSource && !finalTargetUrl.searchParams.get('sub4')) {
+      finalTargetUrl.searchParams.set('sub4', clickAttribution.utmSource.slice(0, 100));
     }
   }
 

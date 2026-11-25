@@ -21,10 +21,27 @@ ADMIN_SESSION_SECRET=use_a_separate_random_32_byte_secret
 # Master MCP API Key (used for full-access AI client integrations)
 MCP_API_KEY=your_secure_mcp_api_key_here
 
-# AFBooster MCP Integration Token
+# AFBooster MCP Integration Token & S2S Postback Secret
 AFBOOSTER_TOKEN=your_afbooster_token_here
 POSTBACK_SECRET=your_postback_authentication_secret
-META_PIXEL_ID=your_meta_pixel_id
+
+# Meta Pixel & Conversions API (Nexrivium blog pixel: 1439478961333044)
+META_PIXEL_ID=1439478961333044
 META_CAPI_ACCESS_TOKEN=your_rotated_meta_capi_token
+
+# GA4 Admin Reporting & Measurement Protocol S2S
+GA4_MEASUREMENT_ID=G-NY73X4NS13
+GA4_API_SECRET=your_ga4_measurement_protocol_api_secret
 GA4_SERVICE_ACCOUNT_JSON={"client_email":"service-account@example.iam.gserviceaccount.com","private_key":"-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"}
+
+# Google Ads Data Manager S2S Postback Ingestion (30% weighted conversion value)
+GOOGLE_ADS_CUSTOMER_ID=your_google_ads_customer_id
+GOOGLE_ADS_CONVERSION_ACTION_ID=your_google_ads_conversion_action_id
+GOOGLE_ADS_ACCESS_TOKEN=
+GOOGLE_ADS_CLIENT_ID=your_google_oauth_client_id
+GOOGLE_ADS_CLIENT_SECRET=your_google_oauth_client_secret
+GOOGLE_ADS_REFRESH_TOKEN=your_google_oauth_refresh_token
+
+# Privacy & Diagnostics
 IP_HASH_SECRET=your_rotating_ip_hmac_secret
+NEXRIVIUM_ANALYTICS_DISABLED=false

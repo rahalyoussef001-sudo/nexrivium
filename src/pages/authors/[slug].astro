@@ -38,12 +38,13 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
 <BaseLayout title={`${author.name} — ${isPseudonym ? 'Editorial pseudonym' : 'Contributor'} | Nexrivium`} description={description.slice(0, 160)} noindex={articles.length === 0}>
   <div slot="jsonld" set:html={`<script type="application/ld+json">${serializeJsonLd(schema)}</script>`} />
   <div class="article-wrap"><div class="container">
-    <main class="prose author-profile" style="max-width:var(--read, 820px);margin:0 auto;padding:48px 0">
+    <main id="main-content" tabindex="-1" class="prose editorial-main author-profile">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="chev" aria-hidden="true">/</span><a href="/authors">Contributors</a><span class="chev" aria-hidden="true">/</span><span class="current">{author.name}</span></nav>
       <header class="author-profile-head">
         {author.avatar
-          ? <img class="author-profile-photo" src={author.avatar} alt={isPseudonym ? `${author.name} monogram` : `${author.name} portrait`} width="120" height="120" loading="eager" />
+          ? <img class="author-profile-photo" src={author.avatar} alt={isPseudonym ? `${author.name} monogram` : `${author.name} portrait`} width="72" height="72" loading="eager" />
           : <span class="author-profile-photo author-profile-photo--fallback" aria-hidden="true">{author.name.slice(0, 2).toUpperCase()}</span>}
-        <div>
+        <div class="author-identity">
           <h1>{author.name}</h1>
           {isPseudonym ? <p class="author-role"><strong>{pseudonym.label}</strong></p> : author.role && <p class="author-role"><strong>{author.role}</strong></p>}
         </div>
@@ -51,14 +52,90 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
       {isPseudonym ? <p>{pseudonym.bio}</p> : author.bio ? <p>{author.bio}</p> : <p>This page collects PC gaming and hardware articles credited to {author.name} at Nexrivium.</p>}
       <p>For the scope and evidence of each article, check its sources and <a href="/review-methodology">our review methodology</a>. See also our <a href="/editorial-policy">editorial policy</a>.</p>
       <h2>Published articles</h2>
-      <ul>{articles.map(article => <li><a href={article.route_path || `/${article.category}/${article.slug}`}>{article.title}</a></li>)}</ul>
+      {articles.length > 0 ? (
+        <ul class="author-article-list">
+          {articles.map(article => <li><a href={article.route_path || `/${article.category}/${article.slug}`}>{article.title}</a></li>)}
+        </ul>
+      ) : (
+        <p>No published English articles are currently listed for this contributor.</p>
+      )}
       <p>To request a correction, <a href="/legal-notice#contact">contact the editorial team</a> and include the article URL.</p>
     </main>
   </div></div>
 </BaseLayout>
 <style>
-  .author-profile-head{display:flex;gap:20px;align-items:center;margin-bottom:24px}
-  .author-profile-photo{width:120px;height:120px;border-radius:50%;object-fit:cover;background:var(--surface-2,#1a1d24);flex:none}
-  .author-profile-photo--fallback{display:grid;place-items:center;font:700 28px/1 var(--font);color:var(--muted,#aaa)}
-  .author-role{margin:0;color:var(--muted,#aaa)}
+  .editorial-main {
+    max-width: var(--reading-max, 820px);
+    margin: 0 auto;
+    padding: 48px 0;
+  }
+  .author-profile-head {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: flex-start;
+    margin: 18px 0 24px;
+    padding: 18px 20px;
+    border-radius: var(--r-md, 12px);
+    background: var(--surface-1, #121216);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  }
+  .author-profile .author-profile-head .author-profile-photo {
+    width: 72px;
+    height: 72px;
+    min-width: 72px;
+    margin: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border-accent, rgba(246, 154, 74, 0.34));
+    object-fit: cover;
+    background: var(--surface-2, #17171d);
+    flex: 0 0 72px;
+  }
+  .author-profile .author-profile-head .author-profile-photo--fallback {
+    display: grid;
+    place-items: center;
+    font: 700 22px/1 var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    color: var(--accent, #f69a4a);
+  }
+  .author-identity {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .author-profile-head h1 {
+    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin: 0 0 4px;
+    color: var(--text, #f6f5f2);
+  }
+  .author-role {
+    margin: 0;
+    color: var(--accent, #f69a4a);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 12.5px;
+    letter-spacing: 0.03em;
+  }
+  .author-role strong {
+    color: inherit;
+    font-weight: 600;
+  }
+  @media (max-width: 600px) {
+    .editorial-main {
+      padding: 28px 0;
+    }
+    .author-profile-head {
+      padding: 14px 16px;
+      gap: 14px;
+    }
+    .author-profile .author-profile-head .author-profile-photo {
+      width: 56px;
+      height: 56px;
+      min-width: 56px;
+      flex: 0 0 56px;
+    }
+    .author-profile .author-profile-head .author-profile-photo--fallback {
+      font-size: 18px;
+    }
+  }
 </style>

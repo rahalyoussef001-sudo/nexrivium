@@ -143,7 +143,7 @@ export function normalizeArticleHtml(html: string): string {
     return `<div class="article-disclosure-box">
   <span style="font-size: 18px; line-height: 1;">ℹ️</span>
   <div>
-    <strong style="color: #fff;">Editorial &amp; Advertising Disclosure:</strong> Nexrivium is an independent gaming news &amp; review portal. This article contains partner links. If you click a link and download a game, we may receive compensation from the publisher at no additional cost to you. <a href="/legal-notice#affiliate" style="color: var(--volt, #03A9F4); text-decoration: underline;">Read Disclosure Policy</a>.
+    <strong style="color: #fff;">Editorial &amp; Advertising Disclosure:</strong> Nexrivium is an independent gaming news &amp; review portal. This article contains partner links. If you click a link and download a game, we may receive compensation from the publisher at no additional cost to you. <a href="/legal-notice#affiliate" style="color: var(--accent, #f69a4a); text-decoration: underline;">Read Disclosure Policy</a>.
   </div>
 </div>`;
   });

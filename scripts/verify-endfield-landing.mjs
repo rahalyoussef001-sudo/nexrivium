@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-const pages = ['public/lp/arknights-endfield/index.html', 'public/lp/arknights-endfield/v2/index.html'];
+const pages = ['archive/legacy-landing-pages-20261029/arknights-endfield/index.html', 'archive/legacy-landing-pages-20261029/arknights-endfield/v2/index.html'];
 const countries = {
   JP: 'ja', CA: 'en', US: 'en', AT: 'de', CH: 'de', DE: 'de', HK: 'zh', MO: 'zh', TW: 'zh',
   BG: 'bg', CY: 'el', CZ: 'cs', DK: 'da', EE: 'et', ES: 'es', FI: 'fi', GR: 'el', HR: 'hr',

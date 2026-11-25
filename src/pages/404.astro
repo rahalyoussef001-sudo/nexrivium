@@ -3,14 +3,81 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 Astro.response.status = 404;
 ---
 <BaseLayout title="404 — Nexrivium" noindex={true}>
-  <div class="article-wrap">
+  <main id="main-content" class="article-wrap notfound-main" tabindex="-1">
     <div class="container">
-      <div class="notfound">
-        <div class="code">404</div>
-        <h3>Page not found</h3>
+      <section class="notfound" aria-labelledby="notfound-title">
+        <p class="notfound-kicker">Error 404 · Route unavailable</p>
+        <div class="code" aria-hidden="true">404</div>
+        <h1 id="notfound-title">Page not found</h1>
         <p>This page doesn't exist or has been moved.</p>
-        <a href="/" class="btn btn-primary btn-sm">Back to home</a>
-      </div>
+        <div class="notfound-actions">
+          <a href="/" class="btn btn-primary btn-sm">Back to home</a>
+          <a href="/search" class="btn btn-secondary btn-sm">Search articles</a>
+        </div>
+      </section>
     </div>
-  </div>
+  </main>
 </BaseLayout>
+<style>
+  .notfound-main {
+    min-height: calc(62vh - var(--header-h, 64px));
+    display: grid;
+    place-items: center;
+  }
+  .notfound {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 48px 28px;
+    border-radius: var(--r-lg, 16px);
+    background: var(--surface-1, #121216);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+    box-shadow: var(--shadow-md, 0 16px 40px -8px rgba(0, 0, 0, 0.65));
+  }
+  .notfound-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--accent-soft, rgba(246, 154, 74, 0.14));
+    border: 1px solid var(--border-accent, rgba(246, 154, 74, 0.34));
+    color: var(--accent, #f69a4a);
+    font: 600 11px/1 var(--font-mono, ui-monospace, monospace);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .notfound .code {
+    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 800;
+    font-size: clamp(64px, 12vw, 112px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--accent, #f69a4a);
+    text-shadow: 0 0 36px rgba(246, 154, 74, 0.22);
+    margin-bottom: 10px;
+  }
+  .notfound h1 {
+    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: clamp(26px, 3.5vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    text-transform: none;
+    color: var(--text, #f6f5f2);
+    margin: 0 0 12px;
+  }
+  .notfound p:not(.notfound-kicker) {
+    color: var(--muted, #98968f);
+    max-width: 40ch;
+    margin: 0 auto 24px;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .notfound-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+</style>

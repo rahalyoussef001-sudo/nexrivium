@@ -2,47 +2,163 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import OfferSurface from '../components/OfferSurface.astro';
-import { searchArticles, trending } from '../lib/queries';
-import { loadAfboosterOffers, offerVisibilitySlugs } from '../lib/offer-geo';
+import { CATEGORIES, searchArticles, trending } from '../lib/queries';
+import { resolveEditorialMedia } from '../lib/editorial-media';
 import { env } from 'cloudflare:workers';
 
 const DB = (env as any).DB as D1Database;
-const country = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX';
-const availableGames = offerVisibilitySlugs(await loadAfboosterOffers(DB), country);
+const language = 'en';
 const q = (Astro.url.searchParams.get('q') || '').trim().slice(0, 80);
-const results = q ? await searchArticles(DB, q, 30, availableGames) : [];
-const trend = await trending(DB, 4, undefined, availableGames);
+const rawCat = (Astro.url.searchParams.get('cat') || 'all').trim().toLowerCase();
+const activeCat = CATEGORIES.includes(rawCat as any) ? rawCat : 'all';
+const PER = 12;
+const page = Math.max(1, parseInt(Astro.url.searchParams.get('page') || '1', 10) || 1);
+
+const allResults = q ? await searchArticles(DB, q, 60) : [];
+const filteredResults = activeCat === 'all'
+  ? allResults
+  : allResults.filter((a: any) => a.catSlug === activeCat);
+const total = filteredResults.length;
+const pages = Math.max(1, Math.ceil(total / PER));
+const isOutOfRange = !!q && page > pages;
+if (isOutOfRange) Astro.response.status = 404;
+
+const pagedResults = isOutOfRange ? [] : filteredResults.slice((page - 1) * PER, page * PER);
+const trend = await trending(DB, 4, language);
+const heroSource = pagedResults[0] || trend[0];
+const heroMedia = heroSource ? resolveEditorialMedia(heroSource, (heroSource as any).gameSlug) : undefined;
+const heroCover = heroMedia?.src || (heroSource as any)?.cover;
 Astro.response.headers.set('Cache-Control', 'no-store');
+
+const searchHref = (nextCat = activeCat, nextPage = 1) => {
+  const params = new URLSearchParams();
+  if (q) params.set('q', q);
+  if (nextCat && nextCat !== 'all') params.set('cat', nextCat);
+  if (nextPage > 1) params.set('page', String(nextPage));
+  const qs = params.toString();
+  return qs ? `/search?${qs}` : '/search';
+};
+
+const categoryCounts: Record<string, number> = {
+  all: allResults.length,
+  guides: allResults.filter((a: any) => a.catSlug === 'guides').length,
+  reviews: allResults.filter((a: any) => a.catSlug === 'reviews').length,
+  hardware: allResults.filter((a: any) => a.catSlug === 'hardware').length,
+  news: allResults.filter((a: any) => a.catSlug === 'news').length,
+};
+
+const quickTopics = [
+  'Arknights: Endfield',
+  'Neverness to Everness',
+  'Where Winds Meet',
+  'Once Human',
+  'Windows 11',
+  'RTX 5080',
+];
 ---
-<BaseLayout title={q ? `Search: ${q} — Nexrivium` : `Search — Nexrivium`} noindex={true} active="">
-  <div class="article-wrap">
+<BaseLayout lang={language} title={q ? `Search: ${q} — Nexrivium` : `Search — Nexrivium`} noindex={true} active="">
+  <main id="main-content" class="article-wrap v5-hub" tabindex="-1">
     <div class="container">
       <nav class="breadcrumb" style="margin-bottom:16px" aria-label="Breadcrumb"><a href="/">Home</a><span class="chev" aria-hidden="true">/</span><span class="current">Search</span></nav>
 
-      <div class="hub-header">
-        <div class="bg ph-img ph-3"></div>
-        <span class="badge" style="align-self:flex-start">Search</span>
+      <header class="hub-header v5-hub-header">
+        {heroCover ? <img class="bg" src={heroCover} alt="" width={heroMedia?.width || 1200} height={heroMedia?.height || 675} decoding="async" /> : <div class="bg ph-img ph-3"></div>}
+        <span class="v5-hub-kicker">Archive Search</span>
         <h1 class="h-title">Search</h1>
-        <form class="nl-form" method="get" action="/search" role="search" style="margin-top:12px;max-width:560px">
-          <input type="search" name="q" value={q} placeholder="Search articles…" aria-label="Search articles" autofocus />
+        <form class="nl-form v5-search-form" method="get" action="/search" role="search">
+          {activeCat !== 'all' && <input type="hidden" name="cat" value={activeCat} />}
+          <input type="search" name="q" value={q} placeholder="Search guides, games, GPUs…" aria-label="Search articles" />
           <button class="btn btn-primary" type="submit">Search</button>
         </form>
-        {q && <p class="h-desc" data-search-result-count={results.length} style="margin-top:12px">{results.length} result{results.length === 1 ? '' : 's'} for “{q}”.</p>}
-      </div>
+        <nav class="v5-filter-pills" aria-label="Filter search by category">
+          <a href={searchHref('all', 1)} class="v5-filter-pill" aria-current={activeCat === 'all' ? 'page' : undefined}>
+            All{q ? ` (${categoryCounts.all})` : ''}
+          </a>
+          {CATEGORIES.map((catSlug) => (
+            <a href={q ? searchHref(catSlug, 1) : `/${catSlug}`} class="v5-filter-pill" aria-current={activeCat === catSlug ? 'page' : undefined}>
+              {catSlug.charAt(0).toUpperCase() + catSlug.slice(1)}{q ? ` (${categoryCounts[catSlug]})` : ''}
+            </a>
+          ))}
+        </nav>
+        {q && (
+          <p class="h-desc" data-search-result-count={filteredResults.length} style="margin:14px 0 0">
+            {filteredResults.length} result{filteredResults.length === 1 ? '' : 's'} for “{q}”{activeCat !== 'all' ? ` in ${activeCat}` : ''}.
+          </p>
+        )}
+      </header>
 
       <div class="listing-layout">
-        <main>
-          {q && results.length === 0 && (
-            <p style="color:var(--muted);padding:24px 0">No articles match your search. Try another term.</p>
-          )}
-          <div class="listing-grid">
-            {results.map((a: any, i: number) => <ArticleCard art={a} index={i + 1} />)}
+        <section class="listing-main" aria-labelledby="search-results-heading">
+          <div class="section-head" style="margin-bottom:20px">
+            <h2 id="search-results-heading">
+              {!q ? 'Explore topics' : isOutOfRange ? `Page ${page} out of range` : 'Search results'}
+            </h2>
+            <span class="see-all">
+              {!q ? 'Guides · Reviews · Hardware' : isOutOfRange ? `${pages} ${pages === 1 ? 'page' : 'pages'} available` : `${total} ${total === 1 ? 'result' : 'results'}`}
+            </span>
           </div>
-        </main>
 
-        <aside class="listing-side">
-          <OfferSurface format="vertical" home placement="sidebar" lang="en" currentPage="/search" />
-          <div>
+          {!q ? (
+            <div class="v5-empty-state">
+              <span class="v5-empty-kicker">Start a search</span>
+              <h3>Find PC game guides, reviews and hardware explainers</h3>
+              <p>Type a title, error or hardware topic in the search box above, or pick a popular search below.</p>
+              <div class="v5-topic-chips">
+                {quickTopics.map((topic) => (
+                  <a href={`/search?q=${encodeURIComponent(topic)}`} class="v5-topic-chip">{topic}</a>
+                ))}
+              </div>
+            </div>
+          ) : isOutOfRange ? (
+            <div class="v5-empty-state" role="status">
+              <span class="v5-empty-kicker">Out of range</span>
+              <h3>Page {page} doesn't exist for “{q}”</h3>
+              <p>
+                {total === 0
+                  ? 'No articles matched your query.'
+                  : `There ${pages === 1 ? 'is only 1 page' : `are ${pages} pages`} of matching results (${total} total).`}
+              </p>
+              <div class="v5-empty-actions">
+                <a href={searchHref(activeCat, 1)} class="btn btn-primary btn-sm">Back to page 1</a>
+                {total > 0 && pages > 1 && <a href={searchHref(activeCat, pages)} class="btn btn-secondary btn-sm">View page {pages}</a>}
+                <a href="/search" class="btn btn-secondary btn-sm">Clear search</a>
+              </div>
+            </div>
+          ) : pagedResults.length === 0 ? (
+            <div class="v5-empty-state" role="status">
+              <span class="v5-empty-kicker">No matches</span>
+              <h3>No articles match “{q}”{activeCat !== 'all' ? ` in ${activeCat}` : ''}</h3>
+              <p>Try a shorter keyword, check spelling, or switch categories.</p>
+              <div class="v5-empty-actions">
+                {activeCat !== 'all' && allResults.length > 0 && (
+                  <a href={searchHref('all', 1)} class="btn btn-primary btn-sm">Show all categories ({allResults.length})</a>
+                )}
+                <a href="/search" class="btn btn-secondary btn-sm">Reset search</a>
+                <a href="/guides" class="btn btn-secondary btn-sm">Browse Guides</a>
+              </div>
+            </div>
+          ) : (
+            <div class="listing-grid">
+              {pagedResults.map((a: any, i: number) => <ArticleCard art={a} index={(page - 1) * PER + i + 1} />)}
+            </div>
+          )}
+
+          {q && pages > 1 && (
+            <nav class="pagination" aria-label="Search results pagination" style="margin-top:28px;justify-content:center">
+              {!isOutOfRange && page > 1 && <a href={searchHref(activeCat, page - 1)} class="btn btn-ghost btn-sm" rel="prev">‹ Prev</a>}
+              {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
+                p === page
+                  ? <a href={searchHref(activeCat, p)} class="page current" aria-current="page">{p}</a>
+                  : <a href={searchHref(activeCat, p)}>{p}</a>
+              ))}
+              {!isOutOfRange && page < pages && <a href={searchHref(activeCat, page + 1)} class="btn btn-ghost btn-sm" rel="next">Next ›</a>}
+            </nav>
+          )}
+        </section>
+
+        <aside class="listing-side" aria-label="Featured offers and trending">
+          <OfferSurface format="vertical" home placement="sidebar" lang={language} currentPage="/search" />
+          <div class="v5-side-panel">
             <div class="section-head" style="margin-bottom:14px"><h2 style="font-size:var(--fs-lg)">Trending</h2></div>
             <div class="trending">
               {trend.map((a: any, i: number) => (
@@ -55,5 +171,224 @@ Astro.response.headers.set('Cache-Control', 'no-store');
         </aside>
       </div>
     </div>
-  </div>
+  </main>
 </BaseLayout>
+<style>
+  .v5-hub .listing-main {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .v5-hub .v5-hub-header {
+    border-radius: var(--r-lg, 16px);
+    clip-path: none;
+    background: var(--surface-1, #121216);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+    padding: 32px;
+    min-height: 220px;
+    box-shadow: var(--shadow-md, 0 16px 40px -8px rgba(0, 0, 0, 0.65));
+  }
+  .v5-hub .v5-hub-header::after {
+    background:
+      linear-gradient(120deg, rgba(9, 9, 11, 0.95) 35%, rgba(9, 9, 11, 0.62) 100%),
+      linear-gradient(0deg, rgba(9, 9, 11, 0.92) 0%, transparent 65%);
+  }
+  .v5-hub-kicker {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--accent-soft, rgba(246, 154, 74, 0.14));
+    border: 1px solid var(--border-accent, rgba(246, 154, 74, 0.34));
+    color: var(--accent, #f69a4a);
+    font: 600 10.5px/1 var(--font-mono, ui-monospace, monospace);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .v5-hub .v5-hub-header .h-title {
+    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text, #f6f5f2);
+  }
+  .v5-search-form {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0 16px;
+    max-width: 580px;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .v5-search-form input[type="search"] {
+    flex: 1 1 240px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--r-sm, 8px);
+    background: rgba(9, 9, 11, 0.88);
+    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.15));
+    color: var(--text, #f6f5f2);
+    font-size: 15px;
+  }
+  .v5-search-form input[type="search"]:focus {
+    outline: none;
+    border-color: var(--accent, #f69a4a);
+  }
+  .v5-filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .v5-filter-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(23, 23, 29, 0.85);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+    color: var(--body, #d4d3ce);
+    font: 600 12.5px/1 var(--font-sans, 'Source Sans 3', sans-serif);
+    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+  }
+  .v5-filter-pill:hover {
+    border-color: var(--border-strong, rgba(255, 255, 255, 0.15));
+    color: var(--text, #f6f5f2);
+  }
+  .v5-filter-pill[aria-current="page"] {
+    background: var(--accent, #f69a4a);
+    border-color: var(--accent, #f69a4a);
+    color: #09090b;
+    font-weight: 700;
+  }
+  .v5-hub :global(.magazine-card) {
+    background: var(--surface-1, #121216);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+    border-radius: var(--r-lg, 16px);
+    clip-path: none;
+    overflow: hidden;
+    transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+  }
+  .v5-hub :global(.magazine-card:hover) {
+    transform: translateY(-4px);
+    border-color: var(--border-accent, rgba(246, 154, 74, 0.38));
+    box-shadow: var(--shadow-md, 0 16px 40px -8px rgba(0, 0, 0, 0.65));
+  }
+  .v5-hub :global(.magazine-card .thumb) {
+    margin-top: 0;
+    border: 0;
+    border-radius: 0;
+    aspect-ratio: 16 / 9;
+    background: var(--surface-2, #17171d);
+  }
+  .v5-hub :global(.magazine-card .thumb .cat) {
+    border-radius: 999px;
+    clip-path: none;
+    background: rgba(9, 9, 11, 0.84);
+    border: 1px solid rgba(246, 154, 74, 0.34);
+    color: var(--accent, #f69a4a);
+    backdrop-filter: blur(8px);
+  }
+  .v5-hub :global(.magazine-card .body) {
+    padding: 18px 20px 20px;
+  }
+  .v5-hub :global(.magazine-card .body h3) {
+    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 19px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--text, #f6f5f2);
+  }
+  .v5-hub :global(.magazine-card:hover .body h3) {
+    color: var(--accent, #f69a4a);
+  }
+  .v5-hub :global(.magazine-card .excerpt) {
+    font-size: 14px;
+    color: var(--body, #d4d3ce);
+    line-height: 1.55;
+  }
+  .v5-hub :global(.magazine-card .meta) {
+    padding-top: 10px;
+    border-top: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+    color: var(--muted, #98968f);
+  }
+  .v5-empty-state {
+    padding: 32px 24px;
+    border-radius: var(--r-lg, 16px);
+    background: var(--surface-1, #121216);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  }
+  .v5-empty-kicker {
+    display: inline-block;
+    font: 600 11px/1 var(--font-mono, ui-monospace, monospace);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent, #f69a4a);
+    margin-bottom: 10px;
+  }
+  .v5-empty-state h3 {
+    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text, #f6f5f2);
+    margin: 0 0 8px;
+  }
+  .v5-empty-state p {
+    color: var(--muted, #98968f);
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 56ch;
+    margin: 0 0 20px;
+  }
+  .v5-empty-actions,
+  .v5-topic-chips {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .v5-topic-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--surface-2, #17171d);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+    color: var(--body, #d4d3ce);
+    font: 600 13px/1 var(--font-sans, 'Source Sans 3', sans-serif);
+    transition: border-color 0.16s ease, color 0.16s ease;
+  }
+  .v5-topic-chip:hover {
+    border-color: var(--accent, #f69a4a);
+    color: var(--accent, #f69a4a);
+  }
+  .v5-side-panel {
+    padding: 20px;
+    border-radius: var(--r-lg, 16px);
+    background: var(--surface-1, #121216);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  }
+  .v5-hub .pagination {
+    flex-wrap: wrap;
+  }
+  .v5-hub .pagination a {
+    border-radius: var(--r-sm, 8px);
+    clip-path: none;
+    background: var(--surface-1, #121216);
+    border-color: var(--border, rgba(255, 255, 255, 0.08));
+    color: var(--body, #d4d3ce);
+  }
+  .v5-hub .pagination a:hover {
+    border-color: var(--border-accent, rgba(246, 154, 74, 0.38));
+    color: var(--accent, #f69a4a);
+  }
+  .v5-hub .pagination a[aria-current="page"] {
+    background: var(--accent-soft, rgba(246, 154, 74, 0.14));
+    border-color: var(--accent, #f69a4a);
+    color: var(--accent, #f69a4a);
+    font-weight: 700;
+  }
+  @media (max-width: 640px) {
+    .v5-hub .v5-hub-header {
+      padding: 22px 18px;
+    }
+  }
+</style>

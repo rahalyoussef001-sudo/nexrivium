@@ -1,0 +1,240 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VideoHero from './VideoHero.astro';
+import DiscoveryCarousel from './DiscoveryCarousel.astro';
+import OfferSurface from './OfferSurface.astro';
+import { latestLocalizedInCategory, localizedGameUrls, trending } from '../lib/queries';
+import { discoveryManifest } from '../lib/discovery-games';
+import { env } from 'cloudflare:workers';
+import { loadAfboosterOffers } from '../lib/offer-geo';
+import { resolveEditorialMedia, editorialImageMetadata } from '../lib/editorial-media';
+import { gameCreative } from '../lib/game-creatives';
+import { homeAlternatesFor, localizedPath, normalizeLocale, type SiteLocale } from '../lib/locales';
+import { tUi } from '../lib/ui-i18n';
+
+interface Props {
+  language?: SiteLocale;
+}
+const { language = 'en' } = Astro.props;
+const locale = normalizeLocale(language);
+const t = (key: string) => tUi(key, locale);
+
+const DB = (env as any).DB as D1Database;
+const offers = await loadAfboosterOffers(DB, Astro.locals);
+
+const categories = [
+  {
+    id: 'guides',
+    limit: 5,
+    kicker: '02 · GUIDES & WINDOWS DEPLOYMENT',
+    title: 'Guides',
+    heading: 'PC Installation & Progression Guides',
+    ctaLabel: 'All guides →',
+    pillClass: 'cat-pill',
+    cardCta: 'Read guide →',
+  },
+  {
+    id: 'reviews',
+    limit: 4,
+    kicker: '03 · REVIEWS & CRITICAL ANALYSIS',
+    title: 'Reviews',
+    heading: 'PC Game Reviews & Analysis',
+    ctaLabel: 'All reviews →',
+    pillClass: 'cat-pill emerald',
+    cardCta: 'Read review →',
+  },
+  {
+    id: 'hardware',
+    limit: 5,
+    kicker: '04 · HARDWARE & PC LAB',
+    title: 'Hardware',
+    heading: 'GPU Benchmarks, Frame Pacing & Latency',
+    ctaLabel: 'All hardware →',
+    pillClass: 'cat-pill teal',
+    cardCta: 'Read dossier →',
+  },
+  {
+    id: 'news',
+    limit: 3,
+    kicker: '05 · PC NEWS & MOST READ',
+    title: 'News',
+    heading: 'PC News & Most Read Articles',
+    ctaLabel: 'All news →',
+    pillClass: 'cat-pill',
+    cardCta: 'Open →',
+  },
+] as const;
+
+const [groups, trend, gameUrls] = await Promise.all([
+  Promise.all(categories.map((c) => latestLocalizedInCategory(DB, c.id, locale, c.limit, 0))),
+  trending(DB, 4, locale),
+  localizedGameUrls(DB, locale),
+]);
+
+const categorySections = categories
+  .map((c, idx) => ({ ...c, items: ((groups[idx] || []) as any[]).slice(0, c.limit) }))
+  .filter((c) => c.items.length > 0 || (c.id === 'news' && trend.length > 0));
+
+const cardSpanClass = (catId: string, idx: number, count: number): string => {
+  if (count === 1) return 'is-featured is-full';
+  if (catId === 'reviews') return count === 3 ? '' : 'is-half';
+  if (catId === 'news') return count === 2 ? 'is-half' : '';
+  if (count === 2) return idx === 0 ? 'is-featured' : '';
+  if (count === 3) return '';
+  if (count === 4) return idx === 0 ? 'is-featured' : idx === 1 ? '' : 'is-half';
+  return idx === 0 ? 'is-featured' : '';
+};
+
+const cover = (a: any) =>
+  resolveEditorialMedia(a)?.src ||
+  a.cover ||
+  discoveryManifest.find((g) => g.slug === a.gameSlug)?.image ||
+  (a.gameSlug ? gameCreative(a.gameSlug, 'popup') || gameCreative(a.gameSlug, 'horizontal') : undefined);
+
+const heroSource = discoveryManifest.find((g) => g.slug === 'arknights-endfield')?.image;
+const heroPoster = editorialImageMetadata(heroSource)?.src || heroSource;
+if (heroPoster) {
+  Astro.response.headers.set(
+    'Link',
+    `<${heroPoster}>; rel=preload; as=image; fetchpriority=high, <https://media.nexrivium.com>; rel=preconnect`
+  );
+}
+const href = (a: any) => a.url || a.route_path || '/' + a.catSlug + '/' + a.slug;
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+
+const site = Astro.site || 'https://nexrivium.com';
+const homePath = localizedPath('/', locale);
+const canonical = new URL(homePath, site).href;
+const homeAlternates = homeAlternatesFor(site);
+---
+<BaseLayout
+  lang={locale}
+  title={t('Nexrivium — PC games, guides and news')}
+  description={t('PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations.')}
+  active=""
+  canonical={canonical}
+  image="/assets/og-default.png"
+  alternates={homeAlternates}
+  lcpPreload={heroPoster}
+  measurementPageType="home"
+>
+  <main id="main-content" tabindex="-1" class="ui-home v5-home">
+    <VideoHero lang={locale} gameUrls={gameUrls} />
+    <div class="ui-home-container">
+      <DiscoveryCarousel lang={locale} gameUrls={gameUrls} />
+
+      <div class="ui-home-leader">
+        <OfferSurface format="horizontal" home placement="leaderboard" offers={offers} lang={locale} language={locale} currentPage={homePath} />
+      </div>
+
+      <div class="home-editorial-layout ui-latest-layout">
+        <div class="home-editorial-main ui-home-main">
+          {categorySections.length > 0 && (
+            <div class="catalog-toolbar home-cat-toolbar">
+              <div class="filter-pills" role="group" aria-label={t('Filter article categories')}>
+                <button type="button" class="filter-pill" data-category-filter="all" aria-pressed="true">{t('All categories')}</button>
+                {categorySections.map((c) => (
+                  <button type="button" class="filter-pill" data-category-filter={c.id} aria-pressed="false">{t(c.title)}</button>
+                ))}
+              </div>
+              <span class="toolbar-hint">{t('Guides, reviews, hardware & PC news →')}</span>
+            </div>
+          )}
+
+          {categorySections.map((cat) => {
+            const shown = cat.items;
+            return (
+              <section
+                class="editorial-cat-section"
+                id={cat.id}
+                data-category-section={cat.id}
+                aria-labelledby={`ui-cat-${cat.id}`}
+              >
+                <div class="section-header">
+                  <div class="section-title-group">
+                    <span class="section-kicker">{t(cat.kicker)}</span>
+                    <h2 class="section-title" id={`ui-cat-${cat.id}`}>{t(cat.heading)}</h2>
+                  </div>
+                  <a class="ctrl-pill" href={localizedPath(`/${cat.id}`, locale)}>{t(cat.ctaLabel)}</a>
+                </div>
+
+                {cat.id === 'news' && trend.length > 0 && (
+                  <div class="ranked-strip" aria-label={t('Most read articles')}>
+                    {trend.map((a: any, i: number) => (
+                      <a class="ranked-card" href={href(a)} lang={a.language || locale}>
+                        <span class="rank-num">{String(i + 1).padStart(2, '0')}</span>
+                        <div class="ranked-card-body">
+                          <h4>{a.title}</h4>
+                          <small>{t(a.catName || cat.title)}{a.reading_time ? ` · ${a.reading_time} ${t('MIN')}` : ''}</small>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                )}
+
+                {shown.length > 0 && (
+                  <div class:list={['bento-category-grid', { 'news-bento-grid': cat.id === 'news' && trend.length > 0 }]}>
+                    {shown.map((a: any, idx: number) => (
+                      <a
+                        class:list={['editorial-card', cardSpanClass(cat.id, idx, shown.length)]}
+                        href={href(a)}
+                        data-article-category={a.catSlug}
+                        lang={a.language || locale}
+                      >
+                        <div class="editorial-thumb">
+                          {cover(a) ? (
+                            <img
+                              src={cover(a)}
+                              alt={a.cover_alt || a.title}
+                              width="800"
+                              height="450"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          ) : (
+                            <div class="ph-img ph-1">{t(a.catName || cat.title)}</div>
+                          )}
+                        </div>
+                        <div class="editorial-body">
+                          <div class="editorial-pill-row">
+                            <span class={cat.pillClass}>{t(a.catName || cat.title)}</span>
+                            {cat.id === 'reviews' && Number(a.rating) > 0 && Number(a.rating) <= 10 && (
+                              <span class="editorial-score">{Number(a.rating).toFixed(1)} / 10</span>
+                            )}
+                          </div>
+                          <h3>{a.title}</h3>
+                          {a.dek && <p>{a.dek}</p>}
+                          <div class="editorial-meta">
+                            <span>{a.author || t('Nexrivium Editorial')}{a.reading_time ? ` · ${a.reading_time} ${t('MIN')}` : ''}</span>
+                            <span class="editorial-cta">{t(cat.cardCta)}</span>
+                          </div>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </section>
+            );
+          })}
+        </div>
+
+        <aside class="home-rail-sticky ui-home-rail" aria-label={t('Sponsored')}>
+          <OfferSurface format="vertical" home placement="sidebar" offers={offers} lang={locale} language={locale} currentPage={homePath} />
+        </aside>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+<script>
+  const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-category-filter]')];
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-category-section]')];
+  filters.forEach((button) =>
+    button.addEventListener('click', () => {
+      const target = button.dataset.categoryFilter || 'all';
+      filters.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      sections.forEach((sec) => {
+        sec.hidden = target !== 'all' && sec.dataset.categorySection !== target;
+      });
+    })
+  );
+</script>

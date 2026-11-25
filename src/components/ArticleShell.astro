@@ -1,12 +1,16 @@
 ---
 import OfferSurface from './OfferSurface.astro';
+import { affiliateDisclosureHtml } from '../lib/affiliate-disclosure';
 import { estimateReadingMinutes, fmtDate } from '../lib/util';
 import { displayCoverSource, measurementApprovals } from '../lib/editorial-evidence';
 import { reviewRating } from '../lib/review-rating';
 import { splitArticleForBanner } from '../lib/article-presentation';
 import { gameCreative } from '../lib/game-creatives';
+import { discoveryManifest } from '../lib/discovery-games';
 import { isEditorialPseudonym, pseudonymCopy } from '../lib/editorial-authors';
 import { resolveEditorialMedia, resolveEditorialHeroHtml } from '../lib/editorial-media';
+import { localizedPath } from '../lib/locales';
+import { tUi } from '../lib/ui-i18n';
 interface Props {
   article: Record<string, any>;
   html: string;
@@ -15,41 +19,50 @@ interface Props {
   language?: string;
   campaign?: boolean;
   heroHtml?: string;
+  showOffers?: boolean;
 }
-const {article: a, html, toc, gameSlug = '', language = 'en', campaign = false, heroHtml = ''} = Astro.props;
+const {article: a, html, toc, gameSlug = '', language = 'en', campaign = false, heroHtml = '', showOffers = true} = Astro.props;
 const heroVideo = gameSlug ? gameCreative(gameSlug, 'hero') : undefined;
 const coverImage = resolveEditorialMedia(a, gameSlug);
-const coverSrc = coverImage?.src || a.cover;
+const coverSrc = coverImage?.src || a.cover || '';
+const manifestGame = gameSlug ? discoveryManifest.find(g => g.slug === gameSlug) : undefined;
+const popupCreative = gameSlug ? gameCreative(gameSlug, 'popup') : undefined;
+const horizontalCreative = gameSlug ? gameCreative(gameSlug, 'horizontal') : undefined;
+const fallbackHeroImg = coverSrc || popupCreative || manifestGame?.image || horizontalCreative || '';
+const videoPoster = coverSrc || popupCreative || manifestGame?.image || horizontalCreative || '';
 const renderedHero = resolveEditorialHeroHtml(heroHtml, a, gameSlug);
 const coverCredit = coverImage?.credit || displayCoverSource(a.cover_source, measurementApprovals[a.route_path || Astro.url.pathname]);
 const rating = reviewRating(a);
 const words: Record<string, string[]> = {
- en:['Home','At a glance','Contents','Nexrivium Editorial','min read','Share article','editorial methodology'],
- fr:['Accueil','En bref','Sommaire','Rédaction Nexrivium','min de lecture','Partager l’article','notre méthode éditoriale'],
- de:['Startseite','Auf einen Blick','Inhalt','Nexrivium Redaktion','Min. Lesezeit','Artikel teilen','unsere Testmethodik'],
- es:['Inicio','En resumen','Índice','Redacción de Nexrivium','min de lectura','Compartir artículo','metodología editorial'],
- it:['Home','In breve','Indice','Redazione Nexrivium','min di lettura','Condividi articolo','metodologia editoriale'],
- pt:['Início','Em resumo','Índice','Redação Nexrivium','min de leitura','Partilhar artigo','metodologia editorial'],
- pl:['Strona główna','W skrócie','Spis treści','Redakcja Nexrivium','min czytania','Udostępnij artykuł','metodologia redakcyjna'],
- nl:['Home','In het kort','Inhoud','Redactie Nexrivium','min leestijd','Artikel delen','redactionele methodologie'],
- sv:['Hem','I korthet','Innehåll','Nexrivium Redaktion','min läsning','Dela artikel','redaktionell metodik'],
- da:['Hjem','Kort fortalt','Indhold','Nexrivium Redaktion','min læsetid','Del artikel','redaktionel metode'],
- fi:['Etusivu','Lyhyesti','Sisällys','Nexrivium Toimitus','min lukuaika','Jaa artikkeli','toimituksellinen menetelmä'],
- no:['Hjem','Kort oppsummert','Innhold','Nexrivium Redaksjon','min lesetid','Del artikkel','redaksjonell metode'],
- cs:['Domů','Ve zkratce','Obsah','Redakce Nexrivium','min čtení','Sdílet článek','redakční metodika'],
- ro:['Acasă','Pe scurt','Cuprins','Redacția Nexrivium','min de citit','Distribuie articolul','metodologia editorială'],
- hu:['Főoldal','Röviden','Tartalom','Nexrivium Szerkesztőség','perc olvasás','Cikk megosztása','szerkesztőségi módszertan'],
- tr:['Ana Sayfa','Özetle','İçindekiler','Nexrivium Editör Ekibi','dk okuma','Makaleyi paylaş','yayın metodolojisi'],
- ru:['Главная','Кратко','Содержание','Редакция Nexrivium','мин чтения','Поделиться статьёй','методика редакции'],
- uk:['Головна','Коротко','Зміст','Редакція Nexrivium','хв читання','Поділитися статтею','редакційна методика'],
- ja:['ホーム','概要','目次','Nexrivium 編集部','分で読めます','記事を共有','編集方針・検証方法'],
- ko:['홈','한눈에 보기','목차','Nexrivium 편집부','분 읽기','기사 공유','편집 방법론'],
- 'zh-tw':['首頁','重點摘要','目錄','Nexrivium 編輯部','分鐘閱讀','分享文章','編輯與評測方法'],
- 'zh-cn':['首页','重点摘要','目录','Nexrivium 编辑部','分钟阅读','分享文章','编辑与评测方法'],
- zh:['首页','重点摘要','目录','Nexrivium 编辑部','分钟阅读','分享文章','编辑与评测方法'],
- th:['หน้าแรก','สรุปย่อ','สารบัญ','กองบรรณาธิการ Nexrivium','นาทีในการอ่าน','แชร์บทความ','หลักเกณฑ์การรีวิว'],
- vi:['Trang chủ','Tóm tắt','Mục lục','Ban biên tập Nexrivium','phút đọc','Chia sẻ bài viết','phương pháp biên tập'],
- id:['Beranda','Ringkasan','Daftar isi','Redaksi Nexrivium','mnt baca','Bagikan artikel','metodologi editorial'],
+ en:['Home','At a glance','Contents','Nexrivium Editorial','min read','Share article','editorial methodology','Read article'],
+ fr:['Accueil','En bref','Sommaire','Rédaction Nexrivium','min de lecture','Partager l’article','notre méthode éditoriale','Lire l’article'],
+ de:['Startseite','Auf einen Blick','Inhalt','Nexrivium Redaktion','Min. Lesezeit','Artikel teilen','unsere Testmethodik','Artikel lesen'],
+ es:['Inicio','En resumen','Índice','Redacción de Nexrivium','min de lectura','Compartir artículo','metodología editorial','Leer artículo'],
+ it:['Home','In breve','Indice','Redazione Nexrivium','min di lettura','Condividi articolo','metodologia editoriale','Leggi l’articolo'],
+ pt:['Início','Em resumo','Índice','Redação Nexrivium','min de leitura','Partilhar artigo','metodologia editorial','Ler artigo'],
+ pl:['Strona główna','W skrócie','Spis treści','Redakcja Nexrivium','min czytania','Udostępnij artykuł','metodologia redakcyjna','Czytaj artykuł'],
+ nl:['Home','In het kort','Inhoud','Redactie Nexrivium','min leestijd','Artikel delen','redactionele methodologie','Artikel lezen'],
+ sv:['Hem','I korthet','Innehåll','Nexrivium Redaktion','min läsning','Dela artikel','redaktionell metodik','Läs artikeln'],
+ da:['Hjem','Kort fortalt','Indhold','Nexrivium Redaktion','min læsetid','Del artikel','redaktionel metode','Læs artiklen'],
+ fi:['Etusivu','Lyhyesti','Sisällys','Nexrivium Toimitus','min lukuaika','Jaa artikkeli','toimituksellinen menetelmä','Lue artikkeli'],
+ no:['Hjem','Kort oppsummert','Innhold','Nexrivium Redaksjon','min lesetid','Del artikkel','redaksjonell metode','Les artikkelen'],
+ cs:['Domů','Ve zkratce','Obsah','Redakce Nexrivium','min čtení','Sdílet článek','redakční metodika','Číst článek'],
+ ro:['Acasă','Pe scurt','Cuprins','Redacția Nexrivium','min de citit','Distribuie articolul','metodologia editorială','Citește articolul'],
+ hu:['Főoldal','Röviden','Tartalom','Nexrivium Szerkesztőség','perc olvasás','Cikk megosztása','szerkesztőségi módszertan','Cikk olvasása'],
+ tr:['Ana Sayfa','Özetle','İçindekiler','Nexrivium Editör Ekibi','dk okuma','Makaleyi paylaş','yayın metodolojisi','Makaleyi oku'],
+ ru:['Главная','Кратко','Содержание','Редакция Nexrivium','мин чтения','Поделиться статьёй','методика редакции','Читать статью'],
+ uk:['Головна','Коротко','Зміст','Редакція Nexrivium','хв читання','Поділитися статтею','редакційна методика','Читати статтю'],
+ ja:['ホーム','概要','目次','Nexrivium 編集部','分で読めます','記事を共有','編集方針・検証方法','記事を読む'],
+ ko:['홈','한눈에 보기','목차','Nexrivium 편집부','분 읽기','기사 공유','편집 방법론','기사 읽기'],
+ 'zh-tw':['首頁','重點摘要','目錄','Nexrivium 編輯部','分鐘閱讀','分享文章','編輯與評測方法','閱讀文章'],
+ 'zh-cn':['首页','重点摘要','目录','Nexrivium 编辑部','分钟阅读','分享文章','编辑与评测方法','阅读文章'],
+ zh:['首页','重点摘要','目录','Nexrivium 编辑部','分钟阅读','分享文章','编辑与评测方法','阅读文章'],
+ th:['หน้าแรก','สรุปย่อ','สารบัญ','กองบรรณาธิการ Nexrivium','นาทีในการอ่าน','แชร์บทความ','หลักเกณฑ์การรีวิว','อ่านบทความ'],
+ vi:['Trang chủ','Tóm tắt','Mục lục','Ban biên tập Nexrivium','phút đọc','Chia sẻ bài viết','phương pháp biên tập','Đọc bài viết'],
+ id:['Beranda','Ringkasan','Daftar isi','Redaksi Nexrivium','mnt baca','Bagikan artikel','metodologi editorial','Baca artikel'],
+ ar:['الرئيسية','باختصار','المحتويات','تحرير Nexrivium','دقيقة قراءة','مشاركة المقال','منهجية التحرير','اقرأ المقال'],
+ nb:['Hjem','Kort oppsummert','Innhold','Nexrivium Redaksjon','min lesing','Del artikkel','redaksjonell metode','Les artikkelen'],
+ ms:['Utama','Ringkas','Kandungan','Editorial Nexrivium','min bacaan','Kongsi artikel','metodologi editorial','Baca artikel'],
 };
 const langKey = language.toLowerCase();
 const label = words[langKey] || words[langKey.split('-')[0]] || words.en;
@@ -63,6 +76,14 @@ function formatBylineDate(iso?: string | null): string {
   } catch { /* Fall back to English short date on unsupported locale tags. */ }
   return fmtDate(iso);
 }
+function mediaPathname(src?: string | null): string {
+  if (!src) return '';
+  try {
+    return new URL(src, 'https://nexrivium.com').pathname;
+  } catch {
+    return src.trim();
+  }
+}
 const textDirection = /^(ar|he|fa|ur|dv)(?:-|$)/i.test(language) ? 'rtl' : 'ltr';
 const author = a.authorName || label[3];
 const isPseudonym = isEditorialPseudonym(a.authorName, a.authorSlug);
@@ -73,37 +94,134 @@ const authorHref = a.authorSlug ? `/authors/${encodeURIComponent(a.authorSlug)}`
 const summary = a.verdict || a.dek || a.meta_description;
 const path = a.route_path || Astro.url.pathname;
 const sections = splitArticleForBanner(html);
+const hasOfferCta = Boolean(showOffers && gameSlug);
+const hasHeroStage = Boolean(renderedHero || heroVideo || fallbackHeroImg);
+
+let visualBreak: { src: string; alt: string; width: number; height: number; caption: string } | undefined;
+if (sections.hasSecondSection) {
+  const heroPosterMatch = renderedHero.match(/poster=["']([^"']+)["']/i)?.[1] || '';
+  const heroShownSrc = renderedHero ? heroPosterMatch : (heroVideo ? videoPoster : fallbackHeroImg);
+  const heroShownPath = mediaPathname(heroShownSrc);
+  const horizPath = mediaPathname(horizontalCreative);
+  const manifestImg = manifestGame?.image
+    ? (resolveEditorialMedia({ cover: manifestGame.image, gameSlug })?.src || manifestGame.image)
+    : '';
+  const bodyHas = (src?: string) => {
+    const p = mediaPathname(src);
+    return Boolean(p && html.includes(p));
+  };
+  const isDistinct = (src?: string) => {
+    const p = mediaPathname(src);
+    return Boolean(p && p !== heroShownPath && !bodyHas(src));
+  };
+  const candidates = gameSlug
+    ? [manifestImg, popupCreative, coverSrc, horizontalCreative]
+    : [coverSrc];
+  const picked =
+    candidates.find(src => isDistinct(src) && mediaPathname(src) !== horizPath && !/sidebar/i.test(src || ''))
+    || candidates.find(src => isDistinct(src) && !/sidebar/i.test(src || ''))
+    || candidates.find(src => isDistinct(src));
+  if (picked) {
+    const isPopup = picked === popupCreative;
+    const isHoriz = picked === horizontalCreative;
+    const isCover = picked === coverSrc;
+    visualBreak = {
+      src: picked,
+      alt: a.gameName ? `${a.gameName} — Windows PC` : (coverImage?.alt || a.cover_alt || a.title),
+      width: isPopup ? 1200 : isHoriz ? 1456 : isCover ? (coverImage?.width || 1200) : 1200,
+      height: isPopup ? 800 : isHoriz ? 485 : isCover ? (coverImage?.height || 675) : 675,
+      caption: (isCover && coverCredit)
+        ? coverCredit
+        : a.gameName
+          ? `${a.gameName} · ${a.catName || a.catSlug}`
+          : (a.catName || a.title),
+    };
+  }
+}
 ---
-<main class:list={['page approved-article', {'d1-campaign-article': campaign}]} lang={language} data-reading-content>
- <div class="article-grid">
-  <div class="reading-column" dir={textDirection}>
- <nav class="breadcrumb" dir={textDirection} aria-label="Breadcrumb"><a href="/">{label[0]}</a><span aria-hidden="true">/</span><a href={`/${a.catSlug}`}>{a.catName || a.catSlug}</a><span aria-hidden="true">/</span><span class="current">{a.gameName || a.title}</span></nav>
- <header class="article-heading" dir={textDirection}>
-  <div class="eyebrow"><span>{a.catName || a.catSlug}</span>{a.gameName && <><i aria-hidden="true"></i><span class="quiet">{a.gameName}</span></>}</div>
-  <h1>{a.title}</h1>
-  {a.dek && <p class="dek">{a.dek}</p>}
-  <div class="byline">
-   <div class="byline-person">{a.authorAvatar ? <img class="avatar" src={a.authorAvatar} alt="" width="40" height="40" loading="lazy" /> : <span class="avatar" aria-hidden="true">{author.slice(0,2).toUpperCase()}</span>}<div><b>{authorHref ? <a href={authorHref}>{author}</a> : author}</b>{authorRole && <small class="author-role">{authorRole}</small>}<small><time datetime={a.updated_at || a.published_at}>{formatBylineDate(a.updated_at || a.published_at)}</time></small></div></div>
-   <div class="article-details"><slot name="languages" /><span class="reading-time">{estimateReadingMinutes(html)} {label[4]}</span><button class="share" type="button" data-article-share aria-label={label[5]} aria-live="polite">↗</button></div>
+<main id="main-content" tabindex="-1" class:list={['page approved-article', {'d1-campaign-article': campaign}]} lang={language} data-reading-content>
+ <section class="article-ad-hero" aria-label={a.gameName || a.title}>
+  <div class="article-ad-hero-grid" style={!hasHeroStage ? 'grid-template-columns:minmax(0,1fr)' : undefined}>
+   <div class="article-ad-copy" dir={textDirection}>
+    <nav class="breadcrumb" dir={textDirection} aria-label="Breadcrumb"><a href={localizedPath('/', language)}>{label[0]}</a><span aria-hidden="true">/</span><a href={localizedPath(`/${a.catSlug}`, language)}>{tUi(a.catName || a.catSlug, language)}</a><span aria-hidden="true">/</span><span class="current">{a.gameName || a.title}</span></nav>
+    <div class="eyebrow article-eyebrow">
+     <span class="cat-pill">{a.catName || a.catSlug}</span>
+     {gameSlug && <span>WINDOWS PC</span>}
+     {a.gameName && <span>{a.gameName}</span>}
+     {rating !== undefined && <span>{rating} / 10</span>}
+     <span>{estimateReadingMinutes(html)} {label[4]}</span>
+    </div>
+    <h1 class="ui-article-title">{a.title}</h1>
+    {a.dek && <p class="dek article-dek">{a.dek}</p>}
+    <div class="article-ad-cta-row">
+     {hasOfferCta && <OfferSurface format="hero-cta" gameSlug={gameSlug} placement="article_hero_cta" pageSlug={path} lang={language} />}
+     <a href="#article-content-start" class="btn-ghost-scroll"><span>{label[7]}</span><span aria-hidden="true">↓</span></a>
+    </div>
+    {hasOfferCta && <p class="article-hero-disclosure disclosure" lang={language} set:html={affiliateDisclosureHtml(language)} />}
+   </div>
+   {hasHeroStage && (
+    <figure class="article-ad-video-stage">
+     <div class="article-ad-video-frame hero-media">
+      {renderedHero ? (
+       <Fragment set:html={renderedHero} />
+      ) : heroVideo ? (
+       <video controls muted autoplay loop playsinline preload="metadata" poster={videoPoster || undefined} aria-label={a.gameName || a.title}>
+        <source src={heroVideo} type="video/mp4" />
+       </video>
+      ) : (
+       <img src={fallbackHeroImg} alt={coverImage?.alt || a.cover_alt || a.title} width={coverImage?.width || 1200} height={coverImage?.height || 675} fetchpriority="high" decoding="async" />
+      )}
+     </div>
+     <figcaption class="article-ad-video-caption">
+      <span>{coverCredit || (a.gameName ? `${a.gameName} — Windows PC` : (a.catName || label[3]))}</span>
+     </figcaption>
+    </figure>
+   )}
   </div>
- </header>
-   {(renderedHero || coverSrc) && <figure class="hero"><div class="hero-media">{renderedHero ? <Fragment set:html={renderedHero} /> : heroVideo ? <video src={heroVideo} poster={coverSrc} controls muted loop playsinline preload="metadata" aria-label={a.gameName || a.title} /> : <img src={coverSrc} alt={coverImage?.alt || a.cover_alt || a.title} width={coverImage?.width || 1200} height={coverImage?.height || 675} fetchpriority="high" decoding="async" />}</div>{coverCredit && !renderedHero && !heroVideo && <figcaption>{coverCredit}</figcaption>}</figure>}
-   <slot name="intro" />
-   {((summary && summary!==a.dek) || rating !== undefined) && <aside class="quick-answer"><div class="block-label">{label[1]}{rating !== undefined && <span> · {rating} / 10</span>}</div>{summary && summary!==a.dek && <p>{summary}</p>}</aside>}
-   {gameSlug && <OfferSurface format="horizontal" gameSlug={gameSlug} placement="B1" pageSlug={path} lang={language} />}
-   {toc.length > 0 && <nav class="toc" aria-label={label[2]}><div class="toc-heading">{label[2]}</div><ol>{toc.map(item => <li><a href={`#${item.id}`}>{item.text}</a></li>)}</ol></nav>}
-   <div class="prose article-editorial" data-article-part="first" set:html={sections.before} />
-   {gameSlug && sections.hasSecondSection && <OfferSurface format="horizontal" gameSlug={gameSlug} placement="B2" pageSlug={path} lang={language} />}
-   {sections.after && <div class="prose article-editorial" data-article-part="remaining" set:html={sections.after} />}
-   <slot />
-   <section class="author-card">{a.authorAvatar ? <img class="avatar" src={a.authorAvatar} alt="" width="48" height="48" loading="lazy" /> : <span class="avatar" aria-hidden="true">{author.slice(0,2).toUpperCase()}</span>}<div><h2>{authorHref ? <a href={authorHref}>{author}</a> : author}</h2>{authorRole && <p class="author-role">{authorRole}</p>}{authorBio && <p>{authorBio}</p>}<a href="/review-methodology">Nexrivium — {label[6]}</a></div></section>
+ </section>
+ <div class="article-shell" id="article-content-start" dir={textDirection}>
+  <div class="article-grid">
+   <div class="reading-column" dir={textDirection}>
+    <div class="byline article-byline-bar">
+     <div class="byline-person">
+      {a.authorAvatar ? <img class="avatar" src={a.authorAvatar} alt="" width="40" height="40" loading="lazy" /> : <span class="avatar" aria-hidden="true">{author.slice(0,2).toUpperCase()}</span>}
+      <div class="byline-person-meta"><b>{authorHref ? <a href={authorHref}>{author}</a> : author}</b>{authorRole && <small class="author-role">{authorRole}</small>}<small><time datetime={a.updated_at || a.published_at}>{formatBylineDate(a.updated_at || a.published_at)}</time></small></div>
+     </div>
+     <div class="article-details"><slot name="languages" /><span class="reading-time">{estimateReadingMinutes(html)} {label[4]}</span><button class="share" type="button" data-article-share aria-label={label[5]} aria-live="polite">↗</button></div>
+    </div>
+    <slot name="intro" />
+    {((summary && summary!==a.dek) || rating !== undefined) && <aside class="quick-answer ui-quick-answer"><div class="block-label">{label[1]}{rating !== undefined && <span> · {rating} / 10</span>}</div>{summary && summary!==a.dek && <p>{summary}</p>}</aside>}
+    {hasOfferCta && <OfferSurface format="horizontal" gameSlug={gameSlug} placement="B1" pageSlug={path} lang={language} />}
+    {toc.length > 0 && <nav class="toc ui-toc" aria-label={label[2]}><div class="toc-heading">{label[2]}</div><ol>{toc.map(item => <li><a href={`#${item.id}`}>{item.text}</a></li>)}</ol></nav>}
+    <div class="prose article-editorial" data-article-part="first" set:html={sections.before} />
+    {sections.hasSecondSection && visualBreak && (
+     <figure class="article-visual-break">
+      <div class="visual-showcase-frame">
+       <img src={visualBreak.src} alt={visualBreak.alt} width={visualBreak.width} height={visualBreak.height} loading="lazy" decoding="async" />
+      </div>
+      {visualBreak.caption && <figcaption class="visual-break-caption"><span>{visualBreak.caption}</span></figcaption>}
+     </figure>
+    )}
+    {hasOfferCta && sections.hasSecondSection && <OfferSurface format="horizontal" gameSlug={gameSlug} placement="B2" pageSlug={path} lang={language} />}
+    {sections.after && <div class="prose article-editorial" data-article-part="remaining" set:html={sections.after} />}
+    <slot />
+    <section class="author-card ui-author-box">{a.authorAvatar ? <img class="avatar" src={a.authorAvatar} alt="" width="48" height="48" loading="lazy" /> : <span class="avatar" aria-hidden="true">{author.slice(0,2).toUpperCase()}</span>}<div><h2>{authorHref ? <a href={authorHref}>{author}</a> : author}</h2>{authorRole && <p class="author-role">{authorRole}</p>}{authorBio && <p>{authorBio}</p>}<a href="/review-methodology">Nexrivium — {label[6]}</a></div></section>
+   </div>
+   {hasOfferCta && <aside class="rail"><div class="rail-sticky"><OfferSurface format="vertical" gameSlug={gameSlug} placement="B3" pageSlug={path} lang={language} /></div></aside>}
   </div>
-  {gameSlug && <aside class="rail"><div class="rail-sticky"><OfferSurface format="vertical" gameSlug={gameSlug} placement="B3" pageSlug={path} lang={language} /></div></aside>}
  </div>
  <slot name="related" />
 </main>
 <script>
- document.querySelectorAll<HTMLVideoElement>(".approved-article .hero-media video").forEach(video=>{video.removeAttribute("autoplay");video.controls=true;video.preload="metadata";video.pause();});
+ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ document.querySelectorAll<HTMLVideoElement>('.article-ad-video-frame video').forEach(video => {
+  video.controls = true;
+  video.playsInline = true;
+  if (reducedMotion) {
+   video.removeAttribute('autoplay');
+   video.pause();
+  }
+ });
  const share = document.querySelector<HTMLButtonElement>('[data-article-share]');
  share?.addEventListener('click', async () => {
   try {

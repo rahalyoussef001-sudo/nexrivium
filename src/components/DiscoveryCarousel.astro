@@ -1,20 +1,99 @@
 ---
-import {env} from 'cloudflare:workers';
-import {loadAfboosterOffers} from '../lib/offer-geo';
-import {catalogGames} from '../lib/discovery-games';
-import {resolveEditorialMedia} from '../lib/editorial-media';
-const offers=await loadAfboosterOffers((env as any).DB);
-const country=Astro.request.headers.get('cf-ipcountry')||(Astro.request as any).cf?.country||'XX';
-const games=catalogGames(offers,country).map((game): typeof game=>({...game,image:resolveEditorialMedia({cover:game.image,gameSlug:game.slug})?.src||game.image}));
+import { env } from 'cloudflare:workers';
+import { loadAfboosterOffers, selectOffer } from '../lib/offer-geo';
+import { discoveryManifest, gamePlayTarget } from '../lib/discovery-games';
+import { gameCreative } from '../lib/game-creatives';
+import { resolveEditorialMedia } from '../lib/editorial-media';
+import { localizedPath, normalizeLocale } from '../lib/locales';
+import { tUi } from '../lib/ui-i18n';
+
+interface Props {
+  lang?: string;
+  gameUrls?: Record<string, string>;
+}
+const { lang = 'en', gameUrls = {} } = Astro.props;
+const locale = normalizeLocale(lang);
+const t = (key: string) => tUi(key, locale);
+
+const offers = await loadAfboosterOffers((env as any).DB, Astro.locals);
+const country = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX';
+
+const games = discoveryManifest.map((game) => {
+  const offer = selectOffer(offers, game.slug, country, (game as { defaultOfferId?: string }).defaultOfferId);
+  const play = gamePlayTarget(game, offer, 'home_discovery_carousel', localizedPath('/', locale));
+  const fallbackArt = gameCreative(game.slug, 'vertical') || gameCreative(game.slug, 'popup') || '';
+  const resolved = resolveEditorialMedia({ cover: game.image || fallbackArt, gameSlug: game.slug, title: game.name });
+  const image = resolved?.src || game.image || fallbackArt;
+  const localizedArticle = gameUrls[game.slug];
+  const isInternal = Boolean(localizedArticle || game.articleUrl?.startsWith('/'));
+  const infoHref = localizedArticle || (isInternal ? game.articleUrl : (game.officialUrl || game.articleUrl));
+  return {
+    ...game,
+    offer,
+    play,
+    image,
+    isInternal,
+    infoHref,
+  };
+});
 ---
-{games.length>0&&<section class="ui-section ui-games" aria-labelledby="trending-title" id="trending-shelf">
- <div class="ui-section-head"><h2 id="trending-title">Free-to-play PC games</h2><a href="/reviews" class="ui-more">All games →</a><div class="ui-shelf-controls" role="group" aria-label="Game carousel controls"><button type="button" class="ui-icon" data-games-prev aria-label="Previous games">‹</button><button type="button" class="ui-icon" data-games-pause aria-label="Pause game carousel" aria-pressed="false">Ⅱ</button><button type="button" class="ui-icon" data-games-next aria-label="Next games">›</button></div></div>
- <div class="ui-shelf" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Free-to-play PC games">
- {games.map((game)=><article class="ui-game" data-game={game.slug}>
-  <a class="ui-game-art" href={game.articleUrl||game.officialUrl} tabindex="-1" aria-hidden="true">{game.image?<img src={game.image} alt={game.name} width="600" height="800" loading="lazy"/>:<span>{game.name}</span>}</a>
-  <a class="ui-game-name" href={game.articleUrl||game.officialUrl}>{game.name}</a><span class="ui-game-genre">{game.category}</span>
-  <a class="ui-cta" href={game.play.href} data-tracking-slug={game.play.trackingSlug} data-offer-id={game.play.offerId} data-game-name={game.name} data-placement="discovery_carousel" target="_blank" rel={game.play.rel} aria-label={'PLAY FREE — '+game.name}><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 3h9v8H2zm11 0h9v8h-9zM2 13h9v8H2zm11 0h9v8h-9z"/></svg>PLAY FREE</a>
- </article>)}
- </div>
-</section>}
+{games.length > 0 && (
+  <section class="ui-section ui-games" aria-labelledby="trending-title" id="trending-shelf">
+    <div class="ui-section-head">
+      <div class="ui-section-title-group">
+        <span class="ui-kicker">{t('PC CATALOG')} · {games.length} {t('TITLES')}</span>
+        <h2 id="trending-title">{t('Trending Games')}</h2>
+      </div>
+      <a href={localizedPath('/games', locale)} class="ui-more">{t('All games →')}</a>
+      <div class="ui-shelf-controls" role="group" aria-label={t('Trending Games')}>
+        <button type="button" class="ui-icon" data-games-prev aria-label={t('Previous games')}>‹</button>
+        <button type="button" class="ui-icon" data-games-pause aria-label={t('Pause game carousel')} aria-pressed="false">Ⅱ</button>
+        <button type="button" class="ui-icon" data-games-next aria-label={t('Next games')}>›</button>
+      </div>
+    </div>
+    <div class="ui-shelf" tabindex="0" role="region" aria-roledescription="carousel" aria-label={t('Trending Games')}>
+      {games.map((game) => (
+        <article class="ui-game" data-game={game.slug}>
+          <a
+            class="ui-game-art"
+            href={game.infoHref}
+            target={game.isInternal ? undefined : '_blank'}
+            rel={game.isInternal ? undefined : 'noopener noreferrer'}
+            tabindex="-1"
+            aria-hidden="true"
+          >
+            {game.image ? (
+              <img src={game.image} alt={game.name} width="600" height="800" loading="lazy" decoding="async" />
+            ) : (
+              <span>{game.name}</span>
+            )}
+          </a>
+          <a
+            class="ui-game-name"
+            href={game.infoHref}
+            target={game.isInternal ? undefined : '_blank'}
+            rel={game.isInternal ? undefined : 'noopener noreferrer'}
+          >
+            {game.name}
+          </a>
+          <span class="ui-game-genre">{game.category || 'PC GAME'}</span>
+          <a
+            class="ui-cta game-button"
+            href={game.play.href}
+            data-tracking-slug={game.play.trackingSlug}
+            data-offer-id={game.play.offerId}
+            data-game-name={game.name}
+            data-placement="home_discovery_carousel"
+            target="_blank"
+            rel={game.play.rel}
+            aria-label={'PLAY FREE — ' + game.name}
+          >PLAY FREE</a>
+        </article>
+      ))}
+    </div>
+    <div class="trending-progress-track" aria-hidden="true">
+      <div class="trending-progress-bar" data-games-progress></div>
+    </div>
+  </section>
+)}
 <script>import '../scripts/discovery-carousel.js';</script>

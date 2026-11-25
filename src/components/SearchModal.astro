@@ -32,16 +32,16 @@
     </div>
 
     <div class="search-modal-body">
-      <!-- Default Suggestions / Recent searches -->
+      <!-- Default Suggestions / Popular Searches -->
       <div id="search-suggestions" class="search-suggestions">
-        <div class="suggest-label">POPULAR INTEL</div>
+        <div class="suggest-label">POPULAR SEARCHES</div>
         <div class="suggest-tags">
-          <button type="button" class="suggest-tag" data-query="8000Hz">⚡ 8,000Hz Mice</button>
-          <button type="button" class="suggest-tag" data-query="RTX 5090">🎮 RTX 5080 / 5090</button>
-          <button type="button" class="suggest-tag" data-query="Where Winds Meet">⚔️ Where Winds Meet</button>
-          <button type="button" class="suggest-tag" data-query="Once Human">☣️ Once Human</button>
-          <button type="button" class="suggest-tag" data-query="QD-OLED">🖥️ QD-OLED Monitors</button>
-          <button type="button" class="suggest-tag" data-query="Unreal Engine 5">🚀 Unreal Engine 5.5</button>
+          <button type="button" class="suggest-tag" data-query="8000Hz">8,000Hz Mice</button>
+          <button type="button" class="suggest-tag" data-query="RTX 5090">RTX 5080 / 5090</button>
+          <button type="button" class="suggest-tag" data-query="Where Winds Meet">Where Winds Meet</button>
+          <button type="button" class="suggest-tag" data-query="Once Human">Once Human</button>
+          <button type="button" class="suggest-tag" data-query="QD-OLED">QD-OLED Monitors</button>
+          <button type="button" class="suggest-tag" data-query="Unreal Engine 5">Unreal Engine 5.5</button>
         </div>
       </div>
 
@@ -88,7 +88,7 @@
   }
 
   dialog.search-modal-overlay::backdrop {
-    background: rgba(4, 5, 8, 0.78);
+    background: rgba(6, 6, 8, 0.8);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
@@ -97,10 +97,10 @@
     position: relative;
     width: 100%;
     max-width: 660px;
-    background: #090c12;
-    border: 1px solid rgba(246, 154, 74, 0.3);
+    background: var(--surface-1, #121216);
+    border: 1px solid var(--border-accent, rgba(246, 154, 74, 0.38));
     border-radius: 12px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(246, 154, 74, 0.15);
+    box-shadow: var(--shadow-lg, 0 28px 68px -12px rgba(0, 0, 0, 0.85)), 0 0 30px rgba(246, 154, 74, 0.14);
     overflow: hidden;
     transform: translateY(-12px) scale(0.98);
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -114,17 +114,17 @@
   }
 
   .search-modal-header {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
     padding: 16px;
-    background: rgba(14, 18, 26, 0.6);
+    background: var(--surface-2, #17171d);
   }
 
   .search-input-wrapper {
     display: flex;
     align-items: center;
     gap: 12px;
-    background: rgba(7, 9, 14, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--bg, #09090b);
+    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.15));
     border-radius: 8px;
     padding: 10px 14px;
     transition: border-color 0.2s, box-shadow 0.2s;
@@ -297,9 +297,9 @@
     height: 52px;
     border-radius: 6px;
     object-fit: cover;
-    background: #151a23;
+    background: var(--surface-2, #17171d);
     flex-shrink: 0;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
   }
 
   :global(.search-result-content) {
@@ -376,8 +376,8 @@
     justify-content: flex-end;
     gap: 16px;
     padding: 10px 16px;
-    background: rgba(14, 18, 26, 0.7);
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: var(--bg-elev, #0d0d10);
+    border-top: 1px solid var(--border, rgba(255, 255, 255, 0.08));
   }
 
   .footer-hint {
@@ -544,7 +544,8 @@
       if (suggestions) suggestions.hidden = true;
 
       try {
-        const res = await fetch('/api/search?q=' + encodeURIComponent(query));
+        const langParam = encodeURIComponent(document.documentElement.lang || 'en');
+        const res = await fetch('/api/search?q=' + encodeURIComponent(query) + '&lang=' + langParam);
         if (!res.ok) throw new Error('Search request failed');
         const data = await res.json();
         if (request !== searchRequest || input.value.trim() !== query) return;

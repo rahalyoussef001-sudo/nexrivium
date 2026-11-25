@@ -25,14 +25,15 @@ for(const ua of ['secret-scanner/1.0','PetalBot','meta-externalagent/1.1','meta-
 for(const header of ['purpose','sec-purpose','x-purpose'])assert.equal((await request('Mozilla/5.0',{[header]:'prefetch'})).status,204);
 assert.equal((await request('Mozilla/5.0',{},'HEAD')).status,204);assert.equal(writes,0);assert.equal(reads,0);
 const id='nx_c_mg000000_0123456789';
-const response=await request('Mozilla/5.0',{'cookie':'rp-consent=granted'},'GET','?nx_click_id='+id+'&gclid=offline-test');
+const winUa='Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
+const response=await request(winUa,{'cookie':'rp-consent=granted'},'GET','?nx_click_id='+id+'&gclid=offline-test');
 assert.equal(response.status,302);const target=new URL(response.headers.get('Location'));assert.equal(target.searchParams.get('sub1'),id);assert.equal(target.searchParams.get('source'),'nxrv');assert.equal(target.searchParams.get('gclid'),'offline-test');assert.equal(rows.get(id).gclid,'offline-test');assert.equal(target.searchParams.has('nx_click_id'),false);
-rows.get(id).created_at='2000-01-01T00:00:00.000Z';assert.equal((await request('Mozilla/5.0',{},'GET','?nx_click_id='+id)).status,409);
+rows.get(id).created_at='2000-01-01T00:00:00.000Z';assert.equal((await request(winUa,{},'GET','?nx_click_id='+id)).status,409);
 for (const country of ['US', 'JP', 'FR', 'DE']) for (const consent of ['granted', 'denied', '']) {
- const r=await request('Mozilla/5.0',{'cf-ipcountry':country,cookie:consent ? 'rp-consent='+consent : ''},'GET','?gclid=offline-test&gbraid=braid-test&wbraid=web-test');
+ const r=await request(winUa,{'cf-ipcountry':country,cookie:consent ? 'rp-consent='+consent : ''},'GET','?gclid=offline-test&gbraid=braid-test&wbraid=web-test');
  assert.equal(r.status,302,'Consent must never block navigation');
  const target=new URL(r.headers.get('Location'));
- const attributed=consent!=='denied';
+ const attributed=consent==='granted'||(!['FR','DE'].includes(country)&&!consent);
  for(const key of ['gclid','gbraid','wbraid']) assert.equal(target.searchParams.has(key),attributed,country+' '+consent+' '+key);
  assert.match(target.searchParams.get('sub1'),/^nx_c_/);
 }

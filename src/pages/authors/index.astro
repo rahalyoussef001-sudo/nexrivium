@@ -15,21 +15,74 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
     {authors.map(author => (
       <li class="author-directory-item">
         {author.avatar
-          ? <img src={author.avatar} alt="" width="56" height="56" loading="lazy" />
+          ? <img class="author-avatar-media" src={author.avatar} alt="" width="56" height="56" loading="lazy" />
           : <span class="author-directory-fallback" aria-hidden="true">{author.name.slice(0, 2).toUpperCase()}</span>}
-        <div>
+        <div class="author-identity">
           <a href={`/authors/${encodeURIComponent(author.slug)}`}><strong>{author.name}</strong></a>
-          {isEditorialPseudonym(author.name, author.slug) ? <p>{pseudonymCopy().label}</p> : author.role && <p>{author.role}</p>}
-          <p>{author.count} published articles</p>
+          {isEditorialPseudonym(author.name, author.slug) ? <p class="author-meta">{pseudonymCopy().label}</p> : author.role && <p class="author-meta">{author.role}</p>}
+          <p class="author-count">{author.count} published {author.count === 1 ? 'article' : 'articles'}</p>
         </div>
       </li>
     ))}
   </ul>
 </EditorialLayout>
 <style>
-  .author-directory{list-style:none;padding:0;margin:28px 0;display:grid;gap:18px}
-  .author-directory-item{display:flex;gap:14px;align-items:flex-start}
-  .author-directory-item img,.author-directory-fallback{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;background:var(--surface-2,#1a1d24)}
-  .author-directory-fallback{display:grid;place-items:center;font:700 14px/1 var(--font);color:var(--muted,#aaa)}
-  .author-directory-item p{margin:4px 0 0;color:var(--muted,#aaa);font-size:14px}
+  .author-directory {
+    list-style: none;
+    padding: 0;
+    margin: 28px 0;
+    display: grid;
+    gap: 14px;
+  }
+  .author-directory-item {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 16px 18px;
+    border-radius: var(--r-md, 12px);
+    background: var(--surface-1, #121216);
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .author-directory-item:hover {
+    border-color: var(--border-accent, rgba(246, 154, 74, 0.34));
+  }
+  .author-directory .author-directory-item .author-avatar-media,
+  .author-directory .author-directory-item .author-directory-fallback {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    margin: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border-accent, rgba(246, 154, 74, 0.34));
+    object-fit: cover;
+    flex: 0 0 56px;
+    background: var(--surface-2, #17171d);
+  }
+  .author-directory-fallback {
+    display: grid;
+    place-items: center;
+    font: 700 15px/1 var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    color: var(--accent, #f69a4a);
+  }
+  .author-identity {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .author-identity a {
+    font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 16.5px;
+    color: var(--text, #f6f5f2);
+  }
+  .author-directory-item p {
+    margin: 3px 0 0;
+    color: var(--muted, #98968f);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .author-count {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 12px;
+  }
 </style>

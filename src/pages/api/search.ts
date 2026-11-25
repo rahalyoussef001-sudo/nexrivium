@@ -1,12 +1,12 @@
 import type { APIRoute } from 'astro';
 import { searchArticles } from '../../lib/queries';
-import { loadAfboosterOffers, offerVisibilitySlugs } from '../../lib/offer-geo';
 import { resolveEditorialMedia } from '../../lib/editorial-media';
 import { env } from 'cloudflare:workers';
 
 export const GET: APIRoute = async ({ request }) => {
   const url = new URL(request.url);
   const q = (url.searchParams.get('q') || '').trim().slice(0, 80);
+  const lang = (url.searchParams.get('lang') || '').trim().toLowerCase().slice(0, 12);
 
   if (!q) {
     return new Response(JSON.stringify({ results: [] }), {
@@ -19,9 +19,7 @@ export const GET: APIRoute = async ({ request }) => {
 
   try {
     const DB = (env as any).DB as D1Database;
-    const country = request.headers.get('cf-ipcountry') || (request as any).cf?.country || 'XX';
-    const availableGames = offerVisibilitySlugs(await loadAfboosterOffers(DB), country);
-    const rawResults: any[] = await searchArticles(DB, q, 10, availableGames);
+    const rawResults: any[] = await searchArticles(DB, q, 10, null, lang);
     
     // Format results cleanly for live search
     const results = rawResults.map(r => {

@@ -7,25 +7,20 @@ import ConsentBanner from '../components/ConsentBanner.astro';
 import { measurementContext } from '../lib/measurement';
 import { OFFER_PLATFORMS } from '../lib/offer-geo';
 import { consentRequired } from '../lib/consent-policy';
+import { localeDir } from '../lib/locales';
 import { resolveEditorialMedia } from '../lib/editorial-media';
 import { env } from 'cloudflare:workers';
 
 const db = (env as any).DB as D1Database | undefined;
-let customAccentColor = '#f69a4a';
-let customCss = '';
 let announcementBar: { active: boolean; text: string; link?: string; glow?: boolean } | null = null;
 let configuredGtmId = (env as any).GTM_ID as string | undefined;
 let configuredGa4Id: string | undefined = undefined;
 
 if (db) {
   try {
-    const settingsRows = await db.prepare('SELECT key, value FROM site_settings WHERE key IN ("theme_settings", "homepage_config", "analytics_settings")').all<{ key: string; value: string }>();
+    const settingsRows = await db.prepare('SELECT key, value FROM site_settings WHERE key IN ("homepage_config", "analytics_settings")').all<{ key: string; value: string }>();
     for (const row of settingsRows.results || []) {
-      if (row.key === 'theme_settings' && row.value) {
-        const parsed = JSON.parse(row.value);
-        if (typeof parsed.accent_color === 'string' && /^#[\da-f]{3}(?:[\da-f]{3})?$/i.test(parsed.accent_color)) customAccentColor = parsed.accent_color;
-        if (typeof parsed.custom_css === 'string' && !/[<>]/.test(parsed.custom_css)) customCss = parsed.custom_css;
-      } else if (row.key === 'homepage_config' && row.value) {
+      if (row.key === 'homepage_config' && row.value) {
         const parsedHp = JSON.parse(row.value);
         if (parsedHp.announcement_bar && parsedHp.announcement_bar.active && parsedHp.announcement_bar.text) {
           announcementBar = parsedHp.announcement_bar;
@@ -46,7 +41,12 @@ const analyticsHost = String((env as any).NEXRIVIUM_ANALYTICS_DISABLED) !== 'tru
   && (Astro.url.hostname === 'nexrivium.com' || Astro.url.hostname === 'www.nexrivium.com');
 const isGTM = analyticsHost && !!GTM_ID && GTM_ID.startsWith('GTM-');
 const isDirectGA4 = !!GTM_ID && GTM_ID.startsWith('G-');
-const ga4Id = (configuredGa4Id && configuredGa4Id.startsWith('G-')) ? configuredGa4Id : (isDirectGA4 ? GTM_ID : undefined);
+const envGa4Id = String((env as any).GA4_MEASUREMENT_ID || '').trim();
+const ga4Id = (configuredGa4Id && configuredGa4Id.startsWith('G-'))
+  ? configuredGa4Id
+  : (envGa4Id.startsWith('G-')
+    ? envGa4Id
+    : (isDirectGA4 ? GTM_ID : (GTM_ID === 'GTM-TRDBBK2X' ? 'G-NY73X4NS13' : undefined)));
 // GTM owns GA4 configuration when present; retain direct GA4 as a fallback.
 const isGA4 = analyticsHost && !!ga4Id && !isGTM;
 
@@ -150,7 +150,7 @@ const siteJsonLd = {
 };
 ---
 <!doctype html>
-<html lang={lang} translate="yes">
+<html lang={lang} dir={localeDir(lang)} translate="yes">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -182,10 +182,10 @@ const siteJsonLd = {
 
     <!-- Google Search Console & Theme -->
     <meta name="google-site-verification" content="googled8b5437fe023dca5" />
-    <meta name="theme-color" content="#0d0d0e" />
-    <link rel="icon" type="image/svg+xml" href="/favicon-v3.svg" />
-    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-v3.png" />
-    <link rel="shortcut icon" href="/favicon-v3.ico" />
+    <meta name="theme-color" content="#09090b" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
 
     <!-- LCP Image Preload (Homepage / Key Landing) -->
     {lcpPreload && (
@@ -198,12 +198,12 @@ const siteJsonLd = {
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@200..900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap"
     />
     <link
       rel="stylesheet"
       id="nx-google-fonts"
-      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@200..900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap"
       media="print"
     />
     <script is:inline>
@@ -216,25 +216,20 @@ const siteJsonLd = {
     <noscript>
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@200..900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap"
       />
     </noscript>
 
-    <!-- Dynamic Theme & Custom CSS Override -->
-    <style is:inline set:html={`
-      :root {
-        --accent: ${customAccentColor} !important;
-        --accent-hover: ${customAccentColor.toLowerCase() !== '#f69a4a' ? customAccentColor : '#ffb36a'} !important;
-        --volt: ${customAccentColor} !important;
-      }
+    <!-- V5 HUD Ticker Styling -->
+    <style is:inline>
       .global-hud-ticker {
-        background: #080b11;
-        border-bottom: 1px solid var(--line, #1c2333);
+        background: var(--bg-elev, #0d0d10);
+        border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
         padding: 8px 0;
         font-family: var(--font-mono, monospace);
         font-size: 0.8rem;
         letter-spacing: 0.05em;
-        color: var(--text-secondary, #94a3b8);
+        color: var(--muted, #9e9b95);
         position: relative;
         z-index: 40;
       }
@@ -267,8 +262,7 @@ const siteJsonLd = {
       .ticker-link:hover {
         text-decoration: underline;
       }
-      ${customCss}
-    `} />
+    </style>
 
     <!-- Google Consent Mode v2 (Region-aware: Opt-in for EU/EEA/UK, Opt-out for JP/US/KR/WW) -->
     <script is:inline define:vars={{ isEUMarket, userCountry }}>
@@ -373,7 +367,7 @@ const siteJsonLd = {
 
       function sanitizeOfferLinks() {
         try {
-          var attributionKeys = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+          var attributionKeys = ['gclid', 'gbraid', 'wbraid', 'fbclid', 'mgdid', 'click_id', 'sub2', 'sub3', 'sub4', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
           var current = new URL(window.location.href);
           var savedConsent = null;
           try { savedConsent = localStorage.getItem('rp-consent'); } catch(e) {}
@@ -503,6 +497,15 @@ const siteJsonLd = {
           clickUrl.searchParams.set('nx_click_id', eventId);
           link.href = clickUrl.toString();
           href = link.href;
+          setTimeout(function() {
+            try {
+              var resetUrl = new URL(link.href, window.location.origin);
+              if (resetUrl.searchParams.get('nx_click_id') === eventId) {
+                resetUrl.searchParams.delete('nx_click_id');
+                link.href = resetUrl.toString();
+              }
+            } catch (resetErr) {}
+          }, 250);
         }
 
         var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
@@ -567,38 +570,51 @@ const siteJsonLd = {
         // Optional marketing remains separate from Google's restricted Consent Mode measurement.
         var optionalMarketingGranted = false;
         try { optionalMarketingGranted = localStorage.getItem('rp-consent') === 'granted'; } catch(e) {}
-        // 3. Meta Pixel custom event — fire whenever fbq exists (GTM-loaded or direct).
-        // eventID matches Conversions API dedupe; do not require !hasGtm.
-        // 3. Meta Pixel custom event — only when GTM is absent (GTM Tag 21 owns it when hasGtm is true).
-        if (!hasGtm && eligibleDesktop && optionalMarketingGranted && typeof window.fbq === 'function') {
+        // 3. Meta Pixel custom event — dispatched from the nonce-authorized layout script
+        // so strict CSP cannot block GTM Custom HTML; shares __sentMetaEvents with Tag 21 to prevent duplicates.
+        if (eligibleDesktop && optionalMarketingGranted && typeof window.fbq === 'function') {
           try {
-            window.fbq('trackCustom', 'go2offer', {
-              content_name: offerName,
-              offer_slug: slug,
-              offer_id: offerId,
-              placement: placement,
-              device_os: deviceOs
-            }, { eventID: eventId });
+            window.__sentMetaEvents = window.__sentMetaEvents || {};
+            if (!window.__sentMetaEvents[eventId]) {
+              window.__sentMetaEvents[eventId] = true;
+              window.fbq('trackCustom', 'go2offer', {
+                content_name: offerName,
+                offer_id: offerId,
+                offer_slug: slug,
+                offer_url: href,
+                placement: placement,
+                page_path: window.location.pathname,
+                device_os: deviceOs
+              }, { eventID: eventId });
+            }
           } catch(fbErr) {}
         }
 
-        // 4. MGID Sensor action trigger
-        if (!hasGtm && optionalMarketingGranted) try {
-          window.MgSensorInvoke = window.MgSensorInvoke || [];
-          window.MgSensorInvoke.push(["go2offer"]);
-          window.MgSensorData = window.MgSensorData || [];
-          window.MgSensorData.push({ cid: 951203, action: "go2offer" });
-        } catch(mgErr) {}
+        // 4. MGID Sensor action trigger (only when MGID base tag has initialized)
+        if (eligibleDesktop && optionalMarketingGranted && (Array.isArray(window.MgSensorData) || Array.isArray(window._mgq))) {
+          try {
+            window.__sentMgidEvents = window.__sentMgidEvents || {};
+            if (!window.__sentMgidEvents[eventId]) {
+              window.__sentMgidEvents[eventId] = true;
+              window._mgq = window._mgq || [];
+              window._mgq.push(['MgSensorInvoke', 'go2offer']);
+            }
+          } catch(mgErr) {}
+        }
 
         // 5. Microsoft Clarity Event Tagging
-        if (!hasGtm && optionalMarketingGranted) try {
-          if (typeof window.clarity === 'function') {
-            window.clarity('event', 'go2offer');
-            window.clarity('set', 'offer_name', offerName);
-            window.clarity('set', 'offer_slug', slug);
-            window.clarity('set', 'placement', placement);
-          }
-        } catch(clErr) {}
+        if (eligibleDesktop && optionalMarketingGranted && typeof window.clarity === 'function') {
+          try {
+            window.__sentClarityEvents = window.__sentClarityEvents || {};
+            if (!window.__sentClarityEvents[eventId]) {
+              window.__sentClarityEvents[eventId] = true;
+              window.clarity('event', 'go2offer');
+              window.clarity('set', 'offer_name', offerName);
+              window.clarity('set', 'offer_slug', slug);
+              window.clarity('set', 'placement', placement);
+            }
+          } catch(clErr) {}
+        }
 
         console.log('[Analytics] Dispatched go2offer event (unique):', eventPayload);
 
@@ -619,7 +635,7 @@ const siteJsonLd = {
     <script type="application/ld+json" set:html={JSON.stringify(siteJsonLd)} />
     <slot name="jsonld" />
   </head>
-  <body class="v3-site" style={bodyStyle}>
+  <body class="v5-site" style={bodyStyle}>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <!-- GTM noscript -->
     {isGTM && (
@@ -643,9 +659,9 @@ const siteJsonLd = {
       </div>
     )}
 
-    <div class="v3-frame">
-    <Header active={active} lang={lang} />
-    <div id="main-content" tabindex="-1"><slot /></div>
+    <div class="v5-frame">
+    <Header active={active} lang={lang} alternates={alternates} />
+    <div class="page-slot"><slot /></div>
     <Footer lang={lang} />
     </div>
     <ConsentBanner lang={lang} required={isEUMarket} />
