@@ -11,6 +11,7 @@ import { resolveEditorialMedia, editorialImageMetadata } from '../lib/editorial-
 import { gameCreative } from '../lib/game-creatives';
 import { homeAlternatesFor, localizedPath, normalizeLocale, type SiteLocale } from '../lib/locales';
 import { tUi } from '../lib/ui-i18n';
+import { reviewRating } from '../lib/review-rating';
 
 interface Props {
   language?: SiteLocale;
@@ -164,7 +165,7 @@ const homeAlternates = homeAlternatesFor(site);
                       <a class="ranked-card" href={href(a)} lang={a.language || locale}>
                         <span class="rank-num">{String(i + 1).padStart(2, '0')}</span>
                         <div class="ranked-card-body">
-                          <h4>{a.title}</h4>
+                          <h3>{a.title}</h3>
                           <small>{t(a.catName || cat.title)}{a.reading_time ? ` · ${a.reading_time} ${t('MIN')}` : ''}</small>
                         </div>
                       </a>
@@ -198,9 +199,12 @@ const homeAlternates = homeAlternatesFor(site);
                         <div class="editorial-body">
                           <div class="editorial-pill-row">
                             <span class={cat.pillClass}>{t(a.catName || cat.title)}</span>
-                            {cat.id === 'reviews' && Number(a.rating) > 0 && Number(a.rating) <= 10 && (
-                              <span class="editorial-score">{Number(a.rating).toFixed(1)} / 10</span>
-                            )}
+                            {(() => {
+                              const validRating = cat.id === 'reviews' ? reviewRating(a) : undefined;
+                              return validRating !== undefined && (
+                                <span class="editorial-score">{validRating.toFixed(1)} / 10</span>
+                              );
+                            })()}
                           </div>
                           <h3>{a.title}</h3>
                           {a.dek && <p>{a.dek}</p>}

@@ -17,7 +17,7 @@ const STATIC_FALLBACK_LINKS: Record<string, { url: string; title: string }> = {
     title: 'War Thunder (Gaijin Official Client)'
   },
   'raid-shadow-legends': {
-    url: 'https://afb.nexrivium.com/5J0D/2J2D3/',
+    url: 'https://afb.nexrivium.com/5J0D/2J3C0/',
     title: 'Raid: Shadow Legends (Plarium Play PC)'
   },
   'star-trek-fleet-command': {
@@ -25,6 +25,17 @@ const STATIC_FALLBACK_LINKS: Record<string, { url: string; title: string }> = {
     title: 'Star Trek Fleet Command (PC / Mac)'
   }
 };
+
+function extractGa4Ids(cookieHeader: string): { gaClientId: string; gaSessionId: string } {
+  if (!cookieHeader) return { gaClientId: '', gaSessionId: '' };
+  const clientMatch = cookieHeader.match(/(?:^|;\s*)_ga=GA\d+\.\d+\.([A-Za-z0-9_-]{1,64}\.\d{1,20})(?:;|$)/);
+  const gs2Match = cookieHeader.match(/(?:^|;\s*)_ga_[A-Z0-9]+=GS2\.\d+\.(?:[^;]*\$)?s(\d{8,15})(?:[$;]|$)/);
+  const gs1Match = !gs2Match ? cookieHeader.match(/(?:^|;\s*)_ga_[A-Z0-9]+=GS1\.\d+\.(\d{8,15})\./) : null;
+  return {
+    gaClientId: clientMatch ? clientMatch[1] : '',
+    gaSessionId: gs2Match ? gs2Match[1] : (gs1Match ? gs1Match[1] : ''),
+  };
+}
 
 async function hashIp(ip: string, secret: string): Promise<string> {
   if (!secret || ip === 'unknown') return 'anon';
@@ -128,6 +139,64 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
       'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow',
       'Vary': 'User-Agent, Purpose, Sec-Purpose, X-Purpose',
     } });
+  }
+  // Block non-JS HTTP scrapers following SSR /play links on the Cloudflare edge.
+  // Legitimate clicks from BaseLayout carry a fresh nx_click_id, and direct ad clicks carry gclid/gbraid/wbraid.
+  const initialUrl = new URL(request.url);
+  const initialClickId = initialUrl.searchParams.get('nx_click_id') || '';
+  const hasValidInitialClickId = /^nx_c_[a-z0-9]{8,12}_[a-f0-9]{10,32}$/.test(initialClickId);
+  if (request.headers.has('cf-ray') && !hasValidInitialClickId) {
+    const secFetchMode = (request.headers.get('sec-fetch-mode') || '').toLowerCase();
+    const secFetchSite = (request.headers.get('sec-fetch-site') || '').toLowerCase();
+    const rawReferer = request.headers.get('referer') || '';
+    let hasSameOriginReferer = false;
+    if (rawReferer) {
+      try {
+        const refHost = new URL(rawReferer).hostname.toLowerCase();
+        hasSameOriginReferer = refHost === 'nexrivium.com' || refHost === 'www.nexrivium.com';
+      } catch {}
+    }
+    const hasPaidClickParam = Boolean(
+      initialUrl.searchParams.get('gclid') ||
+      initialUrl.searchParams.get('gbraid') ||
+      initialUrl.searchParams.get('wbraid') ||
+      initialUrl.searchParams.get('fbclid') ||
+      initialUrl.searchParams.get('mgdid')
+    );
+    if (secFetchMode === 'navigate' && hasPaidClickParam) {
+      // Allow direct paid search click navigation through to 302 redirect.
+    } else if (secFetchMode === 'navigate' && (secFetchSite === 'same-origin' || hasSameOriginReferer)) {
+      // Rare browser navigation without JS nx_click_id (e.g. context-menu "Open in new tab")
+      // or referer-spoofing scraper: serve a lightweight noindex 1-click interstitial with a
+      // fresh nx_click_id instead of writing to D1 or redirecting scrapers to AFBooster.
+      const stepUrl = new URL(request.url);
+      const stepClickId = `nx_c_${Date.now().toString(36)}_${crypto.randomUUID().replace(/-/g, '').slice(0, 10)}`;
+      stepUrl.searchParams.set('nx_click_id', stepClickId);
+      const safeHref = (stepUrl.pathname + stepUrl.search)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Continue — Nexrivium</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#09090b;color:#f6f5f2;font:600 16px/1.5 system-ui,sans-serif}.card{padding:28px 32px;border-radius:14px;background:#121216;border:1px solid rgba(255,255,255,.1);text-align:center;max-width:360px}p{margin:0 0 18px;color:#9e9b95;font-weight:400;font-size:14px}a{display:inline-block;padding:12px 24px;border-radius:8px;background:#f69a4a;color:#09090b;text-decoration:none;font-weight:700;letter-spacing:.04em}</style></head><body><div class="card"><p>Continue to the game partner page.</p><a href="${safeHref}" rel="noopener noreferrer nofollow sponsored">PLAY FREE &#8599;</a></div></body></html>`;
+      return new Response(html, {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'private, no-store',
+          'X-Robots-Tag': 'noindex, nofollow',
+          'Vary': 'User-Agent, Purpose, Sec-Purpose, X-Purpose, Sec-Fetch-Mode, Sec-Fetch-Site',
+        },
+      });
+    } else {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          'Cache-Control': 'private, no-store',
+          'X-Robots-Tag': 'noindex, nofollow',
+          'Vary': 'User-Agent, Purpose, Sec-Purpose, X-Purpose, Sec-Fetch-Mode, Sec-Fetch-Site',
+        },
+      });
+    }
   }
   const rawSlug = String(params.slug || '').toLowerCase().trim();
   // Strip any trailing slashes or subpaths
@@ -285,10 +354,7 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
   // et ne sont purgés que si l'utilisateur a expressément choisi 'denied'.
   const hasAttributionConsent = attributionConsent(country, cookieHeader);
   const hasOptionalAdvertisingConsent = advertisingConsent(cookieHeader);
-
-  // Détection de bot vs humain
-  const isBotVisitor = isKnownAutomatedVisitor(request) || (!requestedClickId && placement === 'direct' && !referer);
-  const isBot = isBotVisitor ? 1 : 0;
+  const hasValidRequestedClickId = /^nx_c_[a-z0-9]{8,12}_[a-f0-9]{10,32}$/.test(requestedClickId);
 
   if (!hasAttributionConsent) {
     // Referrers can carry advertising identifiers even when the offer URL does not.
@@ -302,6 +368,15 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
     utmMedium: hasAttributionConsent ? reqUrl.searchParams.get('utm_medium') || '' : '',
     utmCampaign: hasAttributionConsent ? reqUrl.searchParams.get('utm_campaign') || '' : '',
   };
+  const gaIds = hasAttributionConsent
+    ? extractGa4Ids(cookieHeader)
+    : { gaClientId: '', gaSessionId: '' };
+
+  // Détection de bot vs humain
+  const isBotVisitor =
+    isKnownAutomatedVisitor(request) ||
+    (!hasValidRequestedClickId && !referer && !clickAttribution.gclid && !clickAttribution.gbraid && !clickAttribution.wbraid);
+  const isBot = isBotVisitor ? 1 : 0;
 
   // Anti-Double Click Guard:
   // Suppress duplicate database writes and duplicate conversion events if
@@ -336,10 +411,19 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
   if (db && !isDuplicateClick) {
     for (let attempt = 0; attempt < 2 && !recorded; attempt++) {
       try {
-        const result = await db.prepare(`
-          INSERT OR IGNORE INTO click_logs (click_id, link_slug, source_page, placement, country, user_agent, ip_hash, gclid, gbraid, wbraid, utm_source, utm_medium, utm_campaign, converted, is_bot, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
-        `).bind(clickId, slug, sourcePage.slice(0, 500), placement.slice(0, 100), country, userAgent, ipHash, clickAttribution.gclid, clickAttribution.gbraid, clickAttribution.wbraid, clickAttribution.utmSource, clickAttribution.utmMedium, clickAttribution.utmCampaign, isBot, now).run();
+        let result: D1Result<unknown>;
+        try {
+          result = await db.prepare(`
+            INSERT OR IGNORE INTO click_logs (click_id, link_slug, source_page, placement, country, user_agent, ip_hash, gclid, gbraid, wbraid, utm_source, utm_medium, utm_campaign, converted, is_bot, ga_client_id, ga_session_id, consent_granted, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)
+          `).bind(clickId, slug, sourcePage.slice(0, 500), placement.slice(0, 100), country, userAgent, ipHash, clickAttribution.gclid, clickAttribution.gbraid, clickAttribution.wbraid, clickAttribution.utmSource, clickAttribution.utmMedium, clickAttribution.utmCampaign, isBot, gaIds.gaClientId || null, gaIds.gaSessionId || null, hasAttributionConsent ? 1 : 0, now).run();
+        } catch (colErr: any) {
+          if (!/ga_client_id|ga_session_id|consent_granted|no such column|has no column/i.test(String(colErr?.message || colErr))) throw colErr;
+          result = await db.prepare(`
+            INSERT OR IGNORE INTO click_logs (click_id, link_slug, source_page, placement, country, user_agent, ip_hash, gclid, gbraid, wbraid, utm_source, utm_medium, utm_campaign, converted, is_bot, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+          `).bind(clickId, slug, sourcePage.slice(0, 500), placement.slice(0, 100), country, userAgent, ipHash, clickAttribution.gclid, clickAttribution.gbraid, clickAttribution.wbraid, clickAttribution.utmSource, clickAttribution.utmMedium, clickAttribution.utmCampaign, isBot, now).run();
+        }
         recorded = result.success === true && result.meta.changes === 1;
         if (result.success && !recorded) {
           // A retry of this request is safe; a reused client ID is not.

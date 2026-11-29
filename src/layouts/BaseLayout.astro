@@ -8,6 +8,7 @@ import { measurementContext } from '../lib/measurement';
 import { OFFER_PLATFORMS } from '../lib/offer-geo';
 import { consentRequired } from '../lib/consent-policy';
 import { localeDir } from '../lib/locales';
+import { tUi } from '../lib/ui-i18n';
 import { resolveEditorialMedia } from '../lib/editorial-media';
 import { env } from 'cloudflare:workers';
 
@@ -117,7 +118,7 @@ const siteJsonLd = {
       url: siteHref,
       logo: {
         '@type': 'ImageObject',
-        url: `${siteHref}assets/logo-square.png`,
+        url: `${siteHref}media/brand/logo-square.png`,
         width: 512,
         height: 512,
       },
@@ -156,7 +157,7 @@ const siteJsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    {Astro.response.status !== 404 && <link rel="canonical" href={canonicalUrl} />}
     {alternates.map(({lang: alternateLang, href}) => <link rel="alternate" hreflang={alternateLang} href={href} />)}
     {(noindex || nofollow) && <meta name="robots" content={`${noindex ? 'noindex' : 'index'}, ${nofollow ? 'nofollow' : 'follow'}`} />}
 
@@ -189,7 +190,13 @@ const siteJsonLd = {
 
     <!-- LCP Image Preload (Homepage / Key Landing) -->
     {lcpPreload && (
-      <link rel="preload" as="image" href={lcpPreload} type="image/webp" fetchpriority="high" />
+      <link
+        rel="preload"
+        as="image"
+        href={lcpPreload}
+        type={/\.jpe?g(?:[?#]|$)/i.test(lcpPreload) ? 'image/jpeg' : /\.png(?:[?#]|$)/i.test(lcpPreload) ? 'image/png' : /\.avif(?:[?#]|$)/i.test(lcpPreload) ? 'image/avif' : 'image/webp'}
+        fetchpriority="high"
+      />
     )}
 
     <!-- Google Fonts (Non-Render Blocking) -->
@@ -314,6 +321,7 @@ const siteJsonLd = {
             }
           } catch (_) {}
         }
+        window.nxSyncClarity = syncClarity;
         syncClarity();
         window.addEventListener('rp-consent-updated', function () { setTimeout(syncClarity, 300); });
       })();
@@ -354,7 +362,7 @@ const siteJsonLd = {
         event: 'page_meta',
         page_path: window.location.pathname,
         page_title: ((window.nxMeasurement || {}).context || {}).page_type === 'search' ? 'Search — Nexrivium' : document.title,
-        page_location: window.location.href
+        page_location: ((window.nxMeasurement || {}).context || {}).page_type === 'search' ? (window.location.origin + window.location.pathname) : window.location.href
       });
 
       // Automatically ensure affiliate offer links open in a new tab with noopener sponsored
@@ -531,8 +539,8 @@ const siteJsonLd = {
         };
 
         // 1. GTM DataLayer Custom Event:
-        // Pour Google Ads (action principale de bidding), on réserve l'événement natif 'go2offer' exclusivement à Windows.
-        // Sur Mac / autres OS, on émet 'go2offer_mac' ou 'go2offer_other' pour empêcher le déclenchement de la balise Google Ads native.
+        // Contrat par plateforme d'offre : 'go2offer' pour les offres Windows-only (Windows uniquement),
+        // 'go2offer_all' pour les offres 'windows_mac' (Windows et Mac), et 'offer_click_ineligible' pour mobile/OS ou offre inconnue.
         window.dataLayer = window.dataLayer || [];
         var offerPlatform = (window.nxOfferPlatforms || {})[offerId];
         var eligibleDesktop = isWindows && !!offerPlatform || isMac && offerPlatform === 'windows_mac';
@@ -549,8 +557,8 @@ const siteJsonLd = {
             send_to: (window.nxMeasurement || {}).measurementId,
             conversion_event: conversionEvent,
             offer_platform: offerPlatform,
-            event_category: 'Affiliate Conversion',
-            link_type: 'affiliate',
+            event_category: 'Outbound Offer',
+            link_type: 'partner_offer',
             event_id: eventId,
             click_id: eventId,
             transaction_id: eventId,
@@ -631,12 +639,94 @@ const siteJsonLd = {
       document.addEventListener('auxclick', trackOfferClick);
     </script>
 
+    <!-- CSP-Nonced Optional Marketing Loaders (Clarity, Meta Pixel, MGID) -->
+    {analyticsHost && (
+      <script is:inline>
+        (function () {
+          if (!/^(www\.)?nexrivium\.com$/.test(window.location.hostname)) return;
+          var trackersLoaded = false;
+          function getScriptNonce() {
+            var s = document.querySelector('script[nonce]');
+            return s ? (s.nonce || s.getAttribute('nonce') || '') : '';
+          }
+          function appendExternal(src) {
+            if (document.querySelector('script[src="' + src + '"]')) return;
+            var el = document.createElement('script');
+            el.async = true;
+            el.src = src;
+            var nonce = getScriptNonce();
+            if (nonce) el.setAttribute('nonce', nonce);
+            var first = document.getElementsByTagName('script')[0];
+            if (first && first.parentNode) first.parentNode.insertBefore(el, first);
+            else if (document.head) document.head.appendChild(el);
+          }
+          function bootOptionalTrackers() {
+            if (trackersLoaded) return;
+            var consent = null;
+            try { consent = localStorage.getItem('rp-consent'); } catch (e) {}
+            if (consent !== 'granted') return;
+            trackersLoaded = true;
+
+            // 1. Microsoft Clarity (yecigp2cow)
+            if (typeof window.clarity !== 'function') {
+              window.clarity = function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+            }
+            appendExternal('https://www.clarity.ms/tag/yecigp2cow');
+
+            // 2. Meta Pixel (1439478961333044)
+            if (typeof window.fbq !== 'function') {
+              var n = window.fbq = function () {
+                n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+              };
+              if (!window._fbq) window._fbq = n;
+              n.push = n;
+              n.loaded = true;
+              n.version = '2.0';
+              n.queue = [];
+              appendExternal('https://connect.facebook.net/en_US/fbevents.js');
+              window.fbq('init', '1439478961333044');
+              window.fbq('track', 'PageView');
+            }
+
+            // 3. MGID Sensor (951203)
+            if (!Array.isArray(window._mgq)) {
+              window._mgq = [];
+              window._mgq.push(['MgSensorInvoke', '']);
+            }
+            appendExternal('https://jsc.mgid.com/site/951203.js');
+            if (typeof window.nxSyncClarity === 'function') window.nxSyncClarity();
+          }
+          bootOptionalTrackers();
+          window.addEventListener('rp-consent-updated', function (ev) {
+            var nextChoice = ev && ev.detail ? ev.detail : null;
+            if (!nextChoice) {
+              try { nextChoice = localStorage.getItem('rp-consent'); } catch (e) {}
+            }
+            if (nextChoice === 'granted') {
+              if (trackersLoaded) {
+                try {
+                  if (typeof window.fbq === 'function') window.fbq('consent', 'grant');
+                  if (typeof window.clarity === 'function') window.clarity('consent', true);
+                } catch (e) {}
+              }
+              bootOptionalTrackers();
+            } else if (nextChoice === 'denied' && trackersLoaded) {
+              try {
+                if (typeof window.fbq === 'function') window.fbq('consent', 'revoke');
+                if (typeof window.clarity === 'function') window.clarity('consent', false);
+              } catch (e) {}
+            }
+          });
+        })();
+      </script>
+    )}
+
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify(siteJsonLd)} />
     <slot name="jsonld" />
   </head>
   <body class="v5-site" style={bodyStyle}>
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a class="skip-link" href="#main-content">{tUi('Skip to content', lang)}</a>
     <!-- GTM noscript -->
     {isGTM && (
       <noscript>

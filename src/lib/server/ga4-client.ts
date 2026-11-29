@@ -354,6 +354,15 @@ export async function fetchGA4AnalyticsReport(options?: {
   if (dailyJson.error) {
     throw new Error(`GA4 API Error: ${dailyJson.error.message || JSON.stringify(dailyJson.error)}`);
   }
+  if (offerJson?.error) {
+    console.warn('[GA4] offerJson error:', offerJson.error.message || JSON.stringify(offerJson.error));
+  }
+  if (cleanJson?.error) {
+    console.warn('[GA4] cleanJson error:', cleanJson.error.message || JSON.stringify(cleanJson.error));
+  }
+  if (aiJson?.error) {
+    console.warn('[GA4] aiJson error:', aiJson.error.message || JSON.stringify(aiJson.error));
+  }
 
   // Map go2offer events by date
   const offerMap = new Map<string, number>();
@@ -412,6 +421,10 @@ export async function fetchGA4AnalyticsReport(options?: {
     totalUsers = aggregatedUsers;
   } else if (dailyRows.length > 0) {
     totalUsers = Math.max(...dailyRows.map((row) => row.activeUsers));
+  }
+  const aggregatedSessions = parseInt(dailyJson.totals?.[0]?.metricValues?.[1]?.value || '', 10);
+  if (Number.isFinite(aggregatedSessions)) {
+    totalSessions = aggregatedSessions;
   }
 
   // Sort daily rows descending by date

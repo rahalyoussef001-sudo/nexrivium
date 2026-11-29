@@ -3,23 +3,55 @@
 // NOTE : pour une conformité TCF complète (partenaires AdSense), un CMP certifié
 // Google reste requis ; ce composant fournit le socle Consent Mode + le stockage du choix.
 interface Props { lang?: string; required?: boolean }
+const nbCopy = {title:'Vi bruker informasjonskapsler.',text:'For å måle trafikken vår og tilpasse annonsering. Du kan godta, avslå eller administrere valgene dine.',see:'Se vår',policy:'Retningslinjer for informasjonskapsler',manage:'Administrer',decline:'Avslå',accept:'Godta'};
+const zhTwCopy = {title:'我們使用 Cookie。',text:'用於分析網站使用情況及個人化廣告。您可以接受、拒絕或管理選擇。',see:'查看我們的',policy:'Cookie 政策',manage:'管理設定',decline:'拒絕',accept:'接受'};
 const translations = {
  en: {title:'We use cookies.',text:'To measure our audience and personalise advertising. You can accept, decline or manage your choices.',see:'See our',policy:'Cookie Policy',manage:'Manage',decline:'Decline',accept:'Accept'},
+ ar: {title:'نستخدم ملفات تعريف الارتباط.',text:'لقياس جمهورنا وتخصيص الإعلانات. يمكنك القبول أو الرفض أو إدارة اختياراتك.',see:'اطّلع على',policy:'سياسة ملفات تعريف الارتباط',manage:'إدارة',decline:'رفض',accept:'قبول'},
+ cs: {title:'Používáme soubory cookie.',text:'K měření návštěvnosti a personalizaci reklamy. Můžete je přijmout, odmítnout nebo spravovat své volby.',see:'Viz naše',policy:'Zásady používání cookies',manage:'Spravovat',decline:'Odmítnout',accept:'Přijmout'},
+ da: {title:'Vi bruger cookies.',text:'Til at måle vores publikum og tilpasse annoncering. Du kan acceptere, afvise eller administrere dine valg.',see:'Se vores',policy:'Cookiepolitik',manage:'Administrer',decline:'Afvis',accept:'Accepter'},
+ de: {title:'Wir verwenden Cookies.',text:'Zur Reichweitenmessung und Personalisierung von Werbung. Sie können zustimmen, ablehnen oder Ihre Auswahl verwalten.',see:'Lesen Sie unsere',policy:'Cookie-Richtlinie',manage:'Verwalten',decline:'Ablehnen',accept:'Zustimmen'},
+ es: {title:'Usamos cookies.',text:'Para medir nuestra audiencia y personalizar la publicidad. Puedes aceptar, rechazar o gestionar tus preferencias.',see:'Consulta nuestra',policy:'Política de cookies',manage:'Gestionar',decline:'Rechazar',accept:'Aceptar'},
+ fi: {title:'Käytämme evästeitä.',text:'Kävijämäärien mittaamiseen ja mainonnan mukauttamiseen. Voit hyväksyä, hylätä tai hallita valintojasi.',see:'Lue',policy:'Evästekäytäntömme',manage:'Hallitse',decline:'Hylkää',accept:'Hyväksy'},
+ fr: {title:'Nous utilisons des cookies.',text:'Pour mesurer notre audience et personnaliser la publicité. Vous pouvez accepter, refuser ou gérer vos choix.',see:'Consultez notre',policy:'Politique relative aux cookies',manage:'Gérer',decline:'Refuser',accept:'Accepter'},
+ id: {title:'Kami menggunakan cookie.',text:'Untuk mengukur audiens dan mempersonalisasi iklan. Anda dapat menerima, menolak, atau mengelola pilihan Anda.',see:'Lihat',policy:'Kebijakan Cookie',manage:'Kelola',decline:'Tolak',accept:'Terima'},
+ it: {title:'Utilizziamo cookie.',text:'Per misurare il pubblico e personalizzare la pubblicità. Puoi accettare, rifiutare o gestire le tue scelte.',see:'Consulta la nostra',policy:'Informativa sui cookie',manage:'Gestisci',decline:'Rifiuta',accept:'Accetta'},
  ja: {title:'Cookieを使用しています。',text:'アクセス解析と広告のパーソナライズに使用します。同意、拒否、または設定の管理を選べます。',see:'詳しくは',policy:'Cookieポリシー',manage:'設定を管理',decline:'拒否する',accept:'同意する'},
  ko: {title:'쿠키를 사용합니다.',text:'방문자 분석과 맞춤형 광고에 사용합니다. 동의하거나 거부하고 설정을 관리할 수 있습니다.',see:'자세한 내용:',policy:'쿠키 정책',manage:'설정 관리',decline:'거부',accept:'동의'},
- fr: {title:'Nous utilisons des cookies.',text:'Pour mesurer notre audience et personnaliser la publicité. Vous pouvez accepter, refuser ou gérer vos choix.',see:'Consultez notre',policy:'Politique relative aux cookies',manage:'Gérer',decline:'Refuser',accept:'Accepter'},
- de: {title:'Wir verwenden Cookies.',text:'Zur Reichweitenmessung und Personalisierung von Werbung. Sie können zustimmen, ablehnen oder Ihre Auswahl verwalten.',see:'Lesen Sie unsere',policy:'Cookie-Richtlinie',manage:'Verwalten',decline:'Ablehnen',accept:'Zustimmen'},
- it: {title:'Utilizziamo cookie.',text:'Per misurare il pubblico e personalizzare la pubblicità. Puoi accettare, rifiutare o gestire le tue scelte.',see:'Consulta la nostra',policy:'Informativa sui cookie',manage:'Gestisci',decline:'Rifiuta',accept:'Accetta'},
+ ms: {title:'Kami menggunakan kuki.',text:'Untuk mengukur audiens kami dan memperibadikan pengiklanan. Anda boleh menerima, menolak atau mengurus pilihan anda.',see:'Lihat',policy:'Dasar Kuki',manage:'Urus',decline:'Tolak',accept:'Terima'},
+ nb: nbCopy,
+ no: nbCopy,
+ nl: {title:'Wij gebruiken cookies.',text:'Om ons publiek te meten en advertenties te personaliseren. U kunt accepteren, weigeren of uw keuzes beheren.',see:'Bekijk ons',policy:'Cookiebeleid',manage:'Beheren',decline:'Weigeren',accept:'Accepteren'},
  pl: {title:'Używamy plików cookie.',text:'Do pomiaru odwiedzin i personalizacji reklam. Możesz zaakceptować, odrzucić lub zmienić ustawienia.',see:'Zobacz naszą',policy:'Politykę plików cookie',manage:'Ustawienia',decline:'Odrzuć',accept:'Akceptuj'},
- zh: {title:'我們使用 Cookie。',text:'用於分析網站使用情況及個人化廣告。您可以接受、拒絕或管理選擇。',see:'查看我們的',policy:'Cookie 政策',manage:'管理設定',decline:'拒絕',accept:'接受'},
+ pt: {title:'Utilizamos cookies.',text:'Para medir o nosso público e personalizar a publicidade. Pode aceitar, recusar ou gerir as suas escolhas.',see:'Consulte a nossa',policy:'Política de Cookies',manage:'Gerir',decline:'Recusar',accept:'Aceitar'},
+ ro: {title:'Folosim cookie-uri.',text:'Pentru a măsura audiența și a personaliza publicitatea. Puteți accepta, refuza sau gestiona opțiunile.',see:'Consultați',policy:'Politica privind cookie-urile',manage:'Gestionează',decline:'Refuză',accept:'Acceptă'},
+ ru: {title:'Мы используем файлы cookie.',text:'Для измерения аудитории и персонализации рекламы. Вы можете принять, отклонить или настроить свой выбор.',see:'См. нашу',policy:'Политику cookie',manage:'Настроить',decline:'Отклонить',accept:'Принять'},
+ sv: {title:'Vi använder cookies.',text:'För att mäta vår publik och anpassa annonsering. Du kan acceptera, avböja eller hantera dina val.',see:'Se vår',policy:'Cookiepolicy',manage:'Hantera',decline:'Avböj',accept:'Acceptera'},
+ th: {title:'เราใช้คุกกี้',text:'เพื่อวัดจำนวนผู้เข้าชมและปรับแต่งโฆษณาให้เหมาะสม คุณสามารถยอมรับ ปฏิเสธ หรือจัดการตัวเลือกของคุณได้',see:'ดู',policy:'นโยบายคุกกี้',manage:'จัดการ',decline:'ปฏิเสธ',accept:'ยอมรับ'},
+ tr: {title:'Çerez kullanıyoruz.',text:'Kitlemizi ölçmek ve reklamları kişiselleştirmek için çerez kullanıyoruz. Kabul edebilir, reddedebilir veya tercihlerinizi yönetebilirsiniz.',see:'Bkz.',policy:'Çerez Politikası',manage:'Yönet',decline:'Reddet',accept:'Kabul et'},
+ uk: {title:'Ми використовуємо файли cookie.',text:'Для вимірювання аудиторії та персоналізації реклами. Ви можете прийняти, відхилити або налаштувати вибір.',see:'Див. нашу',policy:'Політику щодо cookie',manage:'Налаштувати',decline:'Відхилити',accept:'Прийняти'},
+ vi: {title:'Chúng tôi sử dụng cookie.',text:'Để đo lường lượng truy cập và cá nhân hóa quảng cáo. Bạn có thể chấp nhận, từ chối hoặc quản lý lựa chọn của mình.',see:'Xem',policy:'Chính sách Cookie',manage:'Quản lý',decline:'Từ chối',accept:'Chấp nhận'},
+ 'zh-tw': zhTwCopy,
+ zh: zhTwCopy,
 };
-const requested = (Astro.props.lang || 'en').split('-')[0];
-const language = requested in translations ? requested as keyof typeof translations : 'en';
+const rawRequested = String(Astro.props.lang || 'en').trim().toLowerCase().replace(/_/g, '-');
+const primaryRequested = rawRequested.split('-')[0];
+const language = (
+  rawRequested in translations
+    ? rawRequested
+    : rawRequested.startsWith('zh')
+      ? 'zh-tw'
+      : primaryRequested === 'in'
+        ? 'id'
+        : primaryRequested in translations
+          ? primaryRequested
+          : 'en'
+) as keyof typeof translations;
 const c = translations[language];
 const cookieUrl = `/cookies?lang=${language}`;
 const requiresConsent = Astro.props.required ?? true;
 ---
-<div class="cookie-banner" id="cookieBanner" lang={language} data-required={String(requiresConsent)} style="position:fixed;left:0;right:0;bottom:0;z-index:100;display:none">
+<div class="cookie-banner" id="cookieBanner" role="region" aria-label={c.title} lang={language} dir={/^(ar|he|fa|ur|dv)(?:-|$)/i.test(language) ? 'rtl' : 'ltr'} data-required={String(requiresConsent)} style="position:fixed;left:0;right:0;bottom:0;z-index:100;display:none">
   <div class="cb-text"><b>{c.title}</b> {c.text} {c.see} <a href={cookieUrl} rel="nofollow" style="color:var(--accent, #f69a4a)">{c.policy}</a>.</div>
   <div class="cb-actions">
     <a class="btn btn-ghost btn-sm" href={cookieUrl} rel="nofollow">{c.manage}</a>

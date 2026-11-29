@@ -7,6 +7,7 @@ const {category,language}=Astro.params;
 if(!category||!CATEGORIES.includes(category as any)||!language||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(language)) return Astro.rewrite('/404');
 const article=await getArticleByRoute((env as any).DB,Astro.url.pathname);
 if(!article)return Astro.rewrite('/404');
+if(article.route_path && Astro.url.pathname !== article.route_path) return Astro.redirect(`${article.route_path}${Astro.url.search}`, 301);
 export const prerender=false;
 ---
 <D1CampaignArticle article={article} />

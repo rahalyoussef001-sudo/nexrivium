@@ -470,6 +470,322 @@
       "type": "image/jpeg",
       "alt": "Mech Arena — official promotional artwork",
       "credit": "Plarium"
+    },
+    "/media/editorial/2026-11-26/gaming-mice-d01a42d0.webp": {
+      "src": "/media/editorial/2026-11-26/gaming-mice-d01a42d0.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp",
+      "alt": "Wireless gaming mouse comparison illustration"
+    },
+    "/media/editorial/2026-11-26/arknights-endfield-guides-68f62bcd.webp": {
+      "src": "/media/editorial/2026-11-26/arknights-endfield-guides-68f62bcd.webp",
+      "width": 1280,
+      "height": 719,
+      "type": "image/webp",
+      "alt": "Arknights: Endfield — guide illustration",
+      "credit": "GRYPHLINE"
+    },
+    "/media/editorial/2026-11-26/nte-guides-d81699fe.webp": {
+      "src": "/media/editorial/2026-11-26/nte-guides-d81699fe.webp",
+      "width": 1280,
+      "height": 720,
+      "type": "image/webp",
+      "alt": "Neverness to Everness — guide illustration",
+      "credit": "Perfect World Games / Hotta Studio"
+    },
+    "/media/editorial/2026-11-26/nte-bg-f2ef384a.webp": {
+      "src": "/media/editorial/2026-11-26/nte-bg-f2ef384a.webp",
+      "width": 1200,
+      "height": 628,
+      "type": "image/webp",
+      "alt": "Neverness to Everness — urban open-world artwork",
+      "credit": "Perfect World Games / Hotta Studio"
+    },
+    "/media/editorial/2026-11-26/once-human-guides-574da9c4.webp": {
+      "src": "/media/editorial/2026-11-26/once-human-guides-574da9c4.webp",
+      "width": 739,
+      "height": 415,
+      "type": "image/webp",
+      "alt": "Once Human — survival guide illustration",
+      "credit": "Starry Studio / NetEase Games"
+    },
+    "/media/editorial/2026-11-26/where-winds-meet-guides-e740b917.webp": {
+      "src": "/media/editorial/2026-11-26/where-winds-meet-guides-e740b917.webp",
+      "width": 1280,
+      "height": 720,
+      "type": "image/webp",
+      "alt": "Where Winds Meet — guide illustration",
+      "credit": "Everstone Studio / NetEase Games"
+    },
+    "/media/editorial/2026-11-26/oled-gaming-monitor-53eaf98a.webp": {
+      "src": "/media/editorial/2026-11-26/oled-gaming-monitor-53eaf98a.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp",
+      "alt": "OLED PC gaming monitor illustration"
+    },
+    "/media/editorial/2026-11-26/pc-gaming-gear-a6f095c1.webp": {
+      "src": "/media/editorial/2026-11-26/pc-gaming-gear-a6f095c1.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp",
+      "alt": "PC gaming peripherals and hardware setup illustration"
+    },
+    "/media/editorial/2026-11-26/gear-guide-bg-a6f095c1.webp": {
+      "src": "/media/editorial/2026-11-26/gear-guide-bg-a6f095c1.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp",
+      "alt": "PC gaming hardware and peripherals overview"
+    },
+    "/media/editorial/2026-11-26/arknights-endfield-reviews-2fb31487.webp": {
+      "src": "/media/editorial/2026-11-26/arknights-endfield-reviews-2fb31487.webp",
+      "width": 1280,
+      "height": 800,
+      "type": "image/webp",
+      "alt": "Arknights: Endfield — PC overview artwork",
+      "credit": "GRYPHLINE"
+    },
+    "/media/editorial/2026-11-26/foundation-bg-6fe83fbe.webp": {
+      "src": "/media/editorial/2026-11-26/foundation-bg-6fe83fbe.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp",
+      "alt": "Foundation: Galactic Frontier — space fleet overview artwork"
+    },
+    "/media/editorial/2026-11-26/nikke-bg-bb19aafb.webp": {
+      "src": "/media/editorial/2026-11-26/nikke-bg-bb19aafb.webp",
+      "width": 1280,
+      "height": 714,
+      "type": "image/webp",
+      "alt": "GODDESS OF VICTORY: NIKKE — PC setup artwork",
+      "credit": "SHIFT UP / Level Infinite"
+    },
+    "/media/editorial/2026-11-26/tiles-survive-bg-878b070d.webp": {
+      "src": "/media/editorial/2026-11-26/tiles-survive-bg-878b070d.webp",
+      "width": 800,
+      "height": 450,
+      "type": "image/webp",
+      "alt": "Tiles Survive — settlement overview illustration"
+    },
+    "/media/editorial/2026-11-26/war-thunder-bg-abbdb495.webp": {
+      "src": "/media/editorial/2026-11-26/war-thunder-bg-abbdb495.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp",
+      "alt": "War Thunder — combined-arms vehicles illustration",
+      "credit": "Gaijin Entertainment"
+    },
+    "/media/editorial/2026-11-26/world-of-sea-battle-bg-020e7915.webp": {
+      "src": "/media/editorial/2026-11-26/world-of-sea-battle-bg-020e7915.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp",
+      "alt": "World of Sea Battle — naval combat illustration"
+    },
+    "/media/editorial/2026-11-26/world-of-tanks-heat-bg-35400a12.webp": {
+      "src": "/media/editorial/2026-11-26/world-of-tanks-heat-bg-35400a12.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp",
+      "alt": "World of Tanks: HEAT — armored combat illustration",
+      "credit": "Wargaming"
+    },
+    "/media/editorial/2026-11-26/pc-gaming-gear-dbbd99f5.webp": {
+      "src": "/media/editorial/2026-11-26/pc-gaming-gear-dbbd99f5.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp",
+      "alt": "PC gaming performance and hardware setup illustration"
+    },
+    "/media/editorial/2026-11-26/endfield-gameplay-77b88f15.webp": {
+      "src": "/media/editorial/2026-11-26/endfield-gameplay-77b88f15.webp",
+      "width": 1200,
+      "height": 4423,
+      "type": "image/webp",
+      "alt": "Arknights: Endfield — editorial illustration of industrial base and squad deployment",
+      "credit": "Editorial illustration"
+    },
+    "/media/editorial/2026-11-26/nte-gameplay-b65315c4.webp": {
+      "src": "/media/editorial/2026-11-26/nte-gameplay-b65315c4.webp",
+      "width": 1200,
+      "height": 631,
+      "type": "image/webp",
+      "alt": "Neverness to Everness — editorial illustration of Hethereau urban exploration",
+      "credit": "Editorial illustration"
+    },
+    "/media/editorial/2026-11-26/nte-review-pc-e3d7b574.webp": {
+      "src": "/media/editorial/2026-11-26/nte-review-pc-e3d7b574.webp",
+      "width": 1116,
+      "height": 628,
+      "type": "image/webp",
+      "alt": "Neverness to Everness — Windows PC edition artwork",
+      "credit": "Perfect World Games / Hotta Studio"
+    },
+    "/media/editorial/2026-11-26/once-human-gameplay-b7aa3db0.webp": {
+      "src": "/media/editorial/2026-11-26/once-human-gameplay-b7aa3db0.webp",
+      "width": 1200,
+      "height": 2036,
+      "type": "image/webp",
+      "alt": "Once Human — editorial illustration of survival territory and resource gathering",
+      "credit": "Editorial illustration"
+    },
+    "/media/editorial/2026-11-26/where-winds-meet-gameplay-febbfb01.webp": {
+      "src": "/media/editorial/2026-11-26/where-winds-meet-gameplay-febbfb01.webp",
+      "width": 1200,
+      "height": 547,
+      "type": "image/webp",
+      "alt": "Where Winds Meet — editorial illustration of wuxia combat and exploration",
+      "credit": "Editorial illustration"
+    },
+    "/media/editorial/2026-11-26/raid-gameplay-08d1440e.webp": {
+      "src": "/media/editorial/2026-11-26/raid-gameplay-08d1440e.webp",
+      "width": 1200,
+      "height": 543,
+      "type": "image/webp",
+      "alt": "RAID: Shadow Legends — editorial illustration of desktop squad combat",
+      "credit": "Editorial illustration"
+    },
+    "/media/editorial/2026-11-26/star-trek-gameplay-d272d481.webp": {
+      "src": "/media/editorial/2026-11-26/star-trek-gameplay-d272d481.webp",
+      "width": 1200,
+      "height": 675,
+      "type": "image/webp",
+      "alt": "Star Trek Fleet Command — editorial illustration of starbase and fleet management",
+      "credit": "Editorial illustration"
+    },
+    "/media/editorial/2026-11-26/lumen-raytracing-e3a16e20.webp": {
+      "src": "/media/editorial/2026-11-26/lumen-raytracing-e3a16e20.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp",
+      "alt": "Editorial diagram illustrating global illumination and ray-tracing concepts",
+      "credit": "Nexrivium editorial illustration"
+    },
+    "/media/editorial/2026-11-26/nanite-mesh-detail-ab42555a.webp": {
+      "src": "/media/editorial/2026-11-26/nanite-mesh-detail-ab42555a.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp",
+      "alt": "Editorial diagram illustrating virtualized geometry mesh density",
+      "credit": "Nexrivium editorial illustration"
+    },
+    "/media/editorial/2026-11-26/rapid-trigger-tech-0ce9c5c5.webp": {
+      "src": "/media/editorial/2026-11-26/rapid-trigger-tech-0ce9c5c5.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp",
+      "alt": "Editorial diagram illustrating Hall-effect analog switch reset behavior",
+      "credit": "Nexrivium editorial illustration"
+    },
+    "/media/editorial/2026-11-26/mechanical-keyboard-switches-5782dce2.webp": {
+      "src": "/media/editorial/2026-11-26/mechanical-keyboard-switches-5782dce2.webp",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/webp",
+      "alt": "Editorial illustration comparing mechanical and magnetic keyboard switches",
+      "credit": "Nexrivium editorial illustration"
+    },
+    "/media/editorial/2026-11-26/zenless-zone-zero-card.webp": {
+      "src": "/media/editorial/2026-11-26/zenless-zone-zero-card.webp",
+      "width": 1200,
+      "height": 675,
+      "type": "image/webp",
+      "alt": "Zenless Zone Zero — Nexrivium Windows PC editorial card",
+      "credit": "Nexrivium editorial graphic"
+    },
+    "/media/editorial/2026-11-26/soul-land-awakening-world-card.webp": {
+      "src": "/media/editorial/2026-11-26/soul-land-awakening-world-card.webp",
+      "width": 1200,
+      "height": 675,
+      "type": "image/webp",
+      "alt": "Soul Land: Awakening World — Nexrivium PC overview card",
+      "credit": "Nexrivium editorial graphic"
+    },
+    "/media/editorial/2026-11-26/three-kingdoms-strategy-for-the-world-card.webp": {
+      "src": "/media/editorial/2026-11-26/three-kingdoms-strategy-for-the-world-card.webp",
+      "width": 1200,
+      "height": 675,
+      "type": "image/webp",
+      "alt": "Three Kingdoms: Strategy for the World — Nexrivium PC overview card",
+      "credit": "Nexrivium editorial graphic"
+    },
+    "/media/wp-content/uploads/2026/09/26/ragnarok-online-cover.png": {
+      "src": "/media/wp-content/uploads/2026/09/26/ragnarok-online-cover.png",
+      "width": 1024,
+      "height": 1024,
+      "type": "image/png",
+      "alt": "Ragnarok: The New World — official promotional artwork",
+      "credit": "Gravity"
+    },
+    "/media/editorial/2026-11-17/ext-yt-1RiZKdA_d6Q.jpg": {
+      "src": "/media/editorial/2026-11-17/ext-yt-1RiZKdA_d6Q.jpg",
+      "width": 1280,
+      "height": 720,
+      "type": "image/jpeg",
+      "alt": "Once Human — official preview video thumbnail",
+      "credit": "Starry Studio / NetEase Games"
+    },
+    "/media/editorial/2026-11-17/ext-endfield-share-oversea.jpg": {
+      "src": "/media/editorial/2026-11-17/ext-endfield-share-oversea.jpg",
+      "width": 256,
+      "height": 256,
+      "type": "image/jpeg",
+      "alt": "Arknights: Endfield — official promotional artwork",
+      "credit": "GRYPHLINE"
+    },
+    "/media/editorial/2026-11-17/ext-wwm-easebar-cover.jpg": {
+      "src": "/media/editorial/2026-11-17/ext-wwm-easebar-cover.jpg",
+      "width": 600,
+      "height": 315,
+      "type": "image/jpeg",
+      "alt": "Where Winds Meet — official promotional artwork",
+      "credit": "Everstone Studio / NetEase Games"
+    },
+    "/media/wp-content/uploads/2026/09/26/arena-breakout-infinite-cover.jpg": {
+      "src": "/media/wp-content/uploads/2026/09/26/arena-breakout-infinite-cover.jpg",
+      "width": 460,
+      "height": 215,
+      "type": "image/jpeg",
+      "alt": "Arena Breakout: Infinite — official promotional artwork",
+      "credit": "MoreFun Studios / Level Infinite"
+    },
+    "/media/wp-content/uploads/2026/09/26/mech-arena-cover.webp": {
+      "src": "/media/wp-content/uploads/2026/09/26/mech-arena-cover.webp",
+      "width": 1200,
+      "height": 630,
+      "type": "image/webp",
+      "alt": "Mech Arena — official promotional artwork",
+      "credit": "Plarium"
+    },
+    "/media/aniimo/2026-11-07/cover.jpg": {
+      "src": "/media/aniimo/2026-11-07/cover.jpg",
+      "width": 616,
+      "height": 353,
+      "type": "image/jpeg",
+      "alt": "Aniimo — official promotional artwork",
+      "credit": "Pawprint Studio / FunPlus"
+    },
+    "/media/mu-dark-epoch/2026-11-07/cover.jpg": {
+      "src": "/media/mu-dark-epoch/2026-11-07/cover.jpg",
+      "width": 616,
+      "height": 353,
+      "type": "image/jpeg",
+      "alt": "MU: Dark Epoch — official promotional artwork",
+      "credit": "37GAMES"
+    },
+    "/media/brand/logo.png": {
+      "src": "/media/brand/logo.png",
+      "width": 512,
+      "height": 128,
+      "type": "image/png"
+    },
+    "/media/brand/logo-square.png": {
+      "src": "/media/brand/logo-square.png",
+      "width": 512,
+      "height": 512,
+      "type": "image/png"
     }
   },
   "replacements": {
@@ -502,7 +818,41 @@
     "/assets/once_human_bg.png": "/media/editorial/2026-11-17/once-human-bg-038ff501.webp",
     "/media/wp-content/uploads/2026/09/26/neverness-to-everness-cover.webp": "/media/editorial/2026-11-17/neverness-to-everness-cover-f5a8dc41.webp",
     "/wp-content/uploads/2026/09/26/neverness-to-everness-cover.webp": "/media/editorial/2026-11-17/neverness-to-everness-cover-f5a8dc41.webp",
-    "/wp-content/uploads/2026/08/31/nte-review-keyart.webp": "/media/editorial/2026-11-17/nte-review-keyart-f247aa38.webp"
+    "/wp-content/uploads/2026/08/31/nte-review-keyart.webp": "/media/editorial/2026-11-17/nte-review-keyart-f247aa38.webp",
+    "/assets/gaming_mice.png": "/media/editorial/2026-11-26/gaming-mice-d01a42d0.webp",
+    "/wp-content/uploads/2026/08/24/arknights-endfield-guides.jpg": "/media/editorial/2026-11-26/arknights-endfield-guides-68f62bcd.webp",
+    "/media/wp-content/uploads/2026/08/24/arknights-endfield-guides.jpg": "/media/editorial/2026-11-26/arknights-endfield-guides-68f62bcd.webp",
+    "/wp-content/uploads/2026/08/24/nte-guides.jpg": "/media/editorial/2026-11-26/nte-guides-d81699fe.webp",
+    "/media/wp-content/uploads/2026/08/24/nte-guides.jpg": "/media/editorial/2026-11-26/nte-guides-d81699fe.webp",
+    "/assets/nte_bg.png": "/media/editorial/2026-11-26/nte-bg-f2ef384a.webp",
+    "/wp-content/uploads/2026/08/24/once-human-guides.jpg": "/media/editorial/2026-11-26/once-human-guides-574da9c4.webp",
+    "/media/wp-content/uploads/2026/08/24/once-human-guides.jpg": "/media/editorial/2026-11-26/once-human-guides-574da9c4.webp",
+    "/wp-content/uploads/2026/08/24/where-winds-meet-guides.jpg": "/media/editorial/2026-11-26/where-winds-meet-guides-e740b917.webp",
+    "/media/wp-content/uploads/2026/08/24/where-winds-meet-guides.jpg": "/media/editorial/2026-11-26/where-winds-meet-guides-e740b917.webp",
+    "/assets/oled_gaming_monitor.png": "/media/editorial/2026-11-26/oled-gaming-monitor-53eaf98a.webp",
+    "/assets/pc_gaming_gear.png": "/media/editorial/2026-11-26/pc-gaming-gear-a6f095c1.webp",
+    "/assets/gear_guide_bg.png": "/media/editorial/2026-11-26/gear-guide-bg-a6f095c1.webp",
+    "/wp-content/uploads/2026/08/24/arknights-endfield-reviews.jpg": "/media/editorial/2026-11-26/arknights-endfield-reviews-2fb31487.webp",
+    "/media/wp-content/uploads/2026/08/24/arknights-endfield-reviews.jpg": "/media/editorial/2026-11-26/arknights-endfield-reviews-2fb31487.webp",
+    "/assets/foundation_bg.png": "/media/editorial/2026-11-26/foundation-bg-6fe83fbe.webp",
+    "/assets/nikke_bg.png": "/media/editorial/2026-11-26/nikke-bg-bb19aafb.webp",
+    "/assets/tiles_survive_bg.png": "/media/editorial/2026-11-26/tiles-survive-bg-878b070d.webp",
+    "/assets/war_thunder_bg.png": "/media/editorial/2026-11-26/war-thunder-bg-abbdb495.webp",
+    "/assets/world_of_sea_battle_bg.png": "/media/editorial/2026-11-26/world-of-sea-battle-bg-020e7915.webp",
+    "/assets/world_of_tanks_heat_bg.png": "/media/editorial/2026-11-26/world-of-tanks-heat-bg-35400a12.webp",
+    "/assets/pc_gaming_gear.webp": "/media/editorial/2026-11-26/pc-gaming-gear-dbbd99f5.webp",
+    "/assets/endfield_gameplay.png": "/media/editorial/2026-11-26/endfield-gameplay-77b88f15.webp",
+    "/assets/nte_gameplay.png": "/media/editorial/2026-11-26/nte-gameplay-b65315c4.webp",
+    "/wp-content/uploads/2026/08/31/nte-review-pc.webp": "/media/editorial/2026-11-26/nte-review-pc-e3d7b574.webp",
+    "/media/wp-content/uploads/2026/08/31/nte-review-pc.webp": "/media/editorial/2026-11-26/nte-review-pc-e3d7b574.webp",
+    "/assets/once_human_gameplay.png": "/media/editorial/2026-11-26/once-human-gameplay-b7aa3db0.webp",
+    "/assets/where_winds_meet_gameplay.png": "/media/editorial/2026-11-26/where-winds-meet-gameplay-febbfb01.webp",
+    "/assets/raid_gameplay.png": "/media/editorial/2026-11-26/raid-gameplay-08d1440e.webp",
+    "/assets/star_trek_gameplay.png": "/media/editorial/2026-11-26/star-trek-gameplay-d272d481.webp",
+    "/assets/lumen_raytracing.png": "/media/editorial/2026-11-26/lumen-raytracing-e3a16e20.webp",
+    "/assets/nanite_mesh_detail.png": "/media/editorial/2026-11-26/nanite-mesh-detail-ab42555a.webp",
+    "/assets/rapid_trigger_tech.png": "/media/editorial/2026-11-26/rapid-trigger-tech-0ce9c5c5.webp",
+    "/assets/mechanical_keyboard_switches.png": "/media/editorial/2026-11-26/mechanical-keyboard-switches-5782dce2.webp"
   },
   "games": {
     "war-thunder": {
@@ -560,6 +910,30 @@
       "type": "image/jpeg",
       "alt": "Mech Arena — official promotional artwork",
       "credit": "Plarium"
+    },
+    "zenless-zone-zero": {
+      "src": "/media/editorial/2026-11-26/zenless-zone-zero-card.webp",
+      "width": 1200,
+      "height": 675,
+      "type": "image/webp",
+      "alt": "Zenless Zone Zero — Nexrivium Windows PC editorial card",
+      "credit": "Nexrivium editorial graphic"
+    },
+    "soul-land-awakening-world": {
+      "src": "/media/editorial/2026-11-26/soul-land-awakening-world-card.webp",
+      "width": 1200,
+      "height": 675,
+      "type": "image/webp",
+      "alt": "Soul Land: Awakening World — Nexrivium PC overview card",
+      "credit": "Nexrivium editorial graphic"
+    },
+    "three-kingdoms-strategy-for-the-world": {
+      "src": "/media/editorial/2026-11-26/three-kingdoms-strategy-for-the-world-card.webp",
+      "width": 1200,
+      "height": 675,
+      "type": "image/webp",
+      "alt": "Three Kingdoms: Strategy for the World — Nexrivium PC overview card",
+      "credit": "Nexrivium editorial graphic"
     }
   }
 }

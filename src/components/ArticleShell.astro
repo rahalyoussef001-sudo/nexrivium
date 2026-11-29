@@ -165,7 +165,7 @@ if (sections.hasSecondSection) {
       {renderedHero ? (
        <Fragment set:html={renderedHero} />
       ) : heroVideo ? (
-       <video controls muted autoplay loop playsinline preload="metadata" poster={videoPoster || undefined} aria-label={a.gameName || a.title}>
+       <video controls muted loop playsinline preload="none" poster={videoPoster || undefined} aria-label={a.gameName || a.title}>
         <source src={heroVideo} type="video/mp4" />
        </video>
       ) : (
@@ -213,13 +213,27 @@ if (sections.hasSecondSection) {
  <slot name="related" />
 </main>
 <script>
- const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+ const isDesktop = window.innerWidth >= 768;
  document.querySelectorAll<HTMLVideoElement>('.article-ad-video-frame video').forEach(video => {
   video.controls = true;
   video.playsInline = true;
-  if (reducedMotion) {
+  if (reducedMotion || !isDesktop) {
    video.removeAttribute('autoplay');
+   video.preload = 'none';
    video.pause();
+   if (!reducedMotion) {
+    const startOnInteract = () => {
+     video.muted = true;
+     if (video.preload === 'none') video.preload = 'metadata';
+     void video.play().catch(() => {});
+    };
+    video.addEventListener('pointerdown', startOnInteract, { once: true, passive: true });
+   }
+  } else {
+   video.muted = true;
+   if (video.preload === 'none') video.preload = 'metadata';
+   void video.play().catch(() => {});
   }
  });
  const share = document.querySelector<HTMLButtonElement>('[data-article-share]');

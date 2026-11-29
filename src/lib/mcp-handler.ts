@@ -1,7 +1,7 @@
 // Nexrivium Native MCP (Model Context Protocol) Handler
 import { constantTimeEqual, encodeStoredApiKey } from './server/security';
 import { marked } from 'marked';
-import { sanitizeEditorialHtml } from './util';
+import { estimateReadingMinutes, sanitizeEditorialHtml } from './util';
 import { reconcileAfboosterCatalog } from './offer-geo';
 import { editorialRoute } from './editorial-route';
 
@@ -143,7 +143,7 @@ export const MCP_TOOLS = [
         cover_alt: { type: 'string', description: 'Texte alternatif de l\'image' },
         game_slug: { type: 'string', description: 'Slug du jeu associé (optionnel)' },
         author_id: { type: 'number', description: 'ID de l\'auteur (1: Mercer, 2: Vance, 3: Rostova, 4: Chen)' },
-        rating: { type: 'string', description: 'Note sur 10 (ex: "9.2/10")' },
+        rating: { type: 'string', description: 'Note sur 10 (ex: "9.2", sans "/10")' },
         tier: { type: 'string', description: 'Rang de tier list (S, A, B, C)' },
         verdict: { type: 'string', description: 'Verdict éditorial' },
         draft: { type: 'boolean', description: 'Si vrai, enregistré comme brouillon non public' }
@@ -381,6 +381,40 @@ export const MCP_TOOLS = [
   }
 ];
 
+function normalizeRatingInput(value: unknown): string | null {
+  if (value === undefined || value === null) return null;
+  const cleaned = String(value).trim().replace(/\s*\/\s*10$/i, '').trim();
+  return cleaned || null;
+}
+
+async function syncAfboosterOffersCatalog(db: D1Database, token: string) {
+  const res = await fetch('https://api.afbooster.com/mcp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+    body: JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method: 'tools/call', params: { name: 'get_my_offers', arguments: {} } })
+  });
+  if (!res.ok) throw new Error(`AFBooster MCP returned HTTP ${res.status}`);
+  const data: any = await res.json();
+  let rawOffers: any[] = [];
+  if (data?.result?.content?.[0]?.text) {
+    const parsed = JSON.parse(data.result.content[0].text);
+    rawOffers = parsed.data?.offers || parsed.offers || [];
+  }
+  const previousRow = await db.prepare("SELECT value FROM site_settings WHERE key = 'afbooster_gaming_offers'").first<{ value: string }>();
+  let previousOffers: any[] = [];
+  try {
+    const previousCatalog = previousRow?.value ? JSON.parse(previousRow.value) : null;
+    if (Array.isArray(previousCatalog?.offers)) previousOffers = previousCatalog.offers;
+  } catch { /* A malformed cache must not prevent a catalog refresh. */ }
+  const reconciled = reconcileAfboosterCatalog(rawOffers, previousOffers);
+  await db.prepare(`
+    INSERT INTO site_settings (key, value, updated_at)
+    VALUES ('afbooster_gaming_offers', ?, ?)
+    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+  `).bind(JSON.stringify(reconciled), reconciled.lastSynced).run();
+  return reconciled;
+}
+
 // Execute MCP Tool
 export async function executeMcpTool(
   name: string,
@@ -520,9 +554,9 @@ export async function executeMcpTool(
         if (gameRow) gameId = gameRow.id;
       }
 
-      const words = (body_md || '').split(/\s+/).length;
-      const readingTime = Math.max(1, Math.ceil(words / 220));
       const bodyHtml = sanitizeEditorialHtml(marked.parse(String(body_md || ''), { async: false }) as string);
+      const readingTime = estimateReadingMinutes(bodyHtml);
+      const normalizedRating = normalizeRatingInput(rating);
       const now = new Date().toISOString().slice(0, 10);
 
       const res = await db.prepare(`
@@ -532,7 +566,7 @@ export async function executeMcpTool(
         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?16, ?17, ?18, ?19, ?20, ?21)
       `).bind(
         title, storedSlug, categoryId, dek || null, body_md, bodyHtml, cover || null, cover_alt || null,
-        gameId, author_id || 1, readingTime, rating || null, tier || null, verdict || null,
+        gameId, author_id || 1, readingTime, normalizedRating, tier || null, verdict || null,
         draft ? 1 : 0, now, language, route, args.translation_group || null, args.offer_id || null, route?'campaign':'article'
       ).run();
 
@@ -553,13 +587,13 @@ export async function executeMcpTool(
       if (args.title !== undefined) { fields.push(`title = ?${binds.length + 1}`); binds.push(args.title); }
       if (args.dek !== undefined) { fields.push(`dek = ?${binds.length + 1}`); binds.push(args.dek); }
       if (args.body_md !== undefined) {
+        const bodyHtml = sanitizeEditorialHtml(marked.parse(String(args.body_md || ''), { async: false }) as string);
         fields.push(`body_md = ?${binds.length + 1}`); binds.push(args.body_md);
-        fields.push(`body_html = ?${binds.length + 1}`); binds.push(sanitizeEditorialHtml(marked.parse(String(args.body_md || ''), { async: false }) as string));
-        const words = args.body_md.split(/\s+/).length;
-        fields.push(`reading_time = ?${binds.length + 1}`); binds.push(Math.max(1, Math.ceil(words / 220)));
+        fields.push(`body_html = ?${binds.length + 1}`); binds.push(bodyHtml);
+        fields.push(`reading_time = ?${binds.length + 1}`); binds.push(estimateReadingMinutes(bodyHtml));
       }
       if (args.cover !== undefined) { fields.push(`cover = ?${binds.length + 1}`); binds.push(args.cover); }
-      if (args.rating !== undefined) { fields.push(`rating = ?${binds.length + 1}`); binds.push(args.rating); }
+      if (args.rating !== undefined) { fields.push(`rating = ?${binds.length + 1}`); binds.push(normalizeRatingInput(args.rating)); }
       if (args.verdict !== undefined) { fields.push(`verdict = ?${binds.length + 1}`); binds.push(args.verdict); }
       if (args.tier !== undefined) { fields.push(`tier = ?${binds.length + 1}`); binds.push(args.tier); }
       if (args.draft !== undefined) { fields.push(`draft = ?${binds.length + 1}`); binds.push(args.draft ? 1 : 0); }
@@ -726,29 +760,54 @@ export async function executeMcpTool(
         throw new Error('Opération interdite : Seules les requêtes de lecture (SELECT / WITH) sont autorisées via cet outil.');
       }
 
-      // Block access to security-sensitive tables
-      if (/\b(?:mcp_api_keys|sqlite_master|sqlite_schema|sqlite_temp_master|sqlite_temp_schema)\b/i.test(stripped)) {
-        throw new Error('Accès interdit : La table mcp_api_keys ne peut pas être interrogée via cet outil.');
+      // Block access to security-sensitive tables and legacy credential keys
+      const boundText = params.map((p) => String(p ?? '')).join(' ');
+      if (
+        /\b(?:mcp_api_keys|sqlite_master|sqlite_schema|sqlite_temp_master|sqlite_temp_schema)\b/i.test(stripped) ||
+        /\bmeta_settings\b/i.test(q) ||
+        /\bmeta_settings\b/i.test(boundText)
+      ) {
+        throw new Error('Accès interdit : La table mcp_api_keys ou les clés sensibles ne peuvent pas être interrogées via cet outil.');
       }
 
       const stmt = db.prepare(q);
       const res = params.length > 0 ? await stmt.bind(...params).all() : await stmt.all();
+      const rawRows = Array.isArray(res.results) ? res.results : [];
+      const safeRows = rawRows.filter((row: any) => {
+        if (!row || typeof row !== 'object') return true;
+        if (typeof row.key === 'string' && /^(?:meta_settings|.*(?:secret|token|password).*)$/i.test(row.key)) {
+          return false;
+        }
+        return !Object.values(row).some(
+          (val) => typeof val === 'string' && /"access_token"\s*:/i.test(val)
+        );
+      });
 
       return {
         success: true,
         query: q,
-        results_count: res.results?.length || 0,
-        results: res.results
+        results_count: safeRows.length,
+        results: safeRows
       };
     }
 
     case 'get_afbooster_offers': {
       const geoFilter = args.geo ? String(args.geo).toUpperCase() : null;
+      const forceLive = Boolean(args.live);
       let cached: any = null;
-      try {
-        const row = await db.prepare("SELECT value, updated_at FROM site_settings WHERE key = 'afbooster_gaming_offers'").first();
-        if (row && row.value) cached = JSON.parse(row.value as string);
-      } catch {}
+
+      if (forceLive) {
+        const token = env.AFBOOSTER_TOKEN;
+        if (!token) {
+          throw new Error('AFBOOSTER_TOKEN secret is not configured on Cloudflare Workers');
+        }
+        cached = await syncAfboosterOffersCatalog(db, token);
+      } else {
+        try {
+          const row = await db.prepare("SELECT value, updated_at FROM site_settings WHERE key = 'afbooster_gaming_offers'").first();
+          if (row && row.value) cached = JSON.parse(row.value as string);
+        } catch {}
+      }
 
       let offers = cached?.offers || [];
       if (geoFilter) {
@@ -756,6 +815,7 @@ export async function executeMcpTool(
       }
       return {
         total: offers.length,
+        source: forceLive ? 'live' : 'cache',
         last_synced: cached?.lastSynced || null,
         offers
       };
@@ -766,30 +826,7 @@ export async function executeMcpTool(
       if (!token) {
         throw new Error('AFBOOSTER_TOKEN secret is not configured on Cloudflare Workers');
       }
-      const res = await fetch('https://api.afbooster.com/mcp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method: 'tools/call', params: { name: 'get_my_offers', arguments: {} } })
-      });
-      if (!res.ok) throw new Error(`AFBooster MCP returned HTTP ${res.status}`);
-      const data: any = await res.json();
-      let rawOffers: any[] = [];
-      if (data?.result?.content?.[0]?.text) {
-        const parsed = JSON.parse(data.result.content[0].text);
-        rawOffers = parsed.data?.offers || parsed.offers || [];
-      }
-      const previousRow = await db.prepare("SELECT value FROM site_settings WHERE key = 'afbooster_gaming_offers'").first<{ value: string }>();
-      let previousOffers: any[] = [];
-      try {
-        const previousCatalog = previousRow?.value ? JSON.parse(previousRow.value) : null;
-        if (Array.isArray(previousCatalog?.offers)) previousOffers = previousCatalog.offers;
-      } catch { /* A malformed cache must not prevent a catalog refresh. */ }
-      const reconciled = reconcileAfboosterCatalog(rawOffers, previousOffers);
-      await db.prepare(`
-        INSERT INTO site_settings (key, value, updated_at)
-        VALUES ('afbooster_gaming_offers', ?, ?)
-        ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
-      `).bind(JSON.stringify(reconciled), reconciled.lastSynced).run();
+      const reconciled = await syncAfboosterOffersCatalog(db, token);
 
       return {
         success: true,

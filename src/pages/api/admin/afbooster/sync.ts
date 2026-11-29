@@ -81,25 +81,38 @@ async function handleSync(request: Request) {
       convList = mcpJson.result.data.conversions;
     }
 
-    // 2. Fetch existing transaction IDs from D1
+    // 2. Fetch existing transaction IDs from D1 to prevent duplicates with S2S postbacks
     const existingRows = await db
-      .prepare('SELECT transaction_id FROM conversions WHERE transaction_id IS NOT NULL')
+      .prepare('SELECT transaction_id FROM conversions WHERE transaction_id IS NOT NULL ORDER BY id DESC LIMIT 5000')
       .all<{ transaction_id: string }>();
-    const existingTxIds = new Set((existingRows.results || []).map(r => String(r.transaction_id)));
+    const existingTxIds = new Set(
+      (existingRows.results || []).map(r => String(r.transaction_id || '').trim()).filter(Boolean)
+    );
 
     let insertedCount = 0;
     const statements: D1PreparedStatement[] = [];
 
     for (const c of convList) {
+      if (c?.id === undefined || c?.id === null || String(c.id).trim() === '') continue;
+      const sub1ClickId = typeof c.sub1 === 'string' ? c.sub1.trim() : '';
       // ONLY sync conversions originating from Nexrivium (source=nxrv or sub1 with nx_c_)
-      const isNxrv = (c.sub1 && (c.sub1.startsWith('nx_c_') || c.sub1.includes('nxrv'))) || c.sub2 === 'nxrv' || c.sub3 === 'nxrv';
+      const isNxrv = (sub1ClickId && (sub1ClickId.startsWith('nx_c_') || sub1ClickId.includes('nxrv'))) || c.sub2 === 'nxrv' || c.sub3 === 'nxrv';
       if (!isNxrv) continue;
 
-      const txId = String(c.id);
-      if (existingTxIds.has(txId)) continue;
-
-      const clickId = (c.sub1 && c.sub1.trim()) || `nx_c_${c.click_id || c.id}`;
+      const txId = String(c.id).trim();
+      const afbClickId = c.click_id !== undefined && c.click_id !== null ? String(c.click_id).trim() : '';
       const offerId = String(c.offer_id || '');
+      const syntheticTxId = sub1ClickId ? `click_${sub1ClickId}_${offerId.slice(0, 80) || 'offer'}` : '';
+      // Match against conversion ID, AFBooster click_id used by S2S tx_id macro, or synthetic fallback ID
+      if (
+        existingTxIds.has(txId) ||
+        (afbClickId && existingTxIds.has(afbClickId)) ||
+        (syntheticTxId && existingTxIds.has(syntheticTxId))
+      ) {
+        continue;
+      }
+
+      const clickId = sub1ClickId || `nx_c_${afbClickId || txId}`;
       const payout = Number(c.payout || 0).toFixed(2);
       const currency = c.currency || 'USD';
       const status = c.status === 'approve' ? 'approved' : (c.status || 'approved');
@@ -116,14 +129,14 @@ async function handleSync(request: Request) {
 
       statements.push(
         db.prepare(
-          'INSERT INTO conversions (click_id, offer_id, transaction_id, payout, currency, status, country, raw_payload, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+          'INSERT OR IGNORE INTO conversions (click_id, offer_id, transaction_id, payout, currency, status, country, raw_payload, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
         ).bind(clickId, offerId, txId, payout, currency, status, country, rawPayload, createdAt)
       );
 
-      // If click exists in click_logs, update converted = 1
-      if (c.sub1 && c.sub1.startsWith('nx_c_')) {
+      // If click exists in click_logs, update converted = 1 when approved
+      if (sub1ClickId.startsWith('nx_c_') && status === 'approved') {
         statements.push(
-          db.prepare('UPDATE click_logs SET converted = 1 WHERE click_id = ?').bind(c.sub1.trim())
+          db.prepare('UPDATE click_logs SET converted = 1 WHERE click_id = ?').bind(sub1ClickId)
         );
       }
 

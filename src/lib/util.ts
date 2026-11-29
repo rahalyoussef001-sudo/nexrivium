@@ -98,7 +98,7 @@ export function normalizeArticleHtml(html: string): string {
     'unreal-engine-5-future': 'news',
     'oled-gaming-monitors-2026': 'hardware',
   };
-  normalized = normalized.replace(/href=(["'])\/reviews\/([a-z0-9-]+)\1/gi, (match, quote, slug) => {
+  normalized = normalized.replace(/href=(["'])\/(?:reviews|hardware|guides|news)\/([a-z0-9-]+)\1/gi, (match, quote, slug) => {
     const category = canonicalCategories[slug];
     return category ? `href=${quote}/${category}/${slug}${quote}` : match;
   });
@@ -211,8 +211,9 @@ export function readTime(v?: number | null): string {
   return v ? `${v} MIN` : '';
 }
 
-const CJK_THAI_CHAR_RE =
-  /[\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u3130-\u318F\u31F0-\u31FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]/g;
+const CJK_CHAR_RE =
+  /[\u1100-\u11FF\u3040-\u30FF\u3130-\u318F\u31F0-\u31FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]/g;
+const THAI_CHAR_RE = /[\u0E00-\u0E7F]/g;
 
 /** Estimate reading time from rendered editorial copy instead of stale CMS metadata. */
 export function estimateReadingMinutes(html?: string | null, wordsPerMinute = 225): number {
@@ -223,9 +224,10 @@ export function estimateReadingMinutes(html?: string | null, wordsPerMinute = 22
     .replace(/\s+/g, ' ')
     .trim();
   if (!text) return 1;
-  const cjkOrThaiChars = text.match(CJK_THAI_CHAR_RE)?.length ?? 0;
-  const spaceWords = text.replace(CJK_THAI_CHAR_RE, ' ').trim().split(/\s+/).filter(Boolean).length;
-  const totalWords = spaceWords + Math.round(cjkOrThaiChars / 2);
+  const cjkChars = text.match(CJK_CHAR_RE)?.length ?? 0;
+  const thaiChars = text.match(THAI_CHAR_RE)?.length ?? 0;
+  const spaceWords = text.replace(CJK_CHAR_RE, ' ').replace(THAI_CHAR_RE, ' ').trim().split(/\s+/).filter(Boolean).length;
+  const totalWords = spaceWords + Math.round(cjkChars / 2) + Math.round(thaiChars / 6);
   return Math.max(1, Math.ceil(totalWords / wordsPerMinute));
 }
 

@@ -163,7 +163,7 @@ const quickTopics = [
             <div class="trending">
               {trend.map((a: any, i: number) => (
                 <a class="tr-item" href={a.url || `/${a.catSlug}/${a.slug}`} style={`color:inherit;${i === trend.length - 1 ? 'border:none' : ''}`}>
-                  <span class="rank">{i + 1}</span><div><h4>{a.title}</h4><div class="t-meta">{a.catName.toUpperCase()}</div></div>
+                  <span class="rank">{i + 1}</span><div><h3>{a.title}</h3><div class="t-meta">{a.catName.toUpperCase()}</div></div>
                 </a>
               ))}
             </div>
@@ -230,7 +230,7 @@ const quickTopics = [
     font-size: 15px;
   }
   .v5-search-form input[type="search"]:focus {
-    outline: none;
+    outline: 2px solid transparent;
     border-color: var(--accent, #f69a4a);
   }
   .v5-filter-pills {

@@ -1,6 +1,10 @@
 ---
+import { siteLanguageFromPath, localeDir } from '../lib/locales';
+import { tUi } from '../lib/ui-i18n';
+
+const modalLang = siteLanguageFromPath(Astro.url.pathname);
 ---
-<dialog id="search-modal" lang="en" class="search-modal-overlay" aria-label="Search articles and guides">
+<dialog id="search-modal" lang={modalLang} dir={localeDir(modalLang)} class="search-modal-overlay" aria-label={tUi('Search articles and guides', modalLang)}>
   <div class="search-modal-container">
     <div class="search-modal-header">
       <div class="search-input-wrapper">
@@ -10,31 +14,31 @@
         <input 
           type="search" 
           id="search-modal-input" 
-          placeholder="Search guides, hardware benchmarks, reviews, news..." 
+          placeholder={tUi('Search guides, hardware benchmarks, reviews, news...', modalLang)} 
           autocomplete="off" 
           spellcheck="false"
-          aria-label="Search input"
+          aria-label={tUi('Search input', modalLang)}
         />
         <div id="search-loading" class="search-spinner" hidden></div>
-        <button type="button" id="search-modal-close" class="modal-close-btn" aria-label="Close search">
+        <button type="button" id="search-modal-close" class="modal-close-btn" aria-label={tUi('Close search', modalLang)}>
           <kbd>ESC</kbd>
         </button>
       </div>
 
       <!-- Quick category filters -->
       <div class="search-filter-pills" id="search-filter-pills">
-        <button type="button" class="filter-pill active" data-cat="all">All</button>
-        <button type="button" class="filter-pill" data-cat="guides">Guides</button>
-        <button type="button" class="filter-pill" data-cat="hardware">Hardware</button>
-        <button type="button" class="filter-pill" data-cat="reviews">Reviews</button>
-        <button type="button" class="filter-pill" data-cat="news">News</button>
+        <button type="button" class="filter-pill active" data-cat="all" aria-pressed="true">{tUi('All', modalLang)}</button>
+        <button type="button" class="filter-pill" data-cat="guides" aria-pressed="false">{tUi('Guides', modalLang)}</button>
+        <button type="button" class="filter-pill" data-cat="hardware" aria-pressed="false">{tUi('Hardware', modalLang)}</button>
+        <button type="button" class="filter-pill" data-cat="reviews" aria-pressed="false">{tUi('Reviews', modalLang)}</button>
+        <button type="button" class="filter-pill" data-cat="news" aria-pressed="false">{tUi('News', modalLang)}</button>
       </div>
     </div>
 
     <div class="search-modal-body">
       <!-- Default Suggestions / Popular Searches -->
       <div id="search-suggestions" class="search-suggestions">
-        <div class="suggest-label">POPULAR SEARCHES</div>
+        <div class="suggest-label">{tUi('POPULAR SEARCHES', modalLang)}</div>
         <div class="suggest-tags">
           <button type="button" class="suggest-tag" data-query="8000Hz">8,000Hz Mice</button>
           <button type="button" class="suggest-tag" data-query="RTX 5090">RTX 5080 / 5090</button>
@@ -46,20 +50,20 @@
       </div>
 
       <!-- Results list -->
-      <div id="search-results-list" class="search-results-list" hidden></div>
+      <div id="search-results-list" class="search-results-list" aria-live="polite" hidden></div>
       
       <!-- No results state -->
-      <div id="search-no-results" class="search-empty-state" hidden>
-        <span class="empty-icon">🔍</span>
-        <p>No results found for <strong id="search-query-display"></strong></p>
-        <span class="empty-hint">Try searching for GPU models, game titles, or technical guides.</span>
+      <div id="search-no-results" class="search-empty-state" aria-live="polite" hidden>
+        <span class="empty-icon" aria-hidden="true">🔍</span>
+        <p>{tUi('No results found for', modalLang)} <strong id="search-query-display"></strong></p>
+        <span class="empty-hint">{tUi('Try searching for GPU models, game titles, or technical guides.', modalLang)}</span>
       </div>
     </div>
 
     <div class="search-modal-footer">
-      <span class="footer-hint"><kbd>↑</kbd> <kbd>↓</kbd> to navigate</span>
-      <span class="footer-hint"><kbd>ENTER</kbd> to select</span>
-      <span class="footer-hint"><kbd>ESC</kbd> to close</span>
+      <span class="footer-hint"><kbd>↑</kbd> <kbd>↓</kbd> {tUi('to navigate', modalLang)}</span>
+      <span class="footer-hint"><kbd>ENTER</kbd> {tUi('to select', modalLang)}</span>
+      <span class="footer-hint"><kbd>ESC</kbd> {tUi('to close', modalLang)}</span>
     </div>
   </div>
 </dialog>
@@ -452,11 +456,17 @@
 
     // Keyboard shortcuts (Cmd+K, Ctrl+K, /)
     document.addEventListener('keydown', (e) => {
+      const activeEl = document.activeElement;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         if (modal?.open) closeModal();
         else openModal();
-      } else if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName) && !modal?.open) {
+      } else if (
+        e.key === '/' &&
+        !['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl?.tagName) &&
+        !activeEl?.isContentEditable &&
+        !modal?.open
+      ) {
         e.preventDefault();
         openModal();
       }
@@ -503,8 +513,11 @@
     // Filter pills
     filterPills.forEach(pill => {
       pill.addEventListener('click', () => {
-        filterPills.forEach(p => p.classList.remove('active'));
-        pill.classList.add('active');
+        filterPills.forEach(p => {
+          const isSelected = p === pill;
+          p.classList.toggle('active', isSelected);
+          p.setAttribute('aria-pressed', String(isSelected));
+        });
         currentCategory = pill.dataset.cat || 'all';
         renderResults();
       });
@@ -621,7 +634,7 @@
         const url = new URL(String(value || ''), window.location.origin);
         if ((url.protocol === 'http:' || url.protocol === 'https:') && !url.username && !url.password) return url.href;
       } catch {}
-      return '/assets/logo.png';
+      return '/media/brand/logo.png';
     }
   })();
 </script>

@@ -29,7 +29,7 @@ export const GET: APIRoute = async ({ request }) => {
         slug: r.slug,
         title: r.title,
         dek: r.dek || '',
-        cover: media?.src || r.cover || '/assets/logo.png',
+        cover: media?.src || r.cover || '/media/brand/logo.png',
         catSlug: r.catSlug,
         catName: r.catName,
         reading_time: r.reading_time || 5,

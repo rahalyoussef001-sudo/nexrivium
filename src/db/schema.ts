@@ -139,6 +139,9 @@ export const clickLogs = sqliteTable('click_logs', {
   utmCampaign: text('utm_campaign'),
   converted: integer('converted', { mode: 'boolean' }).default(false),
   isBot: integer('is_bot').default(0),
+  gaClientId: text('ga_client_id'),
+  gaSessionId: text('ga_session_id'),
+  consentGranted: integer('consent_granted'),
   createdAt: text('created_at').notNull(),
 }, (t) => [
   uniqueIndex('idx_click_logs_click_id').on(t.clickId),

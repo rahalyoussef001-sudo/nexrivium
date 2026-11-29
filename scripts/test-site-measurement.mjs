@@ -216,4 +216,111 @@ assert.ok(!existsSync('src/pages/lp/[...slug].ts'),'Separate LP project must not
 assert.ok(layout.indexOf("setContext('set', pageMeasurement)") < layout.indexOf('<!-- Google Tag Manager ('));
 assert.ok(!layout.includes('<CampaignCtaAnalytics'), 'Old campaign-only observer is not mounted');
 assert.equal((layout.match(/window\.gtag\('event', 'go2offer'/g) || []).length, 1);
-console.log(`PASS: ${scenarios.length} page classifications, ${clickChecks} OS/region/consent click cases, single sender, CTA visibility, official/internal links, search privacy, active reading, static LP macros. No network.`);
+assert.ok(layout.includes('Astro.response.status !== 404 && <link rel="canonical"'), '404 responses omit canonical link');
+assert.ok(layout.includes("'image/jpeg'") && layout.includes("'image/png'") && layout.includes("'image/avif'"), 'LCP preload deduces image MIME type');
+
+// P2-2: page_meta.page_location strips search query on search pages
+{
+  const data = [];
+  const searchCtx = {
+    hasGtm: true, isEUMarket: false, URL, Set, Map, Date, Math,
+    navigator: { userAgent: 'Windows NT 10.0', maxTouchPoints: 0 },
+    setTimeout() {}, console: { log() {}, warn() {} },
+    location: { href: 'https://nexrivium.com/search?q=secret+query', origin: 'https://nexrivium.com', pathname: '/search' },
+    localStorage: { getItem: () => 'granted' },
+    sessionStorage: { getItem: () => null, setItem() {} },
+    document: { title: 'Search', readyState: 'complete', querySelectorAll: () => [], addEventListener() {} },
+    dataLayer: { push: event => data.push(event) },
+    nxMeasurement: { context: measurementContext('/search') }, nxOfferPlatforms: {},
+    crypto: { randomUUID: () => '01234567-89ab-cdef-0123-456789abcdef' }, addEventListener() {},
+  };
+  searchCtx.window = searchCtx;
+  vm.runInNewContext(clickCode, searchCtx);
+  const pageMeta = data.find(e => e.event === 'page_meta');
+  assert.equal(pageMeta.page_location, 'https://nexrivium.com/search');
+}
+
+// Verify CSP-nonced optional marketing loaders respect rp-consent, carry nonce, sync Clarity, and re-grant after revoke
+const contextSyncCode = layout.split('<!-- Context is queued before Google configuration')[1].match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
+const optionalLoaderCode = layout.split('<!-- CSP-Nonced Optional Marketing Loaders (Clarity, Meta Pixel, MGID) -->')[1].match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
+for (const consent of [null, 'denied', 'granted']) {
+  const injectedScripts = [];
+  const listeners = {};
+  const ctx = {
+    location: { hostname: 'nexrivium.com' },
+    localStorage: { getItem: () => consent },
+    document: {
+      querySelector: sel => sel === 'script[nonce]' ? { nonce: 'csp-nonce-123', getAttribute: () => 'csp-nonce-123' } : injectedScripts.find(s => sel.includes(s.src)) || null,
+      createElement: () => ({ attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }),
+      getElementsByTagName: () => [{ parentNode: { insertBefore: el => injectedScripts.push(el) } }],
+      head: { appendChild: el => injectedScripts.push(el) },
+    },
+    addEventListener: (name, fn) => { listeners[name] = fn; },
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(optionalLoaderCode, ctx);
+  if (consent !== 'granted') {
+    assert.equal(injectedScripts.length, 0, `Optional marketing scripts must not load when consent=${consent}`);
+  } else {
+    assert.equal(injectedScripts.length, 3, 'Clarity, Meta Pixel, and MGID load with granted consent');
+    for (const s of injectedScripts) assert.equal(s.attrs.nonce, 'csp-nonce-123', 'Dynamic scripts inherit CSP nonce');
+    // Idempotent on duplicate event
+    listeners['rp-consent-updated']({ detail: 'granted' });
+    assert.equal(injectedScripts.length, 3, 'Optional marketing scripts never double-inject');
+  }
+}
+
+// P3-1: syncClarity runs at the end of bootOptionalTrackers, and consent grant after revoke updates fbq + clarity
+{
+  const injectedScripts = [];
+  const listeners = {};
+  const clarityCalls = [];
+  const fbqCalls = [];
+  const ctx = {
+    pageMeasurement: measurementContext('/guides/once-human-stardust'),
+    ga4Id: 'G-NY73X4NS13',
+    measurementEnabled: true,
+    offerPlatforms: {},
+    dataLayer: [],
+    location: { hostname: 'nexrivium.com', origin: 'https://nexrivium.com', pathname: '/guides/once-human-stardust' },
+    localStorage: { getItem: () => 'denied' },
+    setTimeout() {},
+    document: {
+      querySelector: sel => sel === 'script[nonce]' ? { nonce: 'csp-nonce-123', getAttribute: () => 'csp-nonce-123' } : injectedScripts.find(s => sel.includes(s.src)) || null,
+      createElement: () => ({ attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }),
+      getElementsByTagName: () => [{ parentNode: { insertBefore: el => injectedScripts.push(el) } }],
+      head: { appendChild: el => injectedScripts.push(el) },
+    },
+    addEventListener: (name, fn) => { (listeners[name] ||= []).push(fn); },
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(contextSyncCode, ctx);
+  assert.equal(typeof ctx.nxSyncClarity, 'function');
+  vm.runInNewContext(optionalLoaderCode, ctx);
+  assert.equal(injectedScripts.length, 0);
+
+  // Transition denied -> granted: boots optional trackers and syncs Clarity metadata
+  ctx.localStorage = { getItem: () => 'granted' };
+  for (const fn of listeners['rp-consent-updated']) fn({ detail: 'granted' });
+  assert.equal(injectedScripts.length, 3);
+  assert.ok(ctx.clarity.q.some(args => args[0] === 'set' && args[1] === 'page_type' && args[2] === 'article'));
+  assert.ok(ctx.clarity.q.some(args => args[0] === 'set' && args[1] === 'game_slug' && args[2] === 'once-human'));
+
+  // Replace stubs with spies to test revoke -> re-grant when trackersLoaded is already true
+  ctx.clarity = (...args) => clarityCalls.push(args);
+  ctx.fbq = (...args) => fbqCalls.push(args);
+  for (const fn of listeners['rp-consent-updated']) fn({ detail: 'denied' });
+  assert.deepEqual(fbqCalls.at(-1), ['consent', 'revoke']);
+  assert.deepEqual(clarityCalls.at(-1), ['consent', false]);
+  for (const fn of listeners['rp-consent-updated']) fn({ detail: 'granted' });
+  assert.deepEqual(fbqCalls.at(-1), ['consent', 'grant']);
+  assert.deepEqual(clarityCalls.at(-1), ['consent', true]);
+  assert.equal(injectedScripts.length, 3);
+}
+
+// P3-2: docs/site-measurement.md documents the actual go2offer / go2offer_all / offer_click_ineligible contract
+const measurementDoc = readFileSync('docs/site-measurement.md', 'utf8');
+assert.ok(measurementDoc.includes('go2offer_all') && measurementDoc.includes('offer_click_ineligible'));
+assert.ok(!measurementDoc.includes('go2offer_mac') && !measurementDoc.includes('go2offer_other'));
+
+console.log(`PASS: ${scenarios.length} page classifications, ${clickChecks} OS/region/consent click cases, single sender, CTA visibility, official/internal links, search privacy, active reading, static LP macros, CSP-nonced optional loaders. No network.`);

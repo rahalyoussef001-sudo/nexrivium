@@ -4,7 +4,7 @@ type DB = D1Database;
 export const CATEGORIES = ['guides', 'hardware', 'reviews', 'news'] as const;
 
 const ARTICLE_CARD_COLS =
-  "a.id, a.slug, a.route_path, a.language, COALESCE(a.route_path, '/' || c.slug || '/' || a.slug) AS url, a.title, a.dek, a.cover, a.cover_alt, a.reading_time, a.published_at, a.rating, a.tier, a.views, au.name AS author, c.slug AS catSlug, c.name AS catName, g.slug AS gameSlug";
+  "a.id, a.slug, a.route_path, a.language, COALESCE(a.route_path, '/' || c.slug || '/' || a.slug) AS url, a.title, a.dek, a.cover, a.cover_alt, a.reading_time, a.published_at, a.rating, a.tier, a.views, au.name AS author, c.slug AS catSlug, c.name AS catName, g.slug AS gameSlug, g.name AS gameName";
 
 /** null = no GEO gate; empty set = only articles without a game. */
 function gameVisibilitySql(available: Set<string> | null | undefined, start: number) {
@@ -19,13 +19,22 @@ export async function getCategory(DB: DB, slug: string) {
   return await DB.prepare('SELECT * FROM categories WHERE slug = ?').bind(slug).first();
 }
 
+export async function activeCategoryLanguages(DB: DB, slug: string): Promise<Set<string>> {
+  const { results } = await DB.prepare(
+    `SELECT DISTINCT LOWER(COALESCE(a.language, 'en')) AS lang
+     FROM articles a JOIN categories c ON c.id=a.category_id
+     WHERE c.slug=? AND a.draft=0 AND COALESCE(a.noindex,0)=0`
+  ).bind(slug).all<{ lang: string }>();
+  return new Set(results.map((r) => r.lang).filter(Boolean));
+}
+
 export async function listByCategory(DB: DB, slug: string, limit = 24, offset = 0) {
   const { results } = await DB.prepare(
     `SELECT ${ARTICLE_CARD_COLS} FROM articles a 
      JOIN categories c ON c.id=a.category_id
      LEFT JOIN games g ON g.id=a.game_id
      LEFT JOIN authors au ON au.id=a.author_id
-     WHERE c.slug=? AND a.draft=0 ORDER BY a.published_at DESC, a.id DESC LIMIT ? OFFSET ?`
+     WHERE c.slug=? AND a.draft=0 AND COALESCE(a.noindex,0)=0 ORDER BY a.published_at DESC, a.id DESC LIMIT ? OFFSET ?`
   ).bind(slug, limit, offset).all();
   return results;
 }
@@ -36,7 +45,7 @@ export async function latest(DB: DB, limit = 8) {
      JOIN categories c ON c.id=a.category_id
      LEFT JOIN games g ON g.id=a.game_id
      LEFT JOIN authors au ON au.id=a.author_id
-     WHERE a.draft=0 ORDER BY a.published_at DESC, a.id DESC LIMIT ?`
+     WHERE a.draft=0 AND COALESCE(a.noindex,0)=0 ORDER BY a.published_at DESC, a.id DESC LIMIT ?`
   ).bind(limit).all();
   return results;
 }
@@ -46,13 +55,13 @@ export async function latestLocalizedInCategory(DB: DB, slug: string, language: 
   const filter = gameVisibilitySql(availableGames, 5);
   const {results} = await DB.prepare(`WITH choices AS (
     SELECT a.id, ROW_NUMBER() OVER (
-      PARTITION BY COALESCE(a.translation_group, 'article:' || a.id)
+      PARTITION BY COALESCE(NULLIF(a.translation_group, ''), 'article:' || a.id)
       ORDER BY CASE WHEN a.language=?1 THEN 0 WHEN a.language='en' THEN 1 ELSE 2 END,
       a.published_at DESC, a.id DESC
     ) AS preference
     FROM articles a JOIN categories c ON c.id=a.category_id
     LEFT JOIN games g ON g.id=a.game_id
-    WHERE a.draft=0 AND c.slug=?2 AND a.language IN (?1,'en')${filter.sql}
+    WHERE a.draft=0 AND COALESCE(a.noindex,0)=0 AND c.slug=?2 AND a.language IN (?1,'en')${filter.sql}
   ) SELECT ${ARTICLE_CARD_COLS} FROM articles a
     JOIN choices choice ON choice.id=a.id AND choice.preference=1
     JOIN categories c ON c.id=a.category_id
@@ -64,10 +73,10 @@ export async function latestLocalizedInCategory(DB: DB, slug: string, language: 
 
 export async function countLocalizedInCategory(DB: DB, slug: string, language: string, availableGames: Set<string> | null = null) {
   const filter = gameVisibilitySql(availableGames, 3);
-  const row = await DB.prepare(`SELECT COUNT(DISTINCT COALESCE(a.translation_group,'article:' || a.id)) AS n
+  const row = await DB.prepare(`SELECT COUNT(DISTINCT COALESCE(NULLIF(a.translation_group, ''), 'article:' || a.id)) AS n
     FROM articles a JOIN categories c ON c.id=a.category_id
     LEFT JOIN games g ON g.id=a.game_id
-    WHERE a.draft=0 AND c.slug=?1 AND a.language IN (?2,'en')${filter.sql}`).bind(slug,language,...filter.binds).first<{n:number}>();
+    WHERE a.draft=0 AND COALESCE(a.noindex,0)=0 AND c.slug=?1 AND a.language IN (?2,'en')${filter.sql}`).bind(slug,language,...filter.binds).first<{n:number}>();
   return row?.n ?? 0;
 }
 
@@ -75,16 +84,29 @@ export async function searchArticles(DB: DB, q: string, limit = 30, availableGam
   const term = `%${q.trim()}%`;
   const filter = gameVisibilitySql(availableGames, 3);
   const lang = (language || '').trim().toLowerCase();
-  const orderBy = lang
-    ? `CASE WHEN a.language=?${3 + filter.binds.length} THEN 0 ELSE 1 END, a.published_at DESC, a.id DESC`
+  const langSlot = 3 + filter.binds.length;
+  const prefOrder = lang
+    ? `CASE WHEN a.language=?${langSlot} THEN 0 WHEN a.language='en' THEN 1 ELSE 2 END, a.published_at DESC, a.id DESC`
+    : `CASE WHEN a.language='en' THEN 0 ELSE 1 END, a.published_at DESC, a.id DESC`;
+  const outerOrder = lang
+    ? `CASE WHEN a.language=?${langSlot} THEN 0 ELSE 1 END, a.published_at DESC, a.id DESC`
     : 'a.published_at DESC, a.id DESC';
   const { results } = await DB.prepare(
-    `SELECT ${ARTICLE_CARD_COLS} FROM articles a 
+    `WITH choices AS (
+       SELECT a.id, ROW_NUMBER() OVER (
+         PARTITION BY COALESCE(NULLIF(a.translation_group, ''), 'article:' || a.id)
+         ORDER BY ${prefOrder}
+       ) AS preference
+       FROM articles a
+       LEFT JOIN games g ON g.id=a.game_id
+       WHERE a.draft=0 AND COALESCE(a.noindex,0)=0 AND (a.title LIKE ?1 OR a.dek LIKE ?1 OR a.body_md LIKE ?1)${filter.sql}
+     )
+     SELECT ${ARTICLE_CARD_COLS} FROM articles a 
+     JOIN choices choice ON choice.id=a.id AND choice.preference=1
      JOIN categories c ON c.id=a.category_id
      LEFT JOIN games g ON g.id=a.game_id
      LEFT JOIN authors au ON au.id=a.author_id
-     WHERE a.draft=0 AND (a.title LIKE ?1 OR a.dek LIKE ?1 OR a.body_md LIKE ?1)${filter.sql}
-     ORDER BY ${orderBy} LIMIT ?2`
+     ORDER BY ${outerOrder} LIMIT ?2`
   ).bind(term, limit, ...filter.binds, ...(lang ? [lang] : [])).all();
   return results;
 }
@@ -111,11 +133,11 @@ export async function trending(DB: DB, limit = 4, language?: string, availableGa
   if(language){
     const filter = gameVisibilitySql(availableGames, 3);
     const {results}=await DB.prepare(`WITH choices AS (
-      SELECT a.id, MAX(a.views) OVER (PARTITION BY COALESCE(a.translation_group,'article:' || a.id)) AS family_views,
-        ROW_NUMBER() OVER (PARTITION BY COALESCE(a.translation_group,'article:' || a.id)
+      SELECT a.id, MAX(a.views) OVER (PARTITION BY COALESCE(NULLIF(a.translation_group, ''), 'article:' || a.id)) AS family_views,
+        ROW_NUMBER() OVER (PARTITION BY COALESCE(NULLIF(a.translation_group, ''), 'article:' || a.id)
           ORDER BY CASE WHEN a.language=?1 THEN 0 ELSE 1 END,a.id) AS preference
       FROM articles a LEFT JOIN games g ON g.id=a.game_id
-      WHERE a.draft=0 AND a.language IN (?1,'en')${filter.sql}
+      WHERE a.draft=0 AND COALESCE(a.noindex,0)=0 AND a.language IN (?1,'en')${filter.sql}
     ) SELECT ${ARTICLE_CARD_COLS} FROM articles a JOIN choices choice ON choice.id=a.id AND choice.preference=1
       JOIN categories c ON c.id=a.category_id
       LEFT JOIN games g ON g.id=a.game_id
@@ -129,7 +151,7 @@ export async function trending(DB: DB, limit = 4, language?: string, availableGa
      JOIN categories c ON c.id=a.category_id
      LEFT JOIN games g ON g.id=a.game_id
      LEFT JOIN authors au ON au.id=a.author_id
-     WHERE a.draft=0${filter.sql} ORDER BY a.views DESC, a.published_at DESC, a.id DESC LIMIT ?1`
+     WHERE a.draft=0 AND COALESCE(a.noindex,0)=0${filter.sql} ORDER BY a.views DESC, a.published_at DESC, a.id DESC LIMIT ?1`
   ).bind(limit, ...filter.binds).all();
   return results;
 }
@@ -158,7 +180,7 @@ export async function getArticleByRoute(DB: DB, path: string) {
 export async function articleAlternates(DB: DB, group: string) {
   const {results} = await DB.prepare(`SELECT a.language, COALESCE(a.route_path,'/' || c.slug || '/' || a.slug) AS route_path
     FROM articles a JOIN categories c ON c.id=a.category_id
-    WHERE COALESCE(a.translation_group,'article:' || a.id)=? AND a.draft=0 AND a.noindex=0
+    WHERE COALESCE(NULLIF(a.translation_group, ''), 'article:' || a.id)=? AND a.draft=0 AND COALESCE(a.noindex,0)=0
     ORDER BY a.language`).bind(group).all<{language: string; route_path: string}>();
   return results;
 }
@@ -203,10 +225,20 @@ export async function relatedArticles(
     return results;
   };
   const sameCategory = await fetchRelated('category');
-  // Keep Read next topical: hardware stays hardware, guides stay guides.
+  // Keep Read next topical: prefer same category (already game-prioritized), then fill from same game if short.
+  if (sameCategory.length >= limit) return sameCategory;
+  if (gameId != null) {
+    const seen = new Set<unknown>(sameCategory.map((r) => r.id));
+    const sameGame = await fetchRelated('game');
+    for (const item of sameGame) {
+      if (!seen.has(item.id)) {
+        sameCategory.push(item);
+        seen.add(item.id);
+        if (sameCategory.length >= limit) break;
+      }
+    }
+  }
   if (sameCategory.length) return sameCategory;
-  const sameGame = await fetchRelated('game');
-  if (sameGame.length) return sameGame;
   if (categoryId != null) return [];
   return fetchRelated('latest');
 }

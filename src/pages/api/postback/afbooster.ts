@@ -16,6 +16,91 @@ export const OPTIONS: APIRoute = async () => {
   return new Response(null, { status: 204, headers: getCorsHeaders() });
 };
 
+const DATA_MANAGER_SCOPE = 'https://www.googleapis.com/auth/datamanager';
+let cachedDataManagerToken: { token: string; expiresAt: number; clientEmail: string } | null = null;
+
+function base64UrlEncode(input: string | Uint8Array): string {
+  let binary = '';
+  if (typeof input === 'string') {
+    const bytes = new TextEncoder().encode(input);
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  } else {
+    for (let i = 0; i < input.length; i++) binary += String.fromCharCode(input[i]);
+  }
+  return btoa(binary).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+}
+
+async function getServiceAccountDataManagerToken(rawJson: string): Promise<string> {
+  let creds: { client_email?: string; private_key?: string };
+  try {
+    creds = JSON.parse(rawJson);
+  } catch {
+    throw new Error('Invalid service account JSON for Data Manager');
+  }
+  if (!creds.client_email || !creds.private_key) {
+    throw new Error('Incomplete service account credentials for Data Manager');
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  if (
+    cachedDataManagerToken &&
+    cachedDataManagerToken.clientEmail === creds.client_email &&
+    cachedDataManagerToken.expiresAt > now + 60
+  ) {
+    return cachedDataManagerToken.token;
+  }
+
+  const binaryDerString = creds.private_key
+    .replace(/-----BEGIN [A-Z ]+-----/g, '')
+    .replace(/-----END [A-Z ]+-----/g, '')
+    .replace(/\s+/g, '');
+  const binaryDer = Uint8Array.from(atob(binaryDerString), (c) => c.charCodeAt(0));
+  const cryptoKey = await crypto.subtle.importKey(
+    'pkcs8',
+    binaryDer.buffer,
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+
+  const encodedHeader = base64UrlEncode(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const encodedClaim = base64UrlEncode(
+    JSON.stringify({
+      iss: creds.client_email,
+      scope: DATA_MANAGER_SCOPE,
+      aud: 'https://oauth2.googleapis.com/token',
+      iat: now,
+      exp: now + 3600,
+    })
+  );
+  const signInput = new TextEncoder().encode(`${encodedHeader}.${encodedClaim}`);
+  const signatureBuffer = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', cryptoKey, signInput);
+  const assertion = `${encodedHeader}.${encodedClaim}.${base64UrlEncode(new Uint8Array(signatureBuffer))}`;
+
+  const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion,
+    }).toString(),
+  });
+  if (!tokenRes.ok) {
+    throw new Error(`Service account token exchange failed with HTTP ${tokenRes.status}`);
+  }
+  const tokenData = (await tokenRes.json()) as { access_token?: string; expires_in?: number };
+  const token = String(tokenData.access_token || '').trim();
+  if (!token) {
+    throw new Error('Service account token response missing access_token');
+  }
+  cachedDataManagerToken = {
+    token,
+    clientEmail: creds.client_email,
+    expiresAt: now + (tokenData.expires_in || 3600),
+  };
+  return token;
+}
+
 async function dispatchPostbackConversions(params: {
   db: D1Database;
   clickId: string;
@@ -30,6 +115,7 @@ async function dispatchPostbackConversions(params: {
 }) {
   const { db, clickId, offerId, txId, affiliateTransactionId, payout, currency, country, now, originalClick } = params;
   const numericPayout = parseFloat(payout);
+  const conversionValue = Math.round(Math.round(numericPayout * 100) / 2) / 100;
 
   const ga4MeasurementId = String((env as any).GA4_MEASUREMENT_ID || '').trim();
   const ga4ApiSecret = String((env as any).GA4_API_SECRET || '').trim();
@@ -38,10 +124,15 @@ async function dispatchPostbackConversions(params: {
   const gadsCustomerId = String((env as any).GOOGLE_ADS_CUSTOMER_ID || '').replace(/-/g, '').trim();
   const gadsConversionActionId = String((env as any).GOOGLE_ADS_CONVERSION_ACTION_ID || '').trim();
   const gadsAccessToken = String((env as any).GOOGLE_ADS_ACCESS_TOKEN || '').trim();
+  const gadsServiceAccountRaw = String(
+    (env as any).GOOGLE_ADS_SERVICE_ACCOUNT_JSON || (env as any).GA4_SERVICE_ACCOUNT_JSON || ''
+  ).trim();
   const gadsClientId = String((env as any).GOOGLE_ADS_CLIENT_ID || '').trim();
   const gadsClientSecret = String((env as any).GOOGLE_ADS_CLIENT_SECRET || '').trim();
   const gadsRefreshToken = String((env as any).GOOGLE_ADS_REFRESH_TOKEN || '').trim();
-  const hasGadsAuth = Boolean(gadsAccessToken || (gadsClientId && gadsClientSecret && gadsRefreshToken));
+  const hasGadsAuth = Boolean(
+    gadsAccessToken || gadsServiceAccountRaw || (gadsClientId && gadsClientSecret && gadsRefreshToken)
+  );
   const hasGads = Boolean(affiliateTransactionId && gadsCustomerId && gadsConversionActionId && hasGadsAuth);
 
   if (!hasGa4 && !hasGads) {
@@ -55,28 +146,53 @@ async function dispatchPostbackConversions(params: {
     utm_source?: string | null;
     utm_medium?: string | null;
     utm_campaign?: string | null;
+    ga_client_id?: string | null;
+    ga_session_id?: string | null;
+    consent_granted?: number | null;
   } | null = null;
 
   try {
     clickMeta = await db
-      .prepare('SELECT gclid, gbraid, wbraid, utm_source, utm_medium, utm_campaign FROM click_logs WHERE click_id = ?')
+      .prepare('SELECT gclid, gbraid, wbraid, utm_source, utm_medium, utm_campaign, ga_client_id, ga_session_id, consent_granted FROM click_logs WHERE click_id = ?')
       .bind(clickId)
       .first();
   } catch {
-    // Older/minimal schemas without attribution columns fall back gracefully.
+    try {
+      clickMeta = await db
+        .prepare('SELECT gclid, gbraid, wbraid, utm_source, utm_medium, utm_campaign, ga_client_id, ga_session_id FROM click_logs WHERE click_id = ?')
+        .bind(clickId)
+        .first();
+    } catch {
+      try {
+        clickMeta = await db
+          .prepare('SELECT gclid, gbraid, wbraid, utm_source, utm_medium, utm_campaign FROM click_logs WHERE click_id = ?')
+          .bind(clickId)
+          .first();
+      } catch {
+        // Older/minimal schemas without attribution columns fall back gracefully.
+      }
+    }
   }
 
-  if (hasGa4) {
+  if (hasGa4 && clickMeta?.consent_granted !== 0) {
     try {
       const mpUrl = `https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(ga4MeasurementId)}&api_secret=${encodeURIComponent(ga4ApiSecret)}`;
+      const mpClientId = String(clickMeta?.ga_client_id || '').trim() || clickId;
+      const rawSessionId = String(clickMeta?.ga_session_id || '').trim();
+      const parsedSessionId = /^\d+$/.test(rawSessionId) ? Number(rawSessionId) : undefined;
+      const sessionParams = {
+        ...(parsedSessionId ? { session_id: parsedSessionId } : {}),
+        engagement_time_msec: 1,
+      };
       const events: Record<string, unknown>[] = [
         {
-          name: 'afbooster_conversion',
+          name: 'install',
           params: {
+            ...sessionParams,
             transaction_id: txId,
-            value: numericPayout,
+            value: conversionValue,
             currency,
-            offer_id: offerId || originalClick.link_slug,
+            game_slug: originalClick.link_slug || offerId,
             click_id: clickId,
             ...(originalClick.source_page ? { source_page: originalClick.source_page } : {}),
             ...(originalClick.placement ? { placement: originalClick.placement } : {}),
@@ -87,17 +203,18 @@ async function dispatchPostbackConversions(params: {
           },
         },
       ];
-      if (numericPayout > 0) {
+      if (conversionValue > 0) {
         events.push({
           name: 'purchase',
           params: {
+            ...sessionParams,
             transaction_id: txId,
-            value: numericPayout,
+            value: conversionValue,
             currency,
             items: [{
               item_id: offerId || originalClick.link_slug,
-              item_name: originalClick.link_slug || offerId || 'afbooster_offer',
-              price: numericPayout,
+              item_name: originalClick.link_slug || offerId || 'game_install',
+              price: conversionValue,
               quantity: 1,
             }],
           },
@@ -107,7 +224,7 @@ async function dispatchPostbackConversions(params: {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          client_id: clickId,
+          client_id: mpClientId,
           timestamp_micros: Date.now() * 1000,
           events,
         }),
@@ -120,14 +237,17 @@ async function dispatchPostbackConversions(params: {
     }
   }
 
-  const gclid = clickMeta?.gclid || undefined;
-  const gbraid = clickMeta?.gbraid || undefined;
-  const wbraid = clickMeta?.wbraid || undefined;
+  const gclid = String(clickMeta?.gclid || '').trim() || undefined;
+  const gbraid = String(clickMeta?.gbraid || '').trim() || undefined;
+  const wbraid = String(clickMeta?.wbraid || '').trim() || undefined;
 
   if (hasGads && (gclid || gbraid || wbraid)) {
     try {
       let accessToken = gadsAccessToken;
-      if (!accessToken) {
+      if (!accessToken && gadsServiceAccountRaw) {
+        accessToken = await getServiceAccountDataManagerToken(gadsServiceAccountRaw);
+      }
+      if (!accessToken && gadsClientId && gadsClientSecret && gadsRefreshToken) {
         const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -144,11 +264,17 @@ async function dispatchPostbackConversions(params: {
         }
         const tokenData = (await tokenRes.json()) as { access_token?: string };
         accessToken = String(tokenData.access_token || '').trim();
-        if (!accessToken) {
-          console.warn('[Postback S2S] Google OAuth token response missing access_token');
-          return;
-        }
       }
+      if (!accessToken) {
+        console.warn('[Postback S2S] Google Data Manager access token unavailable');
+        return;
+      }
+
+      const adIdentifiers = gclid
+        ? { gclid }
+        : gbraid
+          ? { gbraid }
+          : { wbraid };
 
       const dmRes = await fetch('https://datamanager.googleapis.com/v1/events:ingest', {
         method: 'POST',
@@ -169,22 +295,28 @@ async function dispatchPostbackConversions(params: {
             productDestinationId: gadsConversionActionId,
           }],
           events: [{
-            adIdentifiers: {
-              ...(gclid ? { gclid } : {}),
-              ...(gbraid ? { gbraid } : {}),
-              ...(wbraid ? { wbraid } : {}),
-            },
-            // Match IDs already used by the historical AFBooster import.
+            adIdentifiers,
+            // Match IDs used by AFBooster postback / import deduplication.
             transactionId: `afb_${affiliateTransactionId}`,
             eventTimestamp: now,
             eventSource: 'WEB',
-            conversionValue: Math.round(numericPayout * 30) / 100,
+            conversionValue,
             currency,
           }],
         }),
       });
       if (!dmRes.ok) {
         console.warn(`[Postback S2S] Google Ads Data Manager returned HTTP ${dmRes.status} for click_id=${clickId}`);
+      } else {
+        const dmJson = (await dmRes.json().catch(() => ({}))) as { requestId?: string };
+        console.log(JSON.stringify({
+          type: 'gads_datamanager_ingested',
+          click_id: clickId,
+          tx_id: `afb_${affiliateTransactionId}`,
+          value: conversionValue,
+          currency,
+          request_id: dmJson.requestId || null,
+        }));
       }
     } catch (err: any) {
       console.warn('[Postback S2S] Google Ads Data Manager dispatch failed:', err?.message || 'unknown error');
@@ -221,7 +353,7 @@ async function handlePostback(request: Request, locals?: unknown) {
   let offerId = url.searchParams.get('offer_id') || url.searchParams.get('offer') || '';
   let txId = url.searchParams.get('tx_id') || url.searchParams.get('transaction_id') || url.searchParams.get('id') || '';
   let currency = url.searchParams.get('currency') || 'USD';
-  let country = url.searchParams.get('country') || request.headers.get('cf-ipcountry') || '';
+  let country = url.searchParams.get('country') || '';
 
   const redactPayload = (value: unknown) => {
     const sensitive = /^(?:postback_key|key|token|secret|authorization)$/i;
@@ -258,8 +390,9 @@ async function handlePostback(request: Request, locals?: unknown) {
         payout = payout !== '0.00' ? payout : ((formData.get('payout') as string) || (formData.get('revenue') as string) || '0.00');
         status = (formData.get('status') as string) || (formData.get('cnv_status') as string) || status;
         offerId = offerId || (formData.get('offer_id') as string) || (formData.get('offer') as string) || '';
-        txId = txId || (formData.get('tx_id') as string) || (formData.get('transaction_id') as string) || '';
+        txId = txId || (formData.get('tx_id') as string) || (formData.get('transaction_id') as string) || (formData.get('id') as string) || '';
         currency = (formData.get('currency') as string) || currency;
+        country = country || (formData.get('country') as string) || '';
       }
     } catch (e) {
       console.warn('[Postback S2S] Error parsing POST body:', e);
@@ -272,6 +405,7 @@ async function handlePostback(request: Request, locals?: unknown) {
   status = String(status).toLowerCase().trim() || 'approved';
   if (status === 'approve') status = 'approved';
   currency = String(currency).toUpperCase().trim();
+  country = String(country || '').trim().toUpperCase().slice(0, 8);
 
   if (!clickId) {
     return new Response(JSON.stringify({
@@ -284,12 +418,13 @@ async function handlePostback(request: Request, locals?: unknown) {
   }
   const affiliateTransactionId = String(txId).trim().slice(0, 200);
   txId = affiliateTransactionId || `click_${clickId}_${String(offerId || 'offer').slice(0, 80)}`;
-  if (!/^\d{1,9}(?:\.\d{1,2})?$/.test(payout)) {
+  if (!/^\d{1,9}(?:\.\d{1,6})?$/.test(payout)) {
     return new Response(JSON.stringify({ error: 'Invalid payout format' }), {
       status: 400,
       headers: { 'Content-Type': 'application/json', ...corsHeaders }
     });
   }
+  payout = Number(payout).toFixed(2);
   if (!['approved', 'pending', 'rejected', 'cancelled'].includes(status)) {
     return new Response(JSON.stringify({ error: 'Invalid conversion status' }), {
       status: 400,
@@ -336,6 +471,9 @@ async function handlePostback(request: Request, locals?: unknown) {
       }
       if (!offerId && originalClick.link_slug) {
         offerId = originalClick.link_slug;
+      }
+      if (!affiliateTransactionId) {
+        txId = `click_${clickId}_${String(offerId || 'offer').slice(0, 80)}`;
       }
     }
 

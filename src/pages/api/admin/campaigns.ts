@@ -106,9 +106,9 @@ export const POST: APIRoute = async ({ request }) => {
       type: body.type || 'banner_leaderboard', // banner_leaderboard, banner_sidebar, popup_interstitial
       title: String(body.title || '').trim(),
       description: String(body.description || '').trim(),
-      badge: String(body.badge || 'SPONSORED PARTNER').trim(),
+      badge: String(body.badge || 'Advertisement').trim(),
       image_url: String(body.image_url || '').trim(),
-      cta_text: String(body.cta_text || 'PLAY NOW ↗').trim(),
+      cta_text: String(body.cta_text || 'PLAY FREE').trim(),
       tracking_slug: String(body.tracking_slug || 'nte').trim().toLowerCase(),
       target_placement: body.target_placement || 'all_site', // home_only, all_articles, category_only, specific_articles, all_site
       target_category: String(body.target_category || '').trim(),

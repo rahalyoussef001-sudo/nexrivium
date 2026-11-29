@@ -7,7 +7,9 @@ import { loadAfboosterOffers, selectOffer, offerGameSlug } from '../lib/offer-ge
 import { sanitizeEditorialHtml, serializeJsonLd, truncateSeoText } from '../lib/util';
 import { hreflangAlternates, toIso8601 } from '../lib/seo';
 import ArticleShell from './ArticleShell.astro';
-import { articleAuthorSchema } from '../lib/editorial-authors';
+import { articleAuthorSchema, isEditorialPseudonym } from '../lib/editorial-authors';
+import { personalAuthorSameAs } from '../lib/editorial-evidence';
+import { reviewRating } from '../lib/review-rating';
 import { resolveEditorialMedia } from '../lib/editorial-media';
 import {articlePresentation} from '../lib/article-presentation';
 import {localizeEditorialLinks} from '../lib/localized-editorial-links';
@@ -33,7 +35,7 @@ const gameSlug = offer ? offerGameSlug(offer) : article.gameSlug || '';
 const related = await relatedArticles(DB, article.id, article.game_id ?? null, 3, null, article.language || 'en', article.category_id ?? null);
 const articleLang = String(article.language || 'en').toLowerCase();
 const relatedHeading = tUi('Read next', articleLang);
-const canonical = new URL(article.route_path, Astro.site).href;
+const canonical = new URL(article.canonical || article.route_path, Astro.site || 'https://nexrivium.com').href;
 const siteHref = Astro.site?.href ?? 'https://nexrivium.com/';
 // Replace captured legacy ad markup with the live V5 slots, keeping editorial prose.
 const document = parseDocument(sanitizeEditorialHtml(article.body_html || ''));
@@ -47,25 +49,52 @@ for(const node of findAll(e=>e.type==='tag' && e.name==='a' && !!e.attribs['data
 const localizedBody = await localizeEditorialLinks(DB, render(document,{encodeEntities:'utf8'}), article.language || 'en', article.route_path || Astro.url.pathname, Astro.site);
 const {html, toc, heroHtml} = articlePresentation(localizedBody,article.title,article.dek);
 const popupLanguage=article.language;
-const authorNode = articleAuthorSchema(article, siteHref);
+const authorNode: Record<string, unknown> = articleAuthorSchema(article, siteHref);
+if (!isEditorialPseudonym(article.authorName, article.authorSlug)) {
+  const sameAs = personalAuthorSameAs(article.authorTwitter);
+  if (sameAs.length) authorNode.sameAs = sameAs;
+}
 const articleImage = resolveEditorialMedia(article, gameSlug);
+const imageHref = (articleImage?.src || article.cover) ? new URL(articleImage?.src || article.cover, Astro.site || 'https://nexrivium.com').href : undefined;
+const imgAbs = imageHref || new URL('/assets/og-default.png', Astro.site || 'https://nexrivium.com').href;
+const rating = reviewRating(article);
+const hasValidReviewMarkup = rating !== undefined;
 const seoTitle = article.title.length > 54 ? article.title : `${article.title} — Nexrivium`;
 const seoDescription = truncateSeoText(article.meta_description || article.dek);
 const publishedIso = toIso8601(article.published_at || article.updated_at);
 const modifiedIso = toIso8601(article.updated_at || article.published_at);
-const schema = {'@context':'https://schema.org','@type':'Article',headline:article.title,description:seoDescription,inLanguage:article.language,datePublished:publishedIso,dateModified:modifiedIso,mainEntityOfPage:canonical,author:authorNode,publisher:{'@id':`${siteHref}#org`},...((articleImage?.src || article.cover)?{image:new URL(articleImage?.src || article.cover,Astro.site).href}:{})};
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': hasValidReviewMarkup ? 'Review' : 'Article',
+  headline: article.title,
+  description: seoDescription,
+  inLanguage: article.language,
+  isAccessibleForFree: true,
+  datePublished: publishedIso,
+  dateModified: modifiedIso,
+  mainEntityOfPage: canonical,
+  author: authorNode,
+  publisher: { '@id': `${siteHref}#org` },
+  ...(imageHref ? { image: imageHref } : {}),
+  ...(hasValidReviewMarkup
+    ? {
+        reviewRating: { '@type': 'Rating', ratingValue: String(rating), bestRating: '10', worstRating: '1' },
+        itemReviewed: { '@type': 'VideoGame', name: article.gameName, image: imgAbs },
+      }
+    : {}),
+};
 const structuredData={'@context':'https://schema.org','@graph':[
  schema,
  {'@type':'BreadcrumbList',itemListElement:[
-  {'@type':'ListItem',position:1,name:'Nexrivium',item:new URL(localizedPath('/', articleLang),Astro.site).href},
-  {'@type':'ListItem',position:2,name:tUi(article.catName||article.catSlug||'Guides', articleLang),item:new URL(localizedPath('/'+(article.catSlug||'guides'), articleLang),Astro.site).href},
+  {'@type':'ListItem',position:1,name:tUi('Home', articleLang),item:new URL(localizedPath('/', articleLang),siteHref).href},
+  {'@type':'ListItem',position:2,name:tUi(article.catName||article.catSlug||'Guides', articleLang),item:new URL(localizedPath('/'+(article.catSlug||'guides'), articleLang),siteHref).href},
   {'@type':'ListItem',position:3,name:article.title,item:canonical}
  ]}
 ]};
 Astro.response.headers.set('Cache-Control','private, no-store');
 ---
 
-<BaseLayout lang={article.language} title={seoTitle} description={seoDescription} canonical={canonical} alternates={alternates} image={articleImage?.src || article.cover} imageAlt={articleImage?.alt || article.cover_alt} type="article" active={article.catSlug} noindex={!!article.noindex} articlePublished={publishedIso} articleModified={modifiedIso} author={article.authorName || 'Nexrivium Editorial'} measurementGameSlug={gameSlug}>
+<BaseLayout lang={article.language} title={seoTitle} description={seoDescription} canonical={canonical} lcpPreload={articleImage?.src || article.cover || undefined} alternates={alternates} image={articleImage?.src || article.cover} imageAlt={articleImage?.alt || article.cover_alt} type="article" active={article.catSlug} noindex={!!article.noindex} articlePublished={publishedIso} articleModified={modifiedIso} author={article.authorName || 'Nexrivium Editorial'} measurementGameSlug={gameSlug}>
  <script slot="jsonld" type="application/ld+json" set:html={serializeJsonLd(structuredData)} />
  <ArticleShell article={article} html={html} toc={toc} heroHtml={heroHtml} gameSlug={gameSlug} language={article.language} campaign>
   {variants.length > 1 && <details slot="languages" class="language-switch"><summary aria-label={"Language: "+languageLabel(article.language)}>🌐 <span>{languageLabel(article.language)}</span> ▾</summary><nav class="article-languages" aria-label="Languages">{variants.map(v => <a href={v.route_path} lang={v.language} hreflang={v.language} data-lang-choice={v.language} aria-current={v.language===article.language?'page':undefined}>{languageLabel(v.language)}</a>)}</nav></details>}

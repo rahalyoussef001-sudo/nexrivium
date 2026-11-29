@@ -1,30 +1,47 @@
 ---
-import { badgeClass, fmtDate, readTime } from '../lib/util';
+import { badgeClass, fmtDate } from '../lib/util';
 import { resolveEditorialMedia } from '../lib/editorial-media';
-interface Props { art: any; index?: number }
-const { art, index } = Astro.props;
+import { normalizeLocale } from '../lib/locales';
+import { tUi } from '../lib/ui-i18n';
+import { reviewRating } from '../lib/review-rating';
+interface Props { art: any; index?: number; locale?: string }
+const { art, index, locale } = Astro.props;
+const cardLang = normalizeLocale(art.language || locale || 'en');
 const media = resolveEditorialMedia(art, art.gameSlug);
 const coverSrc = media?.src || art.cover;
 const coverAlt = media?.alt || art.cover_alt || art.title;
 const href = art.url || `/${art.catSlug}/${art.slug}`;
-const idx = index != null ? `FEATURE ${String(index).padStart(2, '0')}` : '';
+const idx = index != null ? (cardLang === 'en' ? `FEATURE ${String(index).padStart(2, '0')}` : `#${String(index).padStart(2, '0')}`) : '';
+const catLabel = tUi(art.catName || art.catSlug || 'Guides', cardLang);
+function formatCardDate(iso?: string | null): string {
+  if (!iso) return '';
+  try {
+    const parsed = new Date(iso);
+    if (!Number.isNaN(parsed.getTime())) {
+      return new Intl.DateTimeFormat(cardLang, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(parsed);
+    }
+  } catch { /* Fallback to standard short date */ }
+  return fmtDate(iso);
+}
+const readLabel = art.reading_time ? `${art.reading_time} ${tUi('MIN', cardLang)}` : '';
+const validRating = reviewRating(art);
 let right = '';
-if (art.catSlug === 'news') right = fmtDate(art.published_at);
-else if (art.catSlug === 'reviews') right = art.rating ? `${art.rating}/10` : 'REVIEW';
-else if (art.catSlug === 'guides') right = art.tier ? `TIER ${art.tier}` : 'GUIDE';
-else right = fmtDate(art.published_at);
+if (art.catSlug === 'news') right = formatCardDate(art.published_at);
+else if (art.catSlug === 'reviews') right = validRating !== undefined ? `${validRating}/10` : tUi('Guide and overview', cardLang);
+else if (art.catSlug === 'guides') right = art.tier ? `${art.tier}` : catLabel;
+else right = formatCardDate(art.published_at);
 ---
-<article class="card magazine-card" lang={art.language || 'en'}>
+<article class="card magazine-card" lang={art.language || cardLang}>
   <a href={href} style="display:contents; color:inherit;">
     <div class="thumb">
-      {coverSrc ? <img src={coverSrc} alt={coverAlt} loading="lazy" decoding="async" width="480" height="270" /> : <div class="ph-img ph-1">{art.catName}</div>}
-      <span class={`${badgeClass(art.catSlug)} cat`}>{art.catName}</span>
+      {coverSrc ? <img src={coverSrc} alt={coverAlt} loading="lazy" decoding="async" width="480" height="270" /> : <div class="ph-img ph-1">{catLabel}</div>}
+      <span class={`${badgeClass(art.catSlug)} cat`}>{catLabel}</span>
     </div>
     <div class="body">
       {idx && <span class="idx">{idx}</span>}
       <h3>{art.title}</h3>
       {art.dek && <p class="excerpt">{art.dek}</p>}
-      <div class="meta"><span>{readTime(art.reading_time)}</span>{right && <><span class="sep">·</span><span>{right}</span></>}</div>
+      <div class="meta">{readLabel && <span>{readLabel}</span>}{readLabel && right && <span class="sep">·</span>}{right && <span>{right}</span>}</div>
     </div>
   </a>
 </article>

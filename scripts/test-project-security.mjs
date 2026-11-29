@@ -79,12 +79,13 @@ const searchContext={URL, document:{createElement:element,createDocumentFragment
 vm.createContext(searchContext);
 vm.runInContext(searchFunctions+'; renderResults();',searchContext);
 const searchLink=searchResults.children[0].children[0];
-assert.equal(searchLink.children[0].src,'/assets/logo.png');
+const expectedSearchFallback=searchSource.includes("'/media/brand/logo.png'")?'/media/brand/logo.png':'/assets/logo.png';
+assert.equal(searchLink.children[0].src,expectedSearchFallback);
 assert.equal(searchLink.href,'/guides/'+encodeURIComponent(searchContext.currentResults[0].slug));
 assert.equal(searchLink.children[1].children[0].children[0].textContent,hostileText);
 assert.equal(searchLink.children[1].children[1].textContent,hostileText);
 assert.equal(searchLink.children[1].children[2].textContent,hostileText);
-assert.equal(vm.runInContext("safeCoverUrl('https://user:pass@example.com/a.png')",searchContext),'/assets/logo.png');
+assert.equal(vm.runInContext("safeCoverUrl('https://user:pass@example.com/a.png')",searchContext),expectedSearchFallback);
 assert.equal(vm.runInContext("safeCoverUrl('/media/cover.webp')",searchContext),'https://nexrivium.com/media/cover.webp');
 
 // Exercise the actual admin render function with hostile partner fields.
@@ -190,17 +191,157 @@ try {
     assert.equal(body.destinations[0].operatingAccount.accountId, '1234567890');
     assert.equal(body.destinations[0].productDestinationId, '7903017486');
     assert.equal(body.events[0].transactionId, 'afb_42');
-    assert.equal(body.events[0].conversionValue, 3.71);
+    assert.equal(body.events[0].conversionValue, 6.18);
     assert.equal(body.events[0].eventSource, 'WEB');
+    assert.deepEqual(body.events[0].adIdentifiers, { gclid: 'mock-click' });
     assert.equal('consent' in body, false);
   }
   assert.equal((await dispatch({ request: postbackRequest('', 'approved', '12.35'), locals })).status, 200);
   await Promise.all(work);
   assert.equal(deliveries.length, 2);
+
+  // Verify GA4_SERVICE_ACCOUNT_JSON JWT signing path + single click-ID preference (gclid over gbraid)
+  sqlite.exec("UPDATE click_logs SET gclid = 'mock-gclid-primary', gbraid = 'mock-gbraid-secondary'");
+  const { generateKeyPairSync } = await import('node:crypto');
+  const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048, privateKeyEncoding: { type: 'pkcs8', format: 'pem' }, publicKeyEncoding: { type: 'spki', format: 'pem' } });
+  const saDeliveries = [];
+  let tokenCalls = 0;
+  globalThis.fetch = async (url, options) => {
+    if (url === 'https://oauth2.googleapis.com/token') {
+      tokenCalls++;
+      assert.ok(String(options.body).includes('jwt-bearer'));
+      return Response.json({ access_token: 'sa-dm-token', expires_in: 3600 });
+    }
+    assert.equal(url, 'https://datamanager.googleapis.com/v1/events:ingest');
+    assert.equal(options.headers.Authorization, 'Bearer sa-dm-token');
+    saDeliveries.push(JSON.parse(options.body));
+    return Response.json({ requestId: 'mock-sa-request' });
+  };
+  const { GET: dispatchSa } = await load('src/pages/api/postback/afbooster.ts', {
+    DB: db,
+    POSTBACK_SECRET: 'test-only',
+    GOOGLE_ADS_CUSTOMER_ID: '8036363782',
+    GOOGLE_ADS_CONVERSION_ACTION_ID: '7903017486',
+    GA4_SERVICE_ACCOUNT_JSON: JSON.stringify({ client_email: 'test-sa@example.iam.gserviceaccount.com', private_key: privateKey }),
+  });
+  const saWork = [];
+  const saLocals = { cfContext: { waitUntil: p => saWork.push(p) } };
+  assert.equal((await dispatchSa({ request: postbackRequest('qeNtLeY6zNE', 'approve', '11'), locals: saLocals })).status, 200);
+  await Promise.all(saWork);
+  assert.equal(tokenCalls, 1);
+  assert.equal(saDeliveries.length, 1);
+  assert.equal(saDeliveries[0].events[0].conversionValue, 5.5);
+  assert.equal(saDeliveries[0].events[0].transactionId, 'afb_qeNtLeY6zNE');
+  assert.deepEqual(saDeliveries[0].events[0].adIdentifiers, { gclid: 'mock-gclid-primary' });
+
+  // Second call must reuse cachedDataManagerToken and round 2.01 * 50% => 1.01 without IEEE-754 drift
+  assert.equal((await dispatchSa({ request: postbackRequest('tx_float_edge', 'approved', '2.01'), locals: saLocals })).status, 200);
+  await Promise.all(saWork);
+  assert.equal(tokenCalls, 1, 'Service account Data Manager token must be cached in memory');
+  assert.equal(saDeliveries.length, 2);
+  assert.equal(saDeliveries[1].events[0].conversionValue, 1.01);
+
+  // Verify GA4 Measurement Protocol S2S uses neutral "install" + "purchase" at 50% and stitches ga_client_id + ga_session_id
+  sqlite.exec(`
+    ALTER TABLE click_logs ADD COLUMN ga_client_id TEXT;
+    ALTER TABLE click_logs ADD COLUMN ga_session_id TEXT;
+    UPDATE click_logs SET ga_client_id = '987654321.1732550000', ga_session_id = '1732550111';
+  `);
+  const mpDeliveries = [];
+  globalThis.fetch = async (url, options) => {
+    if (String(url).startsWith('https://www.google-analytics.com/mp/collect')) {
+      mpDeliveries.push(JSON.parse(options.body));
+      return new Response(null, { status: 204 });
+    }
+    return Response.json({ requestId: 'mock-sa-request' });
+  };
+  const { GET: dispatchGa4 } = await load('src/pages/api/postback/afbooster.ts', {
+    DB: db,
+    POSTBACK_SECRET: 'test-only',
+    GA4_MEASUREMENT_ID: 'G-NY73X4NS13',
+    GA4_API_SECRET: 'mp-secret-test',
+  });
+  const mpWork = [];
+  assert.equal((await dispatchGa4({ request: postbackRequest('tx_ga4_mp', 'approved', '11'), locals: { cfContext: { waitUntil: p => mpWork.push(p) } } })).status, 200);
+  await Promise.all(mpWork);
+  assert.equal(mpDeliveries.length, 1);
+  assert.equal(mpDeliveries[0].client_id, '987654321.1732550000');
+  assert.deepEqual(mpDeliveries[0].events.map(e => e.name), ['install', 'purchase']);
+  assert.equal(mpDeliveries[0].events[0].params.value, 5.5);
+  assert.equal(mpDeliveries[0].events[0].params.session_id, 1732550111);
+  assert.equal(mpDeliveries[0].events[1].params.value, 5.5);
+  assert.ok(!/afbooster|affiliate|payout/i.test(JSON.stringify(mpDeliveries[0])), 'Never mention affiliate/AFBooster/payout in Google payloads');
+
+  // S2S consent_granted gating (0009): 0 blocks GA4 MP, null (legacy) and 1 allow GA4 MP
+  sqlite.exec('ALTER TABLE click_logs ADD COLUMN consent_granted INTEGER;');
+  sqlite.exec("UPDATE click_logs SET consent_granted = 0 WHERE click_id = 'click-a'");
+  assert.equal((await dispatchGa4({ request: postbackRequest('tx_ga4_mp_denied', 'approved', '11'), locals: { cfContext: { waitUntil: p => mpWork.push(p) } } })).status, 200);
+  await Promise.all(mpWork);
+  assert.equal(mpDeliveries.length, 1, 'consent_granted=0 must block GA4 MP S2S dispatch');
+
+  sqlite.exec("UPDATE click_logs SET consent_granted = NULL WHERE click_id = 'click-a'");
+  assert.equal((await dispatchGa4({ request: postbackRequest('tx_ga4_mp_legacy_null', 'approved', '11'), locals: { cfContext: { waitUntil: p => mpWork.push(p) } } })).status, 200);
+  await Promise.all(mpWork);
+  assert.equal(mpDeliveries.length, 2, 'Historical consent_granted=NULL preserves GA4 MP S2S dispatch');
+
+  sqlite.exec("UPDATE click_logs SET consent_granted = 1 WHERE click_id = 'click-a'");
+  assert.equal((await dispatchGa4({ request: postbackRequest('tx_ga4_mp_granted', 'approved', '11'), locals: { cfContext: { waitUntil: p => mpWork.push(p) } } })).status, 200);
+  await Promise.all(mpWork);
+  assert.equal(mpDeliveries.length, 3, 'consent_granted=1 sends GA4 MP S2S dispatch');
+
+  // P1-1: Never overwrite originalClick.country with webhook server cf-ipcountry; inherit originalClick.country when missing
+  sqlite.exec("UPDATE click_logs SET country = 'FR' WHERE click_id = 'click-a'");
+  const nlServerReq = new Request('https://nexrivium.com/api/postback/afbooster?click_id=click-a&tx_id=tx_country_inherit&status=approved&payout=4.00', {
+    headers: { 'x-postback-key': 'test-only', 'cf-ipcountry': 'NL' },
+  });
+  assert.equal((await dispatchGa4({ request: nlServerReq, locals: { cfContext: { waitUntil: p => mpWork.push(p) } } })).status, 200);
+  await Promise.all(mpWork);
+  assert.equal(sqlite.prepare("SELECT country FROM conversions WHERE transaction_id='tx_country_inherit'").get().country, 'FR');
+
+  // P2-3 + P3-3 + formData: up to 6 decimals normalized to 2 decimals, formData country/id fallback, synthetic tx_id uses inherited offerId
+  const formBody = new URLSearchParams({
+    click_id: 'click-a',
+    id: 'tx_form_id_1',
+    payout: '12.3456',
+    status: 'approved',
+    country: ' de ',
+  });
+  const formReq = new Request('https://nexrivium.com/api/postback/afbooster', {
+    method: 'POST',
+    headers: {
+      'x-postback-key': 'test-only',
+      'cf-ipcountry': 'NL',
+      'content-type': 'application/x-www-form-urlencoded',
+    },
+    body: formBody.toString(),
+  });
+  const formRes = await dispatch({ request: formReq, locals });
+  assert.equal(formRes.status, 200);
+  const formJson = await formRes.json();
+  assert.equal(formJson.tx_id, 'tx_form_id_1');
+  assert.equal(formJson.payout, 12.35);
+  const formRow = sqlite.prepare("SELECT payout, country FROM conversions WHERE transaction_id='tx_form_id_1'").get();
+  assert.equal(formRow.payout, '12.35');
+  assert.equal(formRow.country, 'DE');
+  await Promise.all(work);
+
+  assert.equal((await dispatch({ request: postbackRequest('tx_too_many_decimals', 'approved', '1.2345678'), locals })).status, 400);
+
+  const syntheticRes = await dispatch({ request: postbackRequest('', 'approved', '10.00'), locals });
+  assert.equal(syntheticRes.status, 200);
+  const syntheticJson = await syntheticRes.json();
+  assert.equal(syntheticJson.offer_id, 'nte');
+  assert.equal(syntheticJson.tx_id, 'click_click-a_nte');
 } finally {
   globalThis.fetch = originalFetch;
 }
 sqlite.close();
+
+// P2-6 & 0009: Drizzle migration journal includes 0007, 0008 and 0009
+const journal = JSON.parse(readFileSync('migrations/meta/_journal.json', 'utf8'));
+assert.equal(journal.entries.find(e => e.idx === 7)?.tag, '0007_click_logs_is_bot');
+assert.equal(journal.entries.find(e => e.idx === 8)?.tag, '0008_click_logs_ga_session');
+assert.equal(journal.entries.find(e => e.idx === 9)?.tag, '0009_click_logs_consent');
 
 for (const path of ['src/pages/api/mcp/sse.ts','src/pages/api/mcp/messages.ts']) {
   const {ALL}=await load(path);
@@ -271,6 +412,64 @@ await assert.rejects(
 );
 const safeCte = await executeMcpTool('execute_sql_query', { query: "WITH x AS (SELECT 'DELETE' AS word) SELECT word FROM x" }, { DB: mcpDb }, { permissions: 'all' });
 assert.equal(safeCte.success, true);
+await assert.rejects(
+  () => executeMcpTool('execute_sql_query', { query: "SELECT value FROM site_settings WHERE key = 'meta_settings'" }, { DB: mcpDb }, { permissions: 'all' }),
+  /Accès interdit/,
+  'Legacy meta_settings key must be blocked in execute_sql_query',
+);
+await assert.rejects(
+  () => executeMcpTool('execute_sql_query', { query: 'SELECT value FROM site_settings WHERE key = ?', params: ['meta_settings'] }, { DB: mcpDb }, { permissions: 'all' }),
+  /Accès interdit/,
+  'Bound meta_settings parameter must be blocked in execute_sql_query',
+);
+const mixedSettingsDb = {
+  prepare() {
+    return {
+      bind() { return this; },
+      async all() {
+        return {
+          results: [
+            { key: 'homepage_config', value: '{"ok":true}' },
+            { key: 'meta_settings', value: '{"access_token":"secret"}' },
+            { key: 'custom', value: '{"access_token":"leaked"}' },
+          ],
+        };
+      },
+    };
+  },
+};
+const filteredRes = await executeMcpTool('execute_sql_query', { query: 'SELECT * FROM site_settings' }, { DB: mixedSettingsDb }, { permissions: 'all' });
+assert.equal(filteredRes.results_count, 1);
+assert.equal(filteredRes.results[0].key, 'homepage_config');
+const prevMcpFetch = globalThis.fetch;
+globalThis.fetch = async (url) => {
+  assert.equal(url, 'https://api.afbooster.com/mcp');
+  return Response.json({
+    result: {
+      content: [{
+        text: JSON.stringify({
+          offers: [{ id: 20305, name: 'Once Human - PC', status: 'active', geo: ['US', 'TW'], tracking_link: 'https://afb.nexrivium.com/5J0D/2J3J5/' }],
+        }),
+      }],
+    },
+  });
+};
+try {
+  const liveMcpDb = {
+    prepare() {
+      return {
+        bind() { return this; },
+        async first() { return null; },
+        async run() { return { success: true }; },
+      };
+    },
+  };
+  const liveOffers = await executeMcpTool('get_afbooster_offers', { live: true, geo: 'US' }, { DB: liveMcpDb, AFBOOSTER_TOKEN: 'test-afb' }, { permissions: 'read_only' });
+  assert.equal(liveOffers.source, 'live');
+  assert.equal(liveOffers.total, 1);
+} finally {
+  globalThis.fetch = prevMcpFetch;
+}
 
 const {
   buildCachedHtmlHitResponse,

@@ -58,7 +58,8 @@
   function officialHost(host) {
     return ['oncehuman.game','wherewindsmeetgame.com','endfield.gryphline.com','gryphline.com',
       'nte.perfectworld.com','mecharena.com','raidshadowlegends.com','playstartrekfleetcommand.com',
-      'genshin.hoyoverse.com','plarium.com','37games.com','store.steampowered.com','store.epicgames.com'].some(function (domain) {
+      'genshin.hoyoverse.com','plarium.com','37games.com','store.steampowered.com','store.epicgames.com',
+      'enlisted.net','foundation.game','aniimo.com','nikke-en.com','warthunder.com','kurogames.com','hoyoverse.com'].some(function (domain) {
         return host === domain || host.endsWith('.' + domain);
       });
   }
@@ -75,7 +76,7 @@
     // BaseLayout owns affiliate clicks. This layer must not emit another go2offer.
     if (offer(link)) {
       // Static LPs do not load GTM/Ads; only they need a GA4 click sender here.
-      if (config.landing) send('go2offer', Object.assign({ link_type: 'affiliate' }, offerFields(link)));
+      if (config.landing) send('go2offer', Object.assign({ link_type: 'partner_offer' }, offerFields(link)));
       return;
     }
     if (config.landing && link.hasAttribute('data-nx-landing-offer')) return;

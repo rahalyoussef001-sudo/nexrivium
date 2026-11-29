@@ -9,7 +9,7 @@ await writeFile(output,bundled.outputFiles[0].text);
 try {
  const {editorialImageMetadata,resolveEditorialMedia,resolveEditorialHeroHtml} = await import(output.href+'?'+Date.now());
  const metadata = JSON.parse(await readFile('src/data/editorial-media.json','utf8'));
- assert.equal(Object.keys(metadata.metadata).filter(src=>src.startsWith('/media/editorial/2026-11-17/')).length,29,'All prepared renditions are represented in the published manifest');
+ assert.equal(Object.keys(metadata.metadata).filter(src=>src.startsWith('/media/editorial/2026-11-17/')).length,32,'All prepared renditions are represented in the published manifest');
  const small=resolveEditorialMedia({cover:'/media/wp-content/uploads/2026/09/26/enlisted-cover.jpg',gameSlug:'enlisted'});
  assert.equal(small?.width,1200);assert.equal(small?.height,630);assert.match(small.src,/enlisted-official/);
  assert.equal(resolveEditorialMedia({cover:'/media/seo/2026-11-07/cards/war-thunder.webp',route_path:'/fr/reviews/war-thunder'})?.width,1200);

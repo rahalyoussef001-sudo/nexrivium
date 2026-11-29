@@ -66,11 +66,13 @@ let seoTitle = '';
 let seoDescription = '';
 let related: any[] = [];
 let relatedHeading = 'Read next';
+let articleLang = 'en';
+let pageUrl = '';
 let articleImage: ReturnType<typeof resolveEditorialMedia> | undefined;
 let jsonld: Record<string, any> | null = null;
 
 if (mode === 'article') {
-  if (category === 'reviews' && slug && canonicalCategoryBySlug[slug]) {
+  if (slug && canonicalCategoryBySlug[slug] && category !== canonicalCategoryBySlug[slug]) {
     return Astro.redirect(`/${canonicalCategoryBySlug[slug]}/${slug}${Astro.url.search}`, 301);
   }
   if (!category || !CATEGORIES.includes(category as any)) return Astro.rewrite('/404');
@@ -78,7 +80,8 @@ if (mode === 'article') {
   const DB = (env as any).DB as D1Database;
   a = await getArticle(DB, category, slug!);
   if (!a) return Astro.rewrite('/404');
-  if (a.route_path && a.route_path !== Astro.url.pathname) return Astro.redirect(`${a.route_path}${Astro.url.search}`, 301);
+  const canonicalPath = a.route_path || `/${a.catSlug}/${a.slug}`;
+  if (Astro.url.pathname !== canonicalPath) return Astro.redirect(`${canonicalPath}${Astro.url.search}`, 301);
 
   variants = await articleAlternates(DB, a.translation_group || `article:${a.id}`);
   alternates = hreflangAlternates(variants, Astro.site || 'https://nexrivium.com');
@@ -104,11 +107,11 @@ if (mode === 'article') {
   cons = parseJsonArray(a.cons);
   seoTitle = a.title.length > 54 ? a.title : `${a.title} — Nexrivium`;
   seoDescription = truncateSeoText(a.meta_description || a.dek);
-  const articleLang = String(a.language || 'en').toLowerCase();
+  articleLang = String(a.language || 'en').toLowerCase();
   related = await relatedArticles(DB, a.id, a.game_id, 3, null, articleLang, a.category_id ?? null);
   relatedHeading = tUi('Read next', articleLang);
   const siteHref = Astro.site?.href ?? 'https://nexrivium.com/';
-  const pageUrl = new URL(Astro.url.pathname, Astro.site || 'https://nexrivium.com').href;
+  pageUrl = new URL(a.canonical || canonicalPath, Astro.site || 'https://nexrivium.com').href;
   articleImage = resolveEditorialMedia(a, popupGame);
   const imgAbs = new URL(articleImage?.src || a.cover || '/assets/og-default.png', Astro.site || 'https://nexrivium.com').href;
   const authorNode: Record<string, unknown> = articleAuthorSchema(a, siteHref);
@@ -155,12 +158,12 @@ if (mode === 'article') {
 ) : mode === 'locale-games' ? (
   <GamesHubView language={hubLocale} />
 ) : (
-  <BaseLayout lang={a.language || 'en'} alternates={alternates} title={seoTitle} description={seoDescription} active={category} measurementPageType="article" measurementGameSlug={a.gameSlug || undefined} image={articleImage?.src || a.og_image || a.cover} imageAlt={articleImage?.alt || a.cover_alt} type="article" noindex={!!a.noindex} articlePublished={toIso8601(a.published_at)} articleModified={toIso8601(a.updated_at || a.published_at)} author={a.authorName || 'Nexrivium Editorial'}>
+  <BaseLayout lang={a.language || 'en'} canonical={pageUrl} lcpPreload={articleImage?.src || a.cover || undefined} alternates={alternates} title={seoTitle} description={seoDescription} active={category} measurementPageType="article" measurementGameSlug={a.gameSlug || undefined} image={articleImage?.src || a.og_image || a.cover} imageAlt={articleImage?.alt || a.cover_alt} type="article" noindex={!!a.noindex} articlePublished={toIso8601(a.published_at)} articleModified={toIso8601(a.updated_at || a.published_at)} author={a.authorName || 'Nexrivium Editorial'}>
    {jsonld && <script slot="jsonld" type="application/ld+json" set:html={serializeJsonLd(jsonld)} />}
    <ArticleShell article={a} html={html} toc={toc} heroHtml={heroHtml} gameSlug={popupGame} language={a.language || 'en'}>
     {variants.length>1 && <details slot="languages" class="language-switch"><summary aria-label={"Language: "+(new Intl.DisplayNames([a.language||'en'],{type:'language'}).of(a.language||'en')||a.language||'en')}>🌐 <span>{new Intl.DisplayNames([a.language||'en'],{type:'language'}).of(a.language||'en')||a.language||'en'}</span> ▾</summary><nav class="article-languages" aria-label="Languages">{variants.map(v=><a href={v.route_path} lang={v.language} hreflang={v.language} data-lang-choice={v.language} aria-current={v.language===a.language?'page':undefined}>{new Intl.DisplayNames([v.language],{type:'language'}).of(v.language)||v.language}</a>)}</nav></details>}
     <OfficialVideoEmbed slug={a.slug} />
-    {isReview && (pros.length > 0 || cons.length > 0) && <div class="proscons">{pros.length > 0 && <section class="pc-col pros"><h2>Pros</h2><ul>{pros.map(p => <li>{p}</li>)}</ul></section>}{cons.length > 0 && <section class="pc-col cons"><h2>Cons</h2><ul>{cons.map(c => <li>{c}</li>)}</ul></section>}</div>}
+    {isReview && (pros.length > 0 || cons.length > 0) && <div class="proscons">{pros.length > 0 && <section class="pc-col pros"><h2>{tUi('Pros', articleLang)}</h2><ul>{pros.map(p => <li>{p}</li>)}</ul></section>}{cons.length > 0 && <section class="pc-col cons"><h2>{tUi('Cons', articleLang)}</h2><ul>{cons.map(c => <li>{c}</li>)}</ul></section>}</div>}
     {related.length > 0 && <section slot="related" class="related"><h2>{relatedHeading}</h2><div class="related-grid">{related.map((r:any) => { const rm = resolveEditorialMedia(r); const rSrc = rm?.src || r.cover; return <a class="related-card" lang={r.language || a.language || 'en'} href={r.url || '/'+r.catSlug+'/'+r.slug}>{rSrc && <img src={rSrc} alt={rm?.alt || r.cover_alt || r.title} width="480" height="270" loading="lazy" />}<h3>{r.title}</h3></a>; })}</div></section>}
    </ArticleShell>
    {popupGame && <OfferSurface format="footer" game={popupGame} language={a.language || 'en'} currentSlug={Astro.url.pathname} />}

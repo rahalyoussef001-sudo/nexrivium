@@ -59,7 +59,11 @@ const copy: Record<string,string[]> = {
   th:['โฆษณา','ปิดโฆษณา','เล่นฟรีบน PC พร้อมการซื้อเพิ่มเติมในเกม','เล่นฟรี'],
   vi:['Quảng cáo','Đóng quảng cáo','Chơi miễn phí trên PC, có tùy chọn mua hàng.','Chơi miễn phí'],
   id:['Iklan','Tutup iklan','Gratis dimainkan di PC, dengan pembelian opsional.','Gratis dimainkan'],
+  ar:['إعلان','إغلاق الإعلان','مجانية للعب على الكمبيوتر، مع مشتريات اختيارية.','لعب مجاني'],
+  ms:['Iklan','Tutup iklan','Percuma untuk dimainkan di PC, dengan pembelian pilihan.','Percuma untuk dimainkan'],
+  nb:['Annonse','Lukk annonse','Gratis å spille på PC, med valgfrie kjøp.','Gratis å spille'],
 };
+const dir = /^(ar|he|fa|ur|dv)(?:-|$)/i.test(lang) ? 'rtl' : 'ltr';
 const text = copy[lang] || copy[lang.split('-')[0]] || copy.en;
 const adLabel = text[0];
 const closeLabel = text[1];
@@ -68,7 +72,7 @@ const show = format === 'popup' && available && offer && info && !isKnownAutomat
 ---
 {format === 'hero-cta' && info && play && <a class="game-button offer-surface" href={href} data-offer-surface="hero-cta" data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={info.name} data-placement={offerPlacement} rel={offer ? play.rel : 'noopener noreferrer'} target="_blank">PLAY FREE</a>}
 {(format === 'horizontal' || format === 'vertical') && <>
-{game && play && offer && <aside class:list={['offer-surface','v5-banner-slot', {'home-ad':home}]} dir="ltr" aria-label={adLabel} data-offer-surface={format} data-banner-placement={placement}>
+{game && play && offer && <aside class:list={['offer-surface','v5-banner-slot', {'home-ad':home}]} dir={dir} aria-label={adLabel} data-offer-surface={format} data-banner-placement={placement}>
   <small>{adLabel}</small>
   <a href={href} class:list={['v5-creative',vertical?'v5-creative--vertical':'v5-creative--horizontal',{'v5-creative--artwork':!!creative}]} data-creative-game={slug} data-format={vertical?'160x600':'728x146'} data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={game.name} data-placement={offerPlacement} target="_blank" rel={play.rel} aria-label={`PLAY FREE — ${game.name}`}>
     {creative || game.image ? <img class="v5-creative-art" src={creative || game.image} alt={game.name} width={creative?(vertical?600:1456):728} height={creative?(vertical?1800:485):410} loading="lazy" /> : <span class="game-art-placeholder">{game.name}</span>}
@@ -78,9 +82,9 @@ const show = format === 'popup' && available && offer && info && !isKnownAutomat
 </aside>}
 </>}
 {format === 'footer' && <>
-{entry && play && offer && <aside class="offer-surface ui-footer-banner" data-offer-surface="footer" data-footer-game={slug} aria-label={adLabel} hidden>
- <a class="ui-footer-link" href={href} target="_blank" rel={play.rel} data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={entry.name} data-placement="banner_footer">
-  {entry.image && <img src={entry.image} alt={entry.name} loading="lazy"/>}
+{entry && play && offer && <aside class="offer-surface ui-footer-banner" dir={dir} data-offer-surface="footer" data-footer-game={slug} aria-label={adLabel} hidden>
+ <a class="ui-footer-link" href={href} target="_blank" rel={play.rel} data-tracking-slug={play.trackingSlug} data-offer-id={play.offerId} data-game-name={entry.name} data-placement="banner_footer" aria-label={`PLAY FREE — ${entry.name}`}>
+  {entry.image && <img src={entry.image} alt={entry.name} width="120" height="68" loading="lazy"/>}
   <span class="ui-footer-copy"><b>{entry.name}</b><small>{adLabel} · {freeToPlayLabel} · {offerPlatform(String(offer?.offerId||offer?.id||''))==='windows_mac'?'Windows & Mac':'Windows PC'}</small></span>
   <span class="ui-cta game-button" aria-hidden="true">PLAY FREE</span>
  </a>
@@ -88,7 +92,7 @@ const show = format === 'popup' && available && offer && info && !isKnownAutomat
 </aside>}
 
 </>}
-{show&&<dialog class="offer-surface game-video-popup" aria-labelledby="game-popup-title" data-offer-surface="popup" data-game-video-popup data-popup-game={slug}>
+{show&&<dialog class="offer-surface game-video-popup" dir={dir} aria-labelledby="game-popup-title" data-offer-surface="popup" data-game-video-popup data-popup-game={slug}>
  <button type="button" class="popup-close" aria-label={text[1]} autofocus>×</button>
  <a href={href} class="v5-popup-link" data-tracking-slug={slug} data-offer-id={id} data-game-name={info.name} data-placement={offerPlacement} target="_blank" rel="sponsored nofollow noopener">
   {(creative||info.image)&&<img class:list={['v5-popup-image',{'v5-popup-image--artwork':!!creative}]} src={creative||info.image} alt={info.name} width={creative?1200:840} height={creative?800:420} loading="lazy" />}
@@ -104,30 +108,45 @@ const show = format === 'popup' && available && offer && info && !isKnownAutomat
   const column=document.querySelector<HTMLElement>('.reading-column,.d1-reading,.article-main,[data-reading-content]');
   const update=()=>{
    const rect=column?.getBoundingClientRect();
-   const progress=rect?Math.max(0,-rect.top)/Math.max(1,rect.height-innerHeight):scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);
+   const vh=innerHeight;
+   const vw=innerWidth;
+   const progress=rect?Math.max(0,-rect.top)/Math.max(1,rect.height-vh):scrollY/Math.max(1,document.documentElement.scrollHeight-vh);
    const cookieBanner=document.getElementById('cookieBanner');
    const cookieBannerVisible=!!cookieBanner && cookieBanner.style.display!=='none' && !cookieBanner.hidden && getComputedStyle(cookieBanner).display!=='none';
-   banner.hidden=dismissed||progress<.2||!!document.querySelector('dialog[open],.consent-modal[open]');
    const cbHeight=cookieBannerVisible?cookieBanner.offsetHeight:0;
+   const hasOpenDialog=!!document.querySelector('dialog[open],.consent-modal[open]');
+   const shouldHide=dismissed||progress<.2||hasOpenDialog;
    const bottomOffset=cbHeight>0?(cbHeight+16):16;
+   const width=Math.min(728,rect?.width||vw-32,vw-32);
+   const leftAnchor=rect?rect.left+Math.max(0,(rect.width-width)/2):(vw-width)/2;
+   banner.hidden=shouldHide;
    banner.style.bottom=`max(${bottomOffset}px, calc(${bottomOffset}px + env(safe-area-inset-bottom)))`;
-   const width=Math.min(728,rect?.width||innerWidth-32,innerWidth-32);
-   const leftAnchor=rect?rect.left+Math.max(0,(rect.width-width)/2):(innerWidth-width)/2;
-   banner.style.width=width+'px';banner.style.left=Math.max(16,Math.min(innerWidth-width-16,leftAnchor))+'px';
-   document.body.classList.toggle('ui-has-footer-offer',!banner.hidden);
+   banner.style.width=width+'px';
+   banner.style.left=Math.max(16,Math.min(vw-width-16,leftAnchor))+'px';
+   document.body.classList.toggle('ui-has-footer-offer',!shouldHide);
+  };
+  let rafId=0;
+  const scheduleUpdate=()=>{
+   if(rafId)return;
+   rafId=requestAnimationFrame(()=>{
+    rafId=0;
+    update();
+   });
   };
   banner.querySelector('button')!.addEventListener('click',()=>{dismissed=true;update();});
-  addEventListener('scroll',update,{passive:true});
-  addEventListener('resize',update);
-  const onConsentUpdated=()=>{update();requestAnimationFrame(update);};
-  addEventListener('rp-consent-updated',onConsentUpdated);
-  addEventListener('nx-popup-state',update);
-  new ResizeObserver(update).observe(document.body);
-  new MutationObserver(records=>{
-   // update writes the banner's styles/hidden state and the body's offer class.
-   // Observing those writes again would keep the microtask queue running forever.
-   if(records.some(record=>record.target!==document.body&&!banner.contains(record.target)))update();
-  }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open','style','hidden','class']});
+  addEventListener('scroll',scheduleUpdate,{passive:true});
+  addEventListener('resize',scheduleUpdate);
+  addEventListener('rp-consent-updated',scheduleUpdate);
+  addEventListener('nx-popup-state',scheduleUpdate);
+  new ResizeObserver(scheduleUpdate).observe(document.body);
+  const mo=new MutationObserver(scheduleUpdate);
+  const cookieBannerEl=document.getElementById('cookieBanner');
+  if(cookieBannerEl){
+   mo.observe(cookieBannerEl,{attributes:true,attributeFilter:['style','hidden','class']});
+  }
+  document.querySelectorAll('dialog').forEach(dialog=>{
+   mo.observe(dialog,{attributes:true,attributeFilter:['open','style','hidden','class']});
+  });
   update();
  }
 </script>

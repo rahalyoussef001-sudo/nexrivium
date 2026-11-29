@@ -114,8 +114,8 @@
   {
     "slug": "soul-land-awakening-world",
     "name": "Soul Land: Awakening World",
-    "image": "",
-    "articleUrl": "https://gevents.37games.com/official_slmsea/index.html",
+    "image": "/media/editorial/2026-11-26/soul-land-awakening-world-card.webp",
+    "articleUrl": "/reviews/soul-land-awakening-world",
     "category": "PC GAME",
     "officialUrl": "https://gevents.37games.com/official_slmsea/index.html"
   },
@@ -130,8 +130,8 @@
   {
     "slug": "three-kingdoms-strategy-for-the-world",
     "name": "Three Kingdoms: Strategy for the World",
-    "image": "",
-    "articleUrl": "https://newslg-kr.biligames.com/",
+    "image": "/media/editorial/2026-11-26/three-kingdoms-strategy-for-the-world-card.webp",
+    "articleUrl": "/reviews/three-kingdoms-strategy-for-the-world",
     "category": "PC GAME",
     "officialUrl": "https://newslg-kr.biligames.com/"
   },
@@ -186,8 +186,8 @@
   {
     "slug": "zenless-zone-zero",
     "name": "Zenless Zone Zero",
-    "image": "",
-    "articleUrl": "https://zenless.hoyoverse.com/en-us/",
+    "image": "/media/editorial/2026-11-26/zenless-zone-zero-card.webp",
+    "articleUrl": "/en/guides/zenless-zone-zero-pc-installation",
     "category": "PC GAME",
     "officialUrl": "https://zenless.hoyoverse.com/en-us/"
   }

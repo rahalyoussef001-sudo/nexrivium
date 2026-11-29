@@ -48,7 +48,7 @@ La recherche ignore les réponses HTTP en échec et les réponses asynchrones de
 
 ## Windows, Mac, consentement et navigation
 
-Le dataLayer conserve go2offer pour Windows, go2offer_mac pour Mac, go2offer_other pour les autres, et go2offer_all comme observation globale. GA4 utilise l’envoi direct unique go2offer pour tous les appareils. La balise native Ads reste sur le déclencheur Windows existant : aucune extension aux mobiles ni aux offres Mac n’est effectuée ici.
+Le dataLayer émet `go2offer` pour les offres Windows-only (Windows uniquement), `go2offer_all` pour les offres `windows_mac` (Windows et Mac), et `offer_click_ineligible` pour les clics non éligibles (mobile, autre OS ou offre inconnue). GA4 reçoit l’événement direct `go2offer` uniquement pour ces clics desktop éligibles (`eligibleDesktop`). La balise native Ads reste limitée aux offres desktop éligibles selon ce contrat : aucune extension aux mobiles ni aux offres inconnues n’est effectuée.
 
 La couche commune ne définit pas un nouveau consentement, n’écrit pas de cookies et ne réactive pas les pixels. Les événements Google passent par la configuration Consent Mode existante ; absence de choix UE/UK et refus conservent le statut denied et peuvent produire de la mesure limitée sans cookies. Une commande gtag n’est pas une preuve de réception ni d’attribution Ads. Bloqueurs, réseau et consentement limitent toujours les rapports.
 

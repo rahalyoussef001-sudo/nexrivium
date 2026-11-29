@@ -158,16 +158,27 @@ export function readLocaleCookie(cookieHeader?: string | null): SiteLocale | nul
   return null;
 }
 
-export function homeAlternatesFor(site: string | URL, subPath = ''): { lang: string; href: string }[] {
+export function homeAlternatesFor(
+  site: string | URL,
+  subPath = '',
+  allowedLocales?: ReadonlySet<string>,
+): { lang: string; href: string }[] {
   const cleanSub = subPath && subPath !== '/' ? `/${subPath.replace(/^\/+|\/+$/g, '')}` : '';
   const defaultPath = cleanSub || '/';
-  const list: { lang: string; href: string }[] = [
-    { lang: 'en', href: new URL(defaultPath, site).href },
-  ];
+  if (allowedLocales && allowedLocales.size === 0) return [];
+  const normalizedAllowed = allowedLocales
+    ? new Set([...allowedLocales].map((l) => l.toLowerCase()))
+    : null;
+  const list: { lang: string; href: string }[] = [];
+  if (!normalizedAllowed || normalizedAllowed.has('en')) {
+    list.push({ lang: 'en', href: new URL(defaultPath, site).href });
+  }
   for (const locale of NON_DEFAULT_LOCALES) {
+    if (normalizedAllowed && !normalizedAllowed.has(locale)) continue;
     const locPath = cleanSub ? `/${locale}${cleanSub}` : `/${locale}`;
     list.push({ lang: LOCALE_META[locale].hreflang, href: new URL(locPath, site).href });
   }
-  list.push({ lang: 'x-default', href: new URL(defaultPath, site).href });
+  const defaultHref = list.find((item) => item.lang === 'en')?.href || list[0]?.href;
+  if (defaultHref) list.push({ lang: 'x-default', href: defaultHref });
   return list;
 }

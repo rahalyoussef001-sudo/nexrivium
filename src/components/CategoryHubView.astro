@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleCard from './ArticleCard.astro';
 import OfferSurface from './OfferSurface.astro';
-import { getCategory, latestLocalizedInCategory, countLocalizedInCategory, trending } from '../lib/queries';
+import { activeCategoryLanguages, getCategory, latestLocalizedInCategory, countLocalizedInCategory, trending } from '../lib/queries';
 import { resolveEditorialMedia } from '../lib/editorial-media';
 import { homeAlternatesFor, localizedPath, normalizeLocale, type SiteLocale } from '../lib/locales';
 import { categoryHubDescription, tUi } from '../lib/ui-i18n';
@@ -36,10 +36,11 @@ const heroMedia = heroSource ? resolveEditorialMedia(heroSource, (heroSource as 
 const heroCover = heroMedia?.src || (heroSource as any)?.cover;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 
+const activeLangs = page === 1 && !isOutOfRange ? await activeCategoryLanguages(DB, category) : undefined;
 const site = Astro.site || 'https://nexrivium.com';
 const baseHubPath = localizedPath(`/${category}`, locale);
 const canonical = page > 1 ? new URL(`${baseHubPath}?page=${page}`, site).href : new URL(baseHubPath, site).href;
-const alternates = page === 1 && !isOutOfRange ? homeAlternatesFor(site, `/${category}`) : [];
+const alternates = page === 1 && !isOutOfRange ? homeAlternatesFor(site, `/${category}`, activeLangs) : [];
 
 const catTitle = t(String(cat.name));
 const hubDescription = categoryHubDescription(category, locale) || String(cat.description || '');
@@ -71,6 +72,7 @@ if (pages <= 9) {
   active={category}
   canonical={canonical}
   alternates={alternates}
+  lcpPreload={heroCover || undefined}
   noindex={page > 1 || isOutOfRange}
   measurementPageType="category"
 >
@@ -137,7 +139,7 @@ if (pages <= 9) {
               <div class="listing-grid">
                 {arts.map((a: any, i: number) => (
                   <>
-                    <ArticleCard art={a} index={(page - 1) * PER + i + 1} />
+                    <ArticleCard art={a} index={(page - 1) * PER + i + 1} locale={locale} />
                     {i === 3 && <div class="grid-span-all" style="margin:16px 0"><OfferSurface format="horizontal" home placement="in_feed" lang={locale} language={locale} currentPage={baseHubPath} /></div>}
                   </>
                 ))}
@@ -166,7 +168,7 @@ if (pages <= 9) {
               <div class="trending">
                 {trend.map((a: any, i: number) => (
                   <a class="tr-item" href={a.url || `/${a.catSlug}/${a.slug}`} style={`color:inherit;${i === trend.length - 1 ? 'border:none' : ''}`}>
-                    <span class="rank">{i + 1}</span><div><h4>{a.title}</h4><div class="t-meta">{t(a.catName).toUpperCase()}</div></div>
+                    <span class="rank">{i + 1}</span><div><h3>{a.title}</h3><div class="t-meta">{t(a.catName).toUpperCase()}</div></div>
                   </a>
                 ))}
               </div>

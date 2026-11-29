@@ -76,13 +76,11 @@ const videos = [
             <img class="v5-hero-poster" src={s.poster} alt={`${s.game.name} — Windows PC gameplay`} fetchpriority={i === 0 ? 'high' : 'auto'} loading={i === 0 ? 'eager' : 'lazy'} width="1920" height="1080" />
             <video
               class="v5-hero-video"
-              autoplay={i === 0}
               muted
               loop
               playsinline
-              preload={i === 0 ? 'metadata' : 'none'}
+              preload="none"
               poster={s.poster}
-              src={i === 0 ? s.video : undefined}
               data-video-src={s.video}
             ></video>
           </div>
@@ -100,7 +98,16 @@ const videos = [
               </a>
               {i === 0 && (
                 <div class="hero-media-controls" data-hero-controls>
-                  <button class="icon-ctrl" type="button" data-hero-pause aria-pressed="false" aria-label={t('Pause carousel')} title={t('Pause carousel')}>Ⅱ</button>
+                  <button
+                    class="icon-ctrl"
+                    type="button"
+                    data-hero-pause
+                    aria-pressed="false"
+                    aria-label={t('Pause carousel')}
+                    title={t('Pause carousel')}
+                    data-label-play={t('Play carousel')}
+                    data-label-pause={t('Pause carousel')}
+                  >Ⅱ</button>
                 </div>
               )}
             </div>
@@ -129,6 +136,10 @@ const videos = [
     const pause = hero.querySelector<HTMLButtonElement>('[data-hero-pause]');
     const controls = hero.querySelector<HTMLElement>('[data-hero-controls]');
     const rotationMs = Number.parseInt(getComputedStyle(hero).getPropertyValue('--hero-carousel-ms'), 10) || 5000;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+    const isDesktop = window.innerWidth >= 768;
+    const playLabel = pause?.dataset.labelPlay || 'Play carousel';
+    const pauseLabel = pause?.dataset.labelPause || 'Pause carousel';
 
     let index = 0;
     let paused = false;
@@ -137,18 +148,21 @@ const videos = [
     let lastFrame = performance.now();
 
     const setProgress = (pct: number) => {
+      const scale = Math.max(0, Math.min(1, pct / 100));
       dots.forEach((dot, i) => {
         const bar = dot.querySelector<HTMLElement>('[data-hero-progress-bar]');
         if (!bar) return;
-        bar.style.width = i === index ? `${Math.max(0, Math.min(100, pct))}%` : '0%';
-        bar.style.transform = 'none';
+        bar.style.transformOrigin = 'left center';
+        bar.style.transform = i === index ? `scaleX(${scale})` : 'scaleX(0)';
       });
     };
 
     const syncPauseControl = () => {
       if (!pause) return;
       pause.setAttribute('aria-pressed', String(paused));
-      pause.setAttribute('aria-label', paused ? 'Play carousel' : 'Pause carousel');
+      const label = paused ? playLabel : pauseLabel;
+      pause.setAttribute('aria-label', label);
+      pause.setAttribute('title', label);
       pause.textContent = paused ? '▶' : 'Ⅱ';
     };
 
@@ -187,8 +201,27 @@ const videos = [
       setProgress(0);
     };
 
-    syncPauseControl();
-    show(0, true);
+    if (reduceMotion) {
+      paused = true;
+      rotationStarted = false;
+      syncPauseControl();
+      show(0, false);
+    } else if (isDesktop) {
+      syncPauseControl();
+      show(0, true);
+    } else {
+      syncPauseControl();
+      show(0, false);
+      const loadOnInteract = () => {
+        window.removeEventListener('scroll', loadOnInteract);
+        window.removeEventListener('pointerdown', loadOnInteract);
+        window.removeEventListener('keydown', loadOnInteract);
+        if (!reduceMotion && !paused) syncVideo(true);
+      };
+      window.addEventListener('scroll', loadOnInteract, { once: true, passive: true });
+      window.addEventListener('pointerdown', loadOnInteract, { once: true, passive: true });
+      window.addEventListener('keydown', loadOnInteract, { once: true, passive: true });
+    }
 
     dots.forEach((dot, i) => {
       dot.addEventListener('click', () => {
