@@ -3,8 +3,6 @@ lp/*
 *.zip
 *.rar
 gtm-container-*.json
-media
-media/*
 wp-content
 wp-content/*
 banners
