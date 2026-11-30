@@ -13,7 +13,7 @@ import { reviewRating } from '../lib/review-rating';
 import { resolveEditorialMedia } from '../lib/editorial-media';
 import {articlePresentation} from '../lib/article-presentation';
 import {localizeEditorialLinks} from '../lib/localized-editorial-links';
-import {localizedPath} from '../lib/locales';
+import {isIndexableLocale, localizedPath} from '../lib/locales';
 import {tUi} from '../lib/ui-i18n';
 import {parseDocument} from 'htmlparser2';
 import {findAll,removeElement} from 'domutils';
@@ -26,7 +26,8 @@ const languageLabel=(language:string)=>{
   try{return new Intl.DisplayNames([language],{type:'language'}).of(language)||language;}catch{return language;}
 };
 const variants = await articleAlternates(DB, article.translation_group || `article:${article.id}`);
-const alternates = hreflangAlternates(variants, Astro.site || 'https://nexrivium.com');
+const isIndexable = !article.noindex && isIndexableLocale(article.language);
+const alternates = isIndexable ? hreflangAlternates(variants, Astro.site || 'https://nexrivium.com') : [];
 const country = (Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX').toUpperCase();
 const offers = await loadAfboosterOffers(DB);
 const offer = (article.offer_id || article.gameSlug) ? selectOffer(offers, article.gameSlug || '', country, article.offer_id) || selectOffer(offers, article.gameSlug || '', country) : undefined;
@@ -94,7 +95,7 @@ const structuredData={'@context':'https://schema.org','@graph':[
 Astro.response.headers.set('Cache-Control','private, no-store');
 ---
 
-<BaseLayout lang={article.language} title={seoTitle} description={seoDescription} canonical={canonical} lcpPreload={articleImage?.src || article.cover || undefined} alternates={alternates} image={articleImage?.src || article.cover} imageAlt={articleImage?.alt || article.cover_alt} type="article" active={article.catSlug} noindex={!!article.noindex} articlePublished={publishedIso} articleModified={modifiedIso} author={article.authorName || 'Nexrivium Editorial'} measurementGameSlug={gameSlug}>
+<BaseLayout lang={article.language} title={seoTitle} description={seoDescription} canonical={canonical} lcpPreload={articleImage?.src || article.cover || undefined} alternates={alternates} image={articleImage?.src || article.cover} imageAlt={articleImage?.alt || article.cover_alt} type="article" active={article.catSlug} noindex={!isIndexable} articlePublished={publishedIso} articleModified={modifiedIso} author={article.authorName || 'Nexrivium Editorial'} measurementGameSlug={gameSlug}>
  <script slot="jsonld" type="application/ld+json" set:html={serializeJsonLd(structuredData)} />
  <ArticleShell article={article} html={html} toc={toc} heroHtml={heroHtml} gameSlug={gameSlug} language={article.language} campaign>
   {variants.length > 1 && <details slot="languages" class="language-switch"><summary aria-label={"Language: "+languageLabel(article.language)}>🌐 <span>{languageLabel(article.language)}</span> ▾</summary><nav class="article-languages" aria-label="Languages">{variants.map(v => <a href={v.route_path} lang={v.language} hreflang={v.language} data-lang-choice={v.language} aria-current={v.language===article.language?'page':undefined}>{languageLabel(v.language)}</a>)}</nav></details>}

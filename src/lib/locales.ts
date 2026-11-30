@@ -7,6 +7,20 @@ export const NON_DEFAULT_LOCALES = [
 
 export const SITE_LOCALES = ['en', ...NON_DEFAULT_LOCALES] as const;
 
+/**
+ * Tier-1 locales kept indexable and submitted in sitemap.xml / hreflang clusters
+ * to concentrate crawl budget on core markets. Other SITE_LOCALES remain live for
+ * human visitors and paid traffic with `noindex, follow`.
+ */
+export const INDEXABLE_NON_DEFAULT_LOCALES = [
+  'de', 'es', 'fr', 'it', 'ja', 'ko', 'pl', 'zh-tw',
+] as const;
+
+export const INDEXABLE_LOCALES = ['en', ...INDEXABLE_NON_DEFAULT_LOCALES] as const;
+
+/** Categories that currently have localized editions; English-only categories link to `/<cat>`. */
+export const LOCALIZED_HUB_CATEGORIES = new Set<string>(['guides', 'reviews']);
+
 export type NonDefaultLocale = (typeof NON_DEFAULT_LOCALES)[number];
 export type SiteLocale = (typeof SITE_LOCALES)[number];
 
@@ -48,6 +62,7 @@ export const LOCALE_META: Record<SiteLocale, LocaleMeta> = {
 
 const NON_DEFAULT_SET = new Set<string>(NON_DEFAULT_LOCALES);
 const SITE_SET = new Set<string>(SITE_LOCALES);
+const INDEXABLE_SET = new Set<string>(INDEXABLE_LOCALES);
 const CATEGORY_SET = new Set<string>(CATEGORIES);
 const HUB_SUBPATHS = new Set<string>([...CATEGORIES, 'games']);
 
@@ -57,6 +72,11 @@ export function isNonDefaultLocale(v?: string | null): v is NonDefaultLocale {
 
 export function isSiteLocale(v?: string | null): v is SiteLocale {
   return Boolean(v && SITE_SET.has(v.toLowerCase()));
+}
+
+export function isIndexableLocale(v?: string | null): boolean {
+  const code = String(v || 'en').trim().toLowerCase();
+  return INDEXABLE_SET.has(code);
 }
 
 function matchLocaleTag(v?: string | null): SiteLocale | null {
@@ -173,7 +193,7 @@ export function homeAlternatesFor(
   if (!normalizedAllowed || normalizedAllowed.has('en')) {
     list.push({ lang: 'en', href: new URL(defaultPath, site).href });
   }
-  for (const locale of NON_DEFAULT_LOCALES) {
+  for (const locale of INDEXABLE_NON_DEFAULT_LOCALES) {
     if (normalizedAllowed && !normalizedAllowed.has(locale)) continue;
     const locPath = cleanSub ? `/${locale}${cleanSub}` : `/${locale}`;
     list.push({ lang: LOCALE_META[locale].hreflang, href: new URL(locPath, site).href });

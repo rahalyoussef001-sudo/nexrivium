@@ -6,7 +6,7 @@ import { catalogGames } from '../lib/discovery-games';
 import { localizedGameUrls } from '../lib/queries';
 import { gameCreative } from '../lib/game-creatives';
 import { resolveEditorialMedia } from '../lib/editorial-media';
-import { homeAlternatesFor, localizedPath, normalizeLocale, type SiteLocale } from '../lib/locales';
+import { localizedPath, normalizeLocale, type SiteLocale } from '../lib/locales';
 import { tUi } from '../lib/ui-i18n';
 
 interface Props {
@@ -26,7 +26,7 @@ const gamesPath = localizedPath('/games', locale);
 const games = catalogGames(offers, country, 'games_hub', gamesPath);
 const site = Astro.site || 'https://nexrivium.com';
 const canonical = new URL(gamesPath, site).href;
-const alternates = homeAlternatesFor(site, '/games');
+const alternates: { lang: string; href: string }[] = [];
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 ---
 <BaseLayout
@@ -36,6 +36,7 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
   active="games"
   canonical={canonical}
   alternates={alternates}
+  noindex={locale !== 'en'}
 >
   <main id="main-content" tabindex="-1" class="ui-home v5-home">
     <section class="ui-games-hero" aria-labelledby="games-hub-title">

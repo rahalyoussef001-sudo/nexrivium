@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { constantTimeEqual, verifyAdminRequest } from '../../../lib/server/security';
+import { getGoogleServiceAccountToken, parseGoogleServiceAccount } from '../../../lib/server/google-auth';
 
 export const prerender = false;
 
@@ -17,89 +18,6 @@ export const OPTIONS: APIRoute = async () => {
 };
 
 const DATA_MANAGER_SCOPE = 'https://www.googleapis.com/auth/datamanager';
-let cachedDataManagerToken: { token: string; expiresAt: number; clientEmail: string } | null = null;
-
-function base64UrlEncode(input: string | Uint8Array): string {
-  let binary = '';
-  if (typeof input === 'string') {
-    const bytes = new TextEncoder().encode(input);
-    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-  } else {
-    for (let i = 0; i < input.length; i++) binary += String.fromCharCode(input[i]);
-  }
-  return btoa(binary).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-}
-
-async function getServiceAccountDataManagerToken(rawJson: string): Promise<string> {
-  let creds: { client_email?: string; private_key?: string };
-  try {
-    creds = JSON.parse(rawJson);
-  } catch {
-    throw new Error('Invalid service account JSON for Data Manager');
-  }
-  if (!creds.client_email || !creds.private_key) {
-    throw new Error('Incomplete service account credentials for Data Manager');
-  }
-
-  const now = Math.floor(Date.now() / 1000);
-  if (
-    cachedDataManagerToken &&
-    cachedDataManagerToken.clientEmail === creds.client_email &&
-    cachedDataManagerToken.expiresAt > now + 60
-  ) {
-    return cachedDataManagerToken.token;
-  }
-
-  const binaryDerString = creds.private_key
-    .replace(/-----BEGIN [A-Z ]+-----/g, '')
-    .replace(/-----END [A-Z ]+-----/g, '')
-    .replace(/\s+/g, '');
-  const binaryDer = Uint8Array.from(atob(binaryDerString), (c) => c.charCodeAt(0));
-  const cryptoKey = await crypto.subtle.importKey(
-    'pkcs8',
-    binaryDer.buffer,
-    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-
-  const encodedHeader = base64UrlEncode(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-  const encodedClaim = base64UrlEncode(
-    JSON.stringify({
-      iss: creds.client_email,
-      scope: DATA_MANAGER_SCOPE,
-      aud: 'https://oauth2.googleapis.com/token',
-      iat: now,
-      exp: now + 3600,
-    })
-  );
-  const signInput = new TextEncoder().encode(`${encodedHeader}.${encodedClaim}`);
-  const signatureBuffer = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', cryptoKey, signInput);
-  const assertion = `${encodedHeader}.${encodedClaim}.${base64UrlEncode(new Uint8Array(signatureBuffer))}`;
-
-  const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-      assertion,
-    }).toString(),
-  });
-  if (!tokenRes.ok) {
-    throw new Error(`Service account token exchange failed with HTTP ${tokenRes.status}`);
-  }
-  const tokenData = (await tokenRes.json()) as { access_token?: string; expires_in?: number };
-  const token = String(tokenData.access_token || '').trim();
-  if (!token) {
-    throw new Error('Service account token response missing access_token');
-  }
-  cachedDataManagerToken = {
-    token,
-    clientEmail: creds.client_email,
-    expiresAt: now + (tokenData.expires_in || 3600),
-  };
-  return token;
-}
 
 async function dispatchPostbackConversions(params: {
   db: D1Database;
@@ -111,9 +29,10 @@ async function dispatchPostbackConversions(params: {
   currency: string;
   country: string;
   now: string;
+  skipGa4?: boolean;
   originalClick: { link_slug: string; country: string; source_page: string; placement: string };
 }) {
-  const { db, clickId, offerId, txId, affiliateTransactionId, payout, currency, country, now, originalClick } = params;
+  const { db, clickId, offerId, txId, affiliateTransactionId, payout, currency, country, now, skipGa4, originalClick } = params;
   const numericPayout = parseFloat(payout);
   const conversionValue = Math.round(Math.round(numericPayout * 100) / 2) / 100;
 
@@ -174,7 +93,7 @@ async function dispatchPostbackConversions(params: {
     }
   }
 
-  if (hasGa4 && clickMeta?.consent_granted !== 0) {
+  if (hasGa4 && !skipGa4 && clickMeta?.consent_granted !== 0) {
     try {
       const mpUrl = `https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(ga4MeasurementId)}&api_secret=${encodeURIComponent(ga4ApiSecret)}`;
       const mpClientId = String(clickMeta?.ga_client_id || '').trim() || clickId;
@@ -228,6 +147,7 @@ async function dispatchPostbackConversions(params: {
           timestamp_micros: Date.now() * 1000,
           events,
         }),
+        signal: AbortSignal.timeout(8000),
       });
       if (!mpRes.ok) {
         console.warn(`[Postback S2S] GA4 MP returned HTTP ${mpRes.status} for click_id=${clickId}`);
@@ -245,7 +165,10 @@ async function dispatchPostbackConversions(params: {
     try {
       let accessToken = gadsAccessToken;
       if (!accessToken && gadsServiceAccountRaw) {
-        accessToken = await getServiceAccountDataManagerToken(gadsServiceAccountRaw);
+        accessToken = await getGoogleServiceAccountToken(
+          parseGoogleServiceAccount(gadsServiceAccountRaw, 'Data Manager service account'),
+          DATA_MANAGER_SCOPE,
+        );
       }
       if (!accessToken && gadsClientId && gadsClientSecret && gadsRefreshToken) {
         const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
@@ -257,6 +180,7 @@ async function dispatchPostbackConversions(params: {
             refresh_token: gadsRefreshToken,
             grant_type: 'refresh_token',
           }).toString(),
+          signal: AbortSignal.timeout(8000),
         });
         if (!tokenRes.ok) {
           console.warn(`[Postback S2S] Google OAuth token exchange failed with HTTP ${tokenRes.status}`);
@@ -304,6 +228,7 @@ async function dispatchPostbackConversions(params: {
             currency,
           }],
         }),
+        signal: AbortSignal.timeout(8000),
       });
       if (!dmRes.ok) {
         console.warn(`[Postback S2S] Google Ads Data Manager returned HTTP ${dmRes.status} for click_id=${clickId}`);
@@ -477,6 +402,12 @@ async function handlePostback(request: Request, locals?: unknown) {
       }
     }
 
+    const existingConversion = await db
+      .prepare('SELECT status FROM conversions WHERE transaction_id = ?')
+      .bind(txId)
+      .first<{ status?: string }>();
+    const alreadyApproved = existingConversion?.status === 'approved' || existingConversion?.status === 'approve';
+
     // 2. Record conversion in conversions table (ON CONFLICT DO UPDATE if txId is provided)
     const conversion = db
       .prepare(`
@@ -506,6 +437,7 @@ async function handlePostback(request: Request, locals?: unknown) {
         currency,
         country,
         now,
+        skipGa4: alreadyApproved,
         originalClick,
       }).catch((err: any) => {
         console.warn('[Postback S2S] Async conversion dispatch error:', err?.message || 'unknown error');

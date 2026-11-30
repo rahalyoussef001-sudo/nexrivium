@@ -23,7 +23,6 @@
     "entities": "4.5.0",
     "@astrojs/cloudflare": "14.3.3",
     "astro": "7.3.5",
-    "drizzle-orm": "^0.45.2",
     "sanitize-html": "^2.18.0",
     "vite": "8.2.2",
     "marked": "^18.0.11"
@@ -42,6 +41,7 @@
     "@types/node": "^22.20.3",
     "@types/sanitize-html": "^2.16.2",
     "drizzle-kit": "^0.31.10",
+    "drizzle-orm": "^0.45.2",
     "esbuild": "^0.28.2",
     "typescript": "^6.0.3",
     "wrangler": "^4.125.0"

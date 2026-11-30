@@ -78,7 +78,7 @@ assert.equal(localizedPath('/#hardware', 'de'), '/de#hardware');
 assert.equal(localizedPath('/about', 'ja'), '/about');
 
 const alts = homeAlternatesFor('https://nexrivium.com');
-assert.equal(alts.length, 26);
+assert.equal(alts.length, 10);
 assert.equal(alts[0].lang, 'en');
 assert.equal(alts.at(-1)?.lang, 'x-default');
 

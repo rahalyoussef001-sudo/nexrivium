@@ -25,7 +25,7 @@ export const GET: APIRoute = async ({ request }) => {
 
   try {
     const url = new URL(request.url);
-    const range = url.searchParams.get('range') || '30d';
+    const range = url.searchParams.get('range') || undefined;
     const startDate = url.searchParams.get('startDate') || undefined;
     const endDate = url.searchParams.get('endDate') || undefined;
     const propertyId = url.searchParams.get('propertyId') || undefined;

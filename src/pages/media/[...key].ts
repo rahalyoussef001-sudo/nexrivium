@@ -92,6 +92,7 @@ export const HEAD: APIRoute = async ({ params, request }) => {
   if (cache) {
     const cached = await cache.match(buildCacheKey(request));
     if (cached) {
+      await cached.body?.cancel().catch(() => {});
       const headers = new Headers(cached.headers);
       headers.set('X-Media-Cache', 'HIT');
       return new Response(null, { status: cached.status, headers });

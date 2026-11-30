@@ -9,7 +9,7 @@ import { env } from 'cloudflare:workers';
 import { loadAfboosterOffers } from '../lib/offer-geo';
 import { resolveEditorialMedia, editorialImageMetadata } from '../lib/editorial-media';
 import { gameCreative } from '../lib/game-creatives';
-import { homeAlternatesFor, localizedPath, normalizeLocale, type SiteLocale } from '../lib/locales';
+import { homeAlternatesFor, isIndexableLocale, LOCALIZED_HUB_CATEGORIES, localizedPath, normalizeLocale, type SiteLocale } from '../lib/locales';
 import { tUi } from '../lib/ui-i18n';
 import { reviewRating } from '../lib/review-rating';
 
@@ -106,7 +106,8 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
 const site = Astro.site || 'https://nexrivium.com';
 const homePath = localizedPath('/', locale);
 const canonical = new URL(homePath, site).href;
-const homeAlternates = homeAlternatesFor(site);
+const isIndexable = isIndexableLocale(locale);
+const homeAlternates = isIndexable ? homeAlternatesFor(site) : [];
 ---
 <BaseLayout
   lang={locale}
@@ -116,6 +117,7 @@ const homeAlternates = homeAlternatesFor(site);
   canonical={canonical}
   image="/assets/og-default.png"
   alternates={homeAlternates}
+  noindex={!isIndexable}
   lcpPreload={heroPoster}
   measurementPageType="home"
 >
@@ -156,7 +158,7 @@ const homeAlternates = homeAlternatesFor(site);
                     <span class="section-kicker">{t(cat.kicker)}</span>
                     <h2 class="section-title" id={`ui-cat-${cat.id}`}>{t(cat.heading)}</h2>
                   </div>
-                  <a class="ctrl-pill" href={localizedPath(`/${cat.id}`, locale)}>{t(cat.ctaLabel)}</a>
+                  <a class="ctrl-pill" href={LOCALIZED_HUB_CATEGORIES.has(cat.id) ? localizedPath(`/${cat.id}`, locale) : `/${cat.id}`}>{t(cat.ctaLabel)}</a>
                 </div>
 
                 {cat.id === 'news' && trend.length > 0 && (

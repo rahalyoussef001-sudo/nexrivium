@@ -288,6 +288,10 @@ try {
   assert.equal((await dispatchGa4({ request: postbackRequest('tx_ga4_mp_granted', 'approved', '11'), locals: { cfContext: { waitUntil: p => mpWork.push(p) } } })).status, 200);
   await Promise.all(mpWork);
   assert.equal(mpDeliveries.length, 3, 'consent_granted=1 sends GA4 MP S2S dispatch');
+  // Duplicate approved postback for the same transaction_id must not double-count GA4 MP.
+  assert.equal((await dispatchGa4({ request: postbackRequest('tx_ga4_mp_granted', 'approved', '11'), locals: { cfContext: { waitUntil: p => mpWork.push(p) } } })).status, 200);
+  await Promise.all(mpWork);
+  assert.equal(mpDeliveries.length, 3, 'Duplicate approved postback must not re-send GA4 MP');
 
   // P1-1: Never overwrite originalClick.country with webhook server cf-ipcountry; inherit originalClick.country when missing
   sqlite.exec("UPDATE click_logs SET country = 'FR' WHERE click_id = 'click-a'");
@@ -337,11 +341,12 @@ try {
 }
 sqlite.close();
 
-// P2-6 & 0009: Drizzle migration journal includes 0007, 0008 and 0009
+// P2-6, 0009 & 0010: Drizzle migration journal includes 0007, 0008, 0009 and 0010
 const journal = JSON.parse(readFileSync('migrations/meta/_journal.json', 'utf8'));
 assert.equal(journal.entries.find(e => e.idx === 7)?.tag, '0007_click_logs_is_bot');
 assert.equal(journal.entries.find(e => e.idx === 8)?.tag, '0008_click_logs_ga_session');
 assert.equal(journal.entries.find(e => e.idx === 9)?.tag, '0009_click_logs_consent');
+assert.equal(journal.entries.find(e => e.idx === 10)?.tag, '0010_click_logs_ip_index_and_admin_rl');
 
 for (const path of ['src/pages/api/mcp/sse.ts','src/pages/api/mcp/messages.ts']) {
   const {ALL}=await load(path);
@@ -422,6 +427,25 @@ await assert.rejects(
   /Accès interdit/,
   'Bound meta_settings parameter must be blocked in execute_sql_query',
 );
+for (const quotedQuery of [
+  'SELECT * FROM "mcp_api_keys"',
+  'SELECT * FROM "sqlite_master"',
+  'SELECT * FROM admin_login_limits',
+]) {
+  await assert.rejects(
+    () => executeMcpTool('execute_sql_query', { query: quotedQuery }, { DB: mcpDb }, { permissions: 'all' }),
+    /Accès interdit/,
+    `Quoted or sensitive table query must be blocked: ${quotedQuery}`,
+  );
+}
+const deleteBatchSql = [];
+const deleteDb = {
+  prepare(sql) { return { sql, bind(...vals) { this.vals = vals; return this; } }; },
+  async batch(stmts) { deleteBatchSql.push(...stmts.map(s => s.sql)); return []; },
+};
+await executeMcpTool('delete_article', { id: 99 }, { DB: deleteDb }, { permissions: 'all' });
+assert.equal(deleteBatchSql.length, 3, 'delete_article must atomically clear dependent rows before deleting article');
+assert.ok(deleteBatchSql[0].includes('article_tags') && deleteBatchSql[1].includes('article_translation_jobs') && deleteBatchSql[2].includes('articles'));
 const mixedSettingsDb = {
   prepare() {
     return {
@@ -455,21 +479,59 @@ globalThis.fetch = async (url) => {
   });
 };
 try {
+  let readOnlyWrites = 0;
   const liveMcpDb = {
     prepare() {
       return {
         bind() { return this; },
         async first() { return null; },
-        async run() { return { success: true }; },
+        async run() { readOnlyWrites++; return { success: true }; },
       };
     },
   };
   const liveOffers = await executeMcpTool('get_afbooster_offers', { live: true, geo: 'US' }, { DB: liveMcpDb, AFBOOSTER_TOKEN: 'test-afb' }, { permissions: 'read_only' });
   assert.equal(liveOffers.source, 'live');
   assert.equal(liveOffers.total, 1);
+  assert.equal(readOnlyWrites, 0, 'read_only get_afbooster_offers(live:true) must not write to site_settings');
 } finally {
   globalThis.fetch = prevMcpFetch;
 }
+
+// Atomic D1 admin rate limit + escaped LIKE search wildcard regression checks
+const rlSqlite = new DatabaseSync(':memory:');
+rlSqlite.exec('CREATE TABLE admin_login_limits (ip_hash TEXT PRIMARY KEY, failures INTEGER NOT NULL DEFAULT 0, expires_at INTEGER NOT NULL);');
+const rlDb = {
+  prepare(sql) {
+    return {
+      values: [],
+      bind(...v) { this.values = v; return this; },
+      async first() { return rlSqlite.prepare(sql).get(...this.values); },
+      async run() { return rlSqlite.prepare(sql).run(...this.values); },
+    };
+  },
+};
+for (let i = 0; i < 7; i++) await recordAdminLoginAttempt(loginReq, undefined, false, rlDb);
+assert.equal(await isAdminLoginRateLimited(loginReq, undefined, rlDb), false);
+await recordAdminLoginAttempt(loginReq, undefined, false, rlDb);
+assert.equal(await isAdminLoginRateLimited(loginReq, undefined, rlDb), true);
+await recordAdminLoginAttempt(loginReq, undefined, true, rlDb);
+assert.equal(await isAdminLoginRateLimited(loginReq, undefined, rlDb), false);
+rlSqlite.close();
+
+const { searchArticles } = await load('src/lib/queries.ts');
+let capturedSearchSql = '';
+let capturedSearchBind = '';
+await searchArticles({
+  prepare(sql) {
+    capturedSearchSql = sql;
+    return {
+      bind(term) { capturedSearchBind = term; return this; },
+      async all() { return { results: [] }; },
+    };
+  },
+}, '%_test', 10);
+assert.ok(capturedSearchSql.includes("ESCAPE '\\'"), 'searchArticles must escape LIKE wildcards');
+assert.equal(capturedSearchBind, '%\\%\\_test%');
 
 const {
   buildCachedHtmlHitResponse,

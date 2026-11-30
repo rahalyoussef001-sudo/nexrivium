@@ -8,15 +8,15 @@ import {loadAfboosterOffers,selectOffer} from '../../lib/offer-geo';
 import OfferSurface from '../../components/OfferSurface.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import OfficialVideoEmbed from '../../components/OfficialVideoEmbed.astro';
-import { CATEGORIES, getArticle, relatedArticles, articleAlternates } from '../../lib/queries';
-import { truncateSeoText, parseJsonArray, serializeJsonLd } from '../../lib/util';
+import { CATEGORIES, activeCategoryLanguages, getArticle, relatedArticles, articleAlternates } from '../../lib/queries';
+import { CANONICAL_CATEGORY_BY_SLUG, truncateSeoText, parseJsonArray, serializeJsonLd } from '../../lib/util';
 import { hreflangAlternates, toIso8601 } from '../../lib/seo';
 import { personalAuthorSameAs } from '../../lib/editorial-evidence';
 import { articleAuthorSchema, isEditorialPseudonym } from '../../lib/editorial-authors';
 import { resolveEditorialMedia } from '../../lib/editorial-media';
 import { reviewRating } from '../../lib/review-rating';
 import { localizeEditorialLinks } from '../../lib/localized-editorial-links';
-import { isNonDefaultLocale, localizedPath, type NonDefaultLocale } from '../../lib/locales';
+import { isIndexableLocale, isNonDefaultLocale, localizedPath, type NonDefaultLocale } from '../../lib/locales';
 import { tUi } from '../../lib/ui-i18n';
 import { env } from 'cloudflare:workers';
 
@@ -32,23 +32,17 @@ if (p0 === 'en' && (isCat || p1 === 'games')) {
 let mode: 'locale-category' | 'locale-games' | 'article' = 'article';
 let hubLocale: NonDefaultLocale = 'fr';
 if (isNonDefaultLocale(p0) && isCat) {
+  const DB = (env as any).DB as D1Database;
+  const activeLangs = await activeCategoryLanguages(DB, p1);
+  if (!activeLangs.has(p0)) {
+    return Astro.redirect(`/${p1}${Astro.url.search}`, 301);
+  }
   mode = 'locale-category';
   hubLocale = p0;
 } else if (isNonDefaultLocale(p0) && p1 === 'games') {
   mode = 'locale-games';
   hubLocale = p0;
 }
-
-const canonicalCategoryBySlug: Record<string, string> = {
-  'nte-guide-debutant': 'guides', 'mechanical-keyboard-guide-2026': 'hardware',
-  'endfield-logistique': 'guides', 'once-human-stardust': 'guides',
-  'best-pc-rpgs-2026': 'guides', 'windows-11-fps-optimization-guide': 'hardware',
-  'nte-tier-list': 'guides', 'rtx-5080-5090-best-settings': 'hardware',
-  'best-gaming-mice-2026': 'guides', 'best-pc-gaming-gear-2026': 'hardware',
-  'gaming-industry-trends-2026': 'news', 'dlss-4-vs-fsr-4-frame-generation-showdown': 'hardware',
-  'where-winds-meet-fps-guide': 'guides', 'unreal-engine-5-future': 'news',
-  'oled-gaming-monitors-2026': 'hardware',
-};
 
 let a: any = null;
 let variants: { language: string; route_path: string }[] = [];
@@ -72,8 +66,8 @@ let articleImage: ReturnType<typeof resolveEditorialMedia> | undefined;
 let jsonld: Record<string, any> | null = null;
 
 if (mode === 'article') {
-  if (slug && canonicalCategoryBySlug[slug] && category !== canonicalCategoryBySlug[slug]) {
-    return Astro.redirect(`/${canonicalCategoryBySlug[slug]}/${slug}${Astro.url.search}`, 301);
+  if (slug && CANONICAL_CATEGORY_BY_SLUG[slug] && category !== CANONICAL_CATEGORY_BY_SLUG[slug]) {
+    return Astro.redirect(`/${CANONICAL_CATEGORY_BY_SLUG[slug]}/${slug}${Astro.url.search}`, 301);
   }
   if (!category || !CATEGORIES.includes(category as any)) return Astro.rewrite('/404');
 
@@ -84,7 +78,8 @@ if (mode === 'article') {
   if (Astro.url.pathname !== canonicalPath) return Astro.redirect(`${canonicalPath}${Astro.url.search}`, 301);
 
   variants = await articleAlternates(DB, a.translation_group || `article:${a.id}`);
-  alternates = hreflangAlternates(variants, Astro.site || 'https://nexrivium.com');
+  const isArticleIndexable = !a.noindex && isIndexableLocale(a.language);
+  alternates = isArticleIndexable ? hreflangAlternates(variants, Astro.site || 'https://nexrivium.com') : [];
 
   isReview = a.catSlug === 'reviews';
   const detectedCountry = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country;
@@ -158,7 +153,7 @@ if (mode === 'article') {
 ) : mode === 'locale-games' ? (
   <GamesHubView language={hubLocale} />
 ) : (
-  <BaseLayout lang={a.language || 'en'} canonical={pageUrl} lcpPreload={articleImage?.src || a.cover || undefined} alternates={alternates} title={seoTitle} description={seoDescription} active={category} measurementPageType="article" measurementGameSlug={a.gameSlug || undefined} image={articleImage?.src || a.og_image || a.cover} imageAlt={articleImage?.alt || a.cover_alt} type="article" noindex={!!a.noindex} articlePublished={toIso8601(a.published_at)} articleModified={toIso8601(a.updated_at || a.published_at)} author={a.authorName || 'Nexrivium Editorial'}>
+  <BaseLayout lang={a.language || 'en'} canonical={pageUrl} lcpPreload={articleImage?.src || a.cover || undefined} alternates={alternates} title={seoTitle} description={seoDescription} active={category} measurementPageType="article" measurementGameSlug={a.gameSlug || undefined} image={articleImage?.src || a.og_image || a.cover} imageAlt={articleImage?.alt || a.cover_alt} type="article" noindex={!!a.noindex || !isIndexableLocale(a.language)} articlePublished={toIso8601(a.published_at)} articleModified={toIso8601(a.updated_at || a.published_at)} author={a.authorName || 'Nexrivium Editorial'}>
    {jsonld && <script slot="jsonld" type="application/ld+json" set:html={serializeJsonLd(jsonld)} />}
    <ArticleShell article={a} html={html} toc={toc} heroHtml={heroHtml} gameSlug={popupGame} language={a.language || 'en'}>
     {variants.length>1 && <details slot="languages" class="language-switch"><summary aria-label={"Language: "+(new Intl.DisplayNames([a.language||'en'],{type:'language'}).of(a.language||'en')||a.language||'en')}>🌐 <span>{new Intl.DisplayNames([a.language||'en'],{type:'language'}).of(a.language||'en')||a.language||'en'}</span> ▾</summary><nav class="article-languages" aria-label="Languages">{variants.map(v=><a href={v.route_path} lang={v.language} hreflang={v.language} data-lang-choice={v.language} aria-current={v.language===a.language?'page':undefined}>{new Intl.DisplayNames([v.language],{type:'language'}).of(v.language)||v.language}</a>)}</nav></details>}

@@ -122,10 +122,23 @@ async function adminLoginRateLimitKey(req: Request): Promise<string> {
   return `admin_rl:${digest.slice(0, 24)}`;
 }
 
-export async function isAdminLoginRateLimited(req: Request, kv?: KVNamespace): Promise<boolean> {
+export async function isAdminLoginRateLimited(req: Request, kv?: KVNamespace, db?: D1Database): Promise<boolean> {
+  const key = await adminLoginRateLimitKey(req);
+  if (db) {
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      const row = await db
+        .prepare('SELECT failures, expires_at FROM admin_login_limits WHERE ip_hash = ?')
+        .bind(key)
+        .first<{ failures: number; expires_at: number }>();
+      if (row && row.expires_at > now) return row.failures >= LOGIN_MAX_FAILURES;
+      return false;
+    } catch {
+      // Fall back to KV if migration 0010 has not run yet.
+    }
+  }
   if (!kv) return false;
   try {
-    const key = await adminLoginRateLimitKey(req);
     const current = Number(await kv.get(key) || '0');
     return Number.isFinite(current) && current >= LOGIN_MAX_FAILURES;
   } catch {
@@ -133,10 +146,32 @@ export async function isAdminLoginRateLimited(req: Request, kv?: KVNamespace): P
   }
 }
 
-export async function recordAdminLoginAttempt(req: Request, kv: KVNamespace | undefined, success: boolean): Promise<void> {
+export async function recordAdminLoginAttempt(req: Request, kv: KVNamespace | undefined, success: boolean, db?: D1Database): Promise<void> {
+  const key = await adminLoginRateLimitKey(req);
+  if (db) {
+    try {
+      if (success) {
+        await db.prepare('DELETE FROM admin_login_limits WHERE ip_hash = ?').bind(key).run();
+        return;
+      }
+      const now = Math.floor(Date.now() / 1000);
+      const expiresAt = now + LOGIN_WINDOW_SECONDS;
+      await db
+        .prepare(`
+          INSERT INTO admin_login_limits (ip_hash, failures, expires_at) VALUES (?, 1, ?)
+          ON CONFLICT(ip_hash) DO UPDATE SET
+            failures = CASE WHEN expires_at <= ? THEN 1 ELSE failures + 1 END,
+            expires_at = excluded.expires_at
+        `)
+        .bind(key, expiresAt, now)
+        .run();
+      return;
+    } catch {
+      // Fall back to KV if migration 0010 has not run yet.
+    }
+  }
   if (!kv) return;
   try {
-    const key = await adminLoginRateLimitKey(req);
     if (success) {
       await kv.delete(key);
       return;

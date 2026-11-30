@@ -1,4 +1,5 @@
 /** Shared SEO helpers: ISO dates, hreflang dedupe, FAQ JSON-LD. */
+import { isIndexableLocale } from './locales';
 
 /** Normalize DB timestamps to ISO 8601 (UTC when time is present). */
 export function toIso8601(value?: string | null): string | undefined {
@@ -15,7 +16,7 @@ export function toIso8601(value?: string | null): string | undefined {
   return undefined;
 }
 
-/** Deduplicated hreflang list; English (or first) is also x-default. */
+/** Deduplicated hreflang list (indexable locales only); English (or first) is also x-default. */
 export function hreflangAlternates(
   variants: { language: string; route_path: string }[],
   site: string | URL = 'https://nexrivium.com',
@@ -23,7 +24,7 @@ export function hreflangAlternates(
   const byLang = new Map<string, string>();
   for (const variant of variants) {
     const lang = String(variant.language || '').toLowerCase();
-    if (!lang || !variant.route_path || byLang.has(lang)) continue;
+    if (!lang || !variant.route_path || !isIndexableLocale(lang) || byLang.has(lang)) continue;
     byLang.set(lang, new URL(variant.route_path, site).href);
   }
   const alternates = [...byLang.entries()].map(([lang, href]) => ({ lang, href }));

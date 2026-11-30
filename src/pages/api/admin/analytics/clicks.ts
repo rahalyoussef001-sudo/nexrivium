@@ -50,65 +50,86 @@ export const GET: APIRoute = async ({ request }) => {
   try {
     const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
-    // 1. Total clicks (humains vs bots)
-    const totalClicksRow = await db
-      .prepare(`SELECT COUNT(*) as count FROM click_logs WHERE ${clickFilter()}`)
-      .first<{ count: number }>();
-    const totalClicks = totalClicksRow?.count || 0;
-
-    const totalBotsRow = await db
-      .prepare("SELECT COUNT(*) as count FROM click_logs WHERE is_bot = 1")
-      .first<{ count: number }>();
-    const totalBots = totalBotsRow?.count || 0;
-    const totalRawClicks = totalClicks + totalBots;
-
-    // 2. Clicks last 24h
-    const clicks24hRow = await db
-      .prepare(`SELECT COUNT(*) as count FROM click_logs WHERE created_at >= ? AND ${clickFilter()}`)
-      .bind(oneDayAgo)
-      .first<{ count: number }>();
-    const clicks24h = clicks24hRow?.count || 0;
-
-    // 3. Total conversions & revenue (strictly Nexrivium source: click_id LIKE 'nx_%')
-    const conversionsAggRow = await db
-      .prepare("SELECT COUNT(*) as total_conv, SUM(CAST(payout AS REAL)) as total_rev FROM conversions WHERE status IN ('approved', 'approve') AND click_id LIKE 'nx_%'")
-      .first<{ total_conv: number; total_rev: number }>();
-    const totalConversions = conversionsAggRow?.total_conv || 0;
-    const totalRevenue = conversionsAggRow?.total_rev || 0;
-
-    // 4. Conversions last 24h (strictly Nexrivium source)
-    const conv24hRow = await db
-      .prepare("SELECT COUNT(*) as conv_24h, SUM(CAST(payout AS REAL)) as rev_24h FROM conversions WHERE status IN ('approved', 'approve') AND click_id LIKE 'nx_%' AND created_at >= ?")
-      .bind(oneDayAgo)
-      .first<{ conv_24h: number; rev_24h: number }>();
-    const conversions24h = conv24hRow?.conv_24h || 0;
-    const revenue24h = conv24hRow?.rev_24h || 0;
-
-    // 5. Conversion Rate
-    const crPercent = totalClicks > 0 ? ((totalConversions / totalClicks) * 100).toFixed(2) : '0.00';
-
-    // 6. Recent Clicks (latest 50)
-    const recentClicksRes = await db
-      .prepare(`
+    const [
+      totalClicksRow,
+      totalBotsRow,
+      totalRawRow,
+      clicks24hRow,
+      conversionsAggRow,
+      conv24hRow,
+      recentClicksRes,
+      recentConversionsRes,
+      statusBreakdownRes,
+      revenueByCurrencyRes,
+      offersBreakdownRes,
+      countryBreakdownRes,
+    ] = await Promise.all([
+      db.prepare(`SELECT COUNT(*) as count FROM click_logs WHERE ${clickFilter()}`).first<{ count: number }>(),
+      db.prepare("SELECT COUNT(*) as count FROM click_logs WHERE is_bot = 1").first<{ count: number }>(),
+      db.prepare("SELECT COUNT(*) as count FROM click_logs").first<{ count: number }>(),
+      db.prepare(`SELECT COUNT(*) as count FROM click_logs WHERE created_at >= ? AND ${clickFilter()}`).bind(oneDayAgo).first<{ count: number }>(),
+      db.prepare("SELECT COUNT(*) as total_conv, SUM(CAST(payout AS REAL)) as total_rev FROM conversions WHERE status IN ('approved', 'approve') AND click_id LIKE 'nx_%'").first<{ total_conv: number; total_rev: number }>(),
+      db.prepare("SELECT COUNT(*) as conv_24h, SUM(CAST(payout AS REAL)) as rev_24h FROM conversions WHERE status IN ('approved', 'approve') AND click_id LIKE 'nx_%' AND created_at >= ?").bind(oneDayAgo).first<{ conv_24h: number; rev_24h: number }>(),
+      db.prepare(`
         SELECT click_id, link_slug, source_page, placement, country, converted, COALESCE(is_bot, 0) as is_bot, created_at
         FROM click_logs
         WHERE ${clickFilter()}
         ORDER BY id DESC
         LIMIT 50
-      `)
-      .all();
-    const recentClicks = recentClicksRes.results || [];
-
-    // 7. Recent Conversions (latest 50, sorted by date descending, strictly Nexrivium source)
-    const recentConversionsRes = await db
-      .prepare(`
+      `).all(),
+      db.prepare(`
         SELECT id, click_id, offer_id, transaction_id, payout, currency, status, country, raw_payload, created_at
         FROM conversions
         WHERE click_id LIKE 'nx_%'
         ORDER BY created_at DESC, id DESC
         LIMIT 50
-      `)
-      .all();
+      `).all(),
+      db.prepare("SELECT status, COUNT(*) as count FROM conversions WHERE click_id LIKE 'nx_%' GROUP BY status").all(),
+      db.prepare("SELECT currency, COUNT(*) as conversions, SUM(CAST(payout AS REAL)) as revenue FROM conversions WHERE status IN ('approved', 'approve') AND click_id LIKE 'nx_%' GROUP BY currency ORDER BY revenue DESC").all(),
+      db.prepare(`
+        SELECT
+          c.link_slug,
+          COUNT(c.id) as clicks,
+          SUM(c.converted) as conversions,
+          COALESCE(SUM(conv.revenue), 0) as revenue
+        FROM click_logs c
+        LEFT JOIN (
+          SELECT click_id, SUM(CAST(payout AS REAL)) AS revenue
+          FROM conversions WHERE status IN ('approved', 'approve') AND click_id LIKE 'nx_%' GROUP BY click_id
+        ) conv ON c.click_id = conv.click_id
+        WHERE ${clickFilter("c")}
+        GROUP BY c.link_slug
+        ORDER BY clicks DESC
+        LIMIT 20
+      `).all(),
+      db.prepare(`
+        SELECT
+          country,
+          COUNT(id) as clicks,
+          SUM(converted) as conversions
+        FROM click_logs
+        WHERE ${clickFilter()}
+        GROUP BY country
+        ORDER BY clicks DESC
+        LIMIT 15
+      `).all(),
+    ]);
+
+    const totalClicks = totalClicksRow?.count || 0;
+    const totalBots = totalBotsRow?.count || 0;
+    const totalRawClicks = totalRawRow?.count || 0;
+    const clicks24h = clicks24hRow?.count || 0;
+    const totalConversions = conversionsAggRow?.total_conv || 0;
+    const totalRevenue = conversionsAggRow?.total_rev || 0;
+    const conversions24h = conv24hRow?.conv_24h || 0;
+    const revenue24h = conv24hRow?.rev_24h || 0;
+    const crPercent = totalClicks > 0 ? ((totalConversions / totalClicks) * 100).toFixed(2) : '0.00';
+    const recentClicks = recentClicksRes.results || [];
+    const conversionStatusBreakdown = statusBreakdownRes.results || [];
+    const revenueByCurrency = revenueByCurrencyRes.results || [];
+    const offerBreakdown = offersBreakdownRes.results || [];
+    const countryBreakdown = countryBreakdownRes.results || [];
+
     const OFFER_TITLES: Record<string, string> = {
       'arena-breakout-infinite': 'Arena Breakout: Infinite',
       'arknights-endfield': 'Arknights: Endfield',
@@ -162,53 +183,6 @@ export const GET: APIRoute = async ({ request }) => {
         created_at: c.created_at,
       };
     });
-
-    const statusBreakdownRes = await db
-      .prepare("SELECT status, COUNT(*) as count FROM conversions WHERE click_id LIKE 'nx_%' GROUP BY status")
-      .all();
-    const conversionStatusBreakdown = statusBreakdownRes.results || [];
-
-    const revenueByCurrencyRes = await db
-      .prepare("SELECT currency, COUNT(*) as conversions, SUM(CAST(payout AS REAL)) as revenue FROM conversions WHERE status IN ('approved', 'approve') AND click_id LIKE 'nx_%' GROUP BY currency ORDER BY revenue DESC")
-      .all();
-    const revenueByCurrency = revenueByCurrencyRes.results || [];
-
-    // 8. Breakdown by Offer / Slug
-    const offersBreakdownRes = await db
-      .prepare(`
-        SELECT
-          c.link_slug,
-          COUNT(c.id) as clicks,
-          SUM(c.converted) as conversions,
-          COALESCE(SUM(conv.revenue), 0) as revenue
-        FROM click_logs c
-        LEFT JOIN (
-          SELECT click_id, SUM(CAST(payout AS REAL)) AS revenue
-          FROM conversions WHERE status IN ('approved', 'approve') AND click_id LIKE 'nx_%' GROUP BY click_id
-        ) conv ON c.click_id = conv.click_id
-        WHERE ${clickFilter("c")}
-        GROUP BY c.link_slug
-        ORDER BY clicks DESC
-        LIMIT 20
-      `)
-      .all();
-    const offerBreakdown = offersBreakdownRes.results || [];
-
-    // 9. Breakdown by Country
-    const countryBreakdownRes = await db
-      .prepare(`
-        SELECT
-          country,
-          COUNT(id) as clicks,
-          SUM(converted) as conversions
-        FROM click_logs
-        WHERE ${clickFilter()}
-        GROUP BY country
-        ORDER BY clicks DESC
-        LIMIT 15
-      `)
-      .all();
-    const countryBreakdown = countryBreakdownRes.results || [];
 
     return new Response(JSON.stringify({
       success: true,

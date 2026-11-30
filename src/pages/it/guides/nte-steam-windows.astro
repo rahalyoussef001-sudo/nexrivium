@@ -1,9 +1,0 @@
----
-import D1CampaignArticle from '../../../components/D1CampaignArticle.astro';
-import {getArticleByRoute} from '../../../lib/queries';
-import {env} from 'cloudflare:workers';
-export const prerender = false;
-const article=await getArticleByRoute((env as any).DB,Astro.url.pathname);
-if(!article)return Astro.rewrite('/404');
----
-<D1CampaignArticle article={article} />

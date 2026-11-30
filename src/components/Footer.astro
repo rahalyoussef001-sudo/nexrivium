@@ -26,9 +26,9 @@ const t = (label: string) => navigationLabel(label, activeLocale);
       <div class="f-col">
         <h2 class="footer-heading">{t('Editorial')}</h2>
         <a href={localizedPath('/guides', activeLocale)}>{t('Strategy Guides')}</a>
-        <a href={localizedPath('/hardware', activeLocale)}>{t('Hardware & GPU Benchmarks')}</a>
+        <a href="/hardware">{t('Hardware & GPU Benchmarks')}</a>
         <a href={localizedPath('/reviews', activeLocale)}>{t('PC Game Reviews')}</a>
-        <a href={localizedPath('/news', activeLocale)}>{t('Industry & Tech News')}</a>
+        <a href="/news">{t('Industry & Tech News')}</a>
       </div>
       <div class="f-col">
         <h2 class="footer-heading">{t('Explore')}</h2>
@@ -44,7 +44,7 @@ const t = (label: string) => navigationLabel(label, activeLocale);
         <a href="/review-methodology">{t('Review Methodology')}</a>
         <a href="/legal-notice">{t('Legal Notice')}</a>
         <a href="/privacy">{t('Privacy Policy')}</a>
-        <a href={`/cookies?lang=${activeLocale}`}>{t('Cookie Preferences')}</a>
+        <a href={`/cookies?lang=${activeLocale}`} rel="nofollow">{t('Cookie Preferences')}</a>
         <a href="/legal-notice#contact">{t('Editorial Contact')}</a>
       </div>
     </div>

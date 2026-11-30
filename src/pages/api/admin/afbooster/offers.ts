@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { getAdminCorsHeaders, verifyAdminRequest } from '../../../../lib/server/security';
+import { callAfboosterMcp, extractAfboosterTextJson } from '../../../../lib/server/afbooster-mcp';
 import { reconcileAfboosterCatalog } from '../../../../lib/offer-geo';
 
 export const prerender = false;
@@ -9,36 +10,9 @@ function getCorsHeaders(req: Request) {
   return getAdminCorsHeaders(req, 'GET, POST, OPTIONS');
 }
 
-const AFBOOSTER_MCP_ENDPOINT = 'https://api.afbooster.com/mcp';
-
 export const OPTIONS: APIRoute = async ({ request }) => {
   return new Response(null, { status: 204, headers: getCorsHeaders(request) });
 };
-
-/**
- * Appelle l'endpoint MCP d'AFBooster
- */
-async function callAfboosterMcp(method: string, params: any = {}, token: string) {
-  const res = await fetch(AFBOOSTER_MCP_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    },
-    body: JSON.stringify({
-      jsonrpc: '2.0',
-      id: Date.now(),
-      method,
-      params
-    })
-  });
-
-  if (!res.ok) {
-    throw new Error(`AFBooster MCP returned HTTP ${res.status}: ${res.statusText}`);
-  }
-
-  return await res.json();
-}
 
 async function loadPreviousOffers(db?: D1Database): Promise<any[]> {
   if (!db) return [];
@@ -119,17 +93,20 @@ export const GET: APIRoute = async ({ request }) => {
   }
 
   // 2. Appel direct à l'MCP AFBooster
+  if (!afbToken) {
+    return new Response(JSON.stringify({ error: 'AFBOOSTER_TOKEN secret not configured on server' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json', ...corsHeaders }
+    });
+  }
   try {
     const rpcRes: any = await callAfboosterMcp('tools/call', {
       name: 'get_my_offers',
       arguments: {}
     }, afbToken);
 
-    let rawOffers: any[] = [];
-    if (rpcRes?.result?.content?.[0]?.text) {
-      const parsedText = JSON.parse(rpcRes.result.content[0].text);
-      rawOffers = parsedText.data?.offers || parsedText.offers || [];
-    }
+    const parsedText = extractAfboosterTextJson<any>(rpcRes);
+    const rawOffers: any[] = parsedText?.data?.offers || parsedText?.offers || [];
 
     const previousOffers = await loadPreviousOffers(db);
     const reconciled = reconcileAfboosterCatalog(rawOffers, previousOffers);

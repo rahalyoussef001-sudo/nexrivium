@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { getAdminCorsHeaders, verifyAdminRequest } from '../../../../lib/server/security';
+import { callAfboosterMcp, extractAfboosterTextJson } from '../../../../lib/server/afbooster-mcp';
 
 export const prerender = false;
 
@@ -49,36 +50,17 @@ async function handleSync(request: Request) {
 
   try {
     // 1. Fetch recent conversions from AFBooster MCP tool
-    const mcpRes = await fetch('https://api.afbooster.com/mcp', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${afbToken}`
-      },
-      body: JSON.stringify({
-        jsonrpc: '2.0',
-        id: Date.now(),
-        method: 'tools/call',
-        params: {
-          name: 'get_conversions',
-          arguments: { limit: 100 }
-        }
-      })
-    });
+    const mcpJson = await callAfboosterMcp('tools/call', {
+      name: 'get_conversions',
+      arguments: { limit: 100 }
+    }, afbToken);
 
-    if (!mcpRes.ok) {
-      throw new Error(`AFBooster API HTTP ${mcpRes.status}`);
-    }
-
-    const mcpJson = await mcpRes.json() as any;
     let convList: any[] = [];
-    if (mcpJson.result?.content?.[0]?.text) {
-      try {
-        const parsed = JSON.parse(mcpJson.result.content[0].text);
-        convList = parsed.data?.conversions || parsed.conversions || [];
-      } catch {}
-    } else if (mcpJson.result?.data?.conversions) {
-      convList = mcpJson.result.data.conversions;
+    try {
+      const parsed = extractAfboosterTextJson<any>(mcpJson);
+      convList = parsed?.data?.conversions || parsed?.conversions || mcpJson?.result?.data?.conversions || [];
+    } catch {
+      convList = mcpJson?.result?.data?.conversions || [];
     }
 
     // 2. Fetch existing transaction IDs from D1 to prevent duplicates with S2S postbacks

@@ -15,7 +15,7 @@ import { loadAfboosterOffers, offerGameSlug, selectOffer } from './lib/offer-geo
 import { decodeHTMLAttribute } from 'entities';
 import { isKnownAutomatedVisitor } from './lib/automated-visitor';
 import { isNonDefaultLocale, parseAcceptLanguage, readLocaleCookie, siteLanguageFromPath } from './lib/locales';
-import { visitorLanguage, regionalArticleRedirect, registerRegionalInterface } from './lib/regional-editions';
+import { registerRegionalInterface } from './lib/regional-editions';
 
 // Fast bot filter: Block malicious/unauthorized scrapers and zero-UA bots immediately to save CPU and Worker limits
 export const onRequest = defineMiddleware(async (context, next) => {
@@ -75,13 +75,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const country = (context.request.headers.get('cf-ipcountry') || (context.request as any).cf?.country || 'XX').toUpperCase();
   const isBotVisitor = isKnownAutomatedVisitor(context.request);
-  const language = visitorLanguage(country);
   // Chrome follows the page URL language (localized homes, hubs, or articles).
   const interfaceLanguage = siteLanguageFromPath(url.pathname);
-  if (!url.pathname.startsWith('/api/') && !url.pathname.startsWith('/admin')) {
-    const redirect = await regionalArticleRedirect(context.request, (env as any).DB, language);
-    if (redirect) return redirect;
-  }
 
   const edgeCache = getEdgeHtmlCache();
   const canUseEdgeCache = !!edgeCache && isCacheableHtmlPath(url, context.request);

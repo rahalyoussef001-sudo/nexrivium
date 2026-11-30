@@ -1,10 +1,11 @@
 import { env } from 'cloudflare:workers';
+import {
+  getGoogleServiceAccountToken,
+  parseGoogleServiceAccount,
+  type GoogleServiceAccountCredentials,
+} from './google-auth';
 
-export interface GA4Credentials {
-  client_email: string;
-  private_key: string;
-  project_id?: string;
-}
+export type GA4Credentials = GoogleServiceAccountCredentials;
 
 export interface GA4DailyRow {
   date: string; // YYYYMMDD
@@ -71,91 +72,8 @@ export interface GA4AnalyticsReport {
   lastSyncedAt: string;
 }
 
-// In-memory token cache (valid within isolate lifecycle)
-let cachedToken: { token: string; expiresAt: number } | null = null;
-
 export const DEFAULT_GA4_PROPERTY_ID = '553024370';
-
-function base64UrlEncode(input: string | Uint8Array): string {
-  let binary = '';
-  if (typeof input === 'string') {
-    const bytes = new TextEncoder().encode(input);
-    for (let i = 0; i < bytes.length; i++) {
-      binary += String.fromCharCode(bytes[i]);
-    }
-  } else {
-    for (let i = 0; i < input.length; i++) {
-      binary += String.fromCharCode(input[i]);
-    }
-  }
-  return btoa(binary)
-    .replace(/=/g, '')
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_');
-}
-
-async function getGoogleAccessToken(creds: GA4Credentials): Promise<string> {
-  const now = Math.floor(Date.now() / 1000);
-
-  if (cachedToken && cachedToken.expiresAt > now + 60) {
-    return cachedToken.token;
-  }
-
-  const pem = creds.private_key;
-  const binaryDerString = pem
-    .replace(/-----BEGIN [A-Z ]+-----/g, '')
-    .replace(/-----END [A-Z ]+-----/g, '')
-    .replace(/\s+/g, '');
-  
-  const binaryDer = Uint8Array.from(atob(binaryDerString), c => c.charCodeAt(0));
-
-  const cryptoKey = await crypto.subtle.importKey(
-    'pkcs8',
-    binaryDer.buffer,
-    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-
-  const header = { alg: 'RS256', typ: 'JWT' };
-  const claim = {
-    iss: creds.client_email,
-    scope: 'https://www.googleapis.com/auth/analytics.readonly',
-    aud: 'https://oauth2.googleapis.com/token',
-    exp: now + 3600,
-    iat: now,
-  };
-
-  const encodedHeader = base64UrlEncode(JSON.stringify(header));
-  const encodedClaim = base64UrlEncode(JSON.stringify(claim));
-  const signInput = new TextEncoder().encode(`${encodedHeader}.${encodedClaim}`);
-
-  const signatureBuffer = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', cryptoKey, signInput);
-  const signature = base64UrlEncode(new Uint8Array(signatureBuffer));
-  const jwt = `${encodedHeader}.${encodedClaim}.${signature}`;
-
-  const res = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-      assertion: jwt,
-    }),
-  });
-
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Google OAuth token exchange failed (${res.status}): ${errText}`);
-  }
-
-  const tokenData = (await res.json()) as { access_token: string; expires_in: number };
-  cachedToken = {
-    token: tokenData.access_token,
-    expiresAt: now + (tokenData.expires_in || 3600),
-  };
-
-  return cachedToken.token;
-}
+const GA4_READONLY_SCOPE = 'https://www.googleapis.com/auth/analytics.readonly';
 
 function formatGA4Date(dateStr: string): { formatted: string; dayOfWeek: string } {
   if (!dateStr || dateStr.length !== 8) {
@@ -179,34 +97,30 @@ export async function fetchGA4AnalyticsReport(options?: {
   endDate?: string;
   propertyId?: string;
 }): Promise<GA4AnalyticsReport> {
-  const propertyId =
+  const propertyId = String(
     options?.propertyId ||
     (env as any)?.GA4_PROPERTY_ID ||
-    DEFAULT_GA4_PROPERTY_ID;
+    DEFAULT_GA4_PROPERTY_ID
+  ).trim();
+  if (!/^\d+$/.test(propertyId)) {
+    throw new Error('Invalid GA4 propertyId');
+  }
 
   // Credentials must come from a Cloudflare secret.
   const envKey = (env as any)?.GA4_SERVICE_ACCOUNT_JSON || (env as any)?.GA4_SERVICE_ACCOUNT_KEY;
   if (!envKey) {
     throw new Error('GA4_SERVICE_ACCOUNT_JSON secret is not configured');
   }
-  let creds: GA4Credentials;
-  try {
-    creds = typeof envKey === 'string' ? JSON.parse(envKey) : envKey;
-  } catch {
-    throw new Error('GA4_SERVICE_ACCOUNT_JSON contains invalid JSON');
-  }
-  if (!creds.client_email || !creds.private_key) {
-    throw new Error('GA4 service account credentials are incomplete');
-  }
+  const creds = parseGoogleServiceAccount(envKey, 'GA4_SERVICE_ACCOUNT_JSON');
+  const token = await getGoogleServiceAccountToken(creds, GA4_READONLY_SCOPE);
 
-  const token = await getGoogleAccessToken(creds);
-
-  // Determine date ranges
+  // Determine date ranges: explicit startDate/endDate take precedence when range is omitted or "custom".
+  const hasCustomDates = Boolean(options?.startDate || options?.endDate);
   let startDate = options?.startDate || '30daysAgo';
   let endDate = options?.endDate || 'today';
-  let rangeLabel = '30 Derniers Jours';
+  let rangeLabel = hasCustomDates ? `${startDate} → ${endDate}` : '30 Derniers Jours';
 
-  const range = options?.range || '30d';
+  const range = options?.range || (hasCustomDates ? 'custom' : '30d');
   if (range === 'today') {
     startDate = 'today';
     endDate = 'today';

@@ -1,5 +1,6 @@
 // Nexrivium Native MCP (Model Context Protocol) Handler
 import { constantTimeEqual, encodeStoredApiKey } from './server/security';
+import { callAfboosterMcp, extractAfboosterTextJson } from './server/afbooster-mcp';
 import { marked } from 'marked';
 import { estimateReadingMinutes, sanitizeEditorialHtml } from './util';
 import { reconcileAfboosterCatalog } from './offer-geo';
@@ -387,19 +388,10 @@ function normalizeRatingInput(value: unknown): string | null {
   return cleaned || null;
 }
 
-async function syncAfboosterOffersCatalog(db: D1Database, token: string) {
-  const res = await fetch('https://api.afbooster.com/mcp', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-    body: JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method: 'tools/call', params: { name: 'get_my_offers', arguments: {} } })
-  });
-  if (!res.ok) throw new Error(`AFBooster MCP returned HTTP ${res.status}`);
-  const data: any = await res.json();
-  let rawOffers: any[] = [];
-  if (data?.result?.content?.[0]?.text) {
-    const parsed = JSON.parse(data.result.content[0].text);
-    rawOffers = parsed.data?.offers || parsed.offers || [];
-  }
+async function syncAfboosterOffersCatalog(db: D1Database, token: string, persist = true) {
+  const data = await callAfboosterMcp('tools/call', { name: 'get_my_offers', arguments: {} }, token);
+  const parsed = extractAfboosterTextJson<any>(data);
+  const rawOffers: any[] = parsed?.data?.offers || parsed?.offers || [];
   const previousRow = await db.prepare("SELECT value FROM site_settings WHERE key = 'afbooster_gaming_offers'").first<{ value: string }>();
   let previousOffers: any[] = [];
   try {
@@ -407,11 +399,13 @@ async function syncAfboosterOffersCatalog(db: D1Database, token: string) {
     if (Array.isArray(previousCatalog?.offers)) previousOffers = previousCatalog.offers;
   } catch { /* A malformed cache must not prevent a catalog refresh. */ }
   const reconciled = reconcileAfboosterCatalog(rawOffers, previousOffers);
-  await db.prepare(`
-    INSERT INTO site_settings (key, value, updated_at)
-    VALUES ('afbooster_gaming_offers', ?, ?)
-    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
-  `).bind(JSON.stringify(reconciled), reconciled.lastSynced).run();
+  if (persist) {
+    await db.prepare(`
+      INSERT INTO site_settings (key, value, updated_at)
+      VALUES ('afbooster_gaming_offers', ?, ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+    `).bind(JSON.stringify(reconciled), reconciled.lastSynced).run();
+  }
   return reconciled;
 }
 
@@ -613,7 +607,11 @@ export async function executeMcpTool(
     case 'delete_article': {
       const id = Number(args.id);
       if (!id) throw new Error('ID d\'article valide requis');
-      await db.prepare('DELETE FROM articles WHERE id = ?').bind(id).run();
+      await db.batch([
+        db.prepare('DELETE FROM article_tags WHERE article_id = ?').bind(id),
+        db.prepare('DELETE FROM article_translation_jobs WHERE source_article_id = ?').bind(id),
+        db.prepare('DELETE FROM articles WHERE id = ?').bind(id),
+      ]);
       return { success: true, message: `Article ${id} supprimé` };
     }
 
@@ -760,10 +758,13 @@ export async function executeMcpTool(
         throw new Error('Opération interdite : Seules les requêtes de lecture (SELECT / WITH) sont autorisées via cet outil.');
       }
 
-      // Block access to security-sensitive tables and legacy credential keys
+      // Block access to security-sensitive tables and legacy credential keys.
+      // Check raw query too because SQLite treats double-quoted identifiers ("mcp_api_keys") as table names.
       const boundText = params.map((p) => String(p ?? '')).join(' ');
+      const forbiddenTables = /\b(?:mcp_api_keys|admin_login_limits|sqlite_master|sqlite_schema|sqlite_temp_master|sqlite_temp_schema)\b/i;
       if (
-        /\b(?:mcp_api_keys|sqlite_master|sqlite_schema|sqlite_temp_master|sqlite_temp_schema)\b/i.test(stripped) ||
+        forbiddenTables.test(stripped) ||
+        forbiddenTables.test(q) ||
         /\bmeta_settings\b/i.test(q) ||
         /\bmeta_settings\b/i.test(boundText)
       ) {
@@ -801,7 +802,7 @@ export async function executeMcpTool(
         if (!token) {
           throw new Error('AFBOOSTER_TOKEN secret is not configured on Cloudflare Workers');
         }
-        cached = await syncAfboosterOffersCatalog(db, token);
+        cached = await syncAfboosterOffersCatalog(db, token, authContext?.permissions !== 'read_only');
       } else {
         try {
           const row = await db.prepare("SELECT value, updated_at FROM site_settings WHERE key = 'afbooster_gaming_offers'").first();
@@ -839,14 +840,7 @@ export async function executeMcpTool(
     case 'list_afbooster_capabilities': {
       const token = env.AFBOOSTER_TOKEN;
       if (!token) throw new Error('AFBOOSTER_TOKEN secret is not configured on Cloudflare Workers');
-      const response = await fetch('https://api.afbooster.com/mcp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ jsonrpc: '2.0', id: crypto.randomUUID(), method: 'tools/list', params: {} })
-      });
-      if (!response.ok) throw new Error(`AFBooster MCP returned HTTP ${response.status}`);
-      const payload: any = await response.json();
-      if (payload?.error) throw new Error(payload.error.message || 'AFBooster MCP tools/list failed');
+      const payload = await callAfboosterMcp('tools/list', {}, token);
       return {
         tools: (payload?.result?.tools || []).map((tool: any) => ({
           name: tool.name,
@@ -856,71 +850,22 @@ export async function executeMcpTool(
       };
     }
 
-    case 'get_afbooster_clicks': {
-      const token = env.AFBOOSTER_TOKEN;
-      if (!token) throw new Error('AFBOOSTER_TOKEN secret is not configured on Cloudflare Workers');
-      const allowedKeys = ['date_preset', 'date_from', 'date_to', 'offer_id', 'limit'];
-      const forwardedArgs = Object.fromEntries(
-        Object.entries(args || {}).filter(([key, value]) => allowedKeys.includes(key) && value !== undefined && value !== null && value !== '')
-      );
-      const response = await fetch('https://api.afbooster.com/mcp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ jsonrpc: '2.0', id: crypto.randomUUID(), method: 'tools/call', params: { name: 'get_clicks', arguments: forwardedArgs } })
-      });
-      if (!response.ok) throw new Error(`AFBooster MCP returned HTTP ${response.status}`);
-      const payload: any = await response.json();
-      if (payload?.error) throw new Error(payload.error.message || 'AFBooster MCP get_clicks failed');
-      const text = payload?.result?.content?.find((item: any) => item.type === 'text')?.text;
-      if (!text) return { clicks: [], raw: payload?.result || null };
-      try {
-        return JSON.parse(text);
-      } catch {
-        return { raw: text };
-      }
-    }
-
-    case 'get_afbooster_conversions': {
-      const token = env.AFBOOSTER_TOKEN;
-      if (!token) throw new Error('AFBOOSTER_TOKEN secret is not configured on Cloudflare Workers');
-      const allowedKeys = ['date_preset', 'date_from', 'date_to', 'offer_id', 'status', 'country', 'limit'];
-      const forwardedArgs = Object.fromEntries(
-        Object.entries(args || {}).filter(([key, value]) => allowedKeys.includes(key) && value !== undefined && value !== null && value !== '')
-      );
-      const response = await fetch('https://api.afbooster.com/mcp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ jsonrpc: '2.0', id: crypto.randomUUID(), method: 'tools/call', params: { name: 'get_conversions', arguments: forwardedArgs } })
-      });
-      if (!response.ok) throw new Error(`AFBooster MCP returned HTTP ${response.status}`);
-      const payload: any = await response.json();
-      if (payload?.error) throw new Error(payload.error.message || 'AFBooster MCP get_conversions failed');
-      const text = payload?.result?.content?.find((item: any) => item.type === 'text')?.text;
-      if (!text) return { conversions: [], raw: payload?.result || null };
-      try {
-        return JSON.parse(text);
-      } catch {
-        return { raw: text };
-      }
-    }
-
+    case 'get_afbooster_clicks':
+    case 'get_afbooster_conversions':
     case 'get_afbooster_stats': {
       const token = env.AFBOOSTER_TOKEN;
       if (!token) throw new Error('AFBOOSTER_TOKEN secret is not configured on Cloudflare Workers');
-      const allowedKeys = ['date_preset', 'date_from', 'date_to', 'offer_id', 'group_by'];
+      const toolMap = {
+        get_afbooster_clicks: { remote: 'get_clicks', emptyKey: 'clicks', keys: ['date_preset', 'date_from', 'date_to', 'offer_id', 'limit'] },
+        get_afbooster_conversions: { remote: 'get_conversions', emptyKey: 'conversions', keys: ['date_preset', 'date_from', 'date_to', 'offer_id', 'status', 'country', 'limit'] },
+        get_afbooster_stats: { remote: 'get_stats', emptyKey: 'stats', keys: ['date_preset', 'date_from', 'date_to', 'offer_id', 'group_by'] },
+      }[name];
       const forwardedArgs = Object.fromEntries(
-        Object.entries(args || {}).filter(([key, value]) => allowedKeys.includes(key) && value !== undefined && value !== null && value !== '')
+        Object.entries(args || {}).filter(([key, value]) => toolMap.keys.includes(key) && value !== undefined && value !== null && value !== '')
       );
-      const response = await fetch('https://api.afbooster.com/mcp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ jsonrpc: '2.0', id: crypto.randomUUID(), method: 'tools/call', params: { name: 'get_stats', arguments: forwardedArgs } })
-      });
-      if (!response.ok) throw new Error(`AFBooster MCP returned HTTP ${response.status}`);
-      const payload: any = await response.json();
-      if (payload?.error) throw new Error(payload.error.message || 'AFBooster MCP get_stats failed');
+      const payload = await callAfboosterMcp('tools/call', { name: toolMap.remote, arguments: forwardedArgs }, token);
       const text = payload?.result?.content?.find((item: any) => item.type === 'text')?.text;
-      if (!text) return { stats: [], raw: payload?.result || null };
+      if (!text) return { [toolMap.emptyKey]: [], raw: payload?.result || null };
       try {
         return JSON.parse(text);
       } catch {

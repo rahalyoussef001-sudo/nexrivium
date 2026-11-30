@@ -1,7 +1,7 @@
 ---
 import SearchModal from './SearchModal.astro';
 import { navigationLabel } from '../lib/navigation-labels';
-import { LOCALE_META, SITE_LOCALES, localizedPath, normalizeLocale, type SiteLocale } from '../lib/locales';
+import { LOCALE_META, LOCALIZED_HUB_CATEGORIES, SITE_LOCALES, localizedPath, normalizeLocale, type SiteLocale } from '../lib/locales';
 interface Props {
   active?: string;
   lang?: string;
@@ -16,8 +16,8 @@ const links = [
   { href: localizedPath('/games', activeLocale), label: 'Games', key: 'games' },
   { href: localizedPath('/guides', activeLocale), label: 'Guides', key: 'guides' },
   { href: localizedPath('/reviews', activeLocale), label: 'Reviews', key: 'reviews' },
-  { href: localizedPath('/hardware', activeLocale), label: 'Hardware', key: 'hardware' },
-  { href: localizedPath('/news', activeLocale), label: 'News', key: 'news' },
+  { href: '/hardware', label: 'Hardware', key: 'hardware' },
+  { href: '/news', label: 'News', key: 'news' },
 ];
 
 const altMap = new Map<string, string>();
@@ -37,9 +37,9 @@ const strippedParts =
   pathParts[0] && (pathParts[0] === 'en' || SITE_LOCALES.includes(pathParts[0] as SiteLocale)) && pathParts.length >= 2
     ? pathParts.slice(1)
     : pathParts;
-const isHubSubpath =
-  strippedParts.length === 1 && ['guides', 'reviews', 'hardware', 'news', 'games'].includes(strippedParts[0]);
-const fallbackSubpath = isHubSubpath ? `/${strippedParts[0]}` : '/';
+const isLocalizedHubSubpath =
+  strippedParts.length === 1 && (LOCALIZED_HUB_CATEGORIES.has(strippedParts[0]) || strippedParts[0] === 'games');
+const fallbackSubpath = isLocalizedHubSubpath ? `/${strippedParts[0]}` : '/';
 
 const hrefForLocale = (code: SiteLocale): string => {
   const meta = LOCALE_META[code];

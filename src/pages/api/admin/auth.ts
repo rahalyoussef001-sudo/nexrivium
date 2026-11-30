@@ -62,7 +62,8 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const sessionKv = (env as any).SESSION as KVNamespace | undefined;
-  if (await isAdminLoginRateLimited(request, sessionKv)) {
+  const db = (env as any).DB as D1Database | undefined;
+  if (await isAdminLoginRateLimited(request, sessionKv, db)) {
     return new Response(JSON.stringify({ error: 'Too many failed login attempts. Try again in 10 minutes.' }), {
       status: 429,
       headers: { 'Content-Type': 'application/json', 'Retry-After': '600', ...corsHeaders }
@@ -81,7 +82,7 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     if (await constantTimeEqual(inputPassword, masterPassword)) {
-      await recordAdminLoginAttempt(request, sessionKv, true);
+      await recordAdminLoginAttempt(request, sessionKv, true, db);
       const token = await createAdminSession(sessionSecret);
       return new Response(JSON.stringify({
         success: true,
@@ -94,7 +95,7 @@ export const POST: APIRoute = async ({ request }) => {
       });
     }
 
-    await recordAdminLoginAttempt(request, sessionKv, false);
+    await recordAdminLoginAttempt(request, sessionKv, false, db);
     return new Response(JSON.stringify({ error: 'Mot de passe administrateur incorrect.' }), {
       status: 401,
       headers: { 'Content-Type': 'application/json', ...corsHeaders }

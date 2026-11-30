@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { CATEGORIES } from '../lib/queries';
-import { NON_DEFAULT_LOCALES } from '../lib/locales';
+import { CANONICAL_CATEGORY_BY_SLUG } from '../lib/util';
+import { INDEXABLE_NON_DEFAULT_LOCALES, isIndexableLocale } from '../lib/locales';
 
 function xml(value: string) {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -18,17 +19,6 @@ function lastmod(value?: string | null) {
 }
 
 const PAGE_SIZE = 500;
-
-const CANONICAL_CATEGORY_BY_SLUG: Record<string, string> = {
-  'nte-guide-debutant': 'guides', 'mechanical-keyboard-guide-2026': 'hardware',
-  'endfield-logistique': 'guides', 'once-human-stardust': 'guides',
-  'best-pc-rpgs-2026': 'guides', 'windows-11-fps-optimization-guide': 'hardware',
-  'nte-tier-list': 'guides', 'rtx-5080-5090-best-settings': 'hardware',
-  'best-gaming-mice-2026': 'guides', 'best-pc-gaming-gear-2026': 'hardware',
-  'gaming-industry-trends-2026': 'news', 'dlss-4-vs-fsr-4-frame-generation-showdown': 'hardware',
-  'where-winds-meet-fps-guide': 'guides', 'unreal-engine-5-future': 'news',
-  'oled-gaming-monitors-2026': 'hardware',
-};
 
 export const GET: APIRoute = async (context) => {
   const DB = (env as any).DB as D1Database;
@@ -80,11 +70,10 @@ export const GET: APIRoute = async (context) => {
       }
     }
 
-    for (const locale of NON_DEFAULT_LOCALES) {
+    for (const locale of INDEXABLE_NON_DEFAULT_LOCALES) {
       if (latestByLang.has(locale)) {
         const localeMod = latestByLang.get(locale)!;
         pushUrl(`${site}${locale}`, localeMod);
-        pushUrl(`${site}${locale}/games`, localeMod);
       }
       for (const c of CATEGORIES) {
         if (catModByLang.has(`${locale}:${c}`)) {
@@ -96,13 +85,14 @@ export const GET: APIRoute = async (context) => {
     let offset = 0;
     while (true) {
       const { results } = await DB.prepare(
-        `SELECT a.slug, a.route_path, a.updated_at, a.published_at, c.slug AS catSlug
+        `SELECT a.slug, a.route_path, a.language, a.updated_at, a.published_at, c.slug AS catSlug
          FROM articles a JOIN categories c ON c.id=a.category_id
          WHERE a.draft=0 AND a.noindex=0
          ORDER BY a.id ASC LIMIT ? OFFSET ?`
-      ).bind(PAGE_SIZE, offset).all<{ slug: string; route_path: string | null; updated_at: string; published_at: string; catSlug: string }>();
+      ).bind(PAGE_SIZE, offset).all<{ slug: string; route_path: string | null; language: string | null; updated_at: string; published_at: string; catSlug: string }>();
       if (!results.length) break;
       for (const r of results) {
+        if (!isIndexableLocale(r.language)) continue;
         if (!r.route_path && r.slug === 'endfield-pc-installation') {
           // /guides/endfield-pc-installation is a 302 regional router; canonical localized guides have route_path.
           continue;

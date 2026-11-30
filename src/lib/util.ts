@@ -65,6 +65,24 @@ export function serializeJsonLd(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 }
 
+export const CANONICAL_CATEGORY_BY_SLUG: Record<string, string> = {
+  'nte-guide-debutant': 'guides',
+  'mechanical-keyboard-guide-2026': 'hardware',
+  'endfield-logistique': 'guides',
+  'once-human-stardust': 'guides',
+  'best-pc-rpgs-2026': 'guides',
+  'windows-11-fps-optimization-guide': 'hardware',
+  'nte-tier-list': 'guides',
+  'rtx-5080-5090-best-settings': 'hardware',
+  'best-gaming-mice-2026': 'guides',
+  'best-pc-gaming-gear-2026': 'hardware',
+  'gaming-industry-trends-2026': 'news',
+  'dlss-4-vs-fsr-4-frame-generation-showdown': 'hardware',
+  'where-winds-meet-fps-guide': 'guides',
+  'unreal-engine-5-future': 'news',
+  'oled-gaming-monitors-2026': 'hardware',
+};
+
 /**
  * Normalise le contenu HTML stocké en base :
  * 1. Supprime les collisions de classes de layout (.article-body, .article-layout, .container)
@@ -81,25 +99,8 @@ export function normalizeArticleHtml(html: string): string {
   normalized = normalized.replace(/<h1(\b[^>]*)>/gi, '<h2$1>').replace(/<\/h1>/gi, '</h2>');
 
   // Repair legacy category links still present in stored editorial HTML.
-  const canonicalCategories: Record<string, string> = {
-    'nte-guide-debutant': 'guides',
-    'mechanical-keyboard-guide-2026': 'hardware',
-    'endfield-logistique': 'guides',
-    'once-human-stardust': 'guides',
-    'best-pc-rpgs-2026': 'guides',
-    'windows-11-fps-optimization-guide': 'hardware',
-    'nte-tier-list': 'guides',
-    'rtx-5080-5090-best-settings': 'hardware',
-    'best-gaming-mice-2026': 'guides',
-    'best-pc-gaming-gear-2026': 'hardware',
-    'gaming-industry-trends-2026': 'news',
-    'dlss-4-vs-fsr-4-frame-generation-showdown': 'hardware',
-    'where-winds-meet-fps-guide': 'guides',
-    'unreal-engine-5-future': 'news',
-    'oled-gaming-monitors-2026': 'hardware',
-  };
   normalized = normalized.replace(/href=(["'])\/(?:reviews|hardware|guides|news)\/([a-z0-9-]+)\1/gi, (match, quote, slug) => {
-    const category = canonicalCategories[slug];
+    const category = CANONICAL_CATEGORY_BY_SLUG[slug];
     return category ? `href=${quote}/${category}/${slug}${quote}` : match;
   });
 
@@ -171,35 +172,6 @@ export function normalizeArticleHtml(html: string): string {
   }
 
   return sanitizeEditorialHtml(normalized);
-}
-
-/** Injecte des id sur les <h2>/<h3> et renvoie le sommaire (h2) avec un encart publicitaire in-content après le 2ème H2. */
-export function withHeadingIds(rawInput: string): { html: string; toc: { id: string; text: string }[] } {
-  const html = normalizeArticleHtml(rawInput);
-  const toc: { id: string; text: string }[] = [];
-  let h2Count = 0;
-  const inArticleAd = `
-<div class="in-article-ad-slot" style="margin: 32px 0;">
-  <div class="ad-slot ad-inline">
-    <a href="#" rel="sponsored nofollow" aria-label="Advertisement">
-      <div class="ad-inner">Advertisement · In-Content Editorial Placement</div>
-    </a>
-  </div>
-</div>`;
-
-  const out = html.replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (_m, lvl, inner) => {
-    const text = inner.replace(/<[^>]+>/g, '').trim();
-    const id = slugifyHeading(text) || 't' + toc.length;
-    if (lvl === '2') {
-      toc.push({ id, text });
-      h2Count++;
-      if (h2Count === 2) {
-        return `${inArticleAd}<h${lvl} id="${id}">${inner}</h${lvl}>`;
-      }
-    }
-    return `<h${lvl} id="${id}">${inner}</h${lvl}>`;
-  });
-  return { html: out, toc };
 }
 
 export function parseJsonArray(v?: string | null): string[] {

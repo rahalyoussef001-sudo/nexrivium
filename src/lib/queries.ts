@@ -81,7 +81,8 @@ export async function countLocalizedInCategory(DB: DB, slug: string, language: s
 }
 
 export async function searchArticles(DB: DB, q: string, limit = 30, availableGames: Set<string> | null = null, language?: string) {
-  const term = `%${q.trim()}%`;
+  const escaped = q.trim().replace(/[\\%_]/g, '\\$&');
+  const term = `%${escaped}%`;
   const filter = gameVisibilitySql(availableGames, 3);
   const lang = (language || '').trim().toLowerCase();
   const langSlot = 3 + filter.binds.length;
@@ -99,7 +100,7 @@ export async function searchArticles(DB: DB, q: string, limit = 30, availableGam
        ) AS preference
        FROM articles a
        LEFT JOIN games g ON g.id=a.game_id
-       WHERE a.draft=0 AND COALESCE(a.noindex,0)=0 AND (a.title LIKE ?1 OR a.dek LIKE ?1 OR a.body_md LIKE ?1)${filter.sql}
+       WHERE a.draft=0 AND COALESCE(a.noindex,0)=0 AND (a.title LIKE ?1 ESCAPE '\\' OR a.dek LIKE ?1 ESCAPE '\\' OR a.body_md LIKE ?1 ESCAPE '\\')${filter.sql}
      )
      SELECT ${ARTICLE_CARD_COLS} FROM articles a 
      JOIN choices choice ON choice.id=a.id AND choice.preference=1

@@ -4,7 +4,7 @@ import ArticleCard from './ArticleCard.astro';
 import OfferSurface from './OfferSurface.astro';
 import { activeCategoryLanguages, getCategory, latestLocalizedInCategory, countLocalizedInCategory, trending } from '../lib/queries';
 import { resolveEditorialMedia } from '../lib/editorial-media';
-import { homeAlternatesFor, localizedPath, normalizeLocale, type SiteLocale } from '../lib/locales';
+import { homeAlternatesFor, isIndexableLocale, LOCALIZED_HUB_CATEGORIES, localizedPath, normalizeLocale, type SiteLocale } from '../lib/locales';
 import { categoryHubDescription, tUi } from '../lib/ui-i18n';
 import { env } from 'cloudflare:workers';
 
@@ -19,6 +19,8 @@ const t = (key: string) => tUi(key, locale);
 const DB = (env as any).DB as D1Database;
 const cat = await getCategory(DB, category);
 if (!cat) return Astro.rewrite('/404');
+
+const activeLangs = await activeCategoryLanguages(DB, category);
 
 const PER = 12;
 const page = Math.max(1, parseInt(Astro.url.searchParams.get('page') || '1', 10) || 1);
@@ -36,11 +38,11 @@ const heroMedia = heroSource ? resolveEditorialMedia(heroSource, (heroSource as 
 const heroCover = heroMedia?.src || (heroSource as any)?.cover;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 
-const activeLangs = page === 1 && !isOutOfRange ? await activeCategoryLanguages(DB, category) : undefined;
+const isIndexable = page === 1 && !isOutOfRange && isIndexableLocale(locale);
 const site = Astro.site || 'https://nexrivium.com';
 const baseHubPath = localizedPath(`/${category}`, locale);
 const canonical = page > 1 ? new URL(`${baseHubPath}?page=${page}`, site).href : new URL(baseHubPath, site).href;
-const alternates = page === 1 && !isOutOfRange ? homeAlternatesFor(site, `/${category}`, activeLangs) : [];
+const alternates = isIndexable ? homeAlternatesFor(site, `/${category}`, activeLangs) : [];
 
 const catTitle = t(String(cat.name));
 const hubDescription = categoryHubDescription(category, locale) || String(cat.description || '');
@@ -73,7 +75,7 @@ if (pages <= 9) {
   canonical={canonical}
   alternates={alternates}
   lcpPreload={heroCover || undefined}
-  noindex={page > 1 || isOutOfRange}
+  noindex={!isIndexable}
   measurementPageType="category"
 >
   <main id="main-content" class="v5-hub" tabindex="-1">
@@ -95,7 +97,7 @@ if (pages <= 9) {
             </div>
             <nav class="v5-filter-pills" aria-label={t('Browse categories')}>
               {categoryNav.map((item) => (
-                <a href={localizedPath(`/${item.slug}`, locale)} class="v5-filter-pill" aria-current={item.slug === category ? 'page' : undefined}>{t(item.label)}</a>
+                <a href={LOCALIZED_HUB_CATEGORIES.has(item.slug) ? localizedPath(`/${item.slug}`, locale) : `/${item.slug}`} class="v5-filter-pill" aria-current={item.slug === category ? 'page' : undefined}>{t(item.label)}</a>
               ))}
               <a href="/search" class="v5-filter-pill">{t('Search')}</a>
             </nav>

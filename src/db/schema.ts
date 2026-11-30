@@ -148,7 +148,14 @@ export const clickLogs = sqliteTable('click_logs', {
   index('idx_click_logs_slug').on(t.linkSlug),
   index('idx_click_logs_created_at').on(t.createdAt),
   index('idx_click_logs_gclid').on(t.gclid),
+  index('idx_click_logs_ip_slug_id').on(t.ipHash, t.linkSlug, t.id),
 ]);
+
+export const adminLoginLimits = sqliteTable('admin_login_limits', {
+  ipHash: text('ip_hash').primaryKey(),
+  failures: integer('failures').notNull().default(0),
+  expiresAt: integer('expires_at').notNull(),
+});
 
 export const articleTranslationJobs = sqliteTable(
   'article_translation_jobs',

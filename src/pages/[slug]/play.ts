@@ -274,26 +274,15 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
     linkTitle = STATIC_FALLBACK_LINKS[slug].title;
   }
 
-  // 3. Fallback to afbooster_gaming_offers in site_settings
-  if (!destinationUrl && db) {
-    try {
-      const offersRow = await db
-        .prepare('SELECT value FROM site_settings WHERE key = "afbooster_gaming_offers"')
-        .first<{ value: string }>();
-      if (offersRow?.value) {
-        const parsed = JSON.parse(offersRow.value);
-        const offers: any[] = parsed.offers || [];
-        const match = availableOffers.find((offer: any) => offer.trackingLink) || offers.find((o: any) => {
-          const oTitle = (o.gameTitle || o.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-          return (oTitle.includes(slug) || String(o.id) === slug || String(o.offerId) === slug) && isOfferAvailable(o, country);
-        });
-        if (match?.trackingLink && !['paused', 'disabled', 'inactive'].includes(String(match.status || '').toLowerCase()) && !match.trafficConflict) {
-          destinationUrl = match.trackingLink;
-          linkTitle = match.gameTitle || match.name || slug;
-        }
-      }
-    } catch (err) {
-      console.warn('[Go Engine] Fallback offers lookup failed:', err);
+  // 3. Fallback to already-loaded afbooster_gaming_offers catalog
+  if (!destinationUrl && catalogOffers.length > 0) {
+    const match = availableOffers.find((offer: any) => offer.trackingLink) || catalogOffers.find((o: any) => {
+      const oTitle = (o.gameTitle || o.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      return (oTitle.includes(slug) || String(o.id) === slug || String(o.offerId) === slug) && isOfferAvailable(o, country);
+    });
+    if (match?.trackingLink && !['paused', 'disabled', 'inactive'].includes(String(match.status || '').toLowerCase()) && !match.trafficConflict) {
+      destinationUrl = match.trackingLink;
+      linkTitle = match.gameTitle || match.name || slug;
     }
   }
 

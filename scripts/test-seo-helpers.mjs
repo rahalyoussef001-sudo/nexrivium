@@ -2,7 +2,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { build } from 'esbuild';
-import { faqPageJsonLd, hreflangAlternates, toIso8601 } from '../src/lib/seo.ts';
+
+const seoBuild = await build({
+  entryPoints: ['src/lib/seo.ts'],
+  bundle: true,
+  write: false,
+  format: 'esm',
+  platform: 'node',
+});
+const { faqPageJsonLd, hreflangAlternates, toIso8601 } = await import(
+  'data:text/javascript;base64,' + Buffer.from(seoBuild.outputFiles[0].text).toString('base64')
+);
 
 const require = createRequire(import.meta.url);
 const utilBuild = await build({
@@ -24,10 +34,11 @@ assert.equal(toIso8601(''), undefined);
 const alternates = hreflangAlternates([
   { language: 'en', route_path: '/reviews/game' },
   { language: 'fr', route_path: '/fr/reviews/game' },
+  { language: 'da', route_path: '/da/reviews/game' },
   { language: 'en', route_path: '/reviews/game-dup' },
   { language: 'FR', route_path: '/fr/reviews/dup' },
 ], 'https://nexrivium.com');
-assert.deepEqual(alternates.map((a) => a.lang), ['en', 'fr', 'x-default']);
+assert.deepEqual(alternates.map((a) => a.lang), ['en', 'fr', 'x-default'], 'hreflangAlternates must deduplicate and omit non-indexable secondary locales');
 assert.equal(alternates.find((a) => a.lang === 'en').href, 'https://nexrivium.com/reviews/game');
 assert.equal(alternates.find((a) => a.lang === 'x-default').href, 'https://nexrivium.com/reviews/game');
 
@@ -50,9 +61,12 @@ const sitemapSrc = fs.readFileSync('src/pages/sitemap.xml.ts', 'utf8');
 assert.ok(!sitemapSrc.includes("'cookies'"), 'noindex /cookies page must not be submitted in sitemap.xml');
 assert.ok(sitemapSrc.includes("a.language='en'"), 'sitemap.xml must match authors/[slug].astro English-article indexability');
 assert.ok(sitemapSrc.includes("r.slug === 'endfield-pc-installation'"), 'sitemap.xml must exclude 302 geo-router /guides/endfield-pc-installation');
-assert.ok(sitemapSrc.includes('if (latestByLang.has(locale))'), 'sitemap.xml must not submit empty locale home/games hubs');
+assert.ok(sitemapSrc.includes('if (latestByLang.has(locale))'), 'sitemap.xml must not submit empty locale home hubs');
+assert.ok(sitemapSrc.includes('INDEXABLE_NON_DEFAULT_LOCALES'), 'sitemap.xml must scope localized entries to indexable tier-1 locales');
+assert.ok(sitemapSrc.includes('!isIndexableLocale(r.language)'), 'sitemap.xml must omit non-indexable secondary locale articles');
+assert.ok(!sitemapSrc.includes('${site}${locale}/games'), 'sitemap.xml must not submit localized /<locale>/games hubs');
 
-// Filtered homeAlternatesFor for CategoryHub hreflang
+// Filtered homeAlternatesFor for CategoryHub hreflang (9 indexable locales + x-default = 10)
 const localesBuild = await build({
   entryPoints: ['src/lib/locales.ts'],
   bundle: true,
@@ -60,8 +74,13 @@ const localesBuild = await build({
   format: 'esm',
   platform: 'node',
 });
-const { homeAlternatesFor } = await import('data:text/javascript;base64,' + Buffer.from(localesBuild.outputFiles[0].text).toString('base64'));
-assert.equal(homeAlternatesFor('https://nexrivium.com').length, 26);
+const { homeAlternatesFor, isIndexableLocale } = await import('data:text/javascript;base64,' + Buffer.from(localesBuild.outputFiles[0].text).toString('base64'));
+assert.equal(homeAlternatesFor('https://nexrivium.com').length, 10);
+assert.equal(isIndexableLocale('en'), true);
+assert.equal(isIndexableLocale('fr'), true);
+assert.equal(isIndexableLocale('zh-tw'), true);
+assert.equal(isIndexableLocale('da'), false);
+assert.equal(isIndexableLocale('ar'), false);
 const filteredAlts = homeAlternatesFor('https://nexrivium.com', '/reviews', new Set(['en', 'fr', 'ja']));
 assert.deepEqual(filteredAlts.map((a) => a.lang), ['en', 'fr', 'ja', 'x-default']);
 assert.equal(filteredAlts.find((a) => a.lang === 'fr').href, 'https://nexrivium.com/fr/reviews');
@@ -85,9 +104,16 @@ assert.ok(campaignArticleSrc.includes('lcpPreload={articleImage?.src || article.
 
 const catHubSrc = fs.readFileSync('src/components/CategoryHubView.astro', 'utf8');
 assert.ok(catHubSrc.includes('activeCategoryLanguages(DB, category)'));
+assert.ok(articlePageSrc.includes('!activeLangs.has(p0)'), '[category]/[slug].astro must 301-redirect empty localized category hubs to English');
 assert.ok(catHubSrc.includes('homeAlternatesFor(site, `/${category}`, activeLangs)'));
 assert.ok(catHubSrc.includes('lcpPreload={heroCover || undefined}'));
 assert.ok(!catHubSrc.includes('<h4>'), 'CategoryHubView.astro .trending must use h3 instead of skipping h3 to h4');
+
+const gamesHubSrc = fs.readFileSync('src/components/GamesHubView.astro', 'utf8');
+assert.ok(gamesHubSrc.includes("noindex={locale !== 'en'}"), 'GamesHubView must noindex non-English /<locale>/games pages');
+
+const footerSrc = fs.readFileSync('src/components/Footer.astro', 'utf8');
+assert.ok(footerSrc.includes('href={`/cookies?lang=${activeLocale}`} rel="nofollow"'), 'Footer /cookies?lang link must carry rel="nofollow"');
 
 // /guides/endfield-pc-installation must 301 bots to /en/guides/endfield-pc-installation while keeping 302 for humans
 const endfieldRouteBuild = await build({
