@@ -711,6 +711,30 @@
       "alt": "Three Kingdoms: Strategy for the World — Nexrivium PC overview card",
       "credit": "Nexrivium editorial graphic"
     },
+    "/media/creatives/2026-11-08/zenless-zone-zero/popup-bright-v1.webp": {
+      "src": "/media/creatives/2026-11-08/zenless-zone-zero/popup-bright-v1.webp",
+      "width": 1200,
+      "height": 800,
+      "type": "image/webp",
+      "alt": "Zenless Zone Zero — PC key artwork",
+      "credit": "HoYoverse"
+    },
+    "/media/creatives/2026-11-08/soul-land-awakening-world/popup-bright-v1.webp": {
+      "src": "/media/creatives/2026-11-08/soul-land-awakening-world/popup-bright-v1.webp",
+      "width": 1200,
+      "height": 800,
+      "type": "image/webp",
+      "alt": "Soul Land: Awakening World — PC key artwork",
+      "credit": "37GAMES"
+    },
+    "/media/creatives/2026-11-08/three-kingdoms-strategy-for-the-world/popup-bright-v1.webp": {
+      "src": "/media/creatives/2026-11-08/three-kingdoms-strategy-for-the-world/popup-bright-v1.webp",
+      "width": 1200,
+      "height": 800,
+      "type": "image/webp",
+      "alt": "Three Kingdoms: Strategy for the World — PC key artwork",
+      "credit": "Biligames"
+    },
     "/media/wp-content/uploads/2026/09/26/ragnarok-online-cover.png": {
       "src": "/media/wp-content/uploads/2026/09/26/ragnarok-online-cover.png",
       "width": 1024,
@@ -852,7 +876,10 @@
     "/assets/lumen_raytracing.png": "/media/editorial/2026-11-26/lumen-raytracing-e3a16e20.webp",
     "/assets/nanite_mesh_detail.png": "/media/editorial/2026-11-26/nanite-mesh-detail-ab42555a.webp",
     "/assets/rapid_trigger_tech.png": "/media/editorial/2026-11-26/rapid-trigger-tech-0ce9c5c5.webp",
-    "/assets/mechanical_keyboard_switches.png": "/media/editorial/2026-11-26/mechanical-keyboard-switches-5782dce2.webp"
+    "/assets/mechanical_keyboard_switches.png": "/media/editorial/2026-11-26/mechanical-keyboard-switches-5782dce2.webp",
+    "/media/editorial/2026-11-26/zenless-zone-zero-card.webp": "/media/creatives/2026-11-08/zenless-zone-zero/popup-bright-v1.webp",
+    "/media/editorial/2026-11-26/soul-land-awakening-world-card.webp": "/media/creatives/2026-11-08/soul-land-awakening-world/popup-bright-v1.webp",
+    "/media/editorial/2026-11-26/three-kingdoms-strategy-for-the-world-card.webp": "/media/creatives/2026-11-08/three-kingdoms-strategy-for-the-world/popup-bright-v1.webp"
   },
   "games": {
     "war-thunder": {
@@ -912,28 +939,28 @@
       "credit": "Plarium"
     },
     "zenless-zone-zero": {
-      "src": "/media/editorial/2026-11-26/zenless-zone-zero-card.webp",
+      "src": "/media/creatives/2026-11-08/zenless-zone-zero/popup-bright-v1.webp",
       "width": 1200,
-      "height": 675,
+      "height": 800,
       "type": "image/webp",
-      "alt": "Zenless Zone Zero — Nexrivium Windows PC editorial card",
-      "credit": "Nexrivium editorial graphic"
+      "alt": "Zenless Zone Zero — PC key artwork",
+      "credit": "HoYoverse"
     },
     "soul-land-awakening-world": {
-      "src": "/media/editorial/2026-11-26/soul-land-awakening-world-card.webp",
+      "src": "/media/creatives/2026-11-08/soul-land-awakening-world/popup-bright-v1.webp",
       "width": 1200,
-      "height": 675,
+      "height": 800,
       "type": "image/webp",
-      "alt": "Soul Land: Awakening World — Nexrivium PC overview card",
-      "credit": "Nexrivium editorial graphic"
+      "alt": "Soul Land: Awakening World — PC key artwork",
+      "credit": "37GAMES"
     },
     "three-kingdoms-strategy-for-the-world": {
-      "src": "/media/editorial/2026-11-26/three-kingdoms-strategy-for-the-world-card.webp",
+      "src": "/media/creatives/2026-11-08/three-kingdoms-strategy-for-the-world/popup-bright-v1.webp",
       "width": 1200,
-      "height": 675,
+      "height": 800,
       "type": "image/webp",
-      "alt": "Three Kingdoms: Strategy for the World — Nexrivium PC overview card",
-      "credit": "Nexrivium editorial graphic"
+      "alt": "Three Kingdoms: Strategy for the World — PC key artwork",
+      "credit": "Biligames"
     }
   }
 }
