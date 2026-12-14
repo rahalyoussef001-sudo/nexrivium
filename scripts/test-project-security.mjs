@@ -116,7 +116,25 @@ assert.ok(rows[0].innerHTML.includes('&lt;img'));
 assert.ok(!rows[0].innerHTML.includes('<svg'));
 assert.ok(!rows[0].innerHTML.includes('href="javascript:'));
 assert.ok(!rows[0].innerHTML.includes('" onclick="'));
-assert.ok(readFileSync('public/admin.html','utf8').indexOf('/admin-security.js') < readFileSync('public/admin.html','utf8').indexOf('src="admin.js"'));
+const adminHtml = readFileSync('public/admin.html','utf8');
+assert.ok(adminHtml.includes('/admin-security.js'), 'admin.html must load admin-security.js');
+assert.ok(!adminHtml.includes('src="admin.js"'), 'V5 admin.html must not load legacy V4 admin.js');
+const inlineScripts = [...adminHtml.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m => m[1]).filter(s => s.includes('function renderCapiLogs'));
+assert.equal(inlineScripts.length, 1, 'admin.html inline script containing renderCapiLogs must exist');
+const adminHtmlAst = ts.createSourceFile('admin-inline.js', inlineScripts[0], ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+let renderCapiFn = '';
+function visitInline(n) { if (ts.isFunctionDeclaration(n) && n.name?.text === 'renderCapiLogs') renderCapiFn = n.getText(adminHtmlAst); ts.forEachChild(n, visitInline); }
+visitInline(adminHtmlAst);
+assert.ok(renderCapiFn, 'renderCapiLogs function must be extractable');
+const capiConvsTbody = { innerHTML: '' }, capiClicksTbody = { innerHTML: '' };
+const capiCtx = vm.createContext({
+  window: { nxAdminSecurity: { escapeHtml } },
+  escHtml: escapeHtml,
+  document: { getElementById: id => id === 'capi-convs-tbody' ? capiConvsTbody : id === 'capi-clicks-tbody' ? capiClicksTbody : null },
+});
+vm.runInContext(renderCapiFn + '; renderCapiLogs([{created_at:"2026-12-01T00:00:00Z",click_id:"<img src=x onerror=alert(1)>",offer_name:"<svg onload=alert(1)>",payout:10,currency:"<b>USD</b>",country:"<script>x</script>",status:"<img src=y>"}],[{created_at:"2026-12-01T00:00:00Z",link_slug:"<svg onload=1>",country:"<img onerror=2>",placement:"<script>alert(1)</script>",converted:0}]);', capiCtx);
+assert.ok(capiConvsTbody.innerHTML.includes('&lt;svg onload=alert(1)&gt;') && !capiConvsTbody.innerHTML.includes('<script>') && !capiConvsTbody.innerHTML.includes('<img '), 'renderCapiLogs must escape conversion fields');
+assert.ok(capiClicksTbody.innerHTML.includes('&lt;script&gt;alert(1)&lt;/script&gt;') && !capiClicksTbody.innerHTML.includes('<script>') && !capiClicksTbody.innerHTML.includes('<svg'), 'renderCapiLogs must escape click fields');
 
 // Real SQLite implements a small D1 adapter: test aggregation and batch rollback.
 const sqlite=new DatabaseSync(':memory:');

@@ -111,9 +111,6 @@ export const GET: APIRoute = async ({ request }) => {
     const previousOffers = await loadPreviousOffers(db);
     const reconciled = reconcileAfboosterCatalog(rawOffers, previousOffers);
 
-    // Sauvegarde en cache dans D1
-    await saveReconciledCatalog(db, reconciled);
-
     return new Response(JSON.stringify({
       success: true,
       source: 'live_mcp',

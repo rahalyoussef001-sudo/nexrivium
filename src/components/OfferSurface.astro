@@ -10,12 +10,12 @@ interface Props {
   format: 'horizontal' | 'vertical' | 'footer' | 'popup' | 'hero-cta';
   game?: string; gameSlug?: string; placement?: string; pageSlug?: string;
   home?: boolean; language?: string; lang?: string; available?: boolean;
-  currentPage?: string; currentSlug?: string;
+  currentPage?: string; currentSlug?: string; offerId?: string | null;
   offers?: Awaited<ReturnType<typeof loadAfboosterOffers>>;
 }
 const { format, game: gameKey = '', gameSlug = '', placement = 'leaderboard', pageSlug = '',
   home = false, language = 'en', lang: requestedLang, available = true,
-  currentPage = '', currentSlug = '', offers: suppliedOffers } = Astro.props;
+  currentPage = '', currentSlug = '', offerId, offers: suppliedOffers } = Astro.props;
 const aliases: Record<string,string> = {endfield:'arknights-endfield',nte:'neverness-to-everness',wwm:'where-winds-meet','star-trek':'star-trek-fleet-command',genshin:'genshin-impact'};
 const requestedGame = home ? homepagePromotionGame : gameKey || gameSlug;
 const slug = canonicalOfferSlug(aliases[requestedGame] || requestedGame);
@@ -23,7 +23,7 @@ const info = discoveryManifest.find(g => g.slug === slug);
 const entry = info, game = info;
 const country = Astro.request.headers.get('cf-ipcountry') || (Astro.request as any).cf?.country || 'XX';
 const offers = suppliedOffers ?? await loadAfboosterOffers((env as any).DB, Astro.locals);
-const offer = selectOffer(offers, slug, country);
+const offer = selectOffer(offers, slug, country, offerId);
 const id = offer ? String(offer.offerId || offer.id) : '';
 const vertical = format === 'vertical';
 const lang = String(requestedLang || language || 'en').toLowerCase();

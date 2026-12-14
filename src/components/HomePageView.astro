@@ -107,7 +107,14 @@ const site = Astro.site || 'https://nexrivium.com';
 const homePath = localizedPath('/', locale);
 const canonical = new URL(homePath, site).href;
 const isIndexable = isIndexableLocale(locale);
-const homeAlternates = isIndexable ? homeAlternatesFor(site) : [];
+let allowedHomeLocales: Set<string> | undefined;
+if (isIndexable) {
+  const { results: langRows } = await DB.prepare(
+    `SELECT DISTINCT LOWER(COALESCE(language, 'en')) AS lang FROM articles WHERE draft=0 AND noindex=0`
+  ).all<{ lang: string }>();
+  allowedHomeLocales = new Set(['en', ...(langRows || []).map((r) => r.lang).filter(Boolean)]);
+}
+const homeAlternates = isIndexable ? homeAlternatesFor(site, '', allowedHomeLocales) : [];
 ---
 <BaseLayout
   lang={locale}

@@ -10,7 +10,7 @@ const seoBuild = await build({
   format: 'esm',
   platform: 'node',
 });
-const { faqPageJsonLd, hreflangAlternates, toIso8601 } = await import(
+const { faqPageJsonLd, formatSeoTitle, hreflangAlternates, toIso8601 } = await import(
   'data:text/javascript;base64,' + Buffer.from(seoBuild.outputFiles[0].text).toString('base64')
 );
 
@@ -33,12 +33,13 @@ assert.equal(toIso8601(''), undefined);
 
 const alternates = hreflangAlternates([
   { language: 'en', route_path: '/reviews/game' },
+  { language: 'ko', route_path: '/ko/reviews/game' },
   { language: 'fr', route_path: '/fr/reviews/game' },
   { language: 'da', route_path: '/da/reviews/game' },
   { language: 'en', route_path: '/reviews/game-dup' },
-  { language: 'FR', route_path: '/fr/reviews/dup' },
+  { language: 'KO', route_path: '/ko/reviews/dup' },
 ], 'https://nexrivium.com');
-assert.deepEqual(alternates.map((a) => a.lang), ['en', 'fr', 'x-default'], 'hreflangAlternates must deduplicate and omit non-indexable secondary locales');
+assert.deepEqual(alternates.map((a) => a.lang), ['en', 'ko', 'x-default'], 'hreflangAlternates must deduplicate and omit non-indexable secondary locales');
 assert.equal(alternates.find((a) => a.lang === 'en').href, 'https://nexrivium.com/reviews/game');
 assert.equal(alternates.find((a) => a.lang === 'x-default').href, 'https://nexrivium.com/reviews/game');
 
@@ -46,6 +47,28 @@ const faq = faqPageJsonLd(['Q1?', 'Q2?'], ['A1', 'A2']);
 assert.equal(faq['@type'], 'FAQPage');
 assert.equal(faq.mainEntity.length, 2);
 assert.equal(faqPageJsonLd(['Q'], ['']), null);
+
+// formatSeoTitle keeps all <title> tags <= 60 chars, prefers clean clause boundaries, and never leaves dangling connectors
+assert.equal(formatSeoTitle('PC Game Guides'), 'PC Game Guides — Nexrivium');
+assert.equal(
+  formatSeoTitle('RTX 5080 & 5090 Gaming Settings: DLSS, Reflex and Frame Generation'),
+  'RTX 5080 & 5090 Gaming Settings: DLSS, Reflex — Nexrivium',
+);
+assert.equal(
+  formatSeoTitle('Budget Gaming Monitors Under $300: 1440p IPS, VA & Mini-LED Guide'),
+  'Budget Gaming Monitors Under $300: 1440p IPS, VA — Nexrivium',
+);
+for (const sample of [
+  '10 Free PC Games for Friends: Co-op & Squad Picks',
+  'How to Choose a Wireless Gaming Mouse: Shape, Sensor & Polling',
+  'Arknights: Endfield Operators & Team-Building Guide',
+  'Neverness to Everness Beginner Guide: First Steps in Hethereau',
+  'Once Human Base Building: Layout, Production & Defense',
+]) {
+  const formatted = formatSeoTitle(sample);
+  assert.ok(formatted.length <= 60, `formatSeoTitle exceeded 60 chars (${formatted.length}): ${formatted}`);
+  assert.ok(!formatted.endsWith('…'), `formatSeoTitle should avoid ellipsis on clause-splittable titles: ${formatted}`);
+}
 
 // Thai reading time (~6 chars/word) vs CJK (~2 chars/word)
 const thaiSample = '<p>' + 'การตั้งค่าเกมคอมพิวเตอร์และตรวจสอบประสิทธิภาพบนระบบปฏิบัติการ'.repeat(80) + '</p>'; // ~4880 Thai chars (~813 words -> 4 min)
@@ -66,7 +89,7 @@ assert.ok(sitemapSrc.includes('INDEXABLE_NON_DEFAULT_LOCALES'), 'sitemap.xml mus
 assert.ok(sitemapSrc.includes('!isIndexableLocale(r.language)'), 'sitemap.xml must omit non-indexable secondary locale articles');
 assert.ok(!sitemapSrc.includes('${site}${locale}/games'), 'sitemap.xml must not submit localized /<locale>/games hubs');
 
-// Filtered homeAlternatesFor for CategoryHub hreflang (9 indexable locales + x-default = 10)
+// Filtered homeAlternatesFor for CategoryHub hreflang (4 indexable locales + x-default = 5)
 const localesBuild = await build({
   entryPoints: ['src/lib/locales.ts'],
   bundle: true,
@@ -75,15 +98,17 @@ const localesBuild = await build({
   platform: 'node',
 });
 const { homeAlternatesFor, isIndexableLocale } = await import('data:text/javascript;base64,' + Buffer.from(localesBuild.outputFiles[0].text).toString('base64'));
-assert.equal(homeAlternatesFor('https://nexrivium.com').length, 10);
+assert.equal(homeAlternatesFor('https://nexrivium.com').length, 5);
 assert.equal(isIndexableLocale('en'), true);
-assert.equal(isIndexableLocale('fr'), true);
+assert.equal(isIndexableLocale('ko'), true);
+assert.equal(isIndexableLocale('ja'), true);
 assert.equal(isIndexableLocale('zh-tw'), true);
+assert.equal(isIndexableLocale('fr'), false);
 assert.equal(isIndexableLocale('da'), false);
 assert.equal(isIndexableLocale('ar'), false);
-const filteredAlts = homeAlternatesFor('https://nexrivium.com', '/reviews', new Set(['en', 'fr', 'ja']));
-assert.deepEqual(filteredAlts.map((a) => a.lang), ['en', 'fr', 'ja', 'x-default']);
-assert.equal(filteredAlts.find((a) => a.lang === 'fr').href, 'https://nexrivium.com/fr/reviews');
+const filteredAlts = homeAlternatesFor('https://nexrivium.com', '/reviews', new Set(['en', 'ko', 'ja']));
+assert.deepEqual(filteredAlts.map((a) => a.lang), ['en', 'ja', 'ko', 'x-default']);
+assert.equal(filteredAlts.find((a) => a.lang === 'ko').href, 'https://nexrivium.com/ko/reviews');
 assert.equal(filteredAlts.find((a) => a.lang === 'x-default').href, 'https://nexrivium.com/reviews');
 assert.deepEqual(homeAlternatesFor('https://nexrivium.com', '/reviews', new Set()), []);
 
@@ -94,6 +119,7 @@ assert.ok(articlePageSrc.includes('Astro.url.pathname !== canonicalPath'));
 assert.ok(articlePageSrc.includes('canonical={pageUrl}'));
 assert.ok(articlePageSrc.includes('lcpPreload={articleImage?.src || a.cover || undefined}'));
 assert.ok(articlePageSrc.includes("tUi('Pros', articleLang)") && articlePageSrc.includes("tUi('Cons', articleLang)"));
+assert.ok(articlePageSrc.includes('slot="mid-related"'), '[category]/[slug].astro must render mid-article contextual links');
 
 const langArticlePageSrc = fs.readFileSync('src/pages/[language]/[category]/[slug].astro', 'utf8');
 assert.ok(langArticlePageSrc.includes('article.route_path && Astro.url.pathname !== article.route_path'));
@@ -101,6 +127,7 @@ assert.ok(langArticlePageSrc.includes('article.route_path && Astro.url.pathname 
 const campaignArticleSrc = fs.readFileSync('src/components/D1CampaignArticle.astro', 'utf8');
 assert.ok(campaignArticleSrc.includes('article.canonical || article.route_path'));
 assert.ok(campaignArticleSrc.includes('lcpPreload={articleImage?.src || article.cover || undefined}'));
+assert.ok(campaignArticleSrc.includes('slot="mid-related"'), 'D1CampaignArticle.astro must render mid-article contextual links');
 
 const catHubSrc = fs.readFileSync('src/components/CategoryHubView.astro', 'utf8');
 assert.ok(catHubSrc.includes('activeCategoryLanguages(DB, category)'));

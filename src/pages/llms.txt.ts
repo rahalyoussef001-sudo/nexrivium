@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { CATEGORIES } from '../lib/queries';
+import { CANONICAL_CATEGORY_BY_SLUG } from '../lib/util';
 
 // llms.txt — plan lisible par les IA (GEO). Liste les contenus clés par catégorie.
 export const GET: APIRoute = async (context) => {
@@ -28,7 +29,9 @@ export const GET: APIRoute = async (context) => {
     if (!results.length) continue;
     lines.push(`## ${results[0].catName}`);
     for (const r of results) {
-      const path = r.route_path || `/${r.catSlug}/${r.slug}`;
+      if (!r.route_path && r.slug === 'endfield-pc-installation') continue;
+      const resolvedCat = !r.route_path && CANONICAL_CATEGORY_BY_SLUG[r.slug] ? CANONICAL_CATEGORY_BY_SLUG[r.slug] : r.catSlug;
+      const path = r.route_path || `/${resolvedCat}/${r.slug}`;
       const href = new URL(path, site).href;
       lines.push(`- [${r.title}](${href})${r.dek ? `: ${r.dek}` : ''}`);
     }

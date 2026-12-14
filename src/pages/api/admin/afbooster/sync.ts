@@ -6,7 +6,7 @@ import { callAfboosterMcp, extractAfboosterTextJson } from '../../../../lib/serv
 export const prerender = false;
 
 function getCorsHeaders(req: Request) {
-  return getAdminCorsHeaders(req, 'GET, POST, OPTIONS');
+  return getAdminCorsHeaders(req, 'POST, OPTIONS');
 }
 
 export const OPTIONS: APIRoute = async ({ request }) => {
@@ -14,10 +14,6 @@ export const OPTIONS: APIRoute = async ({ request }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
-  return handleSync(request);
-};
-
-export const GET: APIRoute = async ({ request }) => {
   return handleSync(request);
 };
 

@@ -9,11 +9,12 @@ export const SITE_LOCALES = ['en', ...NON_DEFAULT_LOCALES] as const;
 
 /**
  * Tier-1 locales kept indexable and submitted in sitemap.xml / hreflang clusters
- * to concentrate crawl budget on core markets. Other SITE_LOCALES remain live for
- * human visitors and paid traffic with `noindex, follow`.
+ * to concentrate crawl budget on markets with proven organic traction (EN + CJK).
+ * Other SITE_LOCALES (including de/es/fr/it/pl) remain live for human visitors
+ * and paid traffic with `noindex, follow`.
  */
 export const INDEXABLE_NON_DEFAULT_LOCALES = [
-  'de', 'es', 'fr', 'it', 'ja', 'ko', 'pl', 'zh-tw',
+  'ja', 'ko', 'zh-tw',
 ] as const;
 
 export const INDEXABLE_LOCALES = ['en', ...INDEXABLE_NON_DEFAULT_LOCALES] as const;

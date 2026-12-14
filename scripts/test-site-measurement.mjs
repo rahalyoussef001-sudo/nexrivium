@@ -95,7 +95,7 @@ for (const [ua, touch, os] of platforms) for (const region of [true, false]) for
   assert.equal(data.filter(e => e.event === 'go2offer_all').length, 0, 'Windows-only offer does not emit global conversion');
   const expectAttribution = consent==='granted'||!region&&consent===null;
   for(const key of ['gclid','fbclid','mgdid','sub2','sub3','sub4']) {
-    assert.equal(new URL(link.href).searchParams.has(key), expectAttribution, `${os} ${region} ${consent}: ${key}`);
+    assert.equal(new URL(link.href).searchParams.has(key), expectAttribution && key!=='gclid', `${os} ${region} ${consent}: ${key}`);
   }
   assert.equal(new URL(link.href).pathname, '/neverness-to-everness/play');
   const clickId = new URL(link.href).searchParams.get('nx_click_id');
@@ -107,6 +107,44 @@ for (const [ua, touch, os] of platforms) for (const region of [true, false]) for
   timers.filter(t => t.delay === 250).forEach(t => t.fn());
   assert.equal(new URL(link.href).searchParams.has('nx_click_id'), false, 'nx_click_id is cleared from DOM href after navigation dispatch');
   clickChecks++;
+}
+
+
+// Real page scripts must replace acquisition IDs on a new campaign entry.
+function campaignNavigation(query, storage, consent='granted') {
+  const listeners={}, events=[];
+  const link=anchor('/neverness-to-everness/play?offer=20246&gclid=old-dom-id',{offerId:'20246',trackingSlug:'neverness-to-everness',placement:'article_cta'});
+  const context={hasGtm:true,isEUMarket:false,URL,Set,Map,Date,Math,console:{log(){},warn(){}},
+    location:{href:'https://nexrivium.com/en/reviews/nte'+query,origin:'https://nexrivium.com',pathname:'/en/reviews/nte'},
+    navigator:{userAgent:'Mozilla/5.0 Windows NT 10.0',maxTouchPoints:0},
+    localStorage:{getItem:()=>consent},sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
+    document:{title:'Guide',readyState:'complete',querySelectorAll:()=>[link],addEventListener:(k,fn)=>listeners[k]=fn},
+    dataLayer:events,nxOfferPlatforms:{'20246':'windows'},setTimeout(){},addEventListener(){}};
+  context.window=context;vm.runInNewContext(clickCode,context);
+  listeners.click({type:'click',button:0,target:{closest:()=>link},preventDefault(){},stopImmediatePropagation(){}});
+  return {url:new URL(link.href),event:events.find(e=>e.event==='go2offer')};
+}
+{
+  const storage=new Map([['nx-attribution',JSON.stringify({gclid:'old-google',utm_source:'google',utm_medium:'cpc'})]]);
+  let visit=campaignNavigation('?utm_source=mgid&utm_medium=native&utm_campaign=mgid-camp&mgdid=mg-click',storage);
+  assert.equal(visit.url.searchParams.get('gclid'),null);
+  assert.equal(visit.url.searchParams.get('mgdid'),'mg-click');
+  assert.equal(visit.event.traffic_source,'mgid');
+  assert.equal(visit.event.campaign_id,'mgid-camp');
+  visit=campaignNavigation('',storage);
+  assert.equal(visit.event.traffic_source,'mgid','Internal navigation retains the current acquisition');
+  visit=campaignNavigation('?utm_source=google&utm_medium=cpc&gclid=new-google&utm_campaign=google-camp',storage);
+  assert.equal(visit.url.searchParams.get('mgdid'),null);
+  assert.equal(visit.url.searchParams.get('gclid'),'new-google');
+  assert.equal(visit.event.traffic_source,'google_ads');
+  visit=campaignNavigation('?utm_source=newsletter&utm_campaign=editorial',storage);
+  assert.equal(visit.url.searchParams.get('gclid'),null);
+  assert.equal(visit.event.traffic_source,'blog');
+  visit=campaignNavigation('',new Map());
+  assert.equal(visit.event.traffic_source,'blog');
+  visit=campaignNavigation('?utm_source=mgid&mgdid=denied-click',storage,'denied');
+  assert.equal(visit.url.searchParams.get('mgdid'),null);
+  assert.equal(visit.event.traffic_source,'unattributed','Denied attribution is not incorrectly assigned to blog');
 }
 
 function environment({ landing = false, enabled = true } = {}) {

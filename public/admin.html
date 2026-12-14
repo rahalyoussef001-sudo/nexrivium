@@ -2412,10 +2412,10 @@
             body: JSON.stringify({ password: pwd })
           });
           const data = await res.json();
-          if (res.ok && data.success) {
+          if (res.ok && data.success && data.token) {
             if (loginError) loginError.textContent = '';
             sessionStorage.setItem('nx_admin_logged_in', 'true');
-            sessionStorage.setItem('nx_admin_token', data.token || pwd);
+            sessionStorage.setItem('nx_admin_token', data.token);
             unlockConsole();
           } else {
             if (loginError) loginError.textContent = data.error || 'Mot de passe administrateur incorrect.';
@@ -2431,6 +2431,10 @@
         }
       });
     }
+
+    const escHtml = (value) => (window.nxAdminSecurity && typeof window.nxAdminSecurity.escapeHtml === 'function')
+      ? window.nxAdminSecurity.escapeHtml(value)
+      : String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
     // --- 1. Chargement & Synchronisation des Données Temps Réel ---
     async function loadLiveDashboard() {
@@ -2471,8 +2475,8 @@
 
               const countryFooter = document.getElementById('metric-country-footer');
               if (countryFooter) {
-                const breakdownText = data.countryBreakdown.slice(0, 4).map(c => c.country + ' (' + c.clicks + ')').join(' · ');
-                countryFooter.innerHTML = '<span class="trend-pill">' + data.countryBreakdown[0].country + ' (' + data.countryBreakdown[0].clicks + ')</span><span>' + breakdownText + '</span>';
+                const breakdownText = data.countryBreakdown.slice(0, 4).map(c => escHtml(c.country || 'XX') + ' (' + Number(c.clicks || 0) + ')').join(' · ');
+                countryFooter.innerHTML = '<span class="trend-pill">' + escHtml(data.countryBreakdown[0].country || 'XX') + ' (' + Number(data.countryBreakdown[0].clicks || 0) + ')</span><span>' + breakdownText + '</span>';
               }
             }
 
@@ -2536,12 +2540,12 @@
             const shortClickId = (c.click_id || '').slice(0, 16) + '...';
             const isApproved = c.status === 'approved' || c.status === 'approve';
             return '<tr>' +
-              '<td style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">' + timeStr + '</td>' +
-              '<td style="font-family:var(--mono); font-size:11px;" title="' + (c.click_id || '') + '">' + shortClickId + '</td>' +
-              '<td><strong style="color:var(--text);">' + (c.offer_name || c.offer_id || 'nte') + '</strong></td>' +
-              '<td><strong style="color:var(--emerald); font-family:var(--mono);">+$' + Number(c.payout || 0).toFixed(2) + ' ' + (c.currency || 'USD') + '</strong></td>' +
-              '<td><span class="geo-pill">' + (c.country || 'XX') + '</span></td>' +
-              '<td><span class="status-pill ' + (isApproved ? 'active' : 'pending') + '"><span class="pulse-dot ' + (isApproved ? '' : 'cyan') + '"></span> ' + (c.status || 'approved') + '</span></td>' +
+              '<td style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">' + escHtml(timeStr) + '</td>' +
+              '<td style="font-family:var(--mono); font-size:11px;" title="' + escHtml(c.click_id || '') + '">' + escHtml(shortClickId) + '</td>' +
+              '<td><strong style="color:var(--text);">' + escHtml(c.offer_name || c.offer_id || 'nte') + '</strong></td>' +
+              '<td><strong style="color:var(--emerald); font-family:var(--mono);">+$' + Number(c.payout || 0).toFixed(2) + ' ' + escHtml(c.currency || 'USD') + '</strong></td>' +
+              '<td><span class="geo-pill">' + escHtml(c.country || 'XX') + '</span></td>' +
+              '<td><span class="status-pill ' + (isApproved ? 'active' : 'pending') + '"><span class="pulse-dot ' + (isApproved ? '' : 'cyan') + '"></span> ' + escHtml(c.status || 'approved') + '</span></td>' +
             '</tr>';
           }).join('');
         } else {
@@ -2558,10 +2562,10 @@
             const timeStr = dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ' + dt.toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' });
             const isConv = c.converted === 1 || c.converted === true;
             return '<tr>' +
-              '<td style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">' + timeStr + '</td>' +
-              '<td><strong style="color:var(--text); font-family:var(--mono); font-size:12px;">/' + (c.link_slug || 'nte') + '/play</strong></td>' +
-              '<td><span class="geo-pill">' + (c.country || 'XX') + '</span></td>' +
-              '<td style="color:var(--muted); font-size:11.5px;">' + (c.placement || 'direct') + '</td>' +
+              '<td style="font-family:var(--mono); font-size:11.5px; color:var(--muted);">' + escHtml(timeStr) + '</td>' +
+              '<td><strong style="color:var(--text); font-family:var(--mono); font-size:12px;">/' + escHtml(c.link_slug || 'nte') + '/play</strong></td>' +
+              '<td><span class="geo-pill">' + escHtml(c.country || 'XX') + '</span></td>' +
+              '<td style="color:var(--muted); font-size:11.5px;">' + escHtml(c.placement || 'direct') + '</td>' +
               '<td>' + (isConv ? '<span class="status-pill active"><span class="pulse-dot"></span> Converti</span>' : '<span class="ad-badge-dim">Clic Redirection</span>') + '</td>' +
             '</tr>';
           }).join('');
@@ -2767,6 +2771,5 @@
       });
     }
   </script>
-  <script src="admin.js"></script>
 </body>
 </html>

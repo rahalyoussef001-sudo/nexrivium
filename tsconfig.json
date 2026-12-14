@@ -17,6 +17,7 @@
     "design",
     "preview-site",
     "assets-staging",
+    "output",
     "workers"
   ]
 }

@@ -73,3 +73,8 @@ Ne déclarer aucun nouvel événement comme événement clé automatiquement. Le
 - https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1beta/properties.customDimensions/create
 
 Preuves de configuration : scratch/measurement-definitions-before-20261026.json et scratch/measurement-definitions-after-20261026.json. Rendu publié : scratch/measurement-pages-live-20261026.json. L’export GTM vérifié est conservé dans scratch/gtm-v7-private-backup-20261026.json, dossier ignoré par Git ; l’ancien export public est historique et ne doit pas servir à réimporter la configuration actuelle. Sa mise à jour publique a été refusée par le contrôle automatique et n’a pas été effectuée. État de publication et limites de réception : audits/site-measurement-delivery-2026-10-26.md.
+
+
+### Campaign separation (2026-11-30)
+
+All blog affiliate clicks keep AFBooster `source=nxrv` so every blog conversion stays attributed to the `nxrv` source. Channel separation (`mgid`, `google_ads`, `blog`) is carried in `sub4` (with attribution consent), D1 `click_logs.utm_source`, and GA4 `traffic_source` (plus `campaign_id` / `utm_campaign`). The internal correlation ID stays in `sub1`; a consented MGID click ID uses `visitor_id`. A new paid entry replaces old acquisition IDs in the same tab. Attribution consent still applies; denied/missing EU consent does not retain paid identifiers or emit `sub4`, and GA4 click events emit `traffic_source: 'unattributed'` instead of assigning those clicks to blog. Existing AFBooster history is not renamed.

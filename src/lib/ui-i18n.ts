@@ -12,8 +12,8 @@ const CAT_DESCRIPTIONS: Record<string, Partial<Record<SiteLocale, string>>> = {
     fr: 'Guides d’installation PC, pas-à-pas pour débuter et conseils pratiques de configuration sous Windows.',
     id: 'Panduan instalasi game PC, panduan pemula, dan saran pengaturan praktis untuk bermain di Windows.',
     it: 'Guide all’installazione di giochi PC, percorsi introduttivi e consigli pratici di configurazione su Windows.',
-    ja: 'PCゲームのインストールガイド、初心者向け手順、Windows向け実践的な設定アドバイスを掲載。',
-    ko: 'Windows 게이밍을 위한 PC 게임 설치 가이드, 입문자 공략 및 실용적인 설정 안내.',
+    ja: 'Windows向けPCゲームのインストール手順、初心者向け攻略ガイド、初期設定、パフォーマンス最適化、序盤の進め方をわかりやすくまとめた実践ガイド一覧です。',
+    ko: 'Windows 게이밍을 위한 PC 게임 설치 방법, 입문자 공략, 필수 초기 설정, FPS 최적화 및 초반 진행 팁을 체계적으로 정리한 실전 가이드 모음입니다.',
     ms: 'Panduan pemasangan permainan PC, panduan pemula dan tip tetapan praktikal untuk Windows.',
     nb: 'Installasjonsguider for PC-spill, nybegynnerveiledninger og praktiske oppsettstips for Windows.',
     nl: 'Installatiegidsen voor PC-games, startersgidsen en praktische insteltips voor Windows.',
@@ -26,7 +26,7 @@ const CAT_DESCRIPTIONS: Record<string, Partial<Record<SiteLocale, string>>> = {
     tr: 'Windows oyunları için PC oyun kurulum rehberleri, başlangıç kılavuzları ve pratik kurulum ipuçları.',
     uk: 'Посібники зі встановлення ПК-ігор, поради для новачків і практичні налаштування для Windows.',
     vi: 'Hướng dẫn cài đặt game PC, mẹo cho người mới và cách thiết lập thực tế trên Windows.',
-    'zh-tw': 'PC 遊戲安裝指南、新手入門教學與實用的 Windows 系統設定建議。',
+    'zh-tw': '精選 Windows PC 遊戲安裝教學、新手入門攻略、基礎系統設定、幀率優化與開局進度規劃，幫助玩家快速上手各款熱門免費與動作角色扮演遊戲。',
   },
   hardware: {
     en: 'PC hardware explainers covering GPUs, mice, monitors and performance settings for gaming PCs.',
@@ -66,8 +66,8 @@ const CAT_DESCRIPTIONS: Record<string, Partial<Record<SiteLocale, string>>> = {
     fr: 'Tests et aperçus de jeux PC couvrant les combats, les mécaniques, la progression et les premières heures.',
     id: 'Ulasan game PC yang membahas pertarungan, sistem permainan, progresi, dan pengalaman awal.',
     it: 'Panoramica e recensioni di giochi PC su combattimento, sistemi, progressione e prime ore.',
-    ja: 'バトル、ゲームシステム、育成、序盤のプレイ感を詳しく解説するPCゲームレビュー。',
-    ko: '전투, 시스템, 성장 구조 및 초반 플레이 경험을 다루는 PC 게임 리뷰 및 분석.',
+    ja: 'PCゲームのバトルシステム、育成・課金要素、進行テンポ、動作環境や序盤のプレイ感を客観的な視点で詳しく解説するゲームレビュー・徹底検証記事の一覧です。',
+    ko: 'PC 게임의 전투 시스템, 핵심 메커니즘, 성장 구조, 사양 요구치 및 초반 플레이 경험을 객관적인 기준으로 정리한 게임 리뷰와 심층 분석 모음입니다.',
     ms: 'Ulasan permainan PC merangkumi pertempuran, sistem permainan, kemajuan dan jam pertama.',
     nb: 'PC-spillanmeldelser som dekker kamp, spillsystemer, progresjon og førsteinntrykk.',
     nl: 'PC-game-overzichten over gevechten, spelsystemen, progressie en de eerste speeluren.',
@@ -80,7 +80,7 @@ const CAT_DESCRIPTIONS: Record<string, Partial<Record<SiteLocale, string>>> = {
     tr: 'Savaş, sistemler, ilerleme ve ilk saat beklentilerini kapsayan PC oyun incelemeleri.',
     uk: 'Огляди ПК-ігор: бойова система, механіки, прогресія та враження від перших годин.',
     vi: 'Đánh giá game PC về cơ chế chiến đấu, hệ thống, tiến trình và trải nghiệm giờ đầu.',
-    'zh-tw': 'PC 遊戲評測與概覽，涵蓋戰鬥手感、核心系統、成長路線與前期體驗。',
+    'zh-tw': '深入整理 Windows PC 遊戲評測與系統概覽，完整解析戰鬥手感、核心機制、養成路線、硬體需求與前期遊玩體驗，協助你快速掌握遊戲特色與重點。',
   },
   news: {
     en: 'PC gaming industry and tech news with sourced context, not unverified rumor roundups.',
@@ -481,7 +481,7 @@ const TRANSLATIONS: Record<SiteLocale, Record<string, string>> = {
     'INDEPENDENT PC GAMING INTELLIGENCE': '独立したPCゲーム情報',
     SITEMAP: 'サイトマップ',
     'PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations.':
-      'PCゲームのガイド、ゲーム紹介、ハードウェア解説。各記事で出典、対象範囲、制約をご確認ください。',
+      'PCゲームのインストール手順、初心者向け攻略ガイド、ゲームレビュー、GPU・モニターなどのハードウェア解説を掲載。各記事で出典・対象範囲・検証条件を確認できます。',
     'Nexrivium — PC games, guides and news': 'Nexrivium — PCゲーム、ガイド、ニュース',
     'Featured games': '注目のゲーム',
     'Pause carousel': 'カルーセルを一時停止',
@@ -594,7 +594,7 @@ const TRANSLATIONS: Record<SiteLocale, Record<string, string>> = {
     'INDEPENDENT PC GAMING INTELLIGENCE': '독립적인 PC 게임 정보',
     SITEMAP: '사이트맵',
     'PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations.':
-      'PC 게임 가이드, 게임 소개와 하드웨어 설명. 각 글의 출처, 범위 및 한계를 확인하세요.',
+      'Windows PC 게임 설치 가이드, 초보자 공략, 게임 리뷰 및 GPU·모니터 하드웨어 벤치마크를 제공합니다. 각 문서에서 출처, 범위 및 검증 기준을 확인하세요.',
     'Nexrivium — PC games, guides and news': 'Nexrivium — PC 게임, 가이드와 소식',
     'Featured games': '주목할 게임',
     'Pause carousel': '캐러셀 일시 정지',
@@ -707,7 +707,7 @@ const TRANSLATIONS: Record<SiteLocale, Record<string, string>> = {
     'INDEPENDENT PC GAMING INTELLIGENCE': '獨立 PC 遊戲情報',
     SITEMAP: '網站地圖',
     'PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations.':
-      '提供 PC 遊戲指南、遊戲介紹與硬體說明。各篇文章均列出資料來源、涵蓋範圍與限制。',
+      '提供 Windows PC 遊戲安裝指南、新手入門攻略、遊戲深度評測，以及顯示卡與螢幕等硬體效能解析。每篇文章均清楚列出資料來源、涵蓋範圍與評測限制。',
     'Nexrivium — PC games, guides and news': 'Nexrivium — PC 遊戲、指南與最新消息',
     'Featured games': '精選遊戲',
     'Pause carousel': '暫停輪播',
@@ -2942,6 +2942,59 @@ const TRANSLATIONS: Record<SiteLocale, Record<string, string>> = {
 export function tUi(key: string, lang?: string): string {
   const locale = normalizeLocale(lang);
   return TRANSLATIONS[locale]?.[key] || TRANSLATIONS.en[key] || key;
+}
+
+const CAT_TITLES: Record<string, Partial<Record<SiteLocale, string>>> = {
+  guides: {
+    en: 'PC Game Guides',
+    de: 'PC-Spiele-Guides',
+    es: 'Guías de juegos PC',
+    fr: 'Guides jeux PC',
+    it: 'Guide giochi PC',
+    ja: 'PCゲームガイド',
+    ko: 'PC 게임 가이드',
+    pl: 'Poradniki do gier PC',
+    'zh-tw': 'PC 遊戲指南',
+  },
+  reviews: {
+    en: 'PC Game Reviews',
+    de: 'PC-Spiele-Tests',
+    es: 'Análisis de juegos PC',
+    fr: 'Tests de jeux PC',
+    it: 'Recensioni giochi PC',
+    ja: 'PCゲームレビュー',
+    ko: 'PC 게임 리뷰',
+    pl: 'Recenzje gier PC',
+    'zh-tw': 'PC 遊戲評測',
+  },
+  hardware: {
+    en: 'PC Hardware & Benchmarks',
+    de: 'PC-Hardware & Benchmarks',
+    es: 'Hardware PC y Benchmarks',
+    fr: 'Matériel PC & Benchmarks',
+    it: 'Hardware PC e Benchmark',
+    ja: 'PCハードウェア・ベンチマーク',
+    ko: 'PC 하드웨어 및 벤치마크',
+    pl: 'Sprzęt PC i Benchmarki',
+    'zh-tw': 'PC 硬體與效能評測',
+  },
+  news: {
+    en: 'PC Gaming News',
+    de: 'PC-Gaming-News',
+    es: 'Noticias de juegos PC',
+    fr: 'Actualités jeux PC',
+    it: 'Notizie giochi PC',
+    ja: 'PCゲームニュース',
+    ko: 'PC 게임 뉴스',
+    pl: 'Wiadomości o grach PC',
+    'zh-tw': 'PC 遊戲新聞',
+  },
+};
+
+export function categoryHubTitle(category: string, lang?: string): string {
+  const locale = normalizeLocale(lang);
+  const cat = String(category || '').toLowerCase();
+  return CAT_TITLES[cat]?.[locale] || '';
 }
 
 export function categoryHubDescription(category: string, lang?: string): string {

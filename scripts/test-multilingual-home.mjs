@@ -17,6 +17,7 @@ const helpersBundle = await build({
 });
 const {
   SITE_LOCALES,
+  INDEXABLE_LOCALES,
   NON_DEFAULT_LOCALES,
   LOCALE_META,
   localeDir,
@@ -26,6 +27,7 @@ const {
   readLocaleCookie,
   homeAlternatesFor,
   tUi,
+  categoryHubTitle,
   categoryHubDescription,
 } = await import('data:text/javascript;base64,' + Buffer.from(helpersBundle.outputFiles[0].text).toString('base64'));
 
@@ -47,6 +49,25 @@ for (const code of SITE_LOCALES) {
   for (const cat of ['guides', 'reviews', 'hardware', 'news']) {
     assert.ok(categoryHubDescription(cat, code).length > 10, `Missing hub description ${cat} for ${code}`);
   }
+}
+
+// Indexable locales must have unique category hub titles (<= 60 chars with brand) and >= 70-char meta descriptions
+for (const cat of ['guides', 'reviews', 'hardware', 'news']) {
+  const seenTitles = new Set();
+  for (const code of INDEXABLE_LOCALES) {
+    const title = `${categoryHubTitle(cat, code)} — Nexrivium`;
+    assert.ok(title.length <= 60, `Category hub title too long for ${code}/${cat}: ${title}`);
+    assert.ok(!seenTitles.has(title), `Duplicate category hub title for ${code}/${cat}: ${title}`);
+    seenTitles.add(title);
+    if (cat === 'guides' || cat === 'reviews') {
+      const desc = categoryHubDescription(cat, code);
+      assert.ok(desc.length >= 70, `Category hub description < 70 chars for ${code}/${cat} (${desc.length})`);
+    }
+  }
+}
+for (const code of INDEXABLE_LOCALES) {
+  const homeDesc = tUi('PC gaming guides, game overviews and hardware explainers. Check each article for its sources, scope and limitations.', code);
+  assert.ok(homeDesc.length >= 70, `Home description < 70 chars for ${code} (${homeDesc.length})`);
 }
 
 assert.equal(parseAcceptLanguage('ja-JP,ja;q=0.9,en;q=0.8'), 'ja');
@@ -78,7 +99,7 @@ assert.equal(localizedPath('/#hardware', 'de'), '/de#hardware');
 assert.equal(localizedPath('/about', 'ja'), '/about');
 
 const alts = homeAlternatesFor('https://nexrivium.com');
-assert.equal(alts.length, 10);
+assert.equal(alts.length, 5);
 assert.equal(alts[0].lang, 'en');
 assert.equal(alts.at(-1)?.lang, 'x-default');
 

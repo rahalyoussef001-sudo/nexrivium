@@ -33,6 +33,42 @@ export function hreflangAlternates(
   return alternates;
 }
 
+const TRAILING_TITLE_STOPWORDS = /(?:\s+(?:&|and|or|for|with|of|in|on|to|the|a|an)|[\s,:;—–\/-]+)+$/i;
+
+/** Format an HTML <title> within maxLength chars, preferring clean clause boundaries over mid-word ellipsis. */
+export function formatSeoTitle(title?: string | null, brand = 'Nexrivium', maxLength = 60): string {
+  const clean = String(title || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return brand;
+  const branded = `${clean} — ${brand}`;
+  if (branded.length <= maxLength) return branded;
+  if (clean.length <= maxLength) return clean;
+
+  // Prefer trimming at a natural clause boundary so SERP titles never end with dangling words like "and Frame…".
+  let bestClause = '';
+  for (const sep of [' — ', ' | ', ': ', ', ', ' & ', ' and ']) {
+    let idx = clean.indexOf(sep);
+    while (idx !== -1) {
+      const part = clean.slice(0, idx).replace(TRAILING_TITLE_STOPWORDS, '').trim();
+      if (part.length >= 28 && part.length <= maxLength && part.length > bestClause.length) {
+        bestClause = part;
+      }
+      idx = clean.indexOf(sep, idx + sep.length);
+    }
+  }
+  if (bestClause) {
+    const brandedClause = `${bestClause} — ${brand}`;
+    return brandedClause.length <= maxLength ? brandedClause : bestClause;
+  }
+
+  const candidate = clean.slice(0, maxLength - 1);
+  const lastSpace = candidate.lastIndexOf(' ');
+  const trimmed = candidate
+    .slice(0, lastSpace > 24 ? lastSpace : maxLength - 1)
+    .replace(TRAILING_TITLE_STOPWORDS, '')
+    .trimEnd();
+  return `${trimmed || candidate.trimEnd()}…`;
+}
+
 /** FAQPage JSON-LD from parallel question/answer arrays. */
 export function faqPageJsonLd(questions: string[], answers: string[]) {
   const mainEntity = questions

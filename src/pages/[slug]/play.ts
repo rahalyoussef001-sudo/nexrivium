@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { AFBOOSTER_SOURCE_ID, canonicalOfferSlug, isOfferAvailable, loadAfboosterOffers, normalizeAfboosterTrackingUrl, offersForSlug, selectOffer, offerPlatform } from '../../lib/offer-geo';
+import { AFBOOSTER_SOURCE_ID, affiliateCampaignSource, canonicalOfferSlug, isOfferAvailable, loadAfboosterOffers, normalizeAfboosterTrackingUrl, offersForSlug, selectOffer, offerPlatform } from '../../lib/offer-geo';
 import { isKnownAutomatedVisitor } from '../../lib/automated-visitor';
 import { attributionConsent, advertisingConsent } from '../../lib/consent-policy';
 
@@ -215,7 +215,7 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
   const matchingOffers = offersForSlug(catalogOffers, slug);
   const rawRequestedOfferId = new URL(request.url).searchParams.get('offer');
   // Existing bookmarks and article links continue to use the replacement offer.
-  const requestedOfferId = canonicalOfferSlug(slug) === 'arknights-endfield' && (rawRequestedOfferId === '20116' || rawRequestedOfferId === '20333')
+  const requestedOfferId = canonicalOfferSlug(slug) === 'arknights-endfield' && rawRequestedOfferId === '20116'
     ? '20331' : rawRequestedOfferId;
   const selectedOffer = selectOffer(catalogOffers, slug, country, requestedOfferId);
   const availableOffers = selectedOffer ? [selectedOffer] : [];
@@ -329,7 +329,8 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
   const ipHash = await hashIp(clientIp, String((env as any).IP_HASH_SECRET || ''));
 
   const reqUrl = new URL(request.url);
-  const placement = reqUrl.searchParams.get('placement') || reqUrl.searchParams.get('source') || 'direct';
+  const rawPlacement = reqUrl.searchParams.get('placement') || reqUrl.searchParams.get('source') || 'direct';
+  const placement = rawPlacement.replace(/[^a-zA-Z0-9_.:/-]/g, '').slice(0, 100) || 'direct';
   let sourcePage = reqUrl.searchParams.get('ref_page') || referer;
   const now = new Date().toISOString();
   const cookieHeader = request.headers.get('cookie') || '';
@@ -349,11 +350,13 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
     // Referrers can carry advertising identifiers even when the offer URL does not.
     sourcePage = sourcePage.split(/[?#]/)[0];
   }
+  const trafficSource = hasAttributionConsent ? affiliateCampaignSource(reqUrl.searchParams) : 'unattributed';
+  const isGoogleAdsClick = trafficSource === 'google_ads';
   const clickAttribution = {
-    gclid: hasAttributionConsent ? reqUrl.searchParams.get('gclid') || '' : '',
-    gbraid: hasAttributionConsent ? reqUrl.searchParams.get('gbraid') || '' : '',
-    wbraid: hasAttributionConsent ? reqUrl.searchParams.get('wbraid') || '' : '',
-    utmSource: hasAttributionConsent ? reqUrl.searchParams.get('utm_source') || '' : '',
+    gclid: hasAttributionConsent && isGoogleAdsClick ? reqUrl.searchParams.get('gclid') || '' : '',
+    gbraid: hasAttributionConsent && isGoogleAdsClick ? reqUrl.searchParams.get('gbraid') || '' : '',
+    wbraid: hasAttributionConsent && isGoogleAdsClick ? reqUrl.searchParams.get('wbraid') || '' : '',
+    utmSource: hasAttributionConsent ? (trafficSource === 'nxrv' ? 'blog' : trafficSource) : '',
     utmMedium: hasAttributionConsent ? reqUrl.searchParams.get('utm_medium') || '' : '',
     utmCampaign: hasAttributionConsent ? reqUrl.searchParams.get('utm_campaign') || '' : '',
   };
@@ -479,7 +482,12 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
   }
 
   finalTargetUrl.searchParams.set('sub1', clickId);
+  // Every blog redirect stays attributed to the blog's AFBooster source; channel separation lives in sub4/utm_source/GA4.
   finalTargetUrl.searchParams.set('source', AFBOOSTER_SOURCE_ID);
+  // Keep the site's correlation ID in sub1; the ad network ID has its own field.
+  if (hasAttributionConsent && trafficSource === 'mgid' && reqUrl.searchParams.get('mgdid')) {
+    finalTargetUrl.searchParams.set('visitor_id', reqUrl.searchParams.get('mgdid')!);
+  }
   if (!hasAttributionConsent) {
     for (const key of [...finalTargetUrl.searchParams.keys()]) {
       if (key.startsWith('utm_') || ['fbclid', 'gclid', 'gbraid', 'wbraid', 'mgdid', 'click_id', 'sub2', 'sub3', 'sub4'].includes(key)) finalTargetUrl.searchParams.delete(key);
@@ -488,6 +496,8 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
 
   // Preserve campaign parameters. sub1 and source are reserved by Nexrivium.
   for (const [k, v] of reqUrl.searchParams.entries()) {
+    if (!isGoogleAdsClick && ['gclid','gbraid','wbraid'].includes(k)) continue;
+    if (trafficSource !== 'mgid' && k === 'mgdid') continue;
     if (!hasAttributionConsent && (k.startsWith('utm_') || ['fbclid', 'gclid', 'gbraid', 'wbraid', 'mgdid', 'click_id', 'sub2', 'sub3', 'sub4'].includes(k))) continue;
     if (k.startsWith('utm_') || k === 'sub2' || k === 'sub3' || k === 'sub4' || k === 'mgdid' || k === 'click_id' || k === 'fbclid' || k === 'gclid' || k === 'gbraid' || k === 'wbraid') {
       finalTargetUrl.searchParams.set(k, v);

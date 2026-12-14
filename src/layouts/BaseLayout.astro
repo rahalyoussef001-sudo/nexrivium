@@ -9,7 +9,8 @@ import { OFFER_PLATFORMS } from '../lib/offer-geo';
 import { consentRequired } from '../lib/consent-policy';
 import { localeDir } from '../lib/locales';
 import { tUi } from '../lib/ui-i18n';
-import { resolveEditorialMedia } from '../lib/editorial-media';
+import { resolveEditorialMedia, editorialImageMetadata } from '../lib/editorial-media';
+import { serializeJsonLd } from '../lib/util';
 import { env } from 'cloudflare:workers';
 
 const db = (env as any).DB as D1Database | undefined;
@@ -99,9 +100,11 @@ const pageMeasurement = measurementContext(Astro.url.pathname, {
   lang, pageType: measurementPageType, gameSlug: measurementGameSlug, status: Astro.response.status,
 });
 
-const canonicalUrl = canonical ?? new URL(Astro.url.pathname, Astro.site || 'https://nexrivium.com').href;
+const normalizedPathname = Astro.url.pathname.length > 1 ? Astro.url.pathname.replace(/\/+$/, '') : Astro.url.pathname;
+const canonicalUrl = canonical ?? new URL(normalizedPathname, Astro.site || 'https://nexrivium.com').href;
+const defaultOgFallback = editorialImageMetadata('/assets/og-default.png')?.src || '/media/editorial/2026-11-17/og-default-4c5b0f75.webp';
 const socialImage = resolveEditorialMedia({cover:image || '/assets/og-default.png',cover_alt:imageAlt,route_path:Astro.url.pathname,title},measurementGameSlug);
-const ogImage = new URL(socialImage?.src || image || '/assets/og-default.png',Astro.site || 'https://nexrivium.com').href;
+const ogImage = new URL(socialImage?.src || image || defaultOgFallback,Astro.site || 'https://nexrivium.com').href;
 const ogImageAlt = socialImage?.alt || imageAlt || title;
 const siteHref = Astro.site?.href ?? 'https://nexrivium.com/';
 const tickerLabels: Record<string, string> = { en: 'EXPLORE ↗', fr: 'ACCÉDER ↗', de: 'ENTDECKEN ↗', it: 'ACCEDI ↗', pl: 'PRZEJDŹ ↗', ja: 'アクセス ↗', ko: '자세히 보기 ↗', zh: '前往 ↗' };
@@ -387,9 +390,22 @@ const siteJsonLd = {
           if (!isConsentDenied) {
             var stored = {};
             try { stored = JSON.parse(sessionStorage.getItem('nx-attribution') || '{}'); } catch(e) {}
+            // A new acquisition replaces the previous campaign instead of merging click IDs.
+            var acquisitionKeys=['utm_source','gclid','gbraid','wbraid','mgdid','click_id'];
+            if(acquisitionKeys.some(function(key){return !!current.searchParams.get(key);})) stored={};
             attributionKeys.forEach(function(key) {
               if (current.searchParams.get(key)) stored[key] = current.searchParams.get(key);
             });
+            var source=(stored.utm_source || '').toLowerCase();
+            if(source==='mgid' || (!source && stored.mgdid)) {
+              stored.utm_source='mgid';
+              delete stored.gclid; delete stored.gbraid; delete stored.wbraid;
+            } else if(source==='google_ads' || source==='googleads' || (source==='google' && /^(cpc|ppc|paid|paidsearch|paid_search)$/.test((stored.utm_medium || '').toLowerCase())) || ((!source || source==='google') && (stored.gclid || stored.gbraid || stored.wbraid))) {
+              stored.utm_source='google_ads';
+              delete stored.mgdid;
+            } else if(source) {
+              delete stored.gclid; delete stored.gbraid; delete stored.wbraid; delete stored.mgdid;
+            }
             try { sessionStorage.setItem('nx-attribution', JSON.stringify(stored)); } catch(e) {}
           }
 
@@ -414,7 +430,8 @@ const siteJsonLd = {
                 var targetUrl = new URL(a.href);
                 var saved = JSON.parse(sessionStorage.getItem('nx-attribution') || '{}');
                 attributionKeys.forEach(function(key) {
-                  if (saved[key] && !targetUrl.searchParams.has(key)) targetUrl.searchParams.set(key, saved[key]);
+                  targetUrl.searchParams.delete(key);
+                  if (saved[key]) targetUrl.searchParams.set(key, saved[key]);
                 });
                 a.href = targetUrl.toString();
               } catch(e) {}
@@ -522,7 +539,12 @@ const siteJsonLd = {
         var isMac = !isMobile && /macintosh|mac os x/i.test(ua);
         var deviceOs = isWindows ? 'windows' : (isMac ? 'mac' : 'other');
 
+        var attributionChoice = null;
+        try { attributionChoice = localStorage.getItem('rp-consent'); } catch(e) {}
+        var canAttributeCampaign = attributionChoice === 'granted' || (!isEUMarket && attributionChoice !== 'denied');
         var eventPayload = {
+          traffic_source: !canAttributeCampaign ? 'unattributed' : clickUrl.searchParams.get('utm_source') === 'mgid' ? 'mgid' : (clickUrl.searchParams.get('utm_source') === 'google_ads' || clickUrl.searchParams.get('gclid') || clickUrl.searchParams.get('gbraid') || clickUrl.searchParams.get('wbraid') ? 'google_ads' : 'blog'),
+          campaign_id: clickUrl.searchParams.get('utm_campaign') || '',
           event_id: eventId,
           click_id: eventId,
           transaction_id: eventId,
@@ -557,6 +579,8 @@ const siteJsonLd = {
             send_to: (window.nxMeasurement || {}).measurementId,
             conversion_event: conversionEvent,
             offer_platform: offerPlatform,
+            traffic_source: eventPayload.traffic_source,
+            campaign_id: eventPayload.campaign_id,
             event_category: 'Outbound Offer',
             link_type: 'partner_offer',
             event_id: eventId,
@@ -722,7 +746,7 @@ const siteJsonLd = {
     )}
 
     <!-- JSON-LD Structured Data -->
-    <script type="application/ld+json" set:html={JSON.stringify(siteJsonLd)} />
+    <script type="application/ld+json" set:html={serializeJsonLd(siteJsonLd)} />
     <slot name="jsonld" />
   </head>
   <body class="v5-site" style={bodyStyle}>

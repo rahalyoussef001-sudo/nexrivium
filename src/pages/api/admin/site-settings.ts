@@ -75,8 +75,10 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
     const now = new Date().toISOString();
+    const ALLOWED_KEYS = new Set(['homepage_config', 'analytics_settings', 'theme_settings', 'afbooster_gaming_offers']);
 
     for (const [k, v] of Object.entries(body)) {
+      if (!ALLOWED_KEYS.has(k)) throw new Error(`Unsupported settings key: ${k}`);
       const valStr = typeof v === 'string' ? v : JSON.stringify(v);
       await db
         .prepare('INSERT INTO site_settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at')

@@ -9,7 +9,7 @@ import { gameCreative } from '../lib/game-creatives';
 import { discoveryManifest } from '../lib/discovery-games';
 import { isEditorialPseudonym, pseudonymCopy } from '../lib/editorial-authors';
 import { resolveEditorialMedia, resolveEditorialHeroHtml } from '../lib/editorial-media';
-import { localizedPath } from '../lib/locales';
+import { LOCALIZED_HUB_CATEGORIES, localizedPath } from '../lib/locales';
 import { tUi } from '../lib/ui-i18n';
 interface Props {
   article: Record<string, any>;
@@ -143,9 +143,9 @@ if (sections.hasSecondSection) {
  <section class="article-ad-hero" aria-label={a.gameName || a.title}>
   <div class="article-ad-hero-grid" style={!hasHeroStage ? 'grid-template-columns:minmax(0,1fr)' : undefined}>
    <div class="article-ad-copy" dir={textDirection}>
-    <nav class="breadcrumb" dir={textDirection} aria-label="Breadcrumb"><a href={localizedPath('/', language)}>{label[0]}</a><span aria-hidden="true">/</span><a href={localizedPath(`/${a.catSlug}`, language)}>{tUi(a.catName || a.catSlug, language)}</a><span aria-hidden="true">/</span><span class="current">{a.gameName || a.title}</span></nav>
+    <nav class="breadcrumb" dir={textDirection} aria-label="Breadcrumb"><a href={localizedPath('/', language)}>{label[0]}</a><span aria-hidden="true">/</span><a href={LOCALIZED_HUB_CATEGORIES.has(a.catSlug) ? localizedPath(`/${a.catSlug}`, language) : `/${a.catSlug}`}>{tUi(a.catName || a.catSlug, language)}</a><span aria-hidden="true">/</span><span class="current">{a.gameName || a.title}</span></nav>
     <div class="eyebrow article-eyebrow">
-     <span class="cat-pill">{a.catName || a.catSlug}</span>
+     <span class="cat-pill">{tUi(a.catName || a.catSlug, language)}</span>
      {gameSlug && <span>WINDOWS PC</span>}
      {a.gameName && <span>{a.gameName}</span>}
      {rating !== undefined && <span>{rating} / 10</span>}
@@ -154,7 +154,7 @@ if (sections.hasSecondSection) {
     <h1 class="ui-article-title">{a.title}</h1>
     {a.dek && <p class="dek article-dek">{a.dek}</p>}
     <div class="article-ad-cta-row">
-     {hasOfferCta && <OfferSurface format="hero-cta" gameSlug={gameSlug} placement="article_hero_cta" pageSlug={path} lang={language} />}
+     {hasOfferCta && <OfferSurface offerId={a.offer_id} format="hero-cta" gameSlug={gameSlug} placement="article_hero_cta" pageSlug={path} lang={language} />}
      <a href="#article-content-start" class="btn-ghost-scroll"><span>{label[7]}</span><span aria-hidden="true">↓</span></a>
     </div>
     {hasOfferCta && <p class="article-hero-disclosure disclosure" lang={language} set:html={affiliateDisclosureHtml(language)} />}
@@ -191,9 +191,10 @@ if (sections.hasSecondSection) {
     </div>
     <slot name="intro" />
     {((summary && summary!==a.dek) || rating !== undefined) && <aside class="quick-answer ui-quick-answer"><div class="block-label">{label[1]}{rating !== undefined && <span> · {rating} / 10</span>}</div>{summary && summary!==a.dek && <p>{summary}</p>}</aside>}
-    {hasOfferCta && <OfferSurface format="horizontal" gameSlug={gameSlug} placement="B1" pageSlug={path} lang={language} />}
+    {hasOfferCta && <OfferSurface offerId={a.offer_id} format="horizontal" gameSlug={gameSlug} placement="B1" pageSlug={path} lang={language} />}
     {toc.length > 0 && <nav class="toc ui-toc" aria-label={label[2]}><div class="toc-heading">{label[2]}</div><ol>{toc.map(item => <li><a href={`#${item.id}`}>{item.text}</a></li>)}</ol></nav>}
     <div class="prose article-editorial" data-article-part="first" set:html={sections.before} />
+    {sections.hasSecondSection && <slot name="mid-related" />}
     {sections.hasSecondSection && visualBreak && (
      <figure class="article-visual-break">
       <div class="visual-showcase-frame">
@@ -202,12 +203,12 @@ if (sections.hasSecondSection) {
       {visualBreak.caption && <figcaption class="visual-break-caption"><span>{visualBreak.caption}</span></figcaption>}
      </figure>
     )}
-    {hasOfferCta && sections.hasSecondSection && <OfferSurface format="horizontal" gameSlug={gameSlug} placement="B2" pageSlug={path} lang={language} />}
+    {hasOfferCta && sections.hasSecondSection && <OfferSurface offerId={a.offer_id} format="horizontal" gameSlug={gameSlug} placement="B2" pageSlug={path} lang={language} />}
     {sections.after && <div class="prose article-editorial" data-article-part="remaining" set:html={sections.after} />}
     <slot />
     <section class="author-card ui-author-box">{a.authorAvatar ? <img class="avatar" src={a.authorAvatar} alt="" width="48" height="48" loading="lazy" /> : <span class="avatar" aria-hidden="true">{author.slice(0,2).toUpperCase()}</span>}<div><h2>{authorHref ? <a href={authorHref}>{author}</a> : author}</h2>{authorRole && <p class="author-role">{authorRole}</p>}{authorBio && <p>{authorBio}</p>}<a href="/review-methodology">Nexrivium — {label[6]}</a></div></section>
    </div>
-   {hasOfferCta && <aside class="rail"><div class="rail-sticky"><OfferSurface format="vertical" gameSlug={gameSlug} placement="B3" pageSlug={path} lang={language} /></div></aside>}
+   {hasOfferCta && <aside class="rail"><div class="rail-sticky"><OfferSurface offerId={a.offer_id} format="vertical" gameSlug={gameSlug} placement="B3" pageSlug={path} lang={language} /></div></aside>}
   </div>
  </div>
  <slot name="related" />

@@ -32,8 +32,10 @@ rl.on('line', async (line) => {
   const trimmed = line.trim();
   if (!trimmed) return;
 
+  let requestId = null;
   try {
     const payload = JSON.parse(trimmed);
+    requestId = payload && Object.prototype.hasOwnProperty.call(payload, 'id') ? payload.id : null;
 
     const res = await fetch(MCP_URL, {
       method: 'POST',
@@ -41,7 +43,8 @@ rl.on('line', async (line) => {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${MCP_TOKEN}`
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(30000)
     });
 
     if (res.status === 204) {
@@ -49,7 +52,16 @@ rl.on('line', async (line) => {
       return;
     }
 
-    const data = await res.json();
+    const text = await res.text();
+    let data = null;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new Error(`HTTP ${res.status}: non-JSON response (${text.slice(0, 120)})`);
+    }
+    if (!res.ok && !data?.error) {
+      throw new Error(`HTTP ${res.status}: ${data?.message || text.slice(0, 120)}`);
+    }
     process.stdout.write(JSON.stringify(data) + '\n');
   } catch (err) {
     const errResponse = {
@@ -58,7 +70,7 @@ rl.on('line', async (line) => {
         code: -32603,
         message: `Bridge error: ${err.message}`
       },
-      id: null
+      id: requestId
     };
     process.stdout.write(JSON.stringify(errResponse) + '\n');
   }

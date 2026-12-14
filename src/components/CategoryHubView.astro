@@ -5,7 +5,7 @@ import OfferSurface from './OfferSurface.astro';
 import { activeCategoryLanguages, getCategory, latestLocalizedInCategory, countLocalizedInCategory, trending } from '../lib/queries';
 import { resolveEditorialMedia } from '../lib/editorial-media';
 import { homeAlternatesFor, isIndexableLocale, LOCALIZED_HUB_CATEGORIES, localizedPath, normalizeLocale, type SiteLocale } from '../lib/locales';
-import { categoryHubDescription, tUi } from '../lib/ui-i18n';
+import { categoryHubDescription, categoryHubTitle, tUi } from '../lib/ui-i18n';
 import { env } from 'cloudflare:workers';
 
 interface Props {
@@ -45,8 +45,9 @@ const canonical = page > 1 ? new URL(`${baseHubPath}?page=${page}`, site).href :
 const alternates = isIndexable ? homeAlternatesFor(site, `/${category}`, activeLangs) : [];
 
 const catTitle = t(String(cat.name));
+const seoHubTitle = categoryHubTitle(category, locale) || catTitle;
 const hubDescription = categoryHubDescription(category, locale) || String(cat.description || '');
-const hubTitle = page > 1 ? `${catTitle} — ${page} — Nexrivium` : `${catTitle} — Nexrivium`;
+const hubTitle = page > 1 ? `${seoHubTitle} — ${page} — Nexrivium` : `${seoHubTitle} — Nexrivium`;
 const categoryNav = [
   { slug: 'guides', label: 'Guides' },
   { slug: 'reviews', label: 'Reviews' },

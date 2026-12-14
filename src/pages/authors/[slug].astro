@@ -36,7 +36,7 @@ const description = isPseudonym ? `${author.name} is an editorial pseudonym used
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 ---
 <BaseLayout title={`${author.name} — ${isPseudonym ? 'Editorial pseudonym' : 'Contributor'} | Nexrivium`} description={description.slice(0, 160)} noindex={articles.length === 0}>
-  <div slot="jsonld" set:html={`<script type="application/ld+json">${serializeJsonLd(schema)}</script>`} />
+  <script slot="jsonld" type="application/ld+json" set:html={serializeJsonLd(schema)} />
   <div class="article-wrap"><div class="container">
     <main id="main-content" tabindex="-1" class="prose editorial-main author-profile">
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="chev" aria-hidden="true">/</span><a href="/authors">Contributors</a><span class="chev" aria-hidden="true">/</span><span class="current">{author.name}</span></nav>

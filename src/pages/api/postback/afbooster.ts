@@ -116,7 +116,7 @@ async function dispatchPostbackConversions(params: {
             ...(originalClick.source_page ? { source_page: originalClick.source_page } : {}),
             ...(originalClick.placement ? { placement: originalClick.placement } : {}),
             ...(country ? { country } : {}),
-            ...(clickMeta?.utm_source ? { source: clickMeta.utm_source } : {}),
+            ...(clickMeta?.utm_source ? { source: clickMeta.utm_source, traffic_source: clickMeta.utm_source } : {}),
             ...(clickMeta?.utm_medium ? { medium: clickMeta.utm_medium } : {}),
             ...(clickMeta?.utm_campaign ? { campaign: clickMeta.utm_campaign } : {}),
           },
@@ -161,7 +161,7 @@ async function dispatchPostbackConversions(params: {
   const gbraid = String(clickMeta?.gbraid || '').trim() || undefined;
   const wbraid = String(clickMeta?.wbraid || '').trim() || undefined;
 
-  if (hasGads && (gclid || gbraid || wbraid)) {
+  if (hasGads && clickMeta?.utm_source !== 'mgid' && (gclid || gbraid || wbraid)) {
     try {
       let accessToken = gadsAccessToken;
       if (!accessToken && gadsServiceAccountRaw) {

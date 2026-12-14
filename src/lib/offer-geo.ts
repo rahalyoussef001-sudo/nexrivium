@@ -125,6 +125,18 @@ export function reconcileAfboosterCatalog(rawLiveOffers: Offer[], previousOffers
 export const AFBOOSTER_TRACKING_HOST = 'afb.nexrivium.com';
 export const AFBOOSTER_SOURCE_ID = 'nxrv';
 
+/** Paid acquisition is separate from the site's organic/editorial affiliate source. */
+export function affiliateCampaignSource(params: URLSearchParams): 'mgid' | 'google_ads' | 'nxrv' {
+  const source=(params.get('utm_source') || '').toLowerCase();
+  const medium=(params.get('utm_medium') || '').toLowerCase();
+  if(source==='mgid') return 'mgid';
+  if(source==='google_ads' || source==='googleads' || (source==='google' && /^(cpc|ppc|paid|paidsearch|paid_search)$/.test(medium))) return 'google_ads';
+  if(source && source!=='google') return 'nxrv';
+  if(params.get('mgdid')) return 'mgid';
+  if(params.get('gclid') || params.get('gbraid') || params.get('wbraid')) return 'google_ads';
+  return 'nxrv';
+}
+
 /** Canonicalize an AFBooster-provided link before it is cached or used. */
 export function normalizeAfboosterTrackingUrl(raw?: string | null) {
   const value = String(raw || '').trim();
@@ -267,10 +279,10 @@ export function offersForSlug(offers: Offer[], slug: string) {
 /** Same selection for HTML CTA identity and the redirect destination. */
 export function selectOffer(offers: Offer[], slug: string, country: string, requested?: string | null) {
   const canonical = canonicalOfferSlug(slug);
-  const id = canonical === 'arknights-endfield' && ['20116','20333'].includes(requested || '') ? '20331' : requested;
+  const id = canonical === 'arknights-endfield' && requested === '20116' ? '20331' : requested;
   const candidates = offersForSlug(offers, canonical).filter(offer => isOfferAvailable(offer, country)
-    // Only the direct Windows offer is enabled; migrate historical and Steam links.
-    && (canonical !== 'arknights-endfield' || String(offer.offerId || offer.id) === '20331'));
+    // Keep direct Windows as the default; explicit Steam articles retain their offer.
+    && (canonical !== 'arknights-endfield' || String(offer.offerId || offer.id) === '20331' || (id === '20333' && String(offer.offerId || offer.id) === id)));
   if (id) return candidates.find(offer => String(offer.offerId || offer.id) === id);
   const preferred: Record<string,string> = {'arknights-endfield':'20331','neverness-to-everness':'20246','raid-shadow-legends':'20243'};
   return candidates.find(offer => String(offer.offerId || offer.id) === preferred[canonical]) || candidates[0];

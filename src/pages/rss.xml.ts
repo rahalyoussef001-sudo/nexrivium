@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { toIso8601 } from '../lib/seo';
+import { CANONICAL_CATEGORY_BY_SLUG } from '../lib/util';
 
 const esc = (s: string) =>
   (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -15,8 +16,10 @@ export const GET: APIRoute = async (context) => {
   ).all<{ slug: string; route_path?: string; title: string; dek: string; published_at: string; updated_at?: string; catSlug: string }>();
 
   const items = results
+    .filter((r: any) => !(!r.route_path && r.slug === 'endfield-pc-installation'))
     .map((r: any) => {
-      const link = r.route_path ? new URL(r.route_path, site).href : `${site}${r.catSlug}/${r.slug}`;
+      const resolvedCat = !r.route_path && CANONICAL_CATEGORY_BY_SLUG[r.slug] ? CANONICAL_CATEGORY_BY_SLUG[r.slug] : r.catSlug;
+      const link = r.route_path ? new URL(r.route_path, site).href : `${site}${resolvedCat}/${r.slug}`;
       const iso = toIso8601(r.published_at || r.updated_at);
       const parsedDate = iso ? new Date(iso) : null;
       const pub = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate.toUTCString() : '';

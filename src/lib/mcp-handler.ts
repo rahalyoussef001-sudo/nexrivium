@@ -443,15 +443,16 @@ export async function executeMcpTool(
       const cat = args.category ? String(args.category).trim() : null;
       const limit = Math.min(Number(args.limit) || 10, 50);
 
+      const escapedQ = q.replace(/[\\%_]/g, '\\$&');
       let sql = `
         SELECT a.id, a.slug, a.title, a.dek, a.cover, a.reading_time, a.published_at, a.rating, a.tier,
                c.slug AS catSlug, c.name AS catName, au.name AS authorName
         FROM articles a
         JOIN categories c ON c.id = a.category_id
         LEFT JOIN authors au ON au.id = a.author_id
-        WHERE a.draft = 0 AND (a.title LIKE ?1 OR a.dek LIKE ?1 OR a.body_md LIKE ?1)
+        WHERE a.draft = 0 AND (a.title LIKE ?1 ESCAPE '\\' OR a.dek LIKE ?1 ESCAPE '\\' OR a.body_md LIKE ?1 ESCAPE '\\')
       `;
-      const binds: any[] = [`%${q}%`];
+      const binds: any[] = [`%${escapedQ}%`];
 
       if (cat) {
         sql += ` AND c.slug = ?2`;
@@ -491,7 +492,8 @@ export async function executeMcpTool(
         if (localizedSlug) {
           row = await db.prepare(`${baseSelect} WHERE c.slug = ?1 AND (a.slug = ?2 OR a.slug = ?3) ORDER BY CASE WHEN a.slug = ?2 THEN 0 ELSE 1 END LIMIT 1`).bind(catSlug, localizedSlug, slug).first();
         } else {
-          row = await db.prepare(`${baseSelect} WHERE c.slug = ?1 AND (a.slug = ?2 OR a.slug LIKE ?3) ORDER BY CASE WHEN a.slug = ?2 THEN 0 ELSE 1 END LIMIT 1`).bind(catSlug, slug, `${slug}--%`).first();
+          const escapedSlug = slug.replace(/[\\%_]/g, '\\$&');
+          row = await db.prepare(`${baseSelect} WHERE c.slug = ?1 AND (a.slug = ?2 OR a.slug LIKE ?3 ESCAPE '\\') ORDER BY CASE WHEN a.slug = ?2 THEN 0 ELSE 1 END LIMIT 1`).bind(catSlug, slug, `${escapedSlug}--%`).first();
         }
       } else {
         throw new Error('Paramètres requis : fournissez route_path, ou category et slug.');
@@ -567,7 +569,7 @@ export async function executeMcpTool(
       return {
         success: true,
         message: 'Article créé avec succès',
-        article: { id: res.meta?.last_row_id, title, slug, category: category_slug, reading_time: readingTime, published_at: now }
+        article: { id: res.meta?.last_row_id, title, slug: storedSlug, category: category_slug, reading_time: readingTime, published_at: now }
       };
     }
 
@@ -587,6 +589,12 @@ export async function executeMcpTool(
         fields.push(`reading_time = ?${binds.length + 1}`); binds.push(estimateReadingMinutes(bodyHtml));
       }
       if (args.cover !== undefined) { fields.push(`cover = ?${binds.length + 1}`); binds.push(args.cover); }
+      if (args.cover_alt !== undefined) { fields.push(`cover_alt = ?${binds.length + 1}`); binds.push(args.cover_alt); }
+      if (args.offer_id !== undefined) { fields.push(`offer_id = ?${binds.length + 1}`); binds.push(args.offer_id); }
+      if (args.language !== undefined) { fields.push(`language = ?${binds.length + 1}`); binds.push(args.language); }
+      if (args.route_path !== undefined) { fields.push(`route_path = ?${binds.length + 1}`); binds.push(args.route_path); }
+      if (args.translation_group !== undefined) { fields.push(`translation_group = ?${binds.length + 1}`); binds.push(args.translation_group); }
+      if (args.noindex !== undefined) { fields.push(`noindex = ?${binds.length + 1}`); binds.push(args.noindex ? 1 : 0); }
       if (args.rating !== undefined) { fields.push(`rating = ?${binds.length + 1}`); binds.push(normalizeRatingInput(args.rating)); }
       if (args.verdict !== undefined) { fields.push(`verdict = ?${binds.length + 1}`); binds.push(args.verdict); }
       if (args.tier !== undefined) { fields.push(`tier = ?${binds.length + 1}`); binds.push(args.tier); }
@@ -761,7 +769,7 @@ export async function executeMcpTool(
       // Block access to security-sensitive tables and legacy credential keys.
       // Check raw query too because SQLite treats double-quoted identifiers ("mcp_api_keys") as table names.
       const boundText = params.map((p) => String(p ?? '')).join(' ');
-      const forbiddenTables = /\b(?:mcp_api_keys|admin_login_limits|sqlite_master|sqlite_schema|sqlite_temp_master|sqlite_temp_schema)\b/i;
+      const forbiddenTables = /\b(?:mcp_api_keys|admin_login_limits|sqlite_master|sqlite_schema|sqlite_temp_master|sqlite_temp_schema|pragma_[a-z0-9_]+)\b/i;
       if (
         forbiddenTables.test(stripped) ||
         forbiddenTables.test(q) ||
@@ -802,7 +810,7 @@ export async function executeMcpTool(
         if (!token) {
           throw new Error('AFBOOSTER_TOKEN secret is not configured on Cloudflare Workers');
         }
-        cached = await syncAfboosterOffersCatalog(db, token, authContext?.permissions !== 'read_only');
+        cached = await syncAfboosterOffersCatalog(db, token, false);
       } else {
         try {
           const row = await db.prepare("SELECT value, updated_at FROM site_settings WHERE key = 'afbooster_gaming_offers'").first();
